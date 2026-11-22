@@ -86,6 +86,20 @@
             android:name=".alarm.AlarmReceiver"
             android:exported="false" />
 
+        <!-- Opt-in "Prevent app uninstall": an active device admin can't be uninstalled. -->
+        <receiver
+            android:name=".settings.AdminReceiver"
+            android:exported="true"
+            android:label="@string/settings_uninstall_title"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".alarm.RescheduleReceiver"
             android:exported="true">

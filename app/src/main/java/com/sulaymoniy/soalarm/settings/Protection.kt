@@ -16,9 +16,9 @@ object Protection {
     fun powerGuardComponent(context: Context): ComponentName =
         ComponentName(context, com.sulaymoniy.soalarm.alarm.PowerGuardService::class.java)
 
-    /** The device-admin receiver that blocks uninstall while active (Step 4). */
+    /** The device-admin receiver that blocks uninstall while active. */
     fun adminComponent(context: Context): ComponentName =
-        ComponentName(context.packageName, "com.sulaymoniy.soalarm.settings.AdminReceiver")
+        ComponentName(context, AdminReceiver::class.java)
 
     /** True if the user has turned SoAlarm's accessibility service on in system Settings. */
     fun isPowerGuardServiceEnabled(context: Context): Boolean {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  No policies: an active device admin simply can't be uninstalled, which is all this needs.
+  SoAlarm never uses device-admin powers to control the phone.
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies />
+</device-admin>
