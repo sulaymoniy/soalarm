@@ -53,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -82,6 +83,7 @@ fun SoAlarmRoot(vm: AlarmViewModel = viewModel()) {
 
     // null = list, 0 = new alarm, otherwise the id being edited.
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
 
     // --- Permissions: re-checked every time the app comes back to the front. ---
     var refresh by remember { mutableIntStateOf(0) }
@@ -138,7 +140,10 @@ fun SoAlarmRoot(vm: AlarmViewModel = viewModel()) {
     }
 
     val editing = editingId
-    if (editing != null) {
+    if (showSettings) {
+        BackHandler { showSettings = false }
+        SettingsScreen(onBack = { showSettings = false })
+    } else if (editing != null) {
         BackHandler { editingId = null }
         AlarmEditorScreen(
             initial = if (editing == NEW_ALARM) null else alarms?.firstOrNull { it.id == editing },
@@ -165,6 +170,7 @@ fun SoAlarmRoot(vm: AlarmViewModel = viewModel()) {
             onToggle = { alarm, on -> vm.setEnabled(alarm, on) { if (on) showRingsIn(it) } },
             onAllow = ::request,
             onTestWash = { context.startActivity(Intent(context, WashTestActivity::class.java)) },
+            onOpenSettings = { showSettings = true },
         )
     }
 }
@@ -189,6 +195,7 @@ private fun AlarmListScreen(
     onToggle: (Alarm, Boolean) -> Unit,
     onAllow: (Need) -> Unit,
     onTestWash: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     // Refresh "rings in" texts every 30 seconds.
@@ -208,6 +215,13 @@ private fun AlarmListScreen(
                         Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Menu")
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.menu_settings)) },
+                            onClick = {
+                                menuOpen = false
+                                onOpenSettings()
+                            },
+                        )
                         DropdownMenuItem(
                             text = { Text("Test wash check") },
                             onClick = {

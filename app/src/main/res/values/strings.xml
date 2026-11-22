@@ -10,4 +10,37 @@
     <string name="sound_cancel">Cancel</string>
     <string name="sound_playing">Playing</string>
     <string name="sound_select">Select %1$s</string>
+
+    <!-- Common -->
+    <string name="common_cancel">Cancel</string>
+    <string name="common_agree">Agree</string>
+    <string name="common_ok">OK</string>
+    <string name="common_turn_on">Turn on</string>
+    <string name="common_back">Back</string>
+    <string name="status_on">● On</string>
+    <string name="status_off">Off</string>
+
+    <!-- Menu + Settings -->
+    <string name="menu_settings">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_protection_header">Alarm cheat prevention</string>
+    <string name="settings_protection_note">Each is off until you turn it on, and you can turn it off again here. Nothing leaves your phone.</string>
+
+    <string name="settings_power_title">Prevent power-off</string>
+    <string name="settings_power_subtitle">While an alarm rings, close the power menu so you can\'t switch the phone off instead of waking up.</string>
+    <string name="settings_uninstall_title">Prevent app uninstall</string>
+    <string name="settings_uninstall_subtitle">Keep SoAlarm from being uninstalled until you turn this off here.</string>
+    <string name="settings_reliability_title">Alarm reliability</string>
+    <string name="settings_reliability_subtitle">Make sure Android lets your alarms ring on time.</string>
+
+    <!-- Prevent power-off disclosure (shown before the system screen) -->
+    <string name="power_disclosure_title">Prevent power-off</string>
+    <string name="power_disclosure_body">SoAlarm uses the Accessibility service only while an alarm is ringing, to close the power menu so you can\'t switch the phone off instead of waking up. It does not read or collect anything otherwise, and nothing leaves your phone.\n\nYou can turn it off any time, here or in Android Settings. Holding Power + Volume Down to force a restart can\'t be blocked — the alarm rings again after the phone turns back on.</string>
+    <string name="power_off_step">On the next screen, find SoAlarm and turn it on.</string>
+
+    <!-- Prevent app uninstall explanation -->
+    <string name="uninstall_explain_title">Prevent app uninstall</string>
+    <string name="uninstall_explain_body">To stop you uninstalling SoAlarm to skip an alarm, SoAlarm asks to be a \"device admin\". While that is on, Android won\'t let the app be uninstalled. No data is collected, and nothing leaves your phone.\n\nTurn it off here any time to uninstall normally.</string>
+    <string name="uninstall_off_while_ringing">You can\'t turn this off while an alarm is ringing.</string>
+    <string name="admin_warning">Your alarms won\'t be protected from uninstall.</string>
 </resources>
