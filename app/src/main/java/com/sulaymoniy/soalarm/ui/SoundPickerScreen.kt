@@ -25,6 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,8 +68,8 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
     val preview = remember { SoundPreview(context) }
 
     // Load the phone's alarm sounds off the main thread.
-    LifecycleEventEffect(Lifecycle.Event.ON_CREATE) {
-        scope.launch { options = withContext(Dispatchers.IO) { AlarmSound.options(context) } }
+    LaunchedEffect(Unit) {
+        options = withContext(Dispatchers.IO) { AlarmSound.options(context) }
     }
 
     // Stop the preview when the app goes to the background, and when leaving the screen.

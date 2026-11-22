@@ -41,10 +41,12 @@ object AlarmSound {
         )
         try {
             val manager = RingtoneManager(context).apply { setType(RingtoneManager.TYPE_ALARM) }
+            // Read the title straight from the cursor column; building a Ringtone per row
+            // just to call getTitle() is far too slow on some phones.
             val cursor = manager.cursor
             while (cursor.moveToNext()) {
                 val pos = cursor.position
-                val title = manager.getRingtone(pos)?.getTitle(context) ?: continue
+                val title = cursor.getString(RingtoneManager.TITLE_COLUMN_INDEX) ?: continue
                 list += AlarmSoundOption(title, manager.getRingtoneUri(pos).toString())
             }
         } catch (e: Exception) {
