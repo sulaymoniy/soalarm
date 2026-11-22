@@ -10,6 +10,8 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -71,7 +73,7 @@ class AlarmService : Service() {
             ringingId = alarmId
             RingState.set(this, alarmId)
             acquireWakeLock()
-            startSound()
+            startSound(intent?.getStringExtra(EXTRA_SOUND_URI))
             startVibration()
             openRingScreen()
             scope.launch {
@@ -152,7 +154,7 @@ class AlarmService : Service() {
 
     // ---- Sound -------------------------------------------------------------------------------
 
-    private fun startSound() {
+    private fun startSound(soundUri: String?) {
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -164,18 +166,17 @@ class AlarmService : Service() {
             .build()
             .also { audioManager.requestAudioFocus(it) }
 
-        player = MediaPlayer.create(this, R.raw.orkney, attributes, audioManager.generateAudioSessionId())
-            ?.apply {
-                isLooping = true
-                setVolume(START_VOLUME, START_VOLUME)
-                start()
-            }
-        if (player == null) Log.e(TAG, "Could not load the alarm song")
+        player = buildPlayer(soundUri, attributes, audioManager)?.apply {
+            isLooping = true
+            setVolume(START_VOLUME, START_VOLUME)
+            start()
+        }
+        if (player == null) Log.e(TAG, "Could not start any alarm sound")
 
         fadeJob = scope.launch {
-            val start = SystemClock.elapsedRealtime()
+            val fadeStart = SystemClock.elapsedRealtime()
             while (isActive) {
-                val progress = ((SystemClock.elapsedRealtime() - start) / FADE_IN_MS.toFloat()).coerceIn(0f, 1f)
+                val progress = ((SystemClock.elapsedRealtime() - fadeStart) / FADE_IN_MS.toFloat()).coerceIn(0f, 1f)
                 // Squared curve: our ears hear loudness logarithmically, so this feels like a smooth rise.
                 val volume = START_VOLUME + (1f - START_VOLUME) * progress * progress
                 player?.setVolume(volume, volume)
@@ -183,6 +184,38 @@ class AlarmService : Service() {
                 delay(200)
             }
         }
+    }
+
+    /**
+     * Tries the alarm's chosen sound, then the bundled Orkney song, then the phone's
+     * default alarm sound. Returns null only if every one fails, so the alarm is as close
+     * to never-silent as the device allows.
+     */
+    private fun buildPlayer(soundUri: String?, attributes: AudioAttributes, audioManager: AudioManager): MediaPlayer? {
+        if (!soundUri.isNullOrEmpty()) {
+            runCatching {
+                MediaPlayer().apply {
+                    setAudioAttributes(attributes)
+                    setDataSource(this@AlarmService, Uri.parse(soundUri))
+                    prepare()
+                }
+            }.getOrNull()?.let { return it }
+            Log.w(TAG, "Chosen alarm sound failed, falling back to Orkney")
+        }
+
+        runCatching {
+            MediaPlayer.create(this, R.raw.orkney, attributes, audioManager.generateAudioSessionId())
+        }.getOrNull()?.let { return it }
+        Log.w(TAG, "Orkney failed, falling back to the system default alarm sound")
+
+        val default = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM) ?: return null
+        return runCatching {
+            MediaPlayer().apply {
+                setAudioAttributes(attributes)
+                setDataSource(this@AlarmService, default)
+                prepare()
+            }
+        }.getOrNull()
     }
 
     // ---- Vibration ---------------------------------------------------------------------------
@@ -217,6 +250,7 @@ class AlarmService : Service() {
     companion object {
         private const val TAG = "AlarmService"
         private const val EXTRA_ALARM_ID = "alarm_id"
+        private const val EXTRA_SOUND_URI = "sound_uri"
         private const val NOTIFICATION_ID = 1001
 
         /** Volume starts at 5 % and rises to 100 % over 60 seconds. */
@@ -224,8 +258,10 @@ class AlarmService : Service() {
         private const val FADE_IN_MS = 60_000L
         private const val WAKE_LOCK_TIMEOUT_MS = 60 * 60 * 1000L
 
-        fun start(context: Context, alarmId: Long) {
-            val intent = Intent(context, AlarmService::class.java).putExtra(EXTRA_ALARM_ID, alarmId)
+        fun start(context: Context, alarmId: Long, soundUri: String? = null) {
+            val intent = Intent(context, AlarmService::class.java)
+                .putExtra(EXTRA_ALARM_ID, alarmId)
+                .putExtra(EXTRA_SOUND_URI, soundUri)
             ContextCompat.startForegroundService(context, intent)
         }
 

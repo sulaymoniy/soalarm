@@ -61,10 +61,13 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.alarm.AlarmSound
 import com.sulaymoniy.soalarm.alarm.AlarmTime
 import com.sulaymoniy.soalarm.data.Alarm
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.ZonedDateTime
 
 private const val NEW_ALARM = 0L
@@ -268,6 +271,19 @@ private fun AlarmCard(alarm: Alarm, now: ZonedDateTime, onClick: () -> Unit, onT
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = dim),
                 )
+                if (alarm.soundUri != null) {
+                    // Resolving a sound's name reads a cursor, so do it off the main thread.
+                    val soundName by produceState("", alarm.soundUri) {
+                        value = withContext(Dispatchers.IO) { AlarmSound.name(context, alarm.soundUri) }
+                    }
+                    if (soundName.isNotEmpty()) {
+                        Text(
+                            "♪ $soundName",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = dim),
+                        )
+                    }
+                }
                 if (alarm.enabled) {
                     Text(
                         AlarmTime.ringsInText(AlarmTime.nextTrigger(alarm, now), now),

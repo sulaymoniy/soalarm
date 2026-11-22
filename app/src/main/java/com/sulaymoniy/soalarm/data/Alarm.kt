@@ -18,6 +18,11 @@ data class Alarm(
     val days: Int = 0,
     val label: String = "",
     val enabled: Boolean = true,
+    /**
+     * The sound this alarm plays, as a content/resource URI string.
+     * null means the bundled "Orkney" song (R.raw.orkney).
+     */
+    val soundUri: String? = null,
 ) {
     val repeats: Boolean get() = days != 0
 }

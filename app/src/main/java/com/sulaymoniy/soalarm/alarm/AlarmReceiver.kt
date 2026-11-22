@@ -23,7 +23,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 val alarm = dao.get(alarmId)
                 if (alarm == null || !alarm.enabled) return@launch
 
-                AlarmService.start(context, alarmId)
+                AlarmService.start(context, alarmId, alarm.soundUri)
 
                 if (alarm.repeats) {
                     // Look one minute ahead so the alarm that is ringing now is not picked again.

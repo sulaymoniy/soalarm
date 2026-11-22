@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">SoAlarm</string>
+
+    <!-- Alarm sound picker -->
+    <string name="sound_row_title">Alarm sound</string>
+    <string name="sound_default_name">Orkney (SoAlarm default)</string>
+    <string name="sound_unknown_name">Alarm sound</string>
+    <string name="sound_picker_title">Alarm sound</string>
+    <string name="sound_done">Done</string>
+    <string name="sound_cancel">Cancel</string>
+    <string name="sound_playing">Playing</string>
+    <string name="sound_select">Select %1$s</string>
 </resources>

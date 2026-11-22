@@ -1,6 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,11 +39,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.alarm.AlarmSound
 import com.sulaymoniy.soalarm.alarm.AlarmTime
 import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.Days
@@ -68,6 +71,18 @@ fun AlarmEditorScreen(
     )
     var days by rememberSaveable { mutableIntStateOf(start.days) }
     var label by rememberSaveable { mutableStateOf(start.label) }
+    var soundUri by rememberSaveable { mutableStateOf(start.soundUri) }
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+
+    if (showPicker) {
+        BackHandler { showPicker = false }
+        SoundPickerScreen(
+            current = soundUri,
+            onDone = { soundUri = it; showPicker = false },
+            onCancel = { showPicker = false },
+        )
+        return
+    }
 
     val draft = (initial ?: Alarm(hour = 0, minute = 0)).copy(
         hour = timeState.hour,
@@ -75,6 +90,7 @@ fun AlarmEditorScreen(
         days = days,
         label = label.trim(),
         enabled = true,
+        soundUri = soundUri,
     )
 
     Scaffold(
@@ -130,6 +146,28 @@ fun AlarmEditorScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+
+            Surface(
+                onClick = { showPicker = true },
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.sound_row_title), style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            AlarmSound.name(context, soundUri),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                    Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
 
             if (initial != null) {
                 OutlinedButton(
