@@ -12,9 +12,9 @@ import android.provider.Settings
  */
 object Protection {
 
-    /** The accessibility service that closes the power menu while an alarm rings (Step 3). */
+    /** The accessibility service that closes the power menu while an alarm rings. */
     fun powerGuardComponent(context: Context): ComponentName =
-        ComponentName(context.packageName, "com.sulaymoniy.soalarm.alarm.PowerGuardService")
+        ComponentName(context, com.sulaymoniy.soalarm.alarm.PowerGuardService::class.java)
 
     /** The device-admin receiver that blocks uninstall while active (Step 4). */
     fun adminComponent(context: Context): ComponentName =

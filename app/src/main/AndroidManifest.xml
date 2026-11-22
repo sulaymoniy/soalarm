@@ -68,6 +68,20 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback|systemExempted" />
 
+        <!-- Opt-in "Prevent power-off": closes the power menu only while an alarm rings. -->
+        <service
+            android:name=".alarm.PowerGuardService"
+            android:exported="true"
+            android:label="@string/settings_power_title"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/power_guard_config" />
+        </service>
+
         <receiver
             android:name=".alarm.AlarmReceiver"
             android:exported="false" />
