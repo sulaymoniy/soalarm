@@ -4,11 +4,23 @@ import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import com.sulaymoniy.soalarm.alarm.PromiseReminder
 
 class SoAlarmApp : Application() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        createReminderChannel()
+        PromiseReminder.schedule(this)
+    }
+
+    private fun createReminderChannel() {
+        val channel = NotificationChannel(
+            CHANNEL_REMINDER,
+            "Evening promise reminder",
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply { description = "Asks for one goal for tomorrow" }
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
     private fun createNotificationChannel() {
@@ -29,5 +41,6 @@ class SoAlarmApp : Application() {
 
     companion object {
         const val CHANNEL_ALARM = "ringing_alarms"
+        const val CHANNEL_REMINDER = "promise_reminder"
     }
 }

@@ -52,6 +52,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -88,7 +89,11 @@ private const val NEW_ALARM = 0L
 
 /** Top of the app: the alarm list, or the editor when one is open. */
 @Composable
-fun SoAlarmRoot(vm: AlarmViewModel = viewModel()) {
+fun SoAlarmRoot(
+    vm: AlarmViewModel = viewModel(),
+    openPromise: Boolean = false,
+    onPromiseOpened: () -> Unit = {},
+) {
     val context = LocalContext.current
     val alarms by vm.alarms.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -97,6 +102,15 @@ fun SoAlarmRoot(vm: AlarmViewModel = viewModel()) {
     // null = list, 0 = new alarm, otherwise the id being edited.
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showStreak by rememberSaveable { mutableStateOf(false) }
+    var showPromise by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(openPromise) {
+        if (openPromise) {
+            showPromise = true
+            onPromiseOpened()
+        }
+    }
+    if (showPromise) PromiseDialog(onDismiss = { showPromise = false })
 
     // --- Permissions: re-checked every time the app comes back to the front. ---
     var refresh by remember { mutableIntStateOf(0) }
@@ -153,7 +167,10 @@ fun SoAlarmRoot(vm: AlarmViewModel = viewModel()) {
     }
 
     val editing = editingId
-    if (showSettings) {
+    if (showStreak) {
+        BackHandler { showStreak = false }
+        StreakScreen(onBack = { showStreak = false })
+    } else if (showSettings) {
         BackHandler { showSettings = false }
         SettingsScreen(onBack = { showSettings = false })
     } else if (editing != null) {
@@ -199,6 +216,8 @@ fun SoAlarmRoot(vm: AlarmViewModel = viewModel()) {
             onAllow = ::request,
             onTestWash = { context.startActivity(Intent(context, WashTestActivity::class.java)) },
             onOpenSettings = { showSettings = true },
+            onOpenStreak = { showStreak = true },
+            onOpenPromise = { showPromise = true },
         )
     }
 }
@@ -226,6 +245,8 @@ private fun AlarmListScreen(
     onAllow: (Need) -> Unit,
     onTestWash: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenStreak: () -> Unit,
+    onOpenPromise: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var fabMenuOpen by remember { mutableStateOf(false) }
@@ -254,6 +275,16 @@ private fun AlarmListScreen(
                         Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Menu")
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Streak") },
+                            leadingIcon = { Text("🔥") },
+                            onClick = { menuOpen = false; onOpenStreak() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Tomorrow's promise") },
+                            leadingIcon = { Text("✍️") },
+                            onClick = { menuOpen = false; onOpenPromise() },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.menu_settings)) },
                             onClick = {

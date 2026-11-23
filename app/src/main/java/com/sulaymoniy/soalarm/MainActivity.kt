@@ -1,6 +1,11 @@
 package com.sulaymoniy.soalarm
 
+import android.content.Intent
 import android.os.Bundle
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.sulaymoniy.soalarm.alarm.PromiseReminder
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -10,14 +15,23 @@ import com.sulaymoniy.soalarm.ui.SoAlarmRoot
 import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
 
 class MainActivity : ComponentActivity() {
+    /** Set when opened from the evening promise notification. */
+    private var openPromise by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        openPromise = intent?.getBooleanExtra(PromiseReminder.EXTRA_OPEN_PROMISE, false) == true
         setContent {
             SoAlarmTheme {
-                SoAlarmRoot()
+                SoAlarmRoot(openPromise = openPromise, onPromiseOpened = { openPromise = false })
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(PromiseReminder.EXTRA_OPEN_PROMISE, false)) openPromise = true
     }
 
     override fun onResume() {

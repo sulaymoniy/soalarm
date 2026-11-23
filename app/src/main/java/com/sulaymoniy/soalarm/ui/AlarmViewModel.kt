@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sulaymoniy.soalarm.alarm.AlarmScheduler
 import com.sulaymoniy.soalarm.alarm.AlarmTime
+import com.sulaymoniy.soalarm.alarm.WakeLogQueue
+import kotlinx.coroutines.Dispatchers
 import com.sulaymoniy.soalarm.alarm.RingExtras
 import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.AlarmDatabase
@@ -21,6 +23,11 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
     /** null until the database has answered once (so we don't flash "no alarms"). */
     val alarms: StateFlow<List<Alarm>?> =
         dao.observeAll().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    init {
+        // Wake-ups dismissed before the first unlock wait in device-protected storage.
+        viewModelScope.launch(Dispatchers.IO) { runCatching { WakeLogQueue.flush(app) } }
+    }
 
     /** Saves the alarm and calls [onScheduled] with the next ring time. */
     fun save(alarm: Alarm, onScheduled: (ZonedDateTime?) -> Unit) {
