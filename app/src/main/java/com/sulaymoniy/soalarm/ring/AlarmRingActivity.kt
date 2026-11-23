@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -130,6 +131,9 @@ private fun RingScreen(onPassed: () -> Unit) {
         RingState.current(activity)?.let { RingExtras.load(activity, it) } ?: RingExtras()
     }
     val mathAlarm = extras.challengeType == Challenge.MATH
+    val wallpaper: (@Composable () -> Unit)? = if (extras.wallpaperType == Wallpapers.NONE) null else {
+        { Wallpaper(extras.wallpaperType, extras.wallpaperId, extras.wallpaperUri) }
+    }
 
     var mode by rememberSaveable {
         mutableStateOf(
@@ -161,26 +165,28 @@ private fun RingScreen(onPassed: () -> Unit) {
             },
             onCantWash = { mode = RingMode.HardMath },
         )
-        RingMode.Math -> MathChallengeScreen(reason = mathReason, onSolved = pass)
+        RingMode.Math -> MathChallengeScreen(reason = mathReason, onSolved = pass, background = wallpaper)
         RingMode.HardMath -> MathChallengeScreen(
             reason = "No sink nearby? Solve ${WashConfig.MANUAL_FALLBACK_PROBLEMS} harder problems instead.",
             onSolved = pass,
             problems = WashConfig.MANUAL_FALLBACK_PROBLEMS,
             hard = true,
             onBack = { mode = RingMode.Camera },
+            background = wallpaper,
         )
         RingMode.AlarmMath -> MathChallengeScreen(
             reason = if (extras.preview) "Preview: solve to stop. Nothing is saved." else null,
             onSolved = pass,
             problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
             level = MathLevel.of(extras.mathLevel),
+            background = wallpaper,
         )
-        RingMode.Done -> GoodMorning(onFinished = { activity.finishAfterSuccess() })
+        RingMode.Done -> GoodMorning(onFinished = { activity.finishAfterSuccess() }, background = wallpaper)
     }
 }
 
 @Composable
-private fun GoodMorning(onFinished: () -> Unit) {
+private fun GoodMorning(onFinished: () -> Unit, background: (@Composable () -> Unit)? = null) {
     LaunchedEffect(Unit) {
         delay(1800)
         onFinished()
@@ -191,19 +197,27 @@ private fun GoodMorning(onFinished: () -> Unit) {
             .background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
+        background?.invoke()
+        // On a wallpaper, white text on a soft dark panel stays readable.
+        val fg = if (background != null) Color.White else MaterialTheme.colorScheme.onPrimaryContainer
+        val panel = if (background != null) {
+            Modifier.padding(24.dp).background(Color.Black.copy(alpha = 0.45f), MaterialTheme.shapes.extraLarge)
+        } else {
+            Modifier
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = panel.padding(24.dp)) {
             Text("☀️", fontSize = 72.sp)
             Text(
                 "Good morning!",
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = fg,
                 textAlign = TextAlign.Center,
             )
             Text(
                 "Clean hands, fresh start.",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = fg,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }

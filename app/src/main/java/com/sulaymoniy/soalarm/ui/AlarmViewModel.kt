@@ -7,6 +7,7 @@ import com.sulaymoniy.soalarm.alarm.AlarmScheduler
 import com.sulaymoniy.soalarm.alarm.RingExtras
 import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.AlarmDatabase
+import com.sulaymoniy.soalarm.ring.Wallpapers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -29,6 +30,8 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
                 alarm.also { dao.update(it) }
             }
             onScheduled(AlarmScheduler.schedule(getApplication(), saved))
+            // Remove gallery wallpaper copies no alarm uses any more.
+            Wallpapers.pruneGallery(getApplication(), dao.getAll().mapNotNull { it.wallpaperUri }.toSet())
         }
     }
 

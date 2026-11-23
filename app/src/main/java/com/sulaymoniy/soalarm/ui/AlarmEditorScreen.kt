@@ -56,6 +56,7 @@ import com.sulaymoniy.soalarm.data.Challenge
 import com.sulaymoniy.soalarm.data.Days
 import com.sulaymoniy.soalarm.ring.MathGenerator
 import com.sulaymoniy.soalarm.ring.MathLevel
+import com.sulaymoniy.soalarm.ring.Wallpapers
 import java.time.LocalTime
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
@@ -84,6 +85,25 @@ fun AlarmEditorScreen(
     var mathLevel by rememberSaveable { mutableIntStateOf(start.mathLevel) }
     var mathCount by rememberSaveable { mutableIntStateOf(start.mathCount) }
     var showPicker by rememberSaveable { mutableStateOf(false) }
+    var wallpaperType by rememberSaveable { mutableStateOf(start.wallpaperType) }
+    var wallpaperId by rememberSaveable { mutableStateOf(start.wallpaperId) }
+    var wallpaperUri by rememberSaveable { mutableStateOf(start.wallpaperUri) }
+    var showWallpaperPicker by rememberSaveable { mutableStateOf(false) }
+
+    if (showWallpaperPicker) {
+        BackHandler { showWallpaperPicker = false }
+        WallpaperPickerScreen(
+            current = WallpaperChoice(wallpaperType, wallpaperId, wallpaperUri),
+            onDone = {
+                wallpaperType = it.type
+                wallpaperId = it.id
+                wallpaperUri = it.uri
+                showWallpaperPicker = false
+            },
+            onCancel = { showWallpaperPicker = false },
+        )
+        return
+    }
 
     if (showPicker) {
         BackHandler { showPicker = false }
@@ -105,6 +125,9 @@ fun AlarmEditorScreen(
         challengeType = challengeType,
         mathLevel = mathLevel,
         mathCount = mathCount,
+        wallpaperType = wallpaperType,
+        wallpaperId = wallpaperId,
+        wallpaperUri = wallpaperUri,
     )
 
     Scaffold(
@@ -175,6 +198,28 @@ fun AlarmEditorScreen(
                         Text(stringResource(R.string.sound_row_title), style = MaterialTheme.typography.labelMedium)
                         Text(
                             AlarmSound.name(context, soundUri),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                    Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            Surface(
+                onClick = { showWallpaperPicker = true },
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Ring wallpaper", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            Wallpapers.name(wallpaperType, wallpaperId),
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Medium,
                         )
