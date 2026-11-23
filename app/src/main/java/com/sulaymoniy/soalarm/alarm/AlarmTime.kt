@@ -14,8 +14,31 @@ import java.util.Locale
 /** Time math and human-friendly text for alarms. */
 object AlarmTime {
 
-    /** The next moment strictly after [from] when [alarm] should ring. */
+    /**
+     * The next moment strictly after [from] when [alarm] should ring. An occurrence skipped
+     * with "Skip once" (at or before [Alarm.skipNextUntil]) is passed over.
+     */
     fun nextTrigger(alarm: Alarm, from: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime {
+        val next = nextOccurrence(alarm, from)
+        return if (alarm.skipNextUntil > 0 && next.toInstant().toEpochMilli() <= alarm.skipNextUntil) {
+            nextOccurrence(alarm, next)
+        } else {
+            next
+        }
+    }
+
+    /** True while the alarm's next occurrence is being skipped. */
+    fun isSkipping(alarm: Alarm, now: ZonedDateTime = ZonedDateTime.now()): Boolean =
+        alarm.skipNextUntil > now.toInstant().toEpochMilli()
+
+    /** "Tue 07:00": the occurrence that "Skip once" passes over. */
+    fun skippedText(context: Context, alarm: Alarm): String {
+        val at = java.time.Instant.ofEpochMilli(alarm.skipNextUntil).atZone(java.time.ZoneId.systemDefault())
+        return at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) + " " +
+            formatTime(context, at.hour, at.minute)
+    }
+
+    private fun nextOccurrence(alarm: Alarm, from: ZonedDateTime): ZonedDateTime {
         val time = LocalTime.of(alarm.hour, alarm.minute)
         for (offset in 0L..7L) {
             val date = from.toLocalDate().plusDays(offset)

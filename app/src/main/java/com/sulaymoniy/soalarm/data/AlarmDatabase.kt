@@ -7,9 +7,11 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Alarm::class], version = 3, exportSchema = false)
+@Database(entities = [Alarm::class, WakeLog::class, Promise::class], version = 4, exportSchema = false)
 abstract class AlarmDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
+    abstract fun wakeLogDao(): WakeLogDao
+    abstract fun promiseDao(): PromiseDao
 
     companion object {
         /**
@@ -35,6 +37,73 @@ abstract class AlarmDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v3 -> v4: emoji, volume, vibration, gentle wake-up, snooze, scan code and "skip once"
+         * on alarms, plus the wake_log and promises tables. The alarms table is rebuilt, copying
+         * every row, so the challenge value "WASH" can become "WASH_HANDS" together with its
+         * column default. Upgraded alarms keep their old behaviour: full volume, vibration,
+         * 60-second fade-in and no snooze.
+         */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE alarms_new (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        hour INTEGER NOT NULL,
+                        minute INTEGER NOT NULL,
+                        days INTEGER NOT NULL,
+                        label TEXT NOT NULL,
+                        enabled INTEGER NOT NULL,
+                        soundUri TEXT,
+                        challengeType TEXT NOT NULL DEFAULT 'WASH_HANDS',
+                        mathLevel INTEGER NOT NULL DEFAULT 1,
+                        mathCount INTEGER NOT NULL DEFAULT 3,
+                        wallpaperType TEXT NOT NULL DEFAULT 'NONE',
+                        wallpaperId TEXT,
+                        wallpaperUri TEXT,
+                        quick INTEGER NOT NULL DEFAULT 0,
+                        emoji TEXT NOT NULL DEFAULT '',
+                        volume INTEGER NOT NULL DEFAULT 100,
+                        vibrate INTEGER NOT NULL DEFAULT 1,
+                        gentleWakeSeconds INTEGER NOT NULL DEFAULT 60,
+                        snoozeMinutes INTEGER NOT NULL DEFAULT 5,
+                        snoozeMaxCount INTEGER NOT NULL DEFAULT 0,
+                        scanCodeValue TEXT,
+                        skipNextUntil INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    INSERT INTO alarms_new (id, hour, minute, days, label, enabled, soundUri, challengeType,
+                        mathLevel, mathCount, wallpaperType, wallpaperId, wallpaperUri, quick)
+                    SELECT id, hour, minute, days, label, enabled, soundUri,
+                        CASE challengeType WHEN 'WASH' THEN 'WASH_HANDS' ELSE challengeType END,
+                        mathLevel, mathCount, wallpaperType, wallpaperId, wallpaperUri, quick
+                    FROM alarms
+                    """.trimIndent(),
+                )
+                db.execSQL("DROP TABLE alarms")
+                db.execSQL("ALTER TABLE alarms_new RENAME TO alarms")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS wake_log (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        date TEXT NOT NULL,
+                        alarmId INTEGER NOT NULL,
+                        ringAt INTEGER NOT NULL,
+                        dismissedAt INTEGER NOT NULL,
+                        snoozesUsed INTEGER NOT NULL,
+                        challengeSeconds INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_wake_log_date ON wake_log (date)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS promises (date TEXT PRIMARY KEY NOT NULL, text TEXT NOT NULL)")
+            }
+        }
+
         @Volatile
         private var instance: AlarmDatabase? = null
 
@@ -44,7 +113,7 @@ abstract class AlarmDatabase : RoomDatabase() {
                     context.applicationContext,
                     AlarmDatabase::class.java,
                     "soalarm.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
             }
     }
 }

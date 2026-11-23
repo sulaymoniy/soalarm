@@ -8,6 +8,7 @@ import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -62,6 +63,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -177,7 +179,15 @@ fun SoAlarmRoot(vm: AlarmViewModel = viewModel()) {
             missing = missing,
             snackbar = snackbar,
             onAdd = { editingId = NEW_ALARM },
-            onPreview = { alarm -> AlarmService.preview(context, alarm) },
+            onCardAction = { alarm, action ->
+                when (action) {
+                    CardAction.Delete -> vm.delete(alarm)
+                    CardAction.Preview -> AlarmService.preview(context, alarm)
+                    CardAction.SkipOnce -> vm.skipOnce(alarm) { showRingsIn(it) }
+                    CardAction.UndoSkip -> vm.undoSkip(alarm) { showRingsIn(it) }
+                    CardAction.Duplicate -> vm.duplicate(alarm) { showRingsIn(it) }
+                }
+            },
             onQuick = { minutes ->
                 vm.save(QuickAlarm.create(minutes)) { trigger ->
                     showRingsIn(trigger)
@@ -209,7 +219,7 @@ private fun AlarmListScreen(
     missing: List<Need>,
     snackbar: SnackbarHostState,
     onAdd: () -> Unit,
-    onPreview: (Alarm?) -> Unit,
+    onCardAction: (Alarm, CardAction) -> Unit,
     onQuick: (Int) -> Unit,
     onEdit: (Alarm) -> Unit,
     onToggle: (Alarm, Boolean) -> Unit,
@@ -219,16 +229,8 @@ private fun AlarmListScreen(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var fabMenuOpen by remember { mutableStateOf(false) }
-    var showPreviewPicker by rememberSaveable { mutableStateOf(false) }
     var showQuick by rememberSaveable { mutableStateOf(false) }
 
-    if (showPreviewPicker) {
-        PreviewPickerDialog(
-            alarms = alarms.orEmpty(),
-            onPick = { showPreviewPicker = false; onPreview(it) },
-            onDismiss = { showPreviewPicker = false },
-        )
-    }
     if (showQuick) {
         QuickAlarmDialog(
             onStart = { showQuick = false; onQuick(it) },
@@ -272,24 +274,24 @@ private fun AlarmListScreen(
         },
         floatingActionButton = {
             Box {
-                FloatingActionButton(onClick = { fabMenuOpen = true }) {
-                    Icon(painterResource(R.drawable.ic_add), contentDescription = "Add alarm")
+                // "+" turns into "×" while the menu is open; tapping outside closes the menu.
+                val turn by animateFloatAsState(if (fabMenuOpen) 45f else 0f, label = "fab")
+                FloatingActionButton(onClick = { fabMenuOpen = !fabMenuOpen }) {
+                    Icon(
+                        painterResource(R.drawable.ic_add),
+                        contentDescription = if (fabMenuOpen) "Close menu" else "Add",
+                        modifier = Modifier.rotate(turn),
+                    )
                 }
                 DropdownMenu(expanded = fabMenuOpen, onDismissRequest = { fabMenuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text("New alarm") },
+                        text = { Text("Alarm") },
+                        leadingIcon = { Text("⏰") },
                         onClick = { fabMenuOpen = false; onAdd() },
                     )
                     DropdownMenuItem(
-                        text = { Text("Preview") },
-                        onClick = {
-                            fabMenuOpen = false
-                            // Nothing to choose from yet: preview a new alarm's defaults.
-                            if (alarms.isNullOrEmpty()) onPreview(null) else showPreviewPicker = true
-                        },
-                    )
-                    DropdownMenuItem(
                         text = { Text("Quick alarm") },
+                        leadingIcon = { Text("⚡") },
                         onClick = { fabMenuOpen = false; showQuick = true },
                     )
                 }
@@ -307,6 +309,17 @@ private fun AlarmListScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            NextAlarmHeader.textFor(alarms.orEmpty(), now)?.let { text ->
+                item(key = "next") {
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                    )
+                }
+            }
             if (missing.isNotEmpty()) {
                 item(key = "permissions") { PermissionsCard(missing, onAllow) }
             }
@@ -314,7 +327,13 @@ private fun AlarmListScreen(
                 alarms == null -> Unit
                 alarms.isEmpty() -> item(key = "empty") { EmptyState() }
                 else -> items(alarms, key = { it.id }) { alarm ->
-                    AlarmCard(alarm, now, onClick = { onEdit(alarm) }, onToggle = { onToggle(alarm, it) })
+                    AlarmCard(
+                        alarm,
+                        now,
+                        onClick = { onEdit(alarm) },
+                        onToggle = { onToggle(alarm, it) },
+                        onAction = { onCardAction(alarm, it) },
+                    )
                 }
             }
         }
@@ -322,9 +341,17 @@ private fun AlarmListScreen(
 }
 
 @Composable
-private fun AlarmCard(alarm: Alarm, now: ZonedDateTime, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
+private fun AlarmCard(
+    alarm: Alarm,
+    now: ZonedDateTime,
+    onClick: () -> Unit,
+    onToggle: (Boolean) -> Unit,
+    onAction: (CardAction) -> Unit,
+) {
     val context = LocalContext.current
     val dim = if (alarm.enabled) 1f else 0.5f
+    var cardMenu by remember { mutableStateOf(false) }
+    val skipping = alarm.enabled && AlarmTime.isSkipping(alarm, now)
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -334,7 +361,7 @@ private fun AlarmCard(alarm: Alarm, now: ZonedDateTime, onClick: () -> Unit, onT
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = dim),
                 )
-                val subtitle = listOf(alarm.label.trim(), AlarmTime.daysText(alarm.days))
+                val subtitle = listOf(listOf(alarm.emoji, alarm.label.trim()).filter { it.isNotEmpty() }.joinToString(" "), AlarmTime.daysText(alarm.days))
                     .filter { it.isNotEmpty() }
                     .joinToString(" · ")
                 Text(
@@ -355,6 +382,14 @@ private fun AlarmCard(alarm: Alarm, now: ZonedDateTime, onClick: () -> Unit, onT
                         )
                     }
                 }
+                if (skipping) {
+                    Text(
+                        "Skipping " + AlarmTime.skippedText(context, alarm),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
                 if (alarm.enabled) {
                     Text(
                         AlarmTime.ringsInText(AlarmTime.nextTrigger(alarm, now), now),
@@ -365,8 +400,42 @@ private fun AlarmCard(alarm: Alarm, now: ZonedDateTime, onClick: () -> Unit, onT
                 }
             }
             Switch(checked = alarm.enabled, onCheckedChange = onToggle)
+            Box {
+                IconButton(onClick = { cardMenu = true }) {
+                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Alarm options")
+                }
+                DropdownMenu(expanded = cardMenu, onDismissRequest = { cardMenu = false }) {
+                    fun pick(action: CardAction) {
+                        cardMenu = false
+                        onAction(action)
+                    }
+                    DropdownMenuItem(text = { Text("Preview alarm") }, onClick = { pick(CardAction.Preview) })
+                    if (alarm.enabled) {
+                        if (skipping) {
+                            DropdownMenuItem(text = { Text("Don't skip") }, onClick = { pick(CardAction.UndoSkip) })
+                        } else {
+                            DropdownMenuItem(text = { Text("Skip once") }, onClick = { pick(CardAction.SkipOnce) })
+                        }
+                    }
+                    DropdownMenuItem(text = { Text("Duplicate alarm") }, onClick = { pick(CardAction.Duplicate) })
+                    DropdownMenuItem(
+                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                        onClick = { pick(CardAction.Delete) },
+                    )
+                }
+            }
         }
     }
+}
+
+enum class CardAction { Delete, Preview, SkipOnce, UndoSkip, Duplicate }
+
+/** "Rings in 7 h 30 min" for the soonest enabled alarm, or null when none is on. */
+private object NextAlarmHeader {
+    fun textFor(alarms: List<Alarm>, now: ZonedDateTime): String? =
+        alarms.filter { it.enabled }
+            .minOfOrNull { AlarmTime.nextTrigger(it, now) }
+            ?.let { AlarmTime.ringsInText(it, now) }
 }
 
 @Composable
@@ -416,42 +485,6 @@ private fun EmptyState() {
             modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
         )
     }
-}
-
-/** Which alarm to preview: rings now with its real screen, sound and challenge. */
-@Composable
-private fun PreviewPickerDialog(alarms: List<Alarm>, onPick: (Alarm?) -> Unit, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Preview an alarm") },
-        text = {
-            Column {
-                Text(
-                    "It rings right now with the real screen, sound and challenge. Nothing is changed.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-                LazyColumn {
-                    item {
-                        TextButton(onClick = { onPick(null) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("New alarm (defaults)", modifier = Modifier.fillMaxWidth())
-                        }
-                    }
-                    items(alarms, key = { it.id }) { alarm ->
-                        val title = listOf(AlarmTime.formatTime(context, alarm.hour, alarm.minute), alarm.label.trim())
-                            .filter { it.isNotEmpty() }
-                            .joinToString(" · ")
-                        TextButton(onClick = { onPick(alarm) }, modifier = Modifier.fillMaxWidth()) {
-                            Text(title, modifier = Modifier.fillMaxWidth())
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
 }
 
 /** One-off alarm in N minutes that deletes itself after ringing. */

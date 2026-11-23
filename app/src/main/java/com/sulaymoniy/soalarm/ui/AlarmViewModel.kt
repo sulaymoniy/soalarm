@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sulaymoniy.soalarm.alarm.AlarmScheduler
+import com.sulaymoniy.soalarm.alarm.AlarmTime
 import com.sulaymoniy.soalarm.alarm.RingExtras
 import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.AlarmDatabase
@@ -37,6 +38,20 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setEnabled(alarm: Alarm, enabled: Boolean, onScheduled: (ZonedDateTime?) -> Unit) {
         save(alarm.copy(enabled = enabled), onScheduled)
+    }
+
+    /** Skips only the next occurrence; later ones ring as usual. */
+    fun skipOnce(alarm: Alarm, onScheduled: (ZonedDateTime?) -> Unit) {
+        val skipped = AlarmTime.nextTrigger(alarm.copy(skipNextUntil = 0))
+        save(alarm.copy(skipNextUntil = skipped.toInstant().toEpochMilli()), onScheduled)
+    }
+
+    fun undoSkip(alarm: Alarm, onScheduled: (ZonedDateTime?) -> Unit) {
+        save(alarm.copy(skipNextUntil = 0), onScheduled)
+    }
+
+    fun duplicate(alarm: Alarm, onScheduled: (ZonedDateTime?) -> Unit) {
+        save(alarm.copy(id = 0, quick = false, skipNextUntil = 0), onScheduled)
     }
 
     fun delete(alarm: Alarm) {

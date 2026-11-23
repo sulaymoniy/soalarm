@@ -6,9 +6,9 @@ import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.Challenge
 
 /**
- * Per-alarm settings the ring screen needs (challenge, wallpaper, quick flag), copied to
- * device-protected storage so the right screen shows even before the first unlock, when the
- * database can't be read. Written every time an alarm is scheduled.
+ * Per-alarm settings the ringing service and screen need (challenge, wallpaper, sound
+ * level, snooze...), copied to device-protected storage so they work before the first unlock,
+ * when the database can't be read. Written every time an alarm is scheduled.
  */
 data class RingExtras(
     val challengeType: String = Challenge.WASH,
@@ -19,7 +19,23 @@ data class RingExtras(
     val wallpaperUri: String? = null,
     val quick: Boolean = false,
     val preview: Boolean = false,
+    val emoji: String = "",
+    val label: String = "",
+    val volume: Int = 100,
+    val vibrate: Boolean = true,
+    val gentleWakeSeconds: Int = 60,
+    val snoozeMinutes: Int = 5,
+    val snoozeMaxCount: Int = 0,
+    val scanCodeValue: String? = null,
 ) {
+    /** Older saved values ("WASH") and anything unknown mean hand washing. */
+    val challenge: String
+        get() = when (challengeType) {
+            Challenge.MATH -> Challenge.MATH
+            Challenge.SCAN -> if (scanCodeValue.isNullOrEmpty()) Challenge.WASH else Challenge.SCAN
+            else -> Challenge.WASH
+        }
+
     companion object {
         private const val PREFS = "ring_extras"
 
@@ -35,6 +51,14 @@ data class RingExtras(
             wallpaperUri = alarm.wallpaperUri,
             quick = alarm.quick,
             preview = preview,
+            emoji = alarm.emoji,
+            label = alarm.label,
+            volume = alarm.volume,
+            vibrate = alarm.vibrate,
+            gentleWakeSeconds = alarm.gentleWakeSeconds,
+            snoozeMinutes = alarm.snoozeMinutes,
+            snoozeMaxCount = alarm.snoozeMaxCount,
+            scanCodeValue = alarm.scanCodeValue,
         )
 
         fun save(context: Context, id: Long, extras: RingExtras) {
@@ -47,22 +71,39 @@ data class RingExtras(
                 putString("${id}_wp_uri", extras.wallpaperUri)
                 putBoolean("${id}_quick", extras.quick)
                 putBoolean("${id}_preview", extras.preview)
+                putString("${id}_emoji", extras.emoji)
+                putString("${id}_label", extras.label)
+                putInt("${id}_volume", extras.volume)
+                putBoolean("${id}_vibrate", extras.vibrate)
+                putInt("${id}_gentle", extras.gentleWakeSeconds)
+                putInt("${id}_snooze_min", extras.snoozeMinutes)
+                putInt("${id}_snooze_max", extras.snoozeMaxCount)
+                putString("${id}_scan", extras.scanCodeValue)
             }
         }
 
-        /** Settings for [id], or the defaults (wash, no wallpaper) if none were saved. */
+        /** Settings for [id], or the defaults (wash, no wallpaper, no snooze) if none were saved. */
         fun load(context: Context, id: Long): RingExtras {
             val p = prefs(context)
             if (!p.contains("${id}_challenge")) return RingExtras()
+            val d = RingExtras()
             return RingExtras(
                 challengeType = p.getString("${id}_challenge", null) ?: Challenge.WASH,
-                mathLevel = p.getInt("${id}_level", 1),
-                mathCount = p.getInt("${id}_count", 3),
+                mathLevel = p.getInt("${id}_level", d.mathLevel),
+                mathCount = p.getInt("${id}_count", d.mathCount),
                 wallpaperType = p.getString("${id}_wp_type", null) ?: "NONE",
                 wallpaperId = p.getString("${id}_wp_id", null),
                 wallpaperUri = p.getString("${id}_wp_uri", null),
                 quick = p.getBoolean("${id}_quick", false),
                 preview = p.getBoolean("${id}_preview", false),
+                emoji = p.getString("${id}_emoji", null).orEmpty(),
+                label = p.getString("${id}_label", null).orEmpty(),
+                volume = p.getInt("${id}_volume", d.volume),
+                vibrate = p.getBoolean("${id}_vibrate", d.vibrate),
+                gentleWakeSeconds = p.getInt("${id}_gentle", d.gentleWakeSeconds),
+                snoozeMinutes = p.getInt("${id}_snooze_min", d.snoozeMinutes),
+                snoozeMaxCount = p.getInt("${id}_snooze_max", d.snoozeMaxCount),
+                scanCodeValue = p.getString("${id}_scan", null),
             )
         }
 
