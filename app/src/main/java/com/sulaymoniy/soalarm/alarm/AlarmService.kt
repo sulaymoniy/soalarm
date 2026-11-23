@@ -26,6 +26,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.SoAlarmApp
+import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.Challenge
 import com.sulaymoniy.soalarm.data.AlarmDatabase
 import com.sulaymoniy.soalarm.ring.AlarmRingActivity
@@ -73,6 +74,11 @@ class AlarmService : Service() {
         if (ringingId == null) {
             ringingId = alarmId
             RingState.set(this, alarmId)
+            if (RingExtras.load(this, alarmId).quick) {
+                // Quick alarms delete themselves once they have rung.
+                QuickAlarm.markRang(this, alarmId)
+                scope.launch(Dispatchers.IO) { runCatching { QuickAlarm.cleanUp(this@AlarmService) } }
+            }
             acquireWakeLock()
             startSound(intent?.getStringExtra(EXTRA_SOUND_URI))
             startVibration()
@@ -268,6 +274,16 @@ class AlarmService : Service() {
         private const val FADE_IN_MS = 60_000L
         private const val WAKE_LOCK_TIMEOUT_MS = 60 * 60 * 1000L
 
+        /**
+         * Rings now with [alarm]'s real screen, sound and challenge, under a fake id so no
+         * saved alarm changes. [alarm] null = a new alarm's defaults.
+         */
+        fun preview(context: Context, alarm: Alarm?) {
+            val a = alarm ?: Alarm(hour = 0, minute = 0)
+            RingExtras.save(context, RingExtras.PREVIEW_ID, RingExtras.from(a, preview = true))
+            start(context, RingExtras.PREVIEW_ID, a.soundUri, "Preview" + a.label.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty())
+        }
+
         fun start(context: Context, alarmId: Long, soundUri: String? = null) {
             val intent = Intent(context, AlarmService::class.java)
                 .putExtra(EXTRA_ALARM_ID, alarmId)
@@ -277,6 +293,11 @@ class AlarmService : Service() {
 
         /** Stops sound, vibration and the service. Call only after the check is passed. */
         fun stop(context: Context) {
+            // Preview and quick-alarm settings are only needed while ringing.
+            RingState.current(context)?.let { id ->
+                val extras = RingExtras.load(context, id)
+                if (extras.preview || extras.quick) RingExtras.remove(context, id)
+            }
             context.stopService(Intent(context, AlarmService::class.java))
             RingState.clear(context)
         }

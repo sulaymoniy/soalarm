@@ -39,6 +39,7 @@ object AlarmScheduler {
 
     /** Re-creates every enabled alarm. Used after reboot, app update and clock changes. */
     suspend fun rescheduleAll(context: Context) {
+        QuickAlarm.cleanUp(context)
         AlarmDatabase.get(context).alarmDao().getAll().forEach { schedule(context, it) }
     }
 

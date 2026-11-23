@@ -9,6 +9,17 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.KeyboardType
+import com.sulaymoniy.soalarm.alarm.AlarmService
+import com.sulaymoniy.soalarm.alarm.QuickAlarm
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -166,6 +177,13 @@ fun SoAlarmRoot(vm: AlarmViewModel = viewModel()) {
             missing = missing,
             snackbar = snackbar,
             onAdd = { editingId = NEW_ALARM },
+            onPreview = { alarm -> AlarmService.preview(context, alarm) },
+            onQuick = { minutes ->
+                vm.save(QuickAlarm.create(minutes)) { trigger ->
+                    showRingsIn(trigger)
+                    askEssentialsAfterSave()
+                }
+            },
             onEdit = { editingId = it.id },
             onToggle = { alarm, on -> vm.setEnabled(alarm, on) { if (on) showRingsIn(it) } },
             onAllow = ::request,
@@ -191,6 +209,8 @@ private fun AlarmListScreen(
     missing: List<Need>,
     snackbar: SnackbarHostState,
     onAdd: () -> Unit,
+    onPreview: (Alarm?) -> Unit,
+    onQuick: (Int) -> Unit,
     onEdit: (Alarm) -> Unit,
     onToggle: (Alarm, Boolean) -> Unit,
     onAllow: (Need) -> Unit,
@@ -198,6 +218,23 @@ private fun AlarmListScreen(
     onOpenSettings: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    var fabMenuOpen by remember { mutableStateOf(false) }
+    var showPreviewPicker by rememberSaveable { mutableStateOf(false) }
+    var showQuick by rememberSaveable { mutableStateOf(false) }
+
+    if (showPreviewPicker) {
+        PreviewPickerDialog(
+            alarms = alarms.orEmpty(),
+            onPick = { showPreviewPicker = false; onPreview(it) },
+            onDismiss = { showPreviewPicker = false },
+        )
+    }
+    if (showQuick) {
+        QuickAlarmDialog(
+            onStart = { showQuick = false; onQuick(it) },
+            onDismiss = { showQuick = false },
+        )
+    }
     // Refresh "rings in" texts every 30 seconds.
     val now by produceState(ZonedDateTime.now()) {
         while (true) {
@@ -234,8 +271,28 @@ private fun AlarmListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = "Add alarm")
+            Box {
+                FloatingActionButton(onClick = { fabMenuOpen = true }) {
+                    Icon(painterResource(R.drawable.ic_add), contentDescription = "Add alarm")
+                }
+                DropdownMenu(expanded = fabMenuOpen, onDismissRequest = { fabMenuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text("New alarm") },
+                        onClick = { fabMenuOpen = false; onAdd() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Preview") },
+                        onClick = {
+                            fabMenuOpen = false
+                            // Nothing to choose from yet: preview a new alarm's defaults.
+                            if (alarms.isNullOrEmpty()) onPreview(null) else showPreviewPicker = true
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Quick alarm") },
+                        onClick = { fabMenuOpen = false; showQuick = true },
+                    )
+                }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -359,4 +416,77 @@ private fun EmptyState() {
             modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
         )
     }
+}
+
+/** Which alarm to preview: rings now with its real screen, sound and challenge. */
+@Composable
+private fun PreviewPickerDialog(alarms: List<Alarm>, onPick: (Alarm?) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Preview an alarm") },
+        text = {
+            Column {
+                Text(
+                    "It rings right now with the real screen, sound and challenge. Nothing is changed.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                LazyColumn {
+                    item {
+                        TextButton(onClick = { onPick(null) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("New alarm (defaults)", modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                    items(alarms, key = { it.id }) { alarm ->
+                        val title = listOf(AlarmTime.formatTime(context, alarm.hour, alarm.minute), alarm.label.trim())
+                            .filter { it.isNotEmpty() }
+                            .joinToString(" · ")
+                        TextButton(onClick = { onPick(alarm) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(title, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+/** One-off alarm in N minutes that deletes itself after ringing. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun QuickAlarmDialog(onStart: (Int) -> Unit, onDismiss: () -> Unit) {
+    var custom by rememberSaveable { mutableStateOf("") }
+    val customMinutes = custom.toIntOrNull()?.takeIf { it in 1..QuickAlarm.MAX_MINUTES }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Quick alarm") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Rings once, then deletes itself.", style = MaterialTheme.typography.bodyMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    QuickAlarm.PRESETS_MINUTES.forEach { minutes ->
+                        AssistChip(onClick = { onStart(minutes) }, label = { Text("+$minutes min") })
+                    }
+                }
+                OutlinedTextField(
+                    value = custom,
+                    onValueChange = { v -> custom = v.filter { it.isDigit() }.take(4) },
+                    label = { Text("Custom minutes") },
+                    singleLine = true,
+                    isError = custom.isNotEmpty() && customMinutes == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = customMinutes != null, onClick = { customMinutes?.let(onStart) }) {
+                Text("Start")
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
