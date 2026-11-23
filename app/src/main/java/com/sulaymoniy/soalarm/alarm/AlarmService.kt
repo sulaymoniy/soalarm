@@ -11,11 +11,13 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
+import android.os.UserManager
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -185,9 +187,14 @@ class AlarmService : Service() {
         player = buildPlayer(soundUri, attributes, audioManager)?.apply {
             isLooping = true
             setVolume(START_VOLUME, START_VOLUME)
+            // A song that breaks while playing (file removed, bad codec) switches to Orkney.
+            setOnErrorListener { mp, _, _ -> onPlaybackError(mp, attributes, audioManager); true }
             start()
         }
-        if (player == null) Log.e(TAG, "Could not start any alarm sound")
+        if (player == null) {
+            Log.e(TAG, "Could not start any alarm sound, using tones")
+            startToneFallback()
+        }
 
         fadeJob = scope.launch {
             val fadeStart = SystemClock.elapsedRealtime()
@@ -208,7 +215,12 @@ class AlarmService : Service() {
      * to never-silent as the device allows.
      */
     private fun buildPlayer(soundUri: String?, attributes: AudioAttributes, audioManager: AudioManager): MediaPlayer? {
-        if (!soundUri.isNullOrEmpty()) {
+        // Before the first unlock after a reboot, picked songs (and media files) can't be
+        // read yet: go straight to the bundled default instead of waiting for a failure.
+        val locked = getSystemService(UserManager::class.java)?.isUserUnlocked == false
+        if (!soundUri.isNullOrEmpty() && locked && !AlarmSound.readableWhileLocked(soundUri)) {
+            Log.i(TAG, "Phone still locked after reboot: using the default sound")
+        } else if (!soundUri.isNullOrEmpty()) {
             runCatching {
                 MediaPlayer().apply {
                     setAudioAttributes(attributes)
@@ -232,6 +244,32 @@ class AlarmService : Service() {
                 prepare()
             }
         }.getOrNull()
+    }
+
+    private fun onPlaybackError(failed: MediaPlayer, attributes: AudioAttributes, audioManager: AudioManager) {
+        if (player !== failed) return
+        runCatching { failed.release() }
+        player = buildPlayer(null, attributes, audioManager)?.apply {
+            isLooping = true
+            setVolume(1f, 1f)
+            start()
+        }
+        if (player == null) startToneFallback()
+    }
+
+    /** Last resort so the alarm is never silent: repeating alarm-stream beeps. */
+    private fun startToneFallback() {
+        val tone = runCatching { ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME) }.getOrNull() ?: return
+        scope.launch {
+            try {
+                while (isActive) {
+                    tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 1000)
+                    delay(1500)
+                }
+            } finally {
+                tone.release()
+            }
+        }
     }
 
     // ---- Vibration ---------------------------------------------------------------------------

@@ -1,6 +1,9 @@
 package com.sulaymoniy.soalarm.ui
 
 import android.content.Context
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.util.Log
@@ -66,10 +69,18 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
     var playingKey by remember { mutableStateOf<String?>(null) }
 
     val preview = remember { SoundPreview(context) }
+    // A song picked from the phone's files: shown at the top of the list.
+    var song by remember { mutableStateOf<AlarmSoundOption?>(null) }
 
     // Load the phone's alarm sounds off the main thread.
     LaunchedEffect(Unit) {
-        options = withContext(Dispatchers.IO) { AlarmSound.options(context) }
+        options = withContext(Dispatchers.IO) {
+            val list = AlarmSound.options(context)
+            if (current != null && list.none { it.uri == current }) {
+                song = AlarmSoundOption(AlarmSound.name(context, current), current)
+            }
+            list
+        }
     }
 
     // Stop the preview when the app goes to the background, and when leaving the screen.
@@ -88,6 +99,21 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
         } else {
             playingKey = option.key
             scope.launch { preview.play(option.uri) { if (playingKey == option.key) playingKey = null } }
+        }
+    }
+
+    val songPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        if (!AlarmSound.keepAccess(context, uri)) {
+            Toast.makeText(context, "This app may lose access to the song after a restart; Orkney will play then.", Toast.LENGTH_LONG).show()
+        }
+        scope.launch {
+            val title = withContext(Dispatchers.IO) { AlarmSound.songName(context, uri.toString()) }
+                ?: context.getString(R.string.sound_unknown_name)
+            val option = AlarmSoundOption(title, uri.toString())
+            song = option
+            playingKey = null
+            onRowTap(option)
         }
     }
 
@@ -116,7 +142,17 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
             return@Scaffold
         }
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
-            items(list, key = { it.key }) { option ->
+            item(key = "__pick_song__") {
+                TextButton(
+                    onClick = { preview.stop(); playingKey = null; songPicker.launch(arrayOf("audio/*")) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text("♪  Pick a song", style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
+                }
+                HorizontalDivider()
+            }
+            val all = listOfNotNull(song) + list.filter { it.key != song?.key }
+            items(all, key = { it.key }) { option ->
                 SoundRow(
                     title = option.title,
                     selected = option.key == selectedKey,
