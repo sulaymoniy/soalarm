@@ -6,6 +6,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +19,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -48,9 +52,13 @@ import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.alarm.AlarmSound
 import com.sulaymoniy.soalarm.alarm.AlarmTime
 import com.sulaymoniy.soalarm.data.Alarm
+import com.sulaymoniy.soalarm.data.Challenge
 import com.sulaymoniy.soalarm.data.Days
+import com.sulaymoniy.soalarm.ring.MathGenerator
+import com.sulaymoniy.soalarm.ring.MathLevel
 import java.time.LocalTime
 import java.time.format.TextStyle
+import kotlin.math.roundToInt
 
 /** Add or edit one alarm. [initial] is null for a new alarm. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,6 +80,9 @@ fun AlarmEditorScreen(
     var days by rememberSaveable { mutableIntStateOf(start.days) }
     var label by rememberSaveable { mutableStateOf(start.label) }
     var soundUri by rememberSaveable { mutableStateOf(start.soundUri) }
+    var challengeType by rememberSaveable { mutableStateOf(start.challengeType) }
+    var mathLevel by rememberSaveable { mutableIntStateOf(start.mathLevel) }
+    var mathCount by rememberSaveable { mutableIntStateOf(start.mathCount) }
     var showPicker by rememberSaveable { mutableStateOf(false) }
 
     if (showPicker) {
@@ -91,6 +102,9 @@ fun AlarmEditorScreen(
         label = label.trim(),
         enabled = true,
         soundUri = soundUri,
+        challengeType = challengeType,
+        mathLevel = mathLevel,
+        mathCount = mathCount,
     )
 
     Scaffold(
@@ -169,6 +183,15 @@ fun AlarmEditorScreen(
                 }
             }
 
+            ChallengeSection(
+                challengeType = challengeType,
+                mathLevel = mathLevel,
+                mathCount = mathCount,
+                onType = { challengeType = it },
+                onLevel = { mathLevel = it },
+                onCount = { mathCount = it },
+            )
+
             if (initial != null) {
                 OutlinedButton(
                     onClick = { onDelete(initial) },
@@ -198,6 +221,60 @@ private fun DayToggle(letter: String, description: String, selected: Boolean, on
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(letter, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/** How the alarm is stopped: wash hands (camera) or a math challenge with level and count. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChallengeSection(
+    challengeType: String,
+    mathLevel: Int,
+    mathCount: Int,
+    onType: (String) -> Unit,
+    onLevel: (Int) -> Unit,
+    onCount: (Int) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("To stop the alarm", style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = challengeType == Challenge.WASH,
+                onClick = { onType(Challenge.WASH) },
+                label = { Text("Wash hands") },
+            )
+            FilterChip(
+                selected = challengeType == Challenge.MATH,
+                onClick = { onType(Challenge.MATH) },
+                label = { Text("Math") },
+            )
+        }
+        if (challengeType == Challenge.MATH) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MathLevel.entries.forEach { level ->
+                    FilterChip(
+                        selected = mathLevel == level.ordinal,
+                        onClick = { onLevel(level.ordinal) },
+                        label = { Text(level.title) },
+                    )
+                }
+            }
+            Text(
+                MathLevel.of(mathLevel).hint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                if (mathCount == 1) "1 problem" else "$mathCount problems",
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Slider(
+                value = mathCount.toFloat(),
+                onValueChange = { onCount(it.roundToInt()) },
+                valueRange = MathGenerator.MIN_COUNT.toFloat()..MathGenerator.MAX_COUNT.toFloat(),
+                steps = MathGenerator.MAX_COUNT - MathGenerator.MIN_COUNT - 1,
+            )
         }
     }
 }

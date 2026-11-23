@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.time.DayOfWeek
@@ -23,6 +24,20 @@ data class Alarm(
      * null means the bundled "Orkney" song (R.raw.orkney).
      */
     val soundUri: String? = null,
+    /** How this alarm is stopped: [Challenge.WASH] (default) or [Challenge.MATH]. */
+    @ColumnInfo(defaultValue = Challenge.WASH) val challengeType: String = Challenge.WASH,
+    /** Math level 0 (easy) .. 4 (holy moly); see MathLevel. */
+    @ColumnInfo(defaultValue = "1") val mathLevel: Int = 1,
+    /** Number of math problems to solve, 1..5. */
+    @ColumnInfo(defaultValue = "3") val mathCount: Int = 3,
+    /** Wallpaper realm behind the ring screen (see Wallpapers.Realm), "NONE" = plain theme. */
+    @ColumnInfo(defaultValue = "NONE") val wallpaperType: String = "NONE",
+    /** Which wallpaper inside the realm. */
+    val wallpaperId: String? = null,
+    /** Gallery wallpaper: file name of the copy in device-protected storage. */
+    val wallpaperUri: String? = null,
+    /** Quick alarm: rings once, then deletes itself. */
+    @ColumnInfo(defaultValue = "0") val quick: Boolean = false,
 ) {
     val repeats: Boolean get() = days != 0
 }
@@ -40,4 +55,9 @@ object Days {
     fun has(mask: Int, day: DayOfWeek): Boolean = mask and bit(day) != 0
 
     fun toggle(mask: Int, day: DayOfWeek): Int = mask xor bit(day)
+}
+
+object Challenge {
+    const val WASH = "WASH"
+    const val MATH = "MATH"
 }

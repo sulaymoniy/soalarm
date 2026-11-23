@@ -1,6 +1,8 @@
 package com.sulaymoniy.soalarm.ring
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -42,30 +45,71 @@ fun MathChallengeScreen(
     problems: Int = 3,
     hard: Boolean = false,
     onBack: (() -> Unit)? = null,
+    level: MathLevel? = null,
+    background: (@Composable () -> Unit)? = null,
 ) {
-    val newProblem = { if (hard) newHardProblem() else newEasyProblem() }
+    val newProblem: () -> MathProblem = when {
+        level != null -> { { MathGenerator.next(level) } }
+        hard -> ::newHardProblem
+        else -> ::newEasyProblem
+    }
     var solved by rememberSaveable { mutableIntStateOf(0) }
     var problem by rememberSaveable { mutableStateOf(newProblem()) }
     var answer by rememberSaveable { mutableStateOf("") }
     var wrong by rememberSaveable { mutableStateOf(false) }
 
     val check = {
-        if (answer.trim().toIntOrNull() == problem.second) {
+        if (answer.trim().toIntOrNull() == problem.answer) {
             solved++
             answer = ""
             wrong = false
             if (solved >= problems) onSolved() else problem = newProblem()
         } else {
+            // A wrong answer gets a fresh problem, so guessing doesn't pay off.
             wrong = true
+            answer = ""
+            problem = newProblem()
         }
     }
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
+    // With a wallpaper: dim it a little and put the problem on a card so it stays readable.
+    val hasWallpaper = background != null
+    Box(Modifier.fillMaxSize()) {
+        background?.invoke()
+        Box(
             Modifier
                 .fillMaxSize()
+                .background(if (hasWallpaper) Color.Black.copy(alpha = 0.3f) else MaterialTheme.colorScheme.background)
                 .safeDrawingPadding()
                 .imePadding()
+                .padding(16.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.extraLarge,
+                color = if (hasWallpaper) MaterialTheme.colorScheme.surface.copy(alpha = 0.92f) else Color.Transparent,
+            ) {
+                MathCard(reason, solved, problems, problem, answer, wrong, onBack, check) { answer = it; wrong = false }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MathCard(
+    reason: String?,
+    solved: Int,
+    problems: Int,
+    problem: MathProblem,
+    answer: String,
+    wrong: Boolean,
+    onBack: (() -> Unit)?,
+    check: () -> Unit,
+    onAnswer: (String) -> Unit,
+) {
+        Column(
+            Modifier
+                .fillMaxWidth()
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -84,20 +128,20 @@ fun MathChallengeScreen(
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(
-                problem.first,
-                style = MaterialTheme.typography.displayMedium,
+                problem.question,
+                // Long problems (equations, (a×b)−(c×d)) get a smaller size so they fit one line.
+                style = if (problem.question.length > 11) MaterialTheme.typography.headlineMedium
+                else MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
             )
             OutlinedTextField(
                 value = answer,
-                onValueChange = { value ->
-                    answer = value.filter { it.isDigit() || it == '-' }.take(6)
-                    wrong = false
-                },
+                onValueChange = { value -> onAnswer(value.filter { it.isDigit() || it == '-' }.take(9)) },
                 label = { Text("Your answer") },
                 singleLine = true,
                 isError = wrong,
-                supportingText = { if (wrong) Text("Not quite, try again") },
+                supportingText = { if (wrong) Text("Not quite. Here is a new one.") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { check() }),
                 modifier = Modifier.fillMaxWidth(),
@@ -109,11 +153,10 @@ fun MathChallengeScreen(
                 TextButton(onClick = onBack) { Text("Back to hand washing") }
             }
         }
-    }
 }
 
 /** Returns question text and its answer. */
-private fun newEasyProblem(): Pair<String, Int> = when (Random.nextInt(3)) {
+private fun newEasyProblem(): MathProblem = problem( when (Random.nextInt(3)) {
     0 -> {
         val a = Random.nextInt(12, 90)
         val b = Random.nextInt(12, 90)
@@ -129,10 +172,10 @@ private fun newEasyProblem(): Pair<String, Int> = when (Random.nextInt(3)) {
         val b = Random.nextInt(11, 25)
         "$a × $b" to a * b
     }
-}
+})
 
 /** Harder: two-digit multiplication, three-digit sums, and mixed operations. */
-private fun newHardProblem(): Pair<String, Int> = when (Random.nextInt(4)) {
+private fun newHardProblem(): MathProblem = problem( when (Random.nextInt(4)) {
     0 -> {
         val a = Random.nextInt(13, 50)
         val b = Random.nextInt(12, 30)
@@ -154,4 +197,6 @@ private fun newHardProblem(): Pair<String, Int> = when (Random.nextInt(4)) {
         val c = Random.nextInt(20, 100)
         "$a × $b + $c" to a * b + c
     }
-}
+})
+
+private fun problem(p: Pair<String, Int>) = MathProblem(p.first, p.second)

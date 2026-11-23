@@ -22,6 +22,8 @@ object AlarmScheduler {
      * Returns the trigger time, or null when nothing was scheduled.
      */
     fun schedule(context: Context, alarm: Alarm, from: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime? {
+        // Keep the ring-screen settings readable before the first unlock.
+        RingExtras.save(context, alarm.id, RingExtras.from(alarm))
         if (!alarm.enabled) {
             cancel(context, alarm.id)
             return null

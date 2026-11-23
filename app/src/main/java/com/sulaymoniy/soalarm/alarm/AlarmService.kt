@@ -26,6 +26,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.SoAlarmApp
+import com.sulaymoniy.soalarm.data.Challenge
 import com.sulaymoniy.soalarm.data.AlarmDatabase
 import com.sulaymoniy.soalarm.ring.AlarmRingActivity
 import com.sulaymoniy.soalarm.ring.WashConfig
@@ -130,7 +131,7 @@ class AlarmService : Service() {
         return NotificationCompat.Builder(this, SoAlarmApp.CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(label.ifBlank { "Wake up!" })
-            .setContentText("Wash your hand with soap for ${WashConfig.WASH_SECONDS_REQUIRED.toInt()} seconds to stop the alarm")
+            .setContentText(stopText(alarmId))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -140,6 +141,15 @@ class AlarmService : Service() {
             .setFullScreenIntent(ringScreen, true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
+    }
+
+    private fun stopText(alarmId: Long): String {
+        val extras = RingExtras.load(this, alarmId)
+        return if (extras.challengeType == Challenge.MATH) {
+            "Solve ${extras.mathCount} math problems to stop the alarm"
+        } else {
+            "Wash your hand with soap for ${WashConfig.WASH_SECONDS_REQUIRED.toInt()} seconds to stop the alarm"
+        }
     }
 
     private fun openRingScreen() {

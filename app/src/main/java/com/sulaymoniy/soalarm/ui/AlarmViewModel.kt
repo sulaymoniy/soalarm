@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sulaymoniy.soalarm.alarm.AlarmScheduler
+import com.sulaymoniy.soalarm.alarm.RingExtras
 import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.AlarmDatabase
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,6 +39,7 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(alarm: Alarm) {
         viewModelScope.launch {
             AlarmScheduler.cancel(getApplication(), alarm.id)
+            RingExtras.remove(getApplication(), alarm.id)
             dao.delete(alarm)
         }
     }

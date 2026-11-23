@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,7 +38,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.sulaymoniy.soalarm.alarm.AlarmService
+import com.sulaymoniy.soalarm.alarm.RingExtras
 import com.sulaymoniy.soalarm.alarm.RingState
+import com.sulaymoniy.soalarm.data.Challenge
 import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
@@ -46,7 +49,7 @@ import kotlinx.coroutines.launch
 /**
  * Full-screen alarm screen. Shows over the lock screen and turns the screen on.
  * There is no snooze and no dismiss: the only way out is the hand-washing check
- * (or 3 math problems if the camera is not available).
+ * (or 3 math problems if the camera is not available), or the alarm's math challenge.
  */
 class AlarmRingActivity : ComponentActivity() {
 
@@ -113,7 +116,7 @@ class AlarmRingActivity : ComponentActivity() {
     }
 }
 
-private enum class RingMode { Camera, Math, HardMath, Done }
+private enum class RingMode { Camera, Math, HardMath, AlarmMath, Done }
 
 @Composable
 private fun RingScreen(onPassed: () -> Unit) {
@@ -122,7 +125,21 @@ private fun RingScreen(onPassed: () -> Unit) {
         activity, Manifest.permission.CAMERA,
     ) == PackageManager.PERMISSION_GRANTED
 
-    var mode by rememberSaveable { mutableStateOf(if (cameraAllowed) RingMode.Camera else RingMode.Math) }
+    // The alarm's own settings (challenge, wallpaper) from device-protected storage.
+    val extras = remember {
+        RingState.current(activity)?.let { RingExtras.load(activity, it) } ?: RingExtras()
+    }
+    val mathAlarm = extras.challengeType == Challenge.MATH
+
+    var mode by rememberSaveable {
+        mutableStateOf(
+            when {
+                mathAlarm -> RingMode.AlarmMath
+                cameraAllowed -> RingMode.Camera
+                else -> RingMode.Math
+            },
+        )
+    }
     var mathReason by rememberSaveable {
         mutableStateOf(if (cameraAllowed) null else "Camera access is off, so solve 3 quick problems instead.")
     }
@@ -151,6 +168,12 @@ private fun RingScreen(onPassed: () -> Unit) {
             problems = WashConfig.MANUAL_FALLBACK_PROBLEMS,
             hard = true,
             onBack = { mode = RingMode.Camera },
+        )
+        RingMode.AlarmMath -> MathChallengeScreen(
+            reason = if (extras.preview) "Preview: solve to stop. Nothing is saved." else null,
+            onSolved = pass,
+            problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
+            level = MathLevel.of(extras.mathLevel),
         )
         RingMode.Done -> GoodMorning(onFinished = { activity.finishAfterSuccess() })
     }
