@@ -1,6 +1,15 @@
 package com.sulaymoniy.soalarm.ring
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,11 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,8 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.random.Random
@@ -110,9 +114,10 @@ private fun MathCard(
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         ) {
             if (reason != null) {
                 Text(
@@ -135,24 +140,78 @@ private fun MathCard(
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
-            OutlinedTextField(
-                value = answer,
-                onValueChange = { value -> onAnswer(value.filter { it.isDigit() || it == '-' }.take(9)) },
-                label = { Text("Your answer") },
-                singleLine = true,
-                isError = wrong,
-                supportingText = { if (wrong) Text("Not quite. Here is a new one.") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { check() }),
-                modifier = Modifier.fillMaxWidth(),
+            // The answer as typed on the keypad below.
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                border = if (wrong) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
+                modifier = Modifier.fillMaxWidth().height(64.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        answer.ifEmpty { "?" },
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (answer.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+            if (wrong) {
+                Text("Not quite. Here is a new one.", color = MaterialTheme.colorScheme.error)
+            }
+            Keypad(
+                onKey = { key ->
+                    onAnswer(
+                        when (key) {
+                            "⌫" -> answer.dropLast(1)
+                            // Minus only at the start, as a toggle.
+                            "−" -> if (answer.startsWith("-")) answer.drop(1) else "-$answer"
+                            else -> (answer + key).take(9)
+                        },
+                    )
+                },
             )
-            Button(onClick = check, modifier = Modifier.fillMaxWidth()) {
-                Text("Check")
+            Button(
+                onClick = check,
+                enabled = answer.isNotEmpty() && answer != "-",
+                modifier = Modifier.fillMaxWidth().height(60.dp),
+            ) {
+                Text("Check", fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             if (onBack != null) {
                 TextButton(onClick = onBack) { Text("Back to hand washing") }
             }
         }
+}
+
+/** Large on-screen number pad with a minus key, so no system keyboard is needed. */
+@Composable
+private fun Keypad(onKey: (String) -> Unit) {
+    val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("−", "0", "⌫"))
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        rows.forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { key ->
+                    FilledTonalButton(
+                        onClick = { onKey(key) },
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(60.dp)
+                            .semantics { contentDescription = keyName(key) },
+                    ) {
+                        Text(key, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun keyName(key: String) = when (key) {
+    "−" -> "Minus"
+    "⌫" -> "Delete"
+    else -> key
 }
 
 /** Returns question text and its answer. */

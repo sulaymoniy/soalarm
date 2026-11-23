@@ -176,7 +176,7 @@ class AlarmRingActivity : ComponentActivity() {
     }
 }
 
-private enum class RingMode { Intro, Camera, Math, HardMath, AlarmMath, Done }
+private enum class RingMode { Intro, Camera, Math, HardMath, AlarmMath, Scan, ScanFallback, Done }
 
 /** The navy of the "Roger that!" button. */
 private val Navy = Color(0xFF0B1F4B)
@@ -216,6 +216,7 @@ private fun RingScreen(
         onChallengeStart()
         mode = when {
             extras.challenge == Challenge.MATH -> RingMode.AlarmMath
+            extras.challenge == Challenge.SCAN -> RingMode.Scan
             cameraAllowed -> RingMode.Camera
             else -> {
                 mathReason = "Camera access is off, so solve 3 quick problems instead."
@@ -269,6 +270,18 @@ private fun RingScreen(
                     onSolved = pass,
                     problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
                     level = MathLevel.of(extras.mathLevel),
+                    background = wallpaper,
+                )
+                RingMode.Scan -> ScanChallengeScreen(
+                    expected = extras.scanCodeValue.orEmpty(),
+                    onPassed = pass,
+                    onFallback = { mode = RingMode.ScanFallback },
+                )
+                RingMode.ScanFallback -> MathChallengeScreen(
+                    reason = "Couldn't find the code? Solve hard math instead.",
+                    onSolved = pass,
+                    problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
+                    level = MathLevel.HARD,
                     background = wallpaper,
                 )
                 RingMode.Done -> GoodMorning(
