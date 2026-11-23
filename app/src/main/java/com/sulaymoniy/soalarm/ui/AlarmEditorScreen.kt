@@ -3,6 +3,22 @@ package com.sulaymoniy.soalarm.ui
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.clip
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.sulaymoniy.soalarm.ring.Wallpaper
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,10 +101,35 @@ fun AlarmEditorScreen(
     var mathLevel by rememberSaveable { mutableIntStateOf(start.mathLevel) }
     var mathCount by rememberSaveable { mutableIntStateOf(start.mathCount) }
     var showPicker by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val preview = remember { SoundPreview(context) }
+    var previewing by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) { onDispose { preview.release() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        preview.stop()
+        previewing = false
+    }
     var wallpaperType by rememberSaveable { mutableStateOf(start.wallpaperType) }
     var wallpaperId by rememberSaveable { mutableStateOf(start.wallpaperId) }
     var wallpaperUri by rememberSaveable { mutableStateOf(start.wallpaperUri) }
     var showWallpaperPicker by rememberSaveable { mutableStateOf(false) }
+    var emoji by rememberSaveable { mutableStateOf(start.emoji) }
+    var volume by rememberSaveable { mutableIntStateOf(start.volume) }
+    var vibrate by rememberSaveable { mutableStateOf(start.vibrate) }
+    var gentle by rememberSaveable { mutableIntStateOf(start.gentleWakeSeconds) }
+    var snoozeMinutes by rememberSaveable { mutableIntStateOf(start.snoozeMinutes) }
+    var snoozeMax by rememberSaveable { mutableIntStateOf(start.snoozeMaxCount) }
+    var scanCode by rememberSaveable { mutableStateOf(start.scanCodeValue) }
+    var showScanRegister by rememberSaveable { mutableStateOf(false) }
+
+    if (showScanRegister) {
+        BackHandler { showScanRegister = false }
+        ScanRegisterScreen(
+            onDone = { scanCode = it; showScanRegister = false },
+            onCancel = { showScanRegister = false },
+        )
+        return
+    }
 
     if (showWallpaperPicker) {
         BackHandler { showWallpaperPicker = false }
@@ -107,6 +148,7 @@ fun AlarmEditorScreen(
 
     if (showPicker) {
         BackHandler { showPicker = false }
+        LaunchedEffect(Unit) { preview.stop(); previewing = false }
         SoundPickerScreen(
             current = soundUri,
             onDone = { soundUri = it; showPicker = false },
@@ -128,19 +170,42 @@ fun AlarmEditorScreen(
         wallpaperType = wallpaperType,
         wallpaperId = wallpaperId,
         wallpaperUri = wallpaperUri,
-    )
+        emoji = emoji.trim(),
+        volume = volume,
+        vibrate = vibrate,
+        gentleWakeSeconds = gentle,
+        snoozeMinutes = snoozeMinutes,
+        snoozeMaxCount = snoozeMax,
+        scanCodeValue = scanCode,
+    ).let { a ->
+        // A changed time or repeat pattern makes an old "Skip once" meaningless.
+        val sameSchedule = initial != null && a.hour == initial.hour && a.minute == initial.minute && a.days == initial.days
+        if (sameSchedule) a else a.copy(skipNextUntil = 0)
+    }
+    val canSave = challengeType != Challenge.SCAN || !scanCode.isNullOrEmpty()
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(if (initial == null) "New alarm" else "Edit alarm") },
                 navigationIcon = { TextButton(onClick = onCancel) { Text("Cancel") } },
-                actions = {
-                    TextButton(onClick = { onSave(draft) }) {
-                        Text("Save", fontWeight = FontWeight.Bold)
-                    }
-                },
             )
+        },
+        bottomBar = {
+            // Sticky Save, always reachable however far the form is scrolled.
+            Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
+                Button(
+                    onClick = { onSave(draft) },
+                    enabled = canSave,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .height(52.dp),
+                ) {
+                    Text(if (canSave) "Save" else "Register a code to save", fontWeight = FontWeight.Bold)
+                }
+            }
         },
     ) { padding ->
         Column(
@@ -175,14 +240,24 @@ fun AlarmEditorScreen(
                 }
             }
 
-            OutlinedTextField(
-                value = label,
-                onValueChange = { label = it.take(40) },
-                label = { Text("Label (optional)") },
-                placeholder = { Text("e.g. Work") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = emoji,
+                    onValueChange = { emoji = it.take(8) },
+                    label = { Text("Emoji") },
+                    placeholder = { Text("☀️") },
+                    singleLine = true,
+                    modifier = Modifier.width(96.dp),
+                )
+                OutlinedTextField(
+                    value = label,
+                    onValueChange = { label = it.take(40) },
+                    label = { Text("Label (optional)") },
+                    placeholder = { Text("e.g. Work") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
 
             Surface(
                 onClick = { showPicker = true },
@@ -202,9 +277,37 @@ fun AlarmEditorScreen(
                             fontWeight = FontWeight.Medium,
                         )
                     }
+                    FilledTonalIconButton(
+                        onClick = {
+                            if (previewing) {
+                                preview.stop()
+                                previewing = false
+                            } else {
+                                previewing = true
+                                preview.volume = volume / 100f
+                                scope.launch { preview.play(soundUri) { previewing = false } }
+                            }
+                        },
+                    ) { Text(if (previewing) "■" else "▶", fontWeight = FontWeight.Bold) }
                     Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+
+            SoundSettings(
+                volume = volume,
+                onVolume = { volume = it; preview.volume = it / 100f },
+                vibrate = vibrate,
+                onVibrate = { vibrate = it },
+                gentle = gentle,
+                onGentle = { gentle = it },
+            )
+
+            SnoozeSettings(
+                minutes = snoozeMinutes,
+                onMinutes = { snoozeMinutes = it },
+                maxCount = snoozeMax,
+                onMaxCount = { snoozeMax = it },
+            )
 
             Surface(
                 onClick = { showWallpaperPicker = true },
@@ -213,10 +316,21 @@ fun AlarmEditorScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
-                    Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(Modifier.weight(1f)) {
+                    Box(
+                        Modifier
+                            .size(width = 45.dp, height = 80.dp)
+                            .clip(MaterialTheme.shapes.small),
+                    ) {
+                        if (wallpaperType == Wallpapers.NONE) {
+                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
+                        } else {
+                            Wallpaper(wallpaperType, wallpaperId, wallpaperUri, thumbnail = true)
+                        }
+                    }
+                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
                         Text("Ring wallpaper", style = MaterialTheme.typography.labelMedium)
                         Text(
                             Wallpapers.name(wallpaperType, wallpaperId),
@@ -235,6 +349,8 @@ fun AlarmEditorScreen(
                 onType = { challengeType = it },
                 onLevel = { mathLevel = it },
                 onCount = { mathCount = it },
+                scanCode = scanCode,
+                onRegisterScan = { showScanRegister = true },
             )
 
             if (initial != null) {
@@ -280,6 +396,8 @@ private fun ChallengeSection(
     onType: (String) -> Unit,
     onLevel: (Int) -> Unit,
     onCount: (Int) -> Unit,
+    scanCode: String?,
+    onRegisterScan: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("To stop the alarm", style = MaterialTheme.typography.labelLarge)
@@ -293,6 +411,26 @@ private fun ChallengeSection(
                 selected = challengeType == Challenge.MATH,
                 onClick = { onType(Challenge.MATH) },
                 label = { Text("Math") },
+            )
+            FilterChip(
+                selected = challengeType == Challenge.SCAN,
+                onClick = { onType(Challenge.SCAN) },
+                label = { Text("Scan code") },
+            )
+        }
+        if (challengeType == Challenge.SCAN) {
+            Text(
+                if (scanCode.isNullOrEmpty()) "No code registered yet." else "Registered: ${scanCode.take(40)}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (scanCode.isNullOrEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = onRegisterScan) {
+                Text(if (scanCode.isNullOrEmpty()) "Register a code" else "Register a different code")
+            }
+            Text(
+                "Can't find it when the alarm rings? After 3 minutes you can switch to hard math.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (challengeType == Challenge.MATH) {
@@ -320,6 +458,70 @@ private fun ChallengeSection(
                 valueRange = MathGenerator.MIN_COUNT.toFloat()..MathGenerator.MAX_COUNT.toFloat(),
                 steps = MathGenerator.MAX_COUNT - MathGenerator.MIN_COUNT - 1,
             )
+        }
+    }
+}
+
+/** Volume, vibration and gentle wake-up (volume rising from low to the set level). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SoundSettings(
+    volume: Int,
+    onVolume: (Int) -> Unit,
+    vibrate: Boolean,
+    onVibrate: (Boolean) -> Unit,
+    gentle: Int,
+    onGentle: (Int) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Volume: $volume%", style = MaterialTheme.typography.labelLarge)
+        Slider(
+            value = volume.toFloat(),
+            onValueChange = { onVolume(it.roundToInt()) },
+            valueRange = 10f..100f,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = vibrate, onCheckedChange = onVibrate)
+            Text("Vibrate", style = MaterialTheme.typography.bodyLarge)
+        }
+        Text("Gentle wake-up", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(0, 15, 30, 60).forEach { seconds ->
+                FilterChip(
+                    selected = gentle == seconds,
+                    onClick = { onGentle(seconds) },
+                    label = { Text(if (seconds == 0) "Off" else "$seconds s") },
+                )
+            }
+        }
+    }
+}
+
+/** Snooze interval and how many snoozes are allowed (0 = snooze off). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SnoozeSettings(minutes: Int, onMinutes: (Int) -> Unit, maxCount: Int, onMaxCount: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Snooze", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (0..5).forEach { n ->
+                FilterChip(
+                    selected = maxCount == n,
+                    onClick = { onMaxCount(n) },
+                    label = { Text(if (n == 0) "Off" else "${n}×") },
+                )
+            }
+        }
+        if (maxCount > 0) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(1, 3, 5, 10).forEach { m ->
+                    FilterChip(
+                        selected = minutes == m,
+                        onClick = { onMinutes(m) },
+                        label = { Text("$m min") },
+                    )
+                }
+            }
         }
     }
 }

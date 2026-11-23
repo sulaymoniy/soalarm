@@ -199,7 +199,14 @@ private fun SoundRow(title: String, selected: Boolean, playing: Boolean, onClick
  * Plays one sound preview at a time, at alarm volume. Preparing happens off the main
  * thread, so a slow sound doesn't freeze the list.
  */
-private class SoundPreview(private val context: Context) {
+internal class SoundPreview(private val context: Context) {
+    /** Preview volume 0..1 (the alarm's volume setting). */
+    var volume: Float = 1f
+        set(value) {
+            field = value
+            runCatching { player?.setVolume(value, value) }
+        }
+
     private var player: MediaPlayer? = null
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ALARM)
@@ -236,6 +243,7 @@ private class SoundPreview(private val context: Context) {
         }
         player = created
         try {
+            created.setVolume(volume, volume)
             created.start()
         } catch (e: Exception) {
             Log.w(TAG, "Preview start failed", e)
