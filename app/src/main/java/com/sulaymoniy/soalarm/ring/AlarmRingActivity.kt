@@ -7,29 +7,46 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,22 +56,31 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.sulaymoniy.soalarm.alarm.AlarmService
+import com.sulaymoniy.soalarm.alarm.ChallengeAudio
+import com.sulaymoniy.soalarm.alarm.PromiseStore
 import com.sulaymoniy.soalarm.alarm.RingExtras
+import com.sulaymoniy.soalarm.alarm.RingSession
 import com.sulaymoniy.soalarm.alarm.RingState
 import com.sulaymoniy.soalarm.data.Challenge
 import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * Full-screen alarm screen. Shows over the lock screen and turns the screen on.
- * There is no snooze and no dismiss: the only way out is the hand-washing check
- * (or 3 math problems if the camera is not available), or the alarm's math challenge.
+ * First the alarm card (time, label, promise, "Roger that!", snooze); "Roger that!" starts
+ * the alarm's challenge, and only passing it stops the alarm. A preview looks the same
+ * plus an "Exit preview" bar that works at any moment.
  */
 class AlarmRingActivity : ComponentActivity() {
 
     private var passed = false
+    private var ringId = -1L
+    private var extras = RingExtras()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         showOverLockScreen()
@@ -66,8 +92,10 @@ class AlarmRingActivity : ComponentActivity() {
             finish()
             return
         }
+        ringId = RingState.current(this) ?: -1L
+        extras = RingExtras.load(this, ringId)
 
-        // If the ring is stopped some other way, close this screen too.
+        // If the ring is stopped some other way (snooze, exit preview), close this screen too.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 RingState.ringingId.drop(1).collect { if (it == null && !passed) finish() }
@@ -76,14 +104,46 @@ class AlarmRingActivity : ComponentActivity() {
 
         setContent {
             SoAlarmTheme {
-                RingScreen(onPassed = ::onPassed)
+                RingScreen(
+                    extras = extras,
+                    snoozesLeft = RingSession.snoozesLeft(this, ringId, extras),
+                    promise = PromiseStore.today(this),
+                    onChallengeStart = {
+                        if (!extras.preview) RingSession.markChallengeStarted(this)
+                        ChallengeAudio.start()
+                    },
+                    onPassed = ::onPassed,
+                    onSnooze = ::onSnooze,
+                    onExitPreview = ::exitPreview,
+                )
             }
         }
     }
 
-    private fun onPassed() {
+    /** Stops the alarm. For a real alarm, logs the wake-up and returns the streak (else null). */
+    private fun onPassed(): Int? {
+        passed = true
+        val streak = if (extras.preview) null else RingSession.finish(this, ringId)
+        AlarmService.stop(this)
+        return streak
+    }
+
+    private fun onSnooze() {
+        if (extras.preview) {
+            Toast.makeText(this, "Preview: snooze isn't used", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (RingSession.snooze(this)) {
+            Toast.makeText(this, "Snoozed for ${extras.snoozeMinutes} min", Toast.LENGTH_SHORT).show()
+            passed = true
+            finish()
+        }
+    }
+
+    private fun exitPreview() {
         passed = true
         AlarmService.stop(this)
+        finish()
     }
 
     private fun showOverLockScreen() {
@@ -103,10 +163,9 @@ class AlarmRingActivity : ComponentActivity() {
     /** After the alarm is stopped, unlock (if needed) so the user lands on their phone. */
     fun finishAfterSuccess() {
         val keyguard = getSystemService(KeyguardManager::class.java)
-        if (keyguard.isKeyguardLocked) {
+        if (keyguard.isKeyguardLocked && !extras.preview) {
             keyguard.requestDismissKeyguard(this, null)
         }
-        Toast.makeText(this, "Good morning! ☀️", Toast.LENGTH_LONG).show()
         finish()
     }
 
@@ -117,78 +176,226 @@ class AlarmRingActivity : ComponentActivity() {
     }
 }
 
-private enum class RingMode { Camera, Math, HardMath, AlarmMath, Done }
+private enum class RingMode { Intro, Camera, Math, HardMath, AlarmMath, Done }
+
+/** The navy of the "Roger that!" button. */
+private val Navy = Color(0xFF0B1F4B)
 
 @Composable
-private fun RingScreen(onPassed: () -> Unit) {
+private fun RingScreen(
+    extras: RingExtras,
+    snoozesLeft: Int,
+    promise: String?,
+    onChallengeStart: () -> Unit,
+    onPassed: () -> Int?,
+    onSnooze: () -> Unit,
+    onExitPreview: () -> Unit,
+) {
     val activity = androidx.activity.compose.LocalActivity.current as AlarmRingActivity
     val cameraAllowed = ContextCompat.checkSelfPermission(
         activity, Manifest.permission.CAMERA,
     ) == PackageManager.PERMISSION_GRANTED
 
-    // The alarm's own settings (challenge, wallpaper) from device-protected storage.
-    val extras = remember {
-        RingState.current(activity)?.let { RingExtras.load(activity, it) } ?: RingExtras()
-    }
-    val mathAlarm = extras.challengeType == Challenge.MATH
     val wallpaper: (@Composable () -> Unit)? = if (extras.wallpaperType == Wallpapers.NONE) null else {
         { Wallpaper(extras.wallpaperType, extras.wallpaperId, extras.wallpaperUri) }
     }
 
-    var mode by rememberSaveable {
-        mutableStateOf(
-            when {
-                mathAlarm -> RingMode.AlarmMath
-                cameraAllowed -> RingMode.Camera
-                else -> RingMode.Math
-            },
-        )
-    }
-    var mathReason by rememberSaveable {
-        mutableStateOf(if (cameraAllowed) null else "Camera access is off, so solve 3 quick problems instead.")
-    }
+    var mode by rememberSaveable { mutableStateOf(RingMode.Intro) }
+    var mathReason by rememberSaveable { mutableStateOf<String?>(null) }
+    var streak by rememberSaveable { mutableIntStateOf(0) }
 
     // No way back out of the alarm screen.
     BackHandler(enabled = true) {}
 
     val pass = {
+        streak = onPassed() ?: 0
         mode = RingMode.Done
-        onPassed()
     }
 
-    when (mode) {
-        RingMode.Camera -> HandWashScreen(
-            onPassed = pass,
-            onCameraFailed = { reason ->
-                mathReason = reason
-                mode = RingMode.Math
+    fun startChallenge() {
+        onChallengeStart()
+        mode = when {
+            extras.challenge == Challenge.MATH -> RingMode.AlarmMath
+            cameraAllowed -> RingMode.Camera
+            else -> {
+                mathReason = "Camera access is off, so solve 3 quick problems instead."
+                RingMode.Math
+            }
+        }
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            // Any touch counts as activity: the alarm stays quieter while the user is busy.
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial)
+                        ChallengeAudio.input()
+                    }
+                }
             },
-            onCantWash = { mode = RingMode.HardMath },
-        )
-        RingMode.Math -> MathChallengeScreen(reason = mathReason, onSolved = pass, background = wallpaper)
-        RingMode.HardMath -> MathChallengeScreen(
-            reason = "No sink nearby? Solve ${WashConfig.MANUAL_FALLBACK_PROBLEMS} harder problems instead.",
-            onSolved = pass,
-            problems = WashConfig.MANUAL_FALLBACK_PROBLEMS,
-            hard = true,
-            onBack = { mode = RingMode.Camera },
-            background = wallpaper,
-        )
-        RingMode.AlarmMath -> MathChallengeScreen(
-            reason = if (extras.preview) "Preview: solve to stop. Nothing is saved." else null,
-            onSolved = pass,
-            problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
-            level = MathLevel.of(extras.mathLevel),
-            background = wallpaper,
-        )
-        RingMode.Done -> GoodMorning(onFinished = { activity.finishAfterSuccess() }, background = wallpaper)
+    ) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when (mode) {
+                RingMode.Intro -> RingIntro(
+                    extras = extras,
+                    promise = promise,
+                    snoozesLeft = snoozesLeft,
+                    onRoger = ::startChallenge,
+                    onSnooze = onSnooze,
+                )
+                RingMode.Camera -> HandWashScreen(
+                    onPassed = pass,
+                    onCameraFailed = { reason ->
+                        mathReason = reason
+                        mode = RingMode.Math
+                    },
+                    onCantWash = { mode = RingMode.HardMath },
+                )
+                RingMode.Math -> MathChallengeScreen(reason = mathReason, onSolved = pass, background = wallpaper)
+                RingMode.HardMath -> MathChallengeScreen(
+                    reason = "No sink nearby? Solve ${WashConfig.MANUAL_FALLBACK_PROBLEMS} harder problems instead.",
+                    onSolved = pass,
+                    problems = WashConfig.MANUAL_FALLBACK_PROBLEMS,
+                    hard = true,
+                    onBack = { mode = RingMode.Camera },
+                    background = wallpaper,
+                )
+                RingMode.AlarmMath -> MathChallengeScreen(
+                    reason = null,
+                    onSolved = pass,
+                    problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
+                    level = MathLevel.of(extras.mathLevel),
+                    background = wallpaper,
+                )
+                RingMode.Done -> GoodMorning(
+                    streak = streak,
+                    promise = promise,
+                    onFinished = { activity.finishAfterSuccess() },
+                    background = wallpaper,
+                )
+            }
+        }
+        if (extras.preview) PreviewBar(onExit = onExitPreview)
+    }
+}
+
+/** Date, big clock, label, promise, "Roger that!" and snooze, over the wallpaper. */
+@Composable
+private fun RingIntro(
+    extras: RingExtras,
+    promise: String?,
+    snoozesLeft: Int,
+    onRoger: () -> Unit,
+    onSnooze: () -> Unit,
+) {
+    val context = LocalContext.current
+    val now by produceState(LocalDateTime.now()) {
+        while (true) {
+            value = LocalDateTime.now()
+            delay(1000)
+        }
+    }
+    val timePattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
+    Box(Modifier.fillMaxSize()) {
+        // Wallpaper (or the default gradient), with a dark scrim so the text stays readable.
+        Wallpaper(extras.wallpaperType, extras.wallpaperId, extras.wallpaperUri)
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
+        Column(
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(40.dp))
+            Text(
+                now.format(DateTimeFormatter.ofPattern("MMMM d EEE", Locale.getDefault())),
+                color = Color.White.copy(alpha = 0.9f),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Medium,
+            )
+            Text(
+                now.format(DateTimeFormatter.ofPattern(timePattern, Locale.getDefault())),
+                color = Color.White,
+                fontSize = 96.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 100.sp,
+            )
+            val title = listOf(extras.emoji, extras.label).filter { it.isNotBlank() }.joinToString("  ")
+            if (title.isNotEmpty()) {
+                Text(
+                    title,
+                    color = Color.White,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            if (promise != null) {
+                Surface(
+                    color = Color.White.copy(alpha = 0.14f),
+                    shape = MaterialTheme.shapes.large,
+                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("Today's promise", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+                        Text(promise, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Button(
+                onClick = onRoger,
+                colors = ButtonDefaults.buttonColors(containerColor = Navy, contentColor = Color.White),
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier.fillMaxWidth().height(68.dp),
+            ) {
+                Text("Roger that!", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            }
+            if (snoozesLeft > 0) {
+                OutlinedButton(
+                    onClick = onSnooze,
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.7f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                    shape = MaterialTheme.shapes.large,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(54.dp),
+                ) {
+                    Text("${circled(snoozesLeft)}  Snooze", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+/** ① .. ⑨ for the snoozes-left badge. */
+private fun circled(n: Int): String = if (n in 1..9) (0x2460 + n - 1).toChar().toString() else n.toString()
+
+/** Always-visible bar during a preview; leaves at any moment, even mid-challenge. */
+@Composable
+private fun PreviewBar(onExit: () -> Unit) {
+    Surface(color = Color(0xFF1C1C1E), contentColor = Color.White) {
+        Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp), contentAlignment = Alignment.Center) {
+            TextButton(onClick = onExit, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
+                Text("✕  Exit preview", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }
 
 @Composable
-private fun GoodMorning(onFinished: () -> Unit, background: (@Composable () -> Unit)? = null) {
+private fun GoodMorning(
+    streak: Int,
+    promise: String?,
+    onFinished: () -> Unit,
+    background: (@Composable () -> Unit)? = null,
+) {
     LaunchedEffect(Unit) {
-        delay(1800)
+        delay(if (promise != null || streak > 0) 3200 else 1800)
         onFinished()
     }
     Box(
@@ -205,8 +412,16 @@ private fun GoodMorning(onFinished: () -> Unit, background: (@Composable () -> U
         } else {
             Modifier
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = panel.padding(24.dp)) {
-            Text("☀️", fontSize = 72.sp)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = panel.padding(24.dp),
+        ) {
+            if (streak > 0) {
+                Text("🔥 Day $streak", fontSize = 44.sp, fontWeight = FontWeight.Black, color = fg)
+            } else {
+                Text("☀️", fontSize = 72.sp)
+            }
             Text(
                 "Good morning!",
                 style = MaterialTheme.typography.displaySmall,
@@ -214,12 +429,14 @@ private fun GoodMorning(onFinished: () -> Unit, background: (@Composable () -> U
                 color = fg,
                 textAlign = TextAlign.Center,
             )
-            Text(
-                "Clean hands, fresh start.",
-                style = MaterialTheme.typography.titleMedium,
-                color = fg,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            if (promise != null) {
+                Text(
+                    "Today you promised: $promise",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = fg,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

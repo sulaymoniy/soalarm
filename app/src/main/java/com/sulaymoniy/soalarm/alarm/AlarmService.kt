@@ -76,14 +76,17 @@ class AlarmService : Service() {
         if (ringingId == null) {
             ringingId = alarmId
             RingState.set(this, alarmId)
-            if (RingExtras.load(this, alarmId).quick) {
+            RingSession.onRingStart(this, alarmId, intent?.getStringExtra(EXTRA_SOUND_URI))
+            ChallengeAudio.reset()
+            val extras = RingExtras.load(this, alarmId)
+            if (extras.quick) {
                 // Quick alarms delete themselves once they have rung.
                 QuickAlarm.markRang(this, alarmId)
                 scope.launch(Dispatchers.IO) { runCatching { QuickAlarm.cleanUp(this@AlarmService) } }
             }
             acquireWakeLock()
-            startSound(intent?.getStringExtra(EXTRA_SOUND_URI))
-            startVibration()
+            startSound(intent?.getStringExtra(EXTRA_SOUND_URI), extras)
+            if (extras.vibrate) startVibration()
             openRingScreen()
             scope.launch {
                 val label = withContext(Dispatchers.IO) {
@@ -153,8 +156,10 @@ class AlarmService : Service() {
 
     private fun stopText(alarmId: Long): String {
         val extras = RingExtras.load(this, alarmId)
-        return if (extras.challengeType == Challenge.MATH) {
+        return if (extras.challenge == Challenge.MATH) {
             "Solve ${extras.mathCount} math problems to stop the alarm"
+        } else if (extras.challenge == Challenge.SCAN) {
+            "Scan your registered code to stop the alarm"
         } else {
             "Wash your hand with soap for ${WashConfig.WASH_SECONDS_REQUIRED.toInt()} seconds to stop the alarm"
         }
@@ -172,7 +177,7 @@ class AlarmService : Service() {
 
     // ---- Sound -------------------------------------------------------------------------------
 
-    private fun startSound(soundUri: String?) {
+    private fun startSound(soundUri: String?, extras: RingExtras) {
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -196,14 +201,18 @@ class AlarmService : Service() {
             startToneFallback()
         }
 
+        // Volume = the alarm's level x gentle fade-in x quieter while a challenge is in progress.
+        val level = (extras.volume.coerceIn(10, 100)) / 100f
+        val fadeMs = extras.gentleWakeSeconds.coerceAtLeast(0) * 1000L
         fadeJob = scope.launch {
             val fadeStart = SystemClock.elapsedRealtime()
             while (isActive) {
-                val progress = ((SystemClock.elapsedRealtime() - fadeStart) / FADE_IN_MS.toFloat()).coerceIn(0f, 1f)
+                val progress = if (fadeMs == 0L) 1f
+                else ((SystemClock.elapsedRealtime() - fadeStart) / fadeMs.toFloat()).coerceIn(0f, 1f)
                 // Squared curve: our ears hear loudness logarithmically, so this feels like a smooth rise.
-                val volume = START_VOLUME + (1f - START_VOLUME) * progress * progress
+                val fade = START_VOLUME + (1f - START_VOLUME) * progress * progress
+                val volume = level * fade * ChallengeAudio.factor()
                 player?.setVolume(volume, volume)
-                if (progress >= 1f) break
                 delay(200)
             }
         }
@@ -309,7 +318,6 @@ class AlarmService : Service() {
 
         /** Volume starts at 5 % and rises to 100 % over 60 seconds. */
         private const val START_VOLUME = 0.05f
-        private const val FADE_IN_MS = 60_000L
         private const val WAKE_LOCK_TIMEOUT_MS = 60 * 60 * 1000L
 
         /**
@@ -322,6 +330,13 @@ class AlarmService : Service() {
             start(context, RingExtras.PREVIEW_ID, a.soundUri, "Preview" + a.label.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty())
         }
 
+        /** Stops ringing for a snooze; the alarm's settings and session are kept for the next ring. */
+        fun stopForSnooze(context: Context) {
+            ChallengeAudio.reset()
+            context.stopService(Intent(context, AlarmService::class.java))
+            RingState.clear(context)
+        }
+
         fun start(context: Context, alarmId: Long, soundUri: String? = null) {
             val intent = Intent(context, AlarmService::class.java)
                 .putExtra(EXTRA_ALARM_ID, alarmId)
@@ -331,6 +346,7 @@ class AlarmService : Service() {
 
         /** Stops sound, vibration and the service. Call only after the check is passed. */
         fun stop(context: Context) {
+            ChallengeAudio.reset()
             // Preview and quick-alarm settings are only needed while ringing.
             RingState.current(context)?.let { id ->
                 val extras = RingExtras.load(context, id)

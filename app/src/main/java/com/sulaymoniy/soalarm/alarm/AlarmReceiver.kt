@@ -12,6 +12,11 @@ import java.time.ZonedDateTime
 /** Called by AlarmManager when an alarm is due. Starts the ringing service. */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == RingSession.ACTION_SNOOZE_FIRE) {
+            val snoozedId = intent.getLongExtra(RingSession.EXTRA_ALARM_ID, -1L)
+            if (snoozedId >= 0) RingSession.onSnoozeFired(context, snoozedId)
+            return
+        }
         if (intent.action != AlarmScheduler.ACTION_FIRE) return
         val alarmId = intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID, -1L)
         if (alarmId < 0) return
