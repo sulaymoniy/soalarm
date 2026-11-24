@@ -61,7 +61,7 @@ interface ChallengeKind {
 
 /** Registry of the new challenges, in editor order. */
 object Challenges {
-    val NEW: List<ChallengeKind> = listOf(StairsChallenge, PushupChallenge)
+    val NEW: List<ChallengeKind> = listOf(StairsChallenge, PushupChallenge, WaterChallenge)
 
     fun byType(type: String): ChallengeKind? = NEW.firstOrNull { it.type == type }
 }
