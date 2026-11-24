@@ -211,6 +211,16 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = ::saveAndClose) { Text(str(R.string.done)) }
+                com.sulaymoniy.soalarm.share.ShareCardButton(card = {
+                    com.sulaymoniy.soalarm.share.ShareCards.Card.RunCard(
+                        run = run,
+                        title = com.sulaymoniy.soalarm.run.ActivityStats.displayName(run),
+                        distance = RunUnits.distance(run.distanceM, miles),
+                        time = RunTracker.formatDuration(run.movingMs),
+                        pace = RunUnits.pace(run.averagePaceSecPerKm, miles),
+                        date = RunStats.dateOf(run).format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
+                    )
+                })
                 OutlinedButton(onClick = { confirmDelete = true }) { Text(str(R.string.delete_run)) }
             }
         }

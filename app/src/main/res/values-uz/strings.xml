@@ -920,4 +920,12 @@
     <string name="backup_replace_confirm">Telefoningizdagi budilniklar, yugurishlar, uygʻonishlar tarixi va sozlamalar fayldagisi bilan almashtiriladi. Buni qaytarib boʻlmaydi.</string>
     <string name="backup_restored">Tiklandi</string>
     <string name="backup_restore_failed">Bu faylni tiklab boʻlmadi</string>
+    <string name="share">Ulashish</string>
+    <string name="share_story">Stories (9:16)</string>
+    <string name="share_square">Kvadrat (1:1)</string>
+    <string name="share_failed">Rasmni yaratib boʻlmadi</string>
+    <string name="share_wake_level">Uygʻonish darajasi: %1$s</string>
+    <string name="share_achievement">Yutuq</string>
+    <string name="share_run_level">Yugurish darajasi</string>
+    <string name="share_wake_level_short">Uygʻonish darajasi</string>
 </resources>

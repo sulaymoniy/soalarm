@@ -964,4 +964,12 @@
     <string name="backup_replace_confirm">Будильники, пробежки, история подъёмов и настройки на этом телефоне будут заменены данными из файла. Это нельзя отменить.</string>
     <string name="backup_restored">Восстановлено</string>
     <string name="backup_restore_failed">Не удалось восстановить файл</string>
+    <string name="share">Поделиться</string>
+    <string name="share_story">Сторис (9:16)</string>
+    <string name="share_square">Квадрат (1:1)</string>
+    <string name="share_failed">Не удалось создать изображение</string>
+    <string name="share_wake_level">Уровень подъёма: %1$s</string>
+    <string name="share_achievement">Достижение</string>
+    <string name="share_run_level">Уровень бега</string>
+    <string name="share_wake_level_short">Уровень подъёма</string>
 </resources>

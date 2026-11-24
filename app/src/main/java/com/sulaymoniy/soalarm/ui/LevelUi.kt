@@ -343,6 +343,16 @@ fun LevelUpCelebration(kind: LevelKind, level: Level, onDone: () -> Unit) {
                 LevelBadge(kind, level, false, 140.dp)
                 Text(str(R.string.new_level), color = TextSoft, fontSize = 18.sp)
                 Text(level.name, color = TextMain, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                com.sulaymoniy.soalarm.share.ShareCardButton(card = {
+                    com.sulaymoniy.soalarm.share.ShareCards.Card.Badge(
+                        kicker = str(R.string.new_level),
+                        title = level.name,
+                        subtitle = str(if (kind == LevelKind.RUN) R.string.share_run_level else R.string.share_wake_level_short),
+                        label = "${level.index}",
+                        color = level.color.toInt(),
+                        shape = if (kind == LevelKind.RUN) com.sulaymoniy.soalarm.share.ShareCards.Shape.DROP else com.sulaymoniy.soalarm.share.ShareCards.Shape.SOAP,
+                    )
+                })
                 TextButton(onClick = onDone) { Text(str(R.string.continue_text)) }
             }
         }

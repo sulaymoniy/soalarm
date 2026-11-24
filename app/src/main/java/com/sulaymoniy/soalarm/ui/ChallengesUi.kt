@@ -390,6 +390,16 @@ private fun ChallengeDone(c: RunChallenge, onDone: () -> Unit) {
                 Text(str(R.string.challenge_complete), color = TextSoft, fontSize = 18.sp)
                 Text(c.title, color = TextMain, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 if (c.period != ChallengePeriod.WEEK) Text(str(R.string.a_trophy_is_waiting_in_achievements), color = FirstLight)
+                com.sulaymoniy.soalarm.share.ShareCardButton(card = {
+                    com.sulaymoniy.soalarm.share.ShareCards.Card.Badge(
+                        kicker = str(R.string.challenge_complete),
+                        title = c.title,
+                        subtitle = c.description,
+                        label = c.label,
+                        color = c.color.toInt(),
+                        shape = com.sulaymoniy.soalarm.share.ShareCards.Shape.HEX,
+                    )
+                })
                 TextButton(onClick = onDone) { Text(str(R.string.continue_text)) }
             }
         }

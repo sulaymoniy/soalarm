@@ -339,6 +339,23 @@ fun AchievementDetail(e: Earned, onDone: () -> Unit) {
                     textAlign = TextAlign.Center,
                 )
                 e.note?.let { Text(it, color = TextSoft) }
+                if (e.earned) {
+                    com.sulaymoniy.soalarm.share.ShareCardButton(card = {
+                        com.sulaymoniy.soalarm.share.ShareCards.Card.Badge(
+                            kicker = str(R.string.share_achievement),
+                            title = e.def.title,
+                            subtitle = e.def.how,
+                            label = e.def.label,
+                            color = e.def.color.toInt(),
+                            shape = when (e.def.shape()) {
+                                BadgeShape.DROP -> com.sulaymoniy.soalarm.share.ShareCards.Shape.DROP
+                                BadgeShape.SOAP -> com.sulaymoniy.soalarm.share.ShareCards.Shape.SOAP
+                                BadgeShape.HEX -> com.sulaymoniy.soalarm.share.ShareCards.Shape.HEX
+                                BadgeShape.BUBBLE -> com.sulaymoniy.soalarm.share.ShareCards.Shape.BUBBLE
+                            },
+                        )
+                    })
+                }
                 TextButton(onClick = onDone) { Text(str(R.string.close)) }
             }
         }

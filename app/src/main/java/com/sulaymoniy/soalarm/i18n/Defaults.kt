@@ -892,5 +892,13 @@ internal object Defaults {
         m[R.string.backup_replace_confirm] = "Your alarms, runs, wake-up history and settings on this phone will be replaced by the file. This can't be undone."
         m[R.string.backup_restored] = "Restored"
         m[R.string.backup_restore_failed] = "Couldn't restore that file"
+        m[R.string.share] = "Share"
+        m[R.string.share_story] = "Story (9:16)"
+        m[R.string.share_square] = "Square (1:1)"
+        m[R.string.share_failed] = "Couldn't make the image"
+        m[R.string.share_wake_level] = "Wake level: %1\$s"
+        m[R.string.share_achievement] = "Achievement"
+        m[R.string.share_run_level] = "Run level"
+        m[R.string.share_wake_level_short] = "Wake level"
     }
 }

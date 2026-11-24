@@ -23,6 +23,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,11 +54,15 @@ import java.util.Locale
 @Composable
 fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Unit) {
     var ready by remember { mutableStateOf(false) }
+    var stay by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val logs by remember { com.sulaymoniy.soalarm.data.AlarmDatabase.get(context).wakeLogDao().observeAll() }
+        .collectAsState(initial = emptyList())
     LaunchedEffect(Unit) {
         delay(3_000)
         ready = true
         delay(6_000)
-        onClose() // don't stay on the lock screen forever
+        if (!stay) onClose() // don't stay on the lock screen forever
     }
     Box(
         Modifier
@@ -100,6 +105,17 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
                         modifier = Modifier.fillMaxWidth().height(54.dp),
                     ) { Text(str(R.string.continue_text), fontWeight = FontWeight.Bold, fontSize = 18.sp) }
                 }
+            }
+            if (ready) {
+                com.sulaymoniy.soalarm.share.ShareCardButton(
+                    card = {
+                        val level = com.sulaymoniy.soalarm.data.Levels.wakeProgress(logs).level
+                        com.sulaymoniy.soalarm.share.ShareCards.Card.Streak(result.current, level.name, level.color.toInt())
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    color = Color.White,
+                    onOpen = { stay = true },
+                )
             }
         }
     }
