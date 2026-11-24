@@ -101,14 +101,14 @@ fun BreathingScreen(onDone: () -> Unit) {
         if (thenSleep) goodNight() else onDone()
     }
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF0E1116)), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(com.sulaymoniy.soalarm.ui.theme.NightGradient), contentAlignment = Alignment.Center) {
         if (!reduce) {
             Canvas(Modifier.size(320.dp).clearAndSetSemantics { }) {
                 val r = this.size.minDimension / 2 * size.value
                 val c = center
-                drawCircle(Brush.radialGradient(listOf(Color(0x333FC1C9), Color(0x1A3FC1C9)), center = c, radius = r), r, c)
+                drawCircle(Brush.radialGradient(listOf(Color(0x33C9D2EA), Color(0x1A1D3A8A)), center = c, radius = r), r, c)
                 drawCircle(
-                    Brush.sweepGradient(listOf(Color(0xFF3FC1C9), Color(0xFFB8A3E3), Color(0xFFF7B2C1), Color(0xFFFFE08A), Color(0xFF3FC1C9)), center = c),
+                    Brush.sweepGradient(listOf(Color(0xFF3B4C80), Color(0xFFC9D2EA), Color(0xFFF4B183), Color(0xFFC9D2EA), Color(0xFF3B4C80)), center = c),
                     r,
                     c,
                     style = Stroke(5.dp.toPx()),

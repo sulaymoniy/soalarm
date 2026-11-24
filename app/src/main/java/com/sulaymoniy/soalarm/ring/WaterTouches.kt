@@ -36,7 +36,7 @@ import com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion
  * With "Remove animations" they show the same information without moving.
  */
 
-private val Water = Color(0xFF3FC1C9)
+private val Water = Color(0xFF9FB4E8) // silver-blue water on the pre-dawn theme
 
 /**
  * Hand washing: foam bubbles collect along the screen edges (a thin band only, so the

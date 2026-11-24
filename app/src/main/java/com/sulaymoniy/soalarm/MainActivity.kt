@@ -14,6 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import com.sulaymoniy.soalarm.alarm.RingState
 import com.sulaymoniy.soalarm.ring.AlarmRingActivity
 import com.sulaymoniy.soalarm.ui.SoAlarmRoot
+import com.sulaymoniy.soalarm.ui.theme.NightBackground
 import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
 
 class MainActivity : ComponentActivity() {
@@ -30,6 +31,7 @@ class MainActivity : ComponentActivity() {
         openSleep = intent?.getBooleanExtra(SleepService.EXTRA_OPEN_SLEEP, false) == true
         setContent {
             SoAlarmTheme {
+              NightBackground {
                 SoAlarmRoot(
                     openPromise = openPromise,
                     onPromiseOpened = { openPromise = false },
@@ -38,6 +40,7 @@ class MainActivity : ComponentActivity() {
                     openSleep = openSleep,
                     onSleepOpened = { openSleep = false },
                 )
+              }
             }
         }
     }

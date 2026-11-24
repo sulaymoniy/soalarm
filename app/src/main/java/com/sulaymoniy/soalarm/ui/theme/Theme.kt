@@ -1,72 +1,67 @@
 package com.sulaymoniy.soalarm.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-// "Soap, water, a clean start". Brand colours:
-val Aqua = Color(0xFF3FC1C9)
-val SoapPink = Color(0xFFF7B2C1)
-val CleanWhite = Color(0xFFF5F7FA)
-val Navy = Color(0xFF0B1F4B)
-val Dark = Color(0xFF0E1116)
+// "Before dawn": a calm pre-dawn navy with the first warm light on the horizon.
+val NightTop = Color(0xFF070B1A)
+val NightMid = Color(0xFF0B1330)
+val HorizonGlow = Color(0xFF1C2A55)
+val SurfaceNavy = Color(0xFF111936)
+val RaisedNavy = Color(0xFF18223F)
+val BorderNavy = Color(0xFF26314F)
+val TextMain = Color(0xFFE8ECF7) // 14:1 on the surface
+val TextSoft = Color(0xFF9AA6C4) // 6.8:1 on the surface
+val FirstLight = Color(0xFFF4B183) // peach accent: highlights, selection, main buttons
+val RogerNavy = Color(0xFF1D3A8A) // "Roger that!": brighter than the background
 
-// Text colours are chosen for at least 4.5:1 contrast on their backgrounds. Aqua and soap pink
-// are too light for text on white, so in the light theme they are containers/accents, and
-// deeper shades carry text.
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF0B6E75), // deep aqua, 5.8:1 on white
-    onPrimary = Color.White,
-    primaryContainer = Aqua,
-    onPrimaryContainer = Navy, // 7:1 on aqua
-    secondary = Color(0xFF9C3D58), // deep soap pink
-    onSecondary = Color.White,
-    secondaryContainer = SoapPink,
-    onSecondaryContainer = Navy,
-    tertiary = Navy,
-    onTertiary = Color.White,
-    background = CleanWhite,
-    onBackground = Navy,
-    surface = CleanWhite,
-    onSurface = Navy,
-    surfaceVariant = Color(0xFFDCE6EC),
-    onSurfaceVariant = Color(0xFF3A4A5C),
-    surfaceContainer = Color(0xFFEAF0F4),
-    surfaceContainerHigh = Color(0xFFE1E9EF),
-    surfaceContainerHighest = Color(0xFFD7E1E8),
-    outline = Color(0xFF6B7B8C),
+/** The app background: night at the top fading to a faint horizon glow. */
+val NightGradient = Brush.verticalGradient(listOf(NightTop, NightMid, HorizonGlow))
+
+// One dark theme. Text colours keep at least 4.5:1 contrast on every surface.
+private val Colors = darkColorScheme(
+    primary = FirstLight,
+    onPrimary = Color(0xFF2A1708), // dark brown on peach, 9:1
+    primaryContainer = Color(0xFF3A2A2A),
+    onPrimaryContainer = Color(0xFFFFDCC4),
+    secondary = Color(0xFFB9C6E8),
+    onSecondary = NightTop,
+    secondaryContainer = RaisedNavy,
+    onSecondaryContainer = TextMain,
+    tertiary = FirstLight,
+    onTertiary = Color(0xFF2A1708),
+    // The background is drawn as [NightGradient] behind the screens, so it's transparent here.
+    background = Color.Transparent,
+    onBackground = TextMain,
+    surface = SurfaceNavy,
+    onSurface = TextMain,
+    surfaceVariant = RaisedNavy,
+    onSurfaceVariant = TextSoft,
+    surfaceContainerLowest = NightTop,
+    surfaceContainerLow = NightMid,
+    surfaceContainer = SurfaceNavy,
+    surfaceContainerHigh = RaisedNavy,
+    surfaceContainerHighest = Color(0xFF1F2A4A),
+    outline = BorderNavy,
+    outlineVariant = BorderNavy,
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
 )
 
-private val DarkColors = darkColorScheme(
-    primary = Aqua, // 9:1 on the dark background
-    onPrimary = Color(0xFF00363A),
-    primaryContainer = Color(0xFF11555B),
-    onPrimaryContainer = Color(0xFFBFF3F6),
-    secondary = SoapPink,
-    onSecondary = Color(0xFF4A1022),
-    secondaryContainer = Color(0xFF6B2A3D),
-    onSecondaryContainer = Color(0xFFFFD9E1),
-    tertiary = Color(0xFFB7C6FF),
-    onTertiary = Navy,
-    background = Dark,
-    onBackground = CleanWhite,
-    surface = Dark,
-    onSurface = CleanWhite,
-    surfaceVariant = Color(0xFF2A333D),
-    onSurfaceVariant = Color(0xFFC5D0DA),
-    surfaceContainer = Color(0xFF161B22),
-    surfaceContainerHigh = Color(0xFF1D232B),
-    surfaceContainerHighest = Color(0xFF252C35),
-    outline = Color(0xFF8A97A5),
-)
-
-/** Rounded and soft, like a bar of soap. */
+/** Rounded and soft. */
 private val SoftShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(14.dp),
@@ -75,11 +70,16 @@ private val SoftShapes = Shapes(
     extraLarge = RoundedCornerShape(36.dp),
 )
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
-fun SoAlarmTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        shapes = SoftShapes,
-        content = content,
-    )
+fun SoAlarmTheme(darkTheme: Boolean = true, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = Colors, shapes = SoftShapes) {
+        CompositionLocalProvider(LocalContentColor provides TextMain, content = content)
+    }
+}
+
+/** Fills the screen with the pre-dawn gradient; put screens on top. */
+@Composable
+fun NightBackground(content: @Composable BoxScope.() -> Unit) {
+    Box(Modifier.fillMaxSize().background(NightGradient), content = content)
 }

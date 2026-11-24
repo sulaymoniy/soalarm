@@ -192,7 +192,7 @@ class AlarmRingActivity : ComponentActivity() {
 private enum class RingMode { Intro, Camera, Math, HardMath, AlarmMath, Scan, ScanFallback, Kind, CantDoMath, Done }
 
 /** The navy of the "Roger that!" button. */
-private val Navy = Color(0xFF0B1F4B)
+private val Navy = com.sulaymoniy.soalarm.ui.theme.RogerNavy
 
 @Composable
 private fun RingScreen(

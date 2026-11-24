@@ -353,7 +353,7 @@ private fun AlarmListScreen(
             value = ZonedDateTime.now()
         }
     }
-    val onSky = Sky.onSky(now)
+    val onSky = MaterialTheme.colorScheme.onBackground
     // "Simple list" in Settings shows the classic cards instead of bubbles.
     val simpleList = remember { Prefs.get(labContext).simpleList }
     // Bubbles drift a little with the phone's tilt (off for Simple list and "Remove animations").
@@ -361,7 +361,6 @@ private fun AlarmListScreen(
     val nextAlarm = alarms.orEmpty().filter { it.enabled }.minOfOrNull { AlarmTime.nextTrigger(it, now) }
 
     Box(Modifier.fillMaxSize()) {
-    SkyBackground(now = now, nextAlarm = nextAlarm)
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {

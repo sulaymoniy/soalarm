@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sulaymoniy.soalarm.alarm.AlarmTime
 import com.sulaymoniy.soalarm.data.Alarm
+import com.sulaymoniy.soalarm.ui.theme.BorderNavy
+import com.sulaymoniy.soalarm.ui.theme.FirstLight
 import com.sulaymoniy.soalarm.ui.theme.rememberHaptics
 import com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion
 import kotlinx.coroutines.launch
@@ -183,7 +185,7 @@ fun AlarmBubble(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                BubbleFilm(on = on, shimmerDeg = shimmer)
+                BubbleFilm(on = on, shimmerDeg = shimmer, next = on && sizeFactor >= 1f)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -224,9 +226,9 @@ fun AlarmBubble(
     }
 }
 
-/** The soap film: clear body, rainbow rim that slowly shimmers, a window highlight. */
+/** Subtle glass: navy body, a gentle navy-to-silver sheen, a faint peach rim on the next alarm. */
 @Composable
-private fun BubbleFilm(on: Boolean, shimmerDeg: Float) {
+private fun BubbleFilm(on: Boolean, shimmerDeg: Float, next: Boolean) {
     val surface = MaterialTheme.colorScheme.surface
     val matte = MaterialTheme.colorScheme.surfaceVariant
     Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
@@ -246,17 +248,18 @@ private fun BubbleFilm(on: Boolean, shimmerDeg: Float) {
             rotate(shimmerDeg, c) {
                 drawCircle(
                     Brush.sweepGradient(
-                        listOf(Color(0xFF3FC1C9), Color(0xFFB8A3E3), Color(0xFFF7B2C1), Color(0xFFFFE08A), Color(0xFF9ED3B0), Color(0xFF3FC1C9)),
+                        listOf(Color(0xFF2A3A6A), Color(0xFFC9D2EA), Color(0xFF2A3A6A), Color(0xFF8C9BC4), Color(0xFF2A3A6A)),
                         center = c,
                     ),
                     radius = r - 4.dp.toPx(),
                     center = c,
-                    style = Stroke(7.dp.toPx()),
+                    style = Stroke(4.dp.toPx()),
                 )
             }
-            drawOval(Color.White.copy(alpha = 0.55f), topLeft = Offset(c.x - r * 0.55f, c.y - r * 0.78f), size = Size(r * 0.5f, r * 0.22f))
+            if (next) drawCircle(FirstLight.copy(alpha = 0.75f), radius = r - 1.5.dp.toPx(), center = c, style = Stroke(2.dp.toPx()))
+            drawOval(Color.White.copy(alpha = 0.18f), topLeft = Offset(c.x - r * 0.55f, c.y - r * 0.78f), size = Size(r * 0.5f, r * 0.22f))
         } else {
-            drawCircle(Color(0xFF9AA3AD), radius = r - 2.dp.toPx(), center = c, style = Stroke(2.dp.toPx()))
+            drawCircle(BorderNavy, radius = r - 2.dp.toPx(), center = c, style = Stroke(2.dp.toPx()))
         }
     }
 }
@@ -270,7 +273,7 @@ private fun Splash(diameter: Dp, progress: Float) {
             val a = 2 * PI * k / 12
             val d = r * (0.8f + 0.6f * progress)
             drawCircle(
-                Color(0xFF3FC1C9).copy(alpha = 1f - progress),
+                Color(0xFFC9D2EA).copy(alpha = 1f - progress),
                 radius = 5.dp.toPx() * (1f - progress * 0.5f),
                 center = Offset(center.x + (d * cos(a)).toFloat(), center.y + (d * sin(a)).toFloat()),
             )

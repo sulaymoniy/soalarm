@@ -53,7 +53,7 @@ fun FrostedPanel(
     Box(
         modifier
             .clip(shape)
-            .border(1.dp, Color.White.copy(alpha = if (light) 0.7f else 0.12f), shape)
+            .border(1.dp, if (light) Color.White.copy(alpha = 0.7f) else BorderNavy, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         Box(
