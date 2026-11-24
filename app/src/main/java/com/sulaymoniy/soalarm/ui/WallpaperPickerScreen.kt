@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sulaymoniy.soalarm.ring.Wallpaper
+import com.sulaymoniy.soalarm.ring.Legends
 import com.sulaymoniy.soalarm.ring.Wallpapers
 import kotlinx.coroutines.launch
 
@@ -125,6 +126,7 @@ fun WallpaperPickerScreen(current: WallpaperChoice, onDone: (WallpaperChoice) ->
                 Wallpapers.Realm.SPACE, Wallpapers.Realm.NATURE -> Wallpapers.IMAGES[realm].orEmpty()
                 Wallpapers.Realm.COLOR -> Wallpapers.GRADIENTS.map { it.id to it.title }
                 Wallpapers.Realm.SUCCESS -> Wallpapers.DESIGNS.map { it.id to it.title }
+                Wallpapers.Realm.LEGENDS -> Legends.DESIGNS.map { it.id to it.title }
                 Wallpapers.Realm.GALLERY -> emptyList()
             }
             LazyVerticalGrid(

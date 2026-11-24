@@ -53,12 +53,12 @@ import kotlin.math.sin
  */
 object Wallpapers {
 
-    enum class Realm(val title: String) { SPACE("Space"), NATURE("Nature"), COLOR("Colors"), SUCCESS("Success"), GALLERY("Gallery") }
+    enum class Realm(val title: String) { SPACE("Space"), NATURE("Nature"), COLOR("Colors"), SUCCESS("Success"), LEGENDS("Legends"), GALLERY("Gallery") }
 
     const val NONE = "NONE"
 
     /** The pickable realms, in tab order (gallery has its own button). */
-    val TABS = listOf(Realm.SPACE, Realm.NATURE, Realm.COLOR, Realm.SUCCESS)
+    val TABS = listOf(Realm.SPACE, Realm.NATURE, Realm.COLOR, Realm.SUCCESS, Realm.LEGENDS)
 
     /** Realm and image used when a saved choice no longer exists (e.g. the removed Quotes realm). */
     const val DEFAULT_SPACE_ID = "space_andromeda"
@@ -113,6 +113,7 @@ object Wallpapers {
             IMAGES[Realm.valueOf(type)]?.firstOrNull { it.first == id }?.second ?: "Image"
         Realm.COLOR.name -> GRADIENTS.firstOrNull { it.id == id }?.title ?: "Color"
         Realm.SUCCESS.name -> DESIGNS.firstOrNull { it.id == id }?.title ?: "Success"
+        Realm.LEGENDS.name -> Legends.DESIGNS.firstOrNull { it.id == id }?.title ?: "Legends"
         Realm.GALLERY.name -> "From gallery"
         else -> "None"
     }
@@ -208,6 +209,10 @@ fun Wallpaper(type: String, id: String?, uri: String?, modifier: Modifier = Modi
                 image?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
             }
             Wallpapers.Realm.COLOR.name -> GradientFill(Wallpapers.GRADIENTS.firstOrNull { it.id == id }?.colors ?: Wallpapers.DEFAULT)
+            Wallpapers.Realm.LEGENDS.name -> {
+                val d = Legends.DESIGNS.firstOrNull { it.id == id }
+                if (d == null) GradientFill(Wallpapers.DEFAULT) else DesignFill(d, thumbnail)
+            }
             Wallpapers.Realm.SUCCESS.name -> {
                 val d = Wallpapers.DESIGNS.firstOrNull { it.id == id }
                 if (d == null) GradientFill(Wallpapers.DEFAULT) else DesignFill(d, thumbnail)
