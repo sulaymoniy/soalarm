@@ -414,18 +414,14 @@ private fun RingIntro(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,
             )
-            // Only the time is fogged; wallpaper, "Roger that!" and Snooze always work at once.
-            val timeText = now.format(DateTimeFormatter.ofPattern(timePattern, Locale.getDefault()))
-            val fogged = remember { !extras.preview || Prefs.get(context).fogInPreview }
-            FoggedTime(timeText = timeText, fogged = fogged, reduceMotion = rememberReduceMotion()) {
-                Text(
-                    timeText,
-                    color = Color.White,
-                    fontSize = 96.sp,
-                    fontWeight = FontWeight.Bold,
-                    lineHeight = 100.sp,
-                )
-            }
+            // The time is always sharp, big and white: no blur, no overlay.
+            Text(
+                now.format(DateTimeFormatter.ofPattern(timePattern, Locale.getDefault())),
+                color = Color.White,
+                fontSize = 96.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 100.sp,
+            )
             val title = listOf(extras.emoji, extras.label).filter { it.isNotBlank() }.joinToString("  ")
             if (title.isNotEmpty()) {
                 Text(
