@@ -1,5 +1,18 @@
 package com.sulaymoniy.soalarm.ring
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextOverflow
 import android.Manifest
 import android.app.KeyguardManager
 import android.content.Context
@@ -395,6 +408,7 @@ private fun RingScreen(
 
 
 /** Date, big clock, label, promise, "Roger that!" and snooze, over the wallpaper. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun RingIntro(
     extras: RingExtras,
@@ -403,14 +417,6 @@ private fun RingIntro(
     onRoger: () -> Unit,
     onSnooze: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val now by produceState(LocalDateTime.now()) {
-        while (true) {
-            value = LocalDateTime.now()
-            delay(1000)
-        }
-    }
-    val timePattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
     Box(Modifier.fillMaxSize()) {
         // Wallpaper (or the default gradient), with a dark scrim so the text stays readable.
         Wallpaper(extras.wallpaperType, extras.wallpaperId, extras.wallpaperUri)
@@ -418,36 +424,16 @@ private fun RingIntro(
         Column(
             Modifier
                 .fillMaxSize()
-                .safeDrawingPadding()
+                // Insets that don't change when the system bars show or hide (the lock screen and
+                // the challenge's immersive mode toggle them), so nothing here jumps.
+                .windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout))
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(40.dp))
-            Text(
-                now.format(DateTimeFormatter.ofPattern("MMMM d EEE", Locale.getDefault())),
-                color = Color.White.copy(alpha = 0.9f),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Medium,
-            )
-            // The time is always sharp, big and white: no blur, no overlay.
-            Text(
-                now.format(DateTimeFormatter.ofPattern(timePattern, Locale.getDefault())),
-                color = Color.White,
-                fontSize = 96.sp,
-                fontWeight = FontWeight.Bold,
-                lineHeight = 100.sp,
-            )
-            val title = listOf(extras.emoji, extras.label).filter { it.isNotBlank() }.joinToString("  ")
-            if (title.isNotEmpty()) {
-                Text(
-                    title,
-                    color = Color.White,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
+            // Only the clock ticks; the label, promise and wallpaper don't recompose with it.
+            RingClock()
+            AlarmTitle(listOf(extras.emoji, extras.label).filter { it.isNotBlank() }.joinToString("  "))
             if (promise != null) {
                 FrostedPanel(
                     tint = Color(0xFF0E1116),
@@ -479,6 +465,60 @@ private fun RingIntro(
                     Text("${circled(snoozesLeft)}  Snooze", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
+        }
+    }
+}
+
+/**
+ * Date and time in fixed-height slots with tabular digits, updated only when the minute
+ * changes, so their size never shifts what's below.
+ */
+@Composable
+private fun RingClock() {
+    val context = LocalContext.current
+    val timePattern = remember { DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm", Locale.getDefault()) }
+    val datePattern = remember { DateTimeFormatter.ofPattern("MMMM d EEE", Locale.getDefault()) }
+    val texts by produceState(LocalDateTime.now().let { it.format(datePattern) to it.format(timePattern) }) {
+        while (true) {
+            // Same strings within a minute: no state change, no recomposition.
+            value = LocalDateTime.now().let { it.format(datePattern) to it.format(timePattern) }
+            delay(1000)
+        }
+    }
+    val steady = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false), fontFeatureSettings = "tnum")
+    Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
+        Text(texts.first, color = Color.White.copy(alpha = 0.9f), fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, style = steady)
+    }
+    // The time is always sharp, big and white: no blur, no overlay.
+    Box(Modifier.height(112.dp), contentAlignment = Alignment.Center) {
+        Text(texts.second, color = Color.White, fontSize = 96.sp, fontWeight = FontWeight.Bold, lineHeight = 100.sp, maxLines = 1, style = steady)
+    }
+}
+
+/**
+ * The alarm label (with its emoji) in a stable slot: room for two lines whatever the text,
+ * a fixed line height (emoji fonts can't change it) and a fade-in only on first show.
+ */
+@Composable
+private fun AlarmTitle(title: String) {
+    if (title.isEmpty()) return
+    val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+    Box(Modifier.padding(top = 8.dp).height(72.dp).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        AnimatedVisibility(visibleState = shown, enter = fadeIn(tween(300)), exit = ExitTransition.None) {
+            Text(
+                title,
+                color = Color.White,
+                fontSize = 26.sp,
+                lineHeight = 34.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = TextStyle(
+                    platformStyle = PlatformTextStyle(includeFontPadding = false),
+                    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+                ),
+            )
         }
     }
 }
