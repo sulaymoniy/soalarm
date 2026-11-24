@@ -1,10 +1,16 @@
 package com.sulaymoniy.soalarm.run
 
-import android.graphics.Bitmap
+import android.annotation.SuppressLint
+import android.content.Context
 import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Looper
+import android.view.MotionEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -17,14 +23,22 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import kotlinx.coroutines.delay
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
+import com.sulaymoniy.soalarm.settings.Prefs
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
-import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
-import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
+import org.osmdroid.views.overlay.Overlay
 import java.io.File
 
 /**
@@ -42,39 +56,111 @@ fun nightTileFilter(): ColorMatrixColorFilter = ColorMatrixColorFilter(
     ),
 )
 
-/** A peach "you are here" dot with a white ring. */
-private fun hereDot(sizePx: Int): Bitmap {
-    val b = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-    val c = Canvas(b)
-    val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    p.color = 0x55F4B183
-    c.drawCircle(sizePx / 2f, sizePx / 2f, sizePx / 2f, p)
-    p.color = 0xFFFFFFFF.toInt()
-    c.drawCircle(sizePx / 2f, sizePx / 2f, sizePx * 0.26f, p)
-    p.color = 0xFFF4B183.toInt()
-    c.drawCircle(sizePx / 2f, sizePx / 2f, sizePx * 0.2f, p)
-    return b
-}
+/** Where the map opens when there's no location at all yet: Tashkent. */
+private val DEFAULT_AREA = GeoPoint(41.3111, 69.2797)
 
-/** The dot overlay with a soft peach accuracy circle. */
-private class HereOverlay(context: android.content.Context, map: MapView) : MyLocationNewOverlay(GpsMyLocationProvider(context), map) {
-    init {
-        mCirclePaint.color = 0x33F4B183
-        mCirclePaint.isAntiAlias = true
-        isDrawAccuracyEnabled = true
+/** "You are here": a peach dot with a white ring and a soft accuracy circle. */
+private class HereDot : Overlay() {
+    var at: GeoPoint? = null
+    var accuracyM = 0f
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun draw(c: Canvas, map: MapView, shadow: Boolean) {
+        val p = at ?: return
+        if (shadow) return
+        val pt = map.projection.toPixels(p, null)
+        val d = map.context.resources.displayMetrics.density
+        val acc = map.projection.metersToPixels(accuracyM, p.latitude, map.zoomLevelDouble)
+        if (acc > 10 * d) {
+            paint.style = Paint.Style.FILL
+            paint.color = 0x26F4B183
+            c.drawCircle(pt.x.toFloat(), pt.y.toFloat(), acc, paint)
+        }
+        paint.color = 0x55F4B183
+        c.drawCircle(pt.x.toFloat(), pt.y.toFloat(), 16 * d, paint)
+        paint.color = 0xFFFFFFFF.toInt()
+        c.drawCircle(pt.x.toFloat(), pt.y.toFloat(), 8.5f * d, paint)
+        paint.color = 0xFFF4B183.toInt()
+        c.drawCircle(pt.x.toFloat(), pt.y.toFloat(), 6.5f * d, paint)
     }
 }
 
 /**
- * The user's area, darkened to the navy theme, with a "you are here" dot and accuracy circle
- * once [ready] (permission given and location on). It centres on the first fix (zoom 16) and
- * again whenever [recenter] changes. GPS runs only while this screen is visible.
- * [onAccuracy] reports the latest fix accuracy (metres) for the GPS signal button.
+ * Location for the start map: the last known position at once, then a fresh one, then
+ * updates while visible. Fused location when Play services are there, plain providers if not.
  */
+private class MapLocation(private val context: Context, private val onLocation: (Location) -> Unit) {
+    private val play = runCatching { GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS }.getOrDefault(false)
+    private var callback: LocationCallback? = null
+    private var listener: LocationListener? = null
+    private var cancel: CancellationTokenSource? = null
+
+    @SuppressLint("MissingPermission")
+    fun start() {
+        if (callback != null || listener != null) return
+        runCatching {
+            if (play) {
+                val client = LocationServices.getFusedLocationProviderClient(context)
+                client.lastLocation.addOnSuccessListener { it?.let(onLocation) }
+                cancel = CancellationTokenSource().also { token ->
+                    client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, token.token).addOnSuccessListener { it?.let(onLocation) }
+                }
+                val cb = object : LocationCallback() {
+                    override fun onLocationResult(result: LocationResult) {
+                        result.lastLocation?.let(onLocation)
+                    }
+                }
+                client.requestLocationUpdates(
+                    LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 2000L).setMinUpdateIntervalMillis(1000L).build(),
+                    cb, Looper.getMainLooper(),
+                )
+                callback = cb
+            } else {
+                val lm = context.getSystemService(LocationManager::class.java)
+                listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+                    .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+                    .maxByOrNull { it.time }?.let(onLocation)
+                val l = LocationListener { onLocation(it) }
+                for (p in listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)) {
+                    runCatching { if (lm.isProviderEnabled(p)) lm.requestLocationUpdates(p, 1000L, 0f, l, Looper.getMainLooper()) }
+                }
+                listener = l
+            }
+        }
+    }
+
+    fun stop() {
+        cancel?.cancel()
+        cancel = null
+        callback?.let { cb -> runCatching { LocationServices.getFusedLocationProviderClient(context).removeLocationUpdates(cb) } }
+        callback = null
+        listener?.let { l -> runCatching { context.getSystemService(LocationManager::class.java).removeUpdates(l) } }
+        listener = null
+    }
+}
+
+/**
+ * The user's area, darkened to the navy theme. Opens on the last known area (or the default
+ * city), never the world. Once [ready] (permission given and location on) it centres on the
+ * user at zoom 16 straight away, with no fly-in, and keeps the camera with them until they
+ * move the map themselves; [recenter] brings it back. [onFix] says whether there's a position
+ * yet; [onAccuracy] reports the latest accuracy (metres) for the GPS signal button.
+ */
+@SuppressLint("ClickableViewAccessibility")
 @Composable
-fun AreaMap(modifier: Modifier = Modifier, ready: Boolean, recenter: Int = 0, onAccuracy: (Float?) -> Unit = {}) {
+fun AreaMap(
+    modifier: Modifier = Modifier,
+    ready: Boolean,
+    recenter: Int = 0,
+    onAccuracy: (Float?) -> Unit = {},
+    onFix: (Boolean) -> Unit = {},
+) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val prefs = remember { Prefs.get(context) }
+    val dot = remember { HereDot() }
+    val touched = remember { booleanArrayOf(false) }
+    val centred = remember { booleanArrayOf(false) }
     val map = remember {
         val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1"
         Configuration.getInstance().apply {
@@ -82,61 +168,82 @@ fun AreaMap(modifier: Modifier = Modifier, ready: Boolean, recenter: Int = 0, on
             osmdroidBasePath = File(context.cacheDir, "osmdroid")
             osmdroidTileCache = File(context.cacheDir, "osmdroid/tiles")
         }
+        val saved = prefs.lastMapArea?.let { (lat, lon) -> GeoPoint(lat, lon) }
         MapView(context).apply {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-            controller.setZoom(3.0)
+            controller.setZoom(if (saved != null) 16.0 else 12.0)
+            controller.setCenter(saved ?: DEFAULT_AREA)
             overlayManager.tilesOverlay.setColorFilter(nightTileFilter())
             overlayManager.tilesOverlay.loadingBackgroundColor = 0xFF0B1330.toInt()
             overlayManager.tilesOverlay.loadingLineColor = 0xFF111936.toInt()
             overlays.add(CopyrightOverlay(context))
+            overlays.add(dot)
+            // Once the user moves the map, new positions move only the dot.
+            setOnTouchListener { _, e ->
+                if (e.action == MotionEvent.ACTION_MOVE) touched[0] = true
+                false
+            }
         }
     }
-    // Created when location becomes available (no need to leave the screen), removed when not.
-    val here = remember(ready) {
-        if (!ready) null else HereOverlay(context, map).apply {
-            val dot = hereDot((40 * context.resources.displayMetrics.density).toInt())
-            setPersonIcon(dot)
-            setDirectionIcon(dot)
-            setPersonAnchor(0.5f, 0.5f)
-            setDirectionAnchor(0.5f, 0.5f)
-            runOnFirstFix { map.post { myLocation?.let { map.controller.animateTo(it, 16.0, 700L) } } }
-            map.overlays.add(this)
+
+    fun place(loc: Location) {
+        val p = GeoPoint(loc.latitude, loc.longitude)
+        val first = dot.at == null
+        dot.at = p
+        dot.accuracyM = loc.accuracy
+        onAccuracy(loc.accuracy)
+        if (first) onFix(true)
+        if (!touched[0]) {
+            if (!centred[0]) {
+                map.controller.setZoom(16.0)
+                centred[0] = true
+            }
+            map.controller.setCenter(p)
         }
+        if (first) prefs.lastMapArea = loc.latitude to loc.longitude
+        map.invalidate()
     }
-    DisposableEffect(lifecycle, here) {
+
+    val source = remember { MapLocation(context) { place(it) } }
+    DisposableEffect(lifecycle, ready) {
+        if (!ready) {
+            dot.at = null
+            onFix(false)
+            onAccuracy(null)
+            map.invalidate()
+        }
         val observer = LifecycleEventObserver { _, e ->
             when (e) {
-                Lifecycle.Event.ON_RESUME -> { map.onResume(); here?.enableMyLocation() }
-                Lifecycle.Event.ON_PAUSE -> { here?.disableMyLocation(); map.onPause() }
+                Lifecycle.Event.ON_RESUME -> { map.onResume(); if (ready) source.start() }
+                Lifecycle.Event.ON_PAUSE -> { source.stop(); map.onPause() }
                 else -> Unit
             }
         }
         lifecycle.addObserver(observer)
         map.onResume()
-        here?.enableMyLocation()
+        if (ready) source.start()
         onDispose {
             lifecycle.removeObserver(observer)
-            here?.disableMyLocation()
-            here?.let { map.overlays.remove(it) }
+            source.stop()
         }
     }
     DisposableEffect(Unit) {
         onDispose {
+            dot.at?.let { prefs.lastMapArea = it.latitude to it.longitude }
             map.onPause()
             map.onDetach()
         }
     }
     LaunchedEffect(recenter) {
-        if (recenter > 0) here?.myLocation?.let { map.controller.animateTo(it, 16.0, 600L) }
-    }
-    // GPS signal for the little button (polled while visible).
-    LaunchedEffect(here) {
-        while (true) {
-            onAccuracy(here?.lastFix?.accuracy)
-            delay(2000)
+        if (recenter > 0) {
+            touched[0] = false
+            dot.at?.let {
+                map.controller.setZoom(16.0)
+                map.controller.setCenter(it)
+            }
         }
     }
-    AndroidView(factory = { map }, modifier = modifier.semantics { contentDescription = if (ready) "Map of your area, with your position" else "Map" })
+    AndroidView(factory = { map }, modifier = modifier.semantics { contentDescription = if (ready) "Map of your area, with your position" else "Map of your area" })
 }

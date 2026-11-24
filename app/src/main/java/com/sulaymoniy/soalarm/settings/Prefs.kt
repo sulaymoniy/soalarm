@@ -120,6 +120,15 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = if (sp.contains("celebrated_challenges")) sp.getStringSet("celebrated_challenges", emptySet())!!.toSet() else null
         set(value) = sp.edit { putStringSet("celebrated_challenges", value ?: emptySet()) }
 
+    /** Where the start map last showed the user (lat, lon), so it never opens on the world. */
+    var lastMapArea: Pair<Double, Double>?
+        get() = sp.getString("last_map_area", null)?.split(",")?.let { p ->
+            val lat = p.getOrNull(0)?.toDoubleOrNull()
+            val lon = p.getOrNull(1)?.toDoubleOrNull()
+            if (lat != null && lon != null) lat to lon else null
+        }
+        set(value) = sp.edit { if (value == null) remove("last_map_area") else putString("last_map_area", "${value.first},${value.second}") }
+
     /** How runs are tracked: AUTO (GPS outside, steps inside), GPS or STEPS. */
     var runTrackMode: String
         get() = sp.getString("run_track_mode", "AUTO") ?: "AUTO"

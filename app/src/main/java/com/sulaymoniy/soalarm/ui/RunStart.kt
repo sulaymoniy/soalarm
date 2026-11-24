@@ -93,10 +93,11 @@ fun RunStartPage(
     val location = com.sulaymoniy.soalarm.run.rememberLocationStatus()
     val locationActions = com.sulaymoniy.soalarm.run.rememberLocationActions(location)
     var recenter by remember { mutableStateOf(0) }
+    var hasFix by remember { mutableStateOf(false) }
     val (number, unit) = goalText(plan, miles)
 
     Box(Modifier.fillMaxSize()) {
-        AreaMap(Modifier.fillMaxSize(), ready = location.ready, recenter = recenter, onAccuracy = { accuracy = it })
+        AreaMap(Modifier.fillMaxSize(), ready = location.ready, recenter = recenter, onAccuracy = { accuracy = it }, onFix = { hasFix = it })
         // Soft navy wash so the goal reads well over the map.
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(NightTop.copy(alpha = 0.55f), Color.Transparent, NightTop.copy(alpha = 0.85f)))))
         Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -112,7 +113,17 @@ fun RunStartPage(
                     }
                 }
             } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    // Only until the first position arrives.
+                    if (!hasFix) {
+                        Text(
+                            "Finding your location…",
+                            color = TextMain,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp),
+                        )
+                    }
                     SmallRound("◎", "Centre the map on you", size = 48.dp) { recenter++ }
                 }
             }
