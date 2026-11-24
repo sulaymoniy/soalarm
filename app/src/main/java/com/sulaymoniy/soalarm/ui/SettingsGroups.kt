@@ -240,6 +240,7 @@ fun AboutGroup() {
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text("Maps: © OpenStreetMap contributors (openstreetmap.org/copyright).\n")
+                    Text("Font: Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1.\n")
                     Text(text, style = MaterialTheme.typography.bodySmall)
                 }
             },

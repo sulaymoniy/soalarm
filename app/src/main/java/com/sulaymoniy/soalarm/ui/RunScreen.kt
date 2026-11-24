@@ -78,6 +78,9 @@ import com.sulaymoniy.soalarm.ui.theme.NightGradient
 import com.sulaymoniy.soalarm.ui.theme.RaisedNavy
 import com.sulaymoniy.soalarm.ui.theme.TextSoft
 import com.sulaymoniy.soalarm.ui.theme.rememberHaptics
+import com.sulaymoniy.soalarm.ui.theme.BigNumber
+import com.sulaymoniy.soalarm.ui.theme.NumberStyle
+import com.sulaymoniy.soalarm.ui.theme.RogerWordmark
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalTime
@@ -162,12 +165,12 @@ private fun RunHome(onStart: () -> Unit, onActivity: () -> Unit, onAchievements:
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         Button(onClick = onStart, modifier = Modifier.size(180.dp), shape = CircleShape) {
-            Text("Start", fontSize = 34.sp, fontWeight = FontWeight.Black)
+            RogerWordmark(fontSize = 30.sp, color = Color(0xFF0B1330), modifier = Modifier.semantics { contentDescription = "Roger that. Start a run" })
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (goalKm > 0) GoalRing((periodM / 1000 / goalKm).toFloat())
             Column {
-                Text(RunUnits.distance(weekM, miles), fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                BigNumber(RunUnits.distance(weekM, miles), fontSize = 40.sp)
                 Text("this week", color = TextSoft)
                 TextButton(onClick = { editGoal = true }) {
                     Text(if (goalKm > 0) "Goal: $goalKm km a ${if (monthly) "month" else "week"} · change" else "Set a distance goal")
@@ -378,7 +381,7 @@ private fun LiveRun(ui: RunUi) {
             verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(RunUnits.distance(ui.distanceM, miles), fontSize = 60.sp, fontWeight = FontWeight.Black)
+            BigNumber(RunUnits.distance(ui.distanceM, miles), fontSize = 72.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Stat("Time", RunTracker.formatDuration(ui.movingMs))
                 Stat("Pace", RunUnits.pace(ui.currentPace, miles))
@@ -407,7 +410,8 @@ private fun LiveRun(ui: RunUi) {
 @Composable
 fun Stat(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics(mergeDescendants = true) {}) {
-        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        // Big numbers use the brand font (Run and Report).
+        Text(value, style = NumberStyle.copy(fontSize = 26.sp))
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

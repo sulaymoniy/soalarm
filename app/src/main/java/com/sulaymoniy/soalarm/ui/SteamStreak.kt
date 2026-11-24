@@ -157,8 +157,8 @@ fun SteamStreak(count: Int, size: Dp, animate: Boolean = true, celebrate: Boolea
                 Text(
                     "$shown",
                     color = SteamWhite,
-                    fontSize = (size.value * 0.2f).sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = (size.value * 0.22f).sp,
+                    style = com.sulaymoniy.soalarm.ui.theme.NumberStyle,
                     modifier = Modifier.padding(top = size * 0.03f),
                 )
             }
