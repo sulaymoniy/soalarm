@@ -47,6 +47,7 @@ import androidx.compose.material3.IconButton
 import com.sulaymoniy.soalarm.ring.WashConfig
 import com.sulaymoniy.soalarm.ring.WashTestActivity
 import com.sulaymoniy.soalarm.ui.theme.FrostedPanel
+import com.sulaymoniy.soalarm.ui.theme.rememberHaptics
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
@@ -437,7 +438,8 @@ private fun AlarmCard(
     val dim = if (alarm.enabled) 1f else 0.5f
     var cardMenu by remember { mutableStateOf(false) }
     val skipping = alarm.enabled && AlarmTime.isSkipping(alarm, now)
-    FrostedPanel(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+    val haptics = rememberHaptics()
+    FrostedPanel(modifier = Modifier.fillMaxWidth(), onClick = { haptics.bloop(); onClick() }) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -484,7 +486,7 @@ private fun AlarmCard(
                     )
                 }
             }
-            Switch(checked = alarm.enabled, onCheckedChange = onToggle)
+            Switch(checked = alarm.enabled, onCheckedChange = { haptics.bloop(); onToggle(it) })
             Box {
                 IconButton(onClick = { cardMenu = true }) {
                     Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Alarm options")

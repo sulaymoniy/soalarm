@@ -70,6 +70,7 @@ import com.sulaymoniy.soalarm.alarm.RingState
 import com.sulaymoniy.soalarm.alarm.StreakResult
 import com.sulaymoniy.soalarm.data.Challenge
 import com.sulaymoniy.soalarm.ui.theme.FrostedPanel
+import com.sulaymoniy.soalarm.ui.theme.rememberHaptics
 import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
@@ -215,7 +216,9 @@ private fun RingScreen(
     // No way back out of the alarm screen.
     BackHandler(enabled = true) {}
 
+    val haptics = rememberHaptics()
     val pass = {
+        haptics.success()
         streak = onPassed()
         mode = RingMode.Done
     }

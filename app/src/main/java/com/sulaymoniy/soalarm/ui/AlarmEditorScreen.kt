@@ -73,6 +73,7 @@ import com.sulaymoniy.soalarm.data.Days
 import com.sulaymoniy.soalarm.ring.MathGenerator
 import com.sulaymoniy.soalarm.ring.MathLevel
 import com.sulaymoniy.soalarm.ring.Challenges
+import com.sulaymoniy.soalarm.ui.theme.rememberHaptics
 import com.sulaymoniy.soalarm.ring.NEEDS_REAR_CAMERA
 import com.sulaymoniy.soalarm.ring.hasRearCamera
 import com.sulaymoniy.soalarm.ring.StairsChallenge
@@ -204,6 +205,7 @@ fun AlarmEditorScreen(
         val sameSchedule = initial != null && a.hour == initial.hour && a.minute == initial.minute && a.days == initial.days
         if (sameSchedule) a else a.copy(skipNextUntil = 0)
     }
+    val haptics = rememberHaptics()
     val canSave = challengeType != Challenge.SCAN || !scanCode.isNullOrEmpty()
 
     Scaffold(
@@ -225,6 +227,7 @@ fun AlarmEditorScreen(
                             PromiseStore.save(app, PromiseReminder.targetDate(), text)
                             CoroutineScope(Dispatchers.IO).launch { runCatching { PromiseReminder.savePromise(app, text) } }
                         }
+                        haptics.ripple()
                         onSave(draft)
                     },
                     enabled = canSave,
