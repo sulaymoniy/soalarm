@@ -65,7 +65,36 @@ import com.sulaymoniy.soalarm.ui.theme.rememberHaptics
 import com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion
 
 /** Run levels and badges are water drops; wake levels and badges are soap bars. */
-enum class BadgeShape { DROP, SOAP, BUBBLE }
+enum class BadgeShape { DROP, SOAP, BUBBLE, HEX }
+
+/** A wide hexagon with soft, rounded corners: SoAlarm's challenge "soap stone". */
+fun DrawScope.roundHexPath(): Path {
+    val w = size.width
+    val h = size.height
+    val v = listOf(
+        Offset(w * 0.04f, h * 0.5f), Offset(w * 0.27f, h * 0.1f), Offset(w * 0.73f, h * 0.1f),
+        Offset(w * 0.96f, h * 0.5f), Offset(w * 0.73f, h * 0.9f), Offset(w * 0.27f, h * 0.9f),
+    )
+    val t = 0.22f
+    fun between(a: Offset, b: Offset, f: Float) = Offset(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f)
+    return Path().apply {
+        for (i in v.indices) {
+            val prev = v[(i + v.size - 1) % v.size]
+            val cur = v[i]
+            val next = v[(i + 1) % v.size]
+            val inPt = between(cur, prev, t)
+            val outPt = between(cur, next, t)
+            if (i == 0) moveTo(inPt.x, inPt.y) else lineTo(inPt.x, inPt.y)
+            quadraticTo(cur.x, cur.y, outPt.x, outPt.y)
+        }
+        close()
+    }
+}
+
+/** A challenge or trophy badge. */
+@Composable
+fun ChallengeBadge(color: Color, locked: Boolean, size: Dp, label: String? = null) =
+    ShapeBadge(BadgeShape.HEX, color, locked, size, label = label)
 
 /** Text that reads on [bg]: navy on light colours, white on dark ones. */
 fun onColor(bg: Color): Color = Color(Levels.textOn(bg.toArgb().toLong() and 0xFFFFFFFFL))
@@ -130,6 +159,12 @@ fun ShapeBadge(
                         drawCircle(Color.White.copy(alpha = 0.85f), this.size.minDimension * 0.07f, Offset(this.size.width * 0.32f, top))
                         drawCircle(Color.White.copy(alpha = 0.85f), this.size.minDimension * 0.1f, Offset(this.size.width * 0.46f, top - this.size.height * 0.03f))
                     }
+                }
+                BadgeShape.HEX -> {
+                    val p = roundHexPath()
+                    drawPath(p, fill)
+                    drawPath(p, edge, style = Stroke(rimWidth))
+                    drawOval(Color.White.copy(alpha = if (locked) 0.06f else 0.3f), Offset(this.size.width * 0.24f, this.size.height * 0.2f), Size(this.size.width * 0.3f, this.size.height * 0.1f))
                 }
                 BadgeShape.BUBBLE -> {
                     drawCircle(fill, this.size.minDimension / 2 - inset)

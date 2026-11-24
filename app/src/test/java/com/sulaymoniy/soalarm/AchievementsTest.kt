@@ -47,8 +47,10 @@ class AchievementsTest {
         assertEquals(1L, earned(got, "early_run").runId)
         assertEquals(2L, earned(got, "night_run").runId)
         assertEquals(4L, earned(got, "total_50").runId) // 5.2+10.5+21.2+15 = 51.9
-        assertEquals(3L, earned(got, "weeks_3").runId)
-        assertNull(earned(got, "weeks_5").date)
+        assertEquals(3L, earned(got, "wstreak_3").runId)
+        assertEquals(1, earned(got, "wstreak_3").times)
+        assertNull(earned(got, "wstreak_6").date)
+        assertEquals("Best: 4 weeks", earned(got, "wstreak_3").note)
         assertNull(earned(got, "total_100").date)
     }
 
@@ -98,5 +100,43 @@ class AchievementsTest {
         assertEquals(RecordUnit.SECONDS, wake.getValue("Fastest challenge").unit)
         assertEquals(12.0, wake.getValue("Fastest challenge").value, 0.0)
         assertEquals(2.0, wake.getValue("Longest streak").value, 0.0)
+    }
+
+    @Test
+    fun repeatableRunBadges() {
+        val sat = day.plusDays(5)
+        val runs = listOf(
+            run(day, 8, 20.0, id = 1), run(day.plusDays(1), 8, 6.0, id = 2), // November: 26 km
+            run(sat, 8, 5.5, id = 3), run(sat.plusDays(8), 8, 1.2, id = 4), // a Saturday and a Sunday
+            run(day.plusMonths(1), 8, 30.0, id = 5), // December: 30 km
+        )
+        val got = Achievements.run(runs, emptyList(), 0.0, utc)
+        val copper = earned(got, "month_25")
+        assertEquals(2, copper.times)
+        assertEquals(5L, copper.runId)
+        assertEquals(0, earned(got, "month_50").times) // not reached
+        assertEquals(2, earned(got, "weekend_1").times)
+        assertEquals(1, earned(got, "weekend_5").times)
+        assertNull(earned(got, "weekend_10").date)
+    }
+
+    @Test
+    fun monthlyMornings() {
+        val nov = LocalDate.of(2026, 9, 1)
+        val logs = (0 until 22).map { log(nov.plusDays(it.toLong())) }
+        val got = Achievements.wake(logs, utc, today = LocalDate.of(2026, 11, 1))
+        assertEquals(nov.plusDays(9), earned(got, "month_mornings_10").date)
+        assertEquals(1, earned(got, "month_mornings_20").times)
+        assertNull(earned(got, "month_mornings_25").date)
+        assertEquals(1, earned(got, "month_mornings_0").times) // all 22 logged mornings clean
+    }
+
+    @Test
+    fun timeAtInterpolates() {
+        val r = run(day, 8, 2.5, splits = "300000,600000").copy(movingMs = 750_000)
+        assertEquals(300_000L, Achievements.timeAt(r, 1000.0))
+        assertEquals(450_000L, Achievements.timeAt(r, 1500.0))
+        assertEquals(750_000L, Achievements.timeAt(r, 2500.0))
+        assertNull(Achievements.timeAt(r, 3000.0))
     }
 }
