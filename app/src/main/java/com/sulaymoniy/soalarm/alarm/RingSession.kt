@@ -107,6 +107,7 @@ object RingSession {
                 dismissedAt = now,
                 snoozesUsed = snoozes,
                 challengeSeconds = ((now - challengeAt) / 1000).toInt(),
+                challengeType = RingExtras.load(context, alarmId).challenge,
             ),
         )
         p.edit { clear() }
@@ -180,7 +181,10 @@ object WakeLogQueue {
     private const val PREFS = "wake_log_queue"
 
     fun add(context: Context, log: WakeLog) {
-        val line = listOf(log.date, log.alarmId, log.ringAt, log.dismissedAt, log.snoozesUsed, log.challengeSeconds)
+        val line = listOf(
+            log.date, log.alarmId, log.ringAt, log.dismissedAt, log.snoozesUsed, log.challengeSeconds,
+            log.challengeType, log.completed,
+        )
             .joinToString("|")
         DirectBoot.prefs(context, PREFS).edit { putString("${log.dismissedAt}_${log.alarmId}", line) }
     }
@@ -193,7 +197,15 @@ object WakeLogQueue {
         for ((key, value) in p.all) {
             val f = (value as? String)?.split("|") ?: continue
             runCatching {
-                dao.insert(WakeLog(date = f[0], alarmId = f[1].toLong(), ringAt = f[2].toLong(), dismissedAt = f[3].toLong(), snoozesUsed = f[4].toInt(), challengeSeconds = f[5].toInt()))
+                dao.insert(
+                    WakeLog(
+                        date = f[0], alarmId = f[1].toLong(), ringAt = f[2].toLong(), dismissedAt = f[3].toLong(),
+                        snoozesUsed = f[4].toInt(), challengeSeconds = f[5].toInt(),
+                        // Entries queued by older versions have no type/completed fields.
+                        challengeType = f.getOrNull(6) ?: com.sulaymoniy.soalarm.data.Challenge.WASH,
+                        completed = f.getOrNull(7)?.toBoolean() ?: true,
+                    ),
+                )
             }.onFailure { Log.w("WakeLogQueue", "Bad entry $key", it) }
             p.edit { remove(key) }
         }

@@ -27,12 +27,15 @@ data class RingExtras(
     val snoozeMinutes: Int = 5,
     val snoozeMaxCount: Int = 0,
     val scanCodeValue: String? = null,
+    val stairsSteps: Int = 15,
+    val pushupCount: Int = 10,
 ) {
     /** Older saved values ("WASH") and anything unknown mean hand washing. */
     val challenge: String
         get() = when (challengeType) {
             Challenge.MATH -> Challenge.MATH
             Challenge.SCAN -> if (scanCodeValue.isNullOrEmpty()) Challenge.WASH else Challenge.SCAN
+            Challenge.STAIRS, Challenge.PUSHUPS, Challenge.WATER, Challenge.PROMISE -> challengeType
             else -> Challenge.WASH
         }
 
@@ -59,6 +62,8 @@ data class RingExtras(
             snoozeMinutes = alarm.snoozeMinutes,
             snoozeMaxCount = alarm.snoozeMaxCount,
             scanCodeValue = alarm.scanCodeValue,
+            stairsSteps = alarm.stairsSteps,
+            pushupCount = alarm.pushupCount,
         )
 
         fun save(context: Context, id: Long, extras: RingExtras) {
@@ -79,6 +84,8 @@ data class RingExtras(
                 putInt("${id}_snooze_min", extras.snoozeMinutes)
                 putInt("${id}_snooze_max", extras.snoozeMaxCount)
                 putString("${id}_scan", extras.scanCodeValue)
+                putInt("${id}_stairs", extras.stairsSteps)
+                putInt("${id}_pushups", extras.pushupCount)
             }
         }
 
@@ -104,6 +111,8 @@ data class RingExtras(
                 snoozeMinutes = p.getInt("${id}_snooze_min", d.snoozeMinutes),
                 snoozeMaxCount = p.getInt("${id}_snooze_max", d.snoozeMaxCount),
                 scanCodeValue = p.getString("${id}_scan", null),
+                stairsSteps = p.getInt("${id}_stairs", d.stairsSteps),
+                pushupCount = p.getInt("${id}_pushups", d.pushupCount),
             )
         }
 

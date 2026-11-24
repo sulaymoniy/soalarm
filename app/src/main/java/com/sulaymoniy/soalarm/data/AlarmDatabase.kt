@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Alarm::class, WakeLog::class, Promise::class], version = 4, exportSchema = false)
+@Database(entities = [Alarm::class, WakeLog::class, Promise::class], version = 5, exportSchema = false)
 abstract class AlarmDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun wakeLogDao(): WakeLogDao
@@ -104,6 +104,26 @@ abstract class AlarmDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v4 -> v5: amounts for the stairs and push-up challenges, challenge type and
+         * completion on the wake log, and the Quotes wallpaper realm removed (those alarms
+         * move to the default Space image). Only ADD COLUMN and UPDATE: no rows are lost.
+         * wake_log and promises already exist since v4.
+         */
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE alarms ADD COLUMN stairsSteps INTEGER NOT NULL DEFAULT 15")
+                db.execSQL("ALTER TABLE alarms ADD COLUMN pushupCount INTEGER NOT NULL DEFAULT 10")
+                db.execSQL(
+                    "UPDATE alarms SET wallpaperType = 'SPACE', wallpaperId = 'space_andromeda', wallpaperUri = NULL " +
+                        "WHERE wallpaperType = 'QUOTE'",
+                )
+                db.execSQL("ALTER TABLE wake_log ADD COLUMN challengeType TEXT NOT NULL DEFAULT 'WASH_HANDS'")
+                db.execSQL("ALTER TABLE wake_log ADD COLUMN completed INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("CREATE TABLE IF NOT EXISTS promises (date TEXT PRIMARY KEY NOT NULL, text TEXT NOT NULL)")
+            }
+        }
+
         @Volatile
         private var instance: AlarmDatabase? = null
 
@@ -113,7 +133,7 @@ abstract class AlarmDatabase : RoomDatabase() {
                     context.applicationContext,
                     AlarmDatabase::class.java,
                     "soalarm.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
             }
     }
 }

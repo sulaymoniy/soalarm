@@ -53,6 +53,10 @@ data class Alarm(
     val scanCodeValue: String? = null,
     /** "Skip once": occurrences at or before this epoch-millis time don't ring. 0 = none. */
     @ColumnInfo(defaultValue = "0") val skipNextUntil: Long = 0,
+    /** Stairs challenge: steps to climb up (and then back down), 10..30. */
+    @ColumnInfo(defaultValue = "15") val stairsSteps: Int = 15,
+    /** Push-up challenge: number of push-ups, 5..20. */
+    @ColumnInfo(defaultValue = "10") val pushupCount: Int = 10,
 ) {
     val repeats: Boolean get() = days != 0
 }
@@ -76,4 +80,8 @@ object Challenge {
     const val WASH = "WASH_HANDS"
     const val MATH = "MATH"
     const val SCAN = "SCAN"
+    const val STAIRS = "STAIRS"
+    const val PUSHUPS = "PUSHUPS"
+    const val WATER = "WATER"
+    const val PROMISE = "PROMISE"
 }

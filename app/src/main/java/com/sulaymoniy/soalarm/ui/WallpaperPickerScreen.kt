@@ -124,7 +124,6 @@ fun WallpaperPickerScreen(current: WallpaperChoice, onDone: (WallpaperChoice) ->
             val items: List<Pair<String, String>> = when (realm) {
                 Wallpapers.Realm.SPACE, Wallpapers.Realm.NATURE -> Wallpapers.IMAGES[realm].orEmpty()
                 Wallpapers.Realm.COLOR -> Wallpapers.GRADIENTS.map { it.id to it.title }
-                Wallpapers.Realm.QUOTE -> Wallpapers.QUOTES.map { it.id to it.author }
                 Wallpapers.Realm.SUCCESS -> Wallpapers.DESIGNS.map { it.id to it.title }
                 Wallpapers.Realm.GALLERY -> emptyList()
             }

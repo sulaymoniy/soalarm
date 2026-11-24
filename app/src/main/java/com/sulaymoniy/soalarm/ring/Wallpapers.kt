@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -54,12 +53,15 @@ import kotlin.math.sin
  */
 object Wallpapers {
 
-    enum class Realm(val title: String) { SPACE("Space"), NATURE("Nature"), COLOR("Colors"), QUOTE("Quotes"), SUCCESS("Success"), GALLERY("Gallery") }
+    enum class Realm(val title: String) { SPACE("Space"), NATURE("Nature"), COLOR("Colors"), SUCCESS("Success"), GALLERY("Gallery") }
 
     const val NONE = "NONE"
 
     /** The pickable realms, in tab order (gallery has its own button). */
-    val TABS = listOf(Realm.SPACE, Realm.NATURE, Realm.COLOR, Realm.QUOTE, Realm.SUCCESS)
+    val TABS = listOf(Realm.SPACE, Realm.NATURE, Realm.COLOR, Realm.SUCCESS)
+
+    /** Realm and image used when a saved choice no longer exists (e.g. the removed Quotes realm). */
+    const val DEFAULT_SPACE_ID = "space_andromeda"
 
     /** Fallback when a wallpaper can't be loaded. */
     val DEFAULT: List<Color> = listOf(Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364))
@@ -94,35 +96,6 @@ object Wallpapers {
         Gradient("night", "Night", DEFAULT),
     )
 
-    // ---- Quotes ----
-
-    class Quote(val id: String, val text: String, val author: String, val colors: List<Color>)
-
-    // TODO(attribution): these are widely quoted, but check each wording and attribution
-    // against a primary source (book, talk or interview) before shipping.
-    val QUOTES = listOf(
-        Quote(
-            "huang", "My will to survive exceeds almost everybody else's will to kill me.", "Jensen Huang",
-            listOf(Color(0xFF000000), Color(0xFF1B5E20)),
-        ),
-        Quote(
-            "goggins", "Don't stop when you're tired. Stop when you're done.", "David Goggins",
-            listOf(Color(0xFF232526), Color(0xFF414345)),
-        ),
-        Quote(
-            "clear_vote", "Every action you take is a vote for the type of person you wish to become.", "James Clear",
-            listOf(Color(0xFF1A2980), Color(0xFF26D0CE)),
-        ),
-        Quote(
-            "clear_systems", "You do not rise to the level of your goals. You fall to the level of your systems.", "James Clear",
-            listOf(Color(0xFF3A1C71), Color(0xFFD76D77), Color(0xFFFFAF7B)),
-        ),
-        Quote(
-            "greene", "The future belongs to those who learn more skills and combine them in creative ways.", "Robert Greene",
-            listOf(Color(0xFF200122), Color(0xFF6F0000)),
-        ),
-    )
-
     // ---- Success designs (drawn in code) ----
 
     class Design(val id: String, val title: String, val caption: String, val colors: List<Color>, val draw: DrawScope.() -> Unit)
@@ -139,7 +112,6 @@ object Wallpapers {
         Realm.SPACE.name, Realm.NATURE.name ->
             IMAGES[Realm.valueOf(type)]?.firstOrNull { it.first == id }?.second ?: "Image"
         Realm.COLOR.name -> GRADIENTS.firstOrNull { it.id == id }?.title ?: "Color"
-        Realm.QUOTE.name -> QUOTES.firstOrNull { it.id == id }?.author?.let { "Quote · $it" } ?: "Quote"
         Realm.SUCCESS.name -> DESIGNS.firstOrNull { it.id == id }?.title ?: "Success"
         Realm.GALLERY.name -> "From gallery"
         else -> "None"
@@ -236,15 +208,13 @@ fun Wallpaper(type: String, id: String?, uri: String?, modifier: Modifier = Modi
                 image?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
             }
             Wallpapers.Realm.COLOR.name -> GradientFill(Wallpapers.GRADIENTS.firstOrNull { it.id == id }?.colors ?: Wallpapers.DEFAULT)
-            Wallpapers.Realm.QUOTE.name -> {
-                val q = Wallpapers.QUOTES.firstOrNull { it.id == id }
-                if (q == null) GradientFill(Wallpapers.DEFAULT) else QuoteFill(q, thumbnail)
-            }
             Wallpapers.Realm.SUCCESS.name -> {
                 val d = Wallpapers.DESIGNS.firstOrNull { it.id == id }
                 if (d == null) GradientFill(Wallpapers.DEFAULT) else DesignFill(d, thumbnail)
             }
-            else -> GradientFill(Wallpapers.DEFAULT)
+            Wallpapers.NONE -> GradientFill(Wallpapers.DEFAULT)
+            // A realm that no longer exists (Quotes): show the default Space image.
+            else -> Wallpaper(Wallpapers.Realm.SPACE.name, Wallpapers.DEFAULT_SPACE_ID, null, thumbnail = thumbnail)
         }
     }
 }
@@ -252,28 +222,6 @@ fun Wallpaper(type: String, id: String?, uri: String?, modifier: Modifier = Modi
 @Composable
 private fun GradientFill(colors: List<Color>) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colors)))
-}
-
-@Composable
-private fun QuoteFill(q: Wallpapers.Quote, thumbnail: Boolean) {
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(q.colors)), contentAlignment = Alignment.TopCenter) {
-        Column(
-            Modifier.padding(horizontal = if (thumbnail) 8.dp else 32.dp, vertical = if (thumbnail) 10.dp else 72.dp),
-            verticalArrangement = Arrangement.spacedBy(if (thumbnail) 4.dp else 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                "“${q.text}”",
-                color = Color.White,
-                fontSize = if (thumbnail) 9.sp else 28.sp,
-                lineHeight = if (thumbnail) 11.sp else 36.sp,
-                fontWeight = FontWeight.SemiBold,
-                fontStyle = FontStyle.Italic,
-                textAlign = TextAlign.Center,
-            )
-            Text("— ${q.author}", color = Color.White.copy(alpha = 0.8f), fontSize = if (thumbnail) 8.sp else 18.sp)
-        }
-    }
 }
 
 @Composable

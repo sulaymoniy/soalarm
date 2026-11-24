@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Index
@@ -22,6 +23,10 @@ data class WakeLog(
     val dismissedAt: Long,
     val snoozesUsed: Int,
     val challengeSeconds: Int,
+    /** The alarm's challenge (Challenge.*). */
+    @ColumnInfo(defaultValue = "WASH_HANDS") val challengeType: String = Challenge.WASH,
+    /** False when the ring ended without the challenge being done (e.g. phone died mid-snooze). */
+    @ColumnInfo(defaultValue = "1") val completed: Boolean = true,
 )
 
 @Dao
