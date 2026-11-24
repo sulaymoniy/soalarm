@@ -74,6 +74,7 @@ import com.sulaymoniy.soalarm.ring.MathGenerator
 import com.sulaymoniy.soalarm.ring.MathLevel
 import com.sulaymoniy.soalarm.ring.Challenges
 import com.sulaymoniy.soalarm.ring.StairsChallenge
+import com.sulaymoniy.soalarm.ring.PushupChallenge
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.sulaymoniy.soalarm.ring.Wallpapers
@@ -480,6 +481,9 @@ private fun ChallengeSection(
         }
         if (challengeType == Challenge.STAIRS) {
             AmountChips(StairsChallenge.LEVELS, stairsSteps, onStairsSteps) { "$it steps" }
+        }
+        if (challengeType == Challenge.PUSHUPS) {
+            AmountChips(PushupChallenge.LEVELS, pushupCount, onPushupCount) { "$it" }
         }
         if (challengeType == Challenge.SCAN) {
             Text(

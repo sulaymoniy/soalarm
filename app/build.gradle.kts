@@ -100,6 +100,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.mlkit.barcode.scanning)
+    implementation(libs.mlkit.pose.detection)
 
     implementation(libs.mediapipe.tasks.vision)
 
