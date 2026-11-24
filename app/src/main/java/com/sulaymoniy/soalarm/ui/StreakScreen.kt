@@ -92,7 +92,7 @@ fun StreakScreen(onBack: () -> Unit) {
                 StatCard("Best", "🏆 ${summary.best}", Modifier.weight(1f))
             }
             Text(
-                "A streak counts days in a row you got up without snoozing.",
+                "Each day, your first alarm counts: finish its challenge without snoozing to keep the streak. Days with no alarm don't break it.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -100,7 +100,8 @@ fun StreakScreen(onBack: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Legend(Clean, "No snooze")
                 Legend(Snoozed, "Snoozed")
-                Legend(Missed, "Missed")
+                Legend(Missed, "Not finished")
+                Legend(MaterialTheme.colorScheme.surfaceContainerHighest, "No alarm")
             }
         }
     }

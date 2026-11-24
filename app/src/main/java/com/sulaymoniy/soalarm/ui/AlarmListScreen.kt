@@ -14,6 +14,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import com.sulaymoniy.soalarm.ring.ChallengeLabActivity
 import com.sulaymoniy.soalarm.ring.Challenges
+import com.sulaymoniy.soalarm.alarm.StreakStore
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -256,6 +259,8 @@ private fun AlarmListScreen(
     var fabMenuOpen by remember { mutableStateOf(false) }
     var showLab by remember { mutableStateOf(false) }
     val labContext = LocalContext.current
+    var streakNow by remember { mutableIntStateOf(StreakStore.current(labContext)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { streakNow = StreakStore.current(labContext) }
     if (showLab) {
         AlertDialog(
             onDismissRequest = { showLab = false },
@@ -294,12 +299,23 @@ private fun AlarmListScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    // Long-press the title: hidden test mode for the sensor/camera challenges.
-                    Text(
-                        "SoAlarm",
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { showLab = true }),
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Long-press the title: hidden test mode for the sensor/camera challenges.
+                        Text(
+                            "SoAlarm",
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { showLab = true }),
+                        )
+                        if (streakNow > 0) {
+                            Text(
+                                "  🔥$streakNow",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.semantics { contentDescription = "$streakNow day streak" },
+                            )
+                        }
+                    }
                 },
                 actions = {
                     IconButton(onClick = { menuOpen = true }) {

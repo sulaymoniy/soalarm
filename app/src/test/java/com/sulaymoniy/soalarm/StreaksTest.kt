@@ -10,9 +10,10 @@ import java.time.LocalDate
 class StreaksTest {
     private val today = LocalDate.of(2026, 11, 24)
 
-    private fun log(daysAgo: Long, snoozes: Int = 0) = WakeLog(
+    private fun log(daysAgo: Long, snoozes: Int = 0, completed: Boolean = true, ringAt: Long = 0) = WakeLog(
         date = today.minusDays(daysAgo).toString(),
-        alarmId = 1, ringAt = 0, dismissedAt = 0, snoozesUsed = snoozes, challengeSeconds = 10,
+        alarmId = 1, ringAt = ringAt, dismissedAt = 0, snoozesUsed = snoozes, challengeSeconds = 10,
+        completed = completed,
     )
 
     @Test
@@ -24,21 +25,22 @@ class StreaksTest {
     }
 
     @Test
-    fun countsCleanDaysEndingToday() {
+    fun countsCleanDays() {
         val s = Streaks.summarize(listOf(log(0), log(1), log(2)), today)
         assertEquals(3, s.current)
         assertEquals(3, s.best)
     }
 
     @Test
-    fun todayNotLoggedYetKeepsYesterdaysStreak() {
-        val s = Streaks.summarize(listOf(log(1), log(2)), today)
-        assertEquals(2, s.current)
-        assertEquals(DayStatus.MISSED, s.days[today])
+    fun daysWithoutAnAlarmDontBreakTheStreak() {
+        // Weekend off: Fri, then Mon and Tue.
+        val s = Streaks.summarize(listOf(log(0), log(1), log(4)), today)
+        assertEquals(3, s.current)
+        assertEquals(DayStatus.NONE, s.days[today.minusDays(2)])
     }
 
     @Test
-    fun snoozeBreaksTheStreak() {
+    fun snoozeResetsTheStreak() {
         val s = Streaks.summarize(listOf(log(0), log(1, snoozes = 1), log(2), log(3), log(4)), today)
         assertEquals(1, s.current)
         assertEquals(3, s.best)
@@ -46,19 +48,21 @@ class StreaksTest {
     }
 
     @Test
-    fun anySnoozeOnADayMakesItSnoozed() {
-        val s = Streaks.summarize(listOf(log(0), log(0, snoozes = 2)), today)
+    fun notCompletedResetsTheStreak() {
+        val s = Streaks.summarize(listOf(log(0, completed = false), log(1), log(2)), today)
         assertEquals(0, s.current)
-        assertEquals(DayStatus.SNOOZED, s.days[today])
+        assertEquals(2, s.best)
+        assertEquals(DayStatus.MISSED, s.days[today])
     }
 
     @Test
-    fun gapBreaksTheStreakAndShowsMissed() {
-        val s = Streaks.summarize(listOf(log(0), log(2), log(3)), today)
-        assertEquals(1, s.current)
-        assertEquals(2, s.best)
-        assertEquals(DayStatus.MISSED, s.days[today.minusDays(1)])
-        assertEquals(DayStatus.NONE, s.days[today.minusDays(10)])
+    fun onlyTheFirstAlarmOfTheDayCounts() {
+        // 6:00 snoozed, 7:00 clean: the day is snoozed.
+        val snoozedFirst = Streaks.summarize(listOf(log(0, snoozes = 1, ringAt = 6), log(0, ringAt = 7)), today)
+        assertEquals(0, snoozedFirst.current)
+        // 6:00 clean, 9:00 snoozed nap alarm: the day still counts.
+        val cleanFirst = Streaks.summarize(listOf(log(0, ringAt = 6), log(0, snoozes = 2, ringAt = 9)), today)
+        assertEquals(1, cleanFirst.current)
     }
 
     @Test

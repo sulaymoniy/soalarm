@@ -36,6 +36,8 @@ object RingSession {
         val p = prefs(context)
         val now = System.currentTimeMillis()
         val same = p.getLong("id", -1L) == alarmId && now - p.getLong("ring_at", 0L) < SESSION_MAX_AGE_MS
+        // An older session that never finished (e.g. snoozed, then the phone died): log it as not completed.
+        if (!same && p.getLong("id", -1L) >= 0) logUnfinished(context)
         p.edit {
             if (!same) {
                 putLong("id", alarmId)
@@ -91,7 +93,28 @@ object RingSession {
      * The challenge was passed on a real alarm: writes the wake log (queued until the
      * database can be read) and updates the streak. Returns the current streak in days.
      */
-    fun finish(context: Context, alarmId: Long): Int {
+    private fun logUnfinished(context: Context) {
+        val p = prefs(context)
+        val oldId = p.getLong("id", -1L)
+        val ringAt = p.getLong("ring_at", 0L).takeIf { it > 0 } ?: return
+        val date = Instant.ofEpochMilli(ringAt).atZone(ZoneId.systemDefault()).toLocalDate()
+        WakeLogQueue.add(
+            context,
+            WakeLog(
+                date = date.toString(),
+                alarmId = oldId,
+                ringAt = ringAt,
+                dismissedAt = System.currentTimeMillis(),
+                snoozesUsed = p.getInt("snoozes", 0),
+                challengeSeconds = 0,
+                challengeType = RingExtras.load(context, oldId).challenge,
+                completed = false,
+            ),
+        )
+        StreakStore.record(context, date, clean = false)
+    }
+
+    fun finish(context: Context, alarmId: Long): StreakResult {
         val p = prefs(context)
         val now = System.currentTimeMillis()
         val ringAt = if (p.getLong("id", -1L) == alarmId) p.getLong("ring_at", now) else now
@@ -111,7 +134,7 @@ object RingSession {
             ),
         )
         p.edit { clear() }
-        return StreakStore.record(context, date, snoozes)
+        return StreakStore.record(context, date, clean = snoozes == 0)
     }
 
     private fun scheduleSnooze(context: Context, alarmId: Long, atMillis: Long) {
@@ -226,36 +249,53 @@ object WakeLogQueue {
     }
 }
 
+/** What a dismissal did to the streak, for the celebration screen. */
+data class StreakResult(
+    val previous: Int,
+    val current: Int,
+    /** False when an earlier alarm already decided today (only the first alarm of a day counts). */
+    val counted: Boolean,
+    /** Days of the current week (Mon..Sun) that were done. */
+    val week: List<Boolean>,
+) {
+    val broken: Boolean get() = current == 0
+}
+
 /**
- * The streak shown right after dismissal, kept in device-protected storage so it works
- * on the lock screen. The Streak screen recomputes it from the wake log ([Streaks]).
+ * The streak, kept in device-protected storage so the celebration works on the lock screen
+ * right after a reboot. Same rules as [com.sulaymoniy.soalarm.data.Streaks]: the first real
+ * alarm of a day decides it; done (challenge, no snooze) adds a day, anything else resets to
+ * 0; days with no alarm don't count either way.
  */
 object StreakStore {
     private const val PREFS = "streak"
 
-    /** Records a dismissal on [day] with [snoozes] used; returns the current streak. */
-    fun record(context: Context, day: LocalDate, snoozes: Int): Int {
+    fun current(context: Context): Int = DirectBoot.prefs(context, PREFS).getInt("current", 0)
+
+    fun record(context: Context, day: LocalDate, clean: Boolean): StreakResult {
         val p = DirectBoot.prefs(context, PREFS)
-        val last = p.getString("last_clean", null)?.let(LocalDate::parse)
-        var current = p.getInt("current", 0)
-        if (snoozes > 0) {
-            current = 0
-            p.edit { putInt("current", 0); remove("last_clean"); putString("snoozed_day", day.toString()) }
-            return 0
+        val previous = p.getInt("current", 0)
+        val lastDay = p.getString("last_day", null)?.let(LocalDate::parse)
+        val doneDays = p.getString("done_days", "").orEmpty().split(",").filter { it.isNotEmpty() }.toMutableSet()
+        if (lastDay != null && !day.isAfter(lastDay)) {
+            return StreakResult(previous, previous, counted = false, week = week(day, doneDays))
         }
-        // A day that already had a snooze stays broken.
-        if (p.getString("snoozed_day", null) == day.toString()) return 0
-        current = when (last) {
-            day -> current
-            day.minusDays(1) -> current + 1
-            else -> 1
-        }
+        val current = if (clean) previous + 1 else 0
+        if (clean) doneDays += day.toString()
+        // Keep only the last two weeks of done days.
+        val kept = doneDays.filter { !LocalDate.parse(it).isBefore(day.minusDays(14)) }
         p.edit {
             putInt("current", current)
             putInt("best", maxOf(current, p.getInt("best", 0)))
-            putString("last_clean", day.toString())
+            putString("last_day", day.toString())
+            putString("done_days", kept.joinToString(","))
         }
-        return current
+        return StreakResult(previous, current, counted = true, week = week(day, kept.toSet()))
+    }
+
+    private fun week(day: LocalDate, done: Set<String>): List<Boolean> {
+        val monday = day.minusDays((day.dayOfWeek.value - 1).toLong())
+        return (0L..6L).map { monday.plusDays(it).toString() in done }
     }
 }
 

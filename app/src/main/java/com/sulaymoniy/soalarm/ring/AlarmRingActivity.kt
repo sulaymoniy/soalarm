@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,6 +62,7 @@ import com.sulaymoniy.soalarm.alarm.PromiseStore
 import com.sulaymoniy.soalarm.alarm.RingExtras
 import com.sulaymoniy.soalarm.alarm.RingSession
 import com.sulaymoniy.soalarm.alarm.RingState
+import com.sulaymoniy.soalarm.alarm.StreakResult
 import com.sulaymoniy.soalarm.data.Challenge
 import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
 import kotlinx.coroutines.delay
@@ -121,7 +123,7 @@ class AlarmRingActivity : ComponentActivity() {
     }
 
     /** Stops the alarm. For a real alarm, logs the wake-up and returns the streak (else null). */
-    private fun onPassed(): Int? {
+    private fun onPassed(): StreakResult? {
         passed = true
         val streak = if (extras.preview) null else RingSession.finish(this, ringId)
         AlarmService.stop(this)
@@ -187,7 +189,7 @@ private fun RingScreen(
     snoozesLeft: Int,
     promise: String?,
     onChallengeStart: () -> Unit,
-    onPassed: () -> Int?,
+    onPassed: () -> StreakResult?,
     onSnooze: () -> Unit,
     onExitPreview: () -> Unit,
 ) {
@@ -202,13 +204,13 @@ private fun RingScreen(
 
     var mode by rememberSaveable { mutableStateOf(RingMode.Intro) }
     var mathReason by rememberSaveable { mutableStateOf<String?>(null) }
-    var streak by rememberSaveable { mutableIntStateOf(0) }
+    var streak by remember { mutableStateOf<StreakResult?>(null) }
 
     // No way back out of the alarm screen.
     BackHandler(enabled = true) {}
 
     val pass = {
-        streak = onPassed() ?: 0
+        streak = onPassed()
         mode = RingMode.Done
     }
 
@@ -313,8 +315,11 @@ private fun RingScreen(
                     level = MathLevel.HARD,
                     background = wallpaper,
                 )
-                RingMode.Done -> GoodMorning(
-                    streak = streak,
+                RingMode.Done -> streak?.let { result ->
+                    // Real alarms celebrate the streak; previews keep the plain good-morning screen.
+                    StreakCelebration(result = result, promise = promise, onClose = { activity.finishAfterSuccess() })
+                } ?: GoodMorning(
+                    streak = 0,
                     promise = promise,
                     onFinished = { activity.finishAfterSuccess() },
                     background = wallpaper,
