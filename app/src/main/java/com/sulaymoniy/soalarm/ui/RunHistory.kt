@@ -127,7 +127,7 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
     val fastest = kmTimes.minOrNull()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         val points = run.routePoints()
-        if (!run.indoor && points.size >= 2) item { RouteMap(points, follow = false, modifier = Modifier.fillMaxWidth().height(240.dp)) }
+        if (points.size >= 2) item { RouteMap(points, follow = false, modifier = Modifier.fillMaxWidth().height(240.dp)) }
         if (records.isNotEmpty()) {
             item {
                 FrostedPanel(Modifier.fillMaxWidth(), tint = MaterialTheme.colorScheme.primaryContainer) {
@@ -280,7 +280,7 @@ fun RunHistoryScreen(onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth().clickable { openRun = run.id }.padding(vertical = 10.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(RunStats.dateOf(run).format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())), fontWeight = FontWeight.SemiBold)
-                        Text((if (run.indoor) "Indoor · " else "") + RunTracker.formatDuration(run.movingMs) + (if (run.feel > 0) "  " + FEELS[run.feel - 1] else ""), color = TextSoft)
+                        Text((if (run.indoor) (if (run.route.isNotBlank()) "GPS + steps · " else "Indoor · ") else "") + RunTracker.formatDuration(run.movingMs) + (if (run.feel > 0) "  " + FEELS[run.feel - 1] else ""), color = TextSoft)
                     }
                     Text(RunUnits.distance(run.distanceM, miles), fontWeight = FontWeight.Bold)
                 }

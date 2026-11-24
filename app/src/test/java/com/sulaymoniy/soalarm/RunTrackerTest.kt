@@ -149,4 +149,21 @@ class RunTrackerTest {
         copy.flush()
         assertEquals(3.0 * 50, copy.distanceM, 4.0)
     }
+
+    @Test
+    fun switchesBetweenGpsAndStepsWithoutLosingDistance() {
+        val r = RunTracker(indoor = false, strideM = 0.8)
+        var t = r.runNorth(0.0, 3.0, 40, 0)
+        r.flush()
+        val gps = r.distanceM
+        r.switchTo(true)
+        repeat(100) { t += 400; r.onStep(t); r.tick(t) }
+        assertEquals(gps + 80.0, r.distanceM, 0.01)
+        r.switchTo(false)
+        // GPS comes back far away (another street): the first fix only sets the start point.
+        r.runNorth(5_000.0, 3.0, 20, t + 1000)
+        r.flush()
+        assertEquals(gps + 80.0 + 60.0, r.distanceM, 6.0)
+        assertTrue(r.usedSteps)
+    }
 }

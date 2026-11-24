@@ -80,9 +80,7 @@ private fun goalText(plan: RunPlan, miles: Boolean): Pair<String, String> = when
 @Composable
 fun RunStartPage(
     plan: RunPlan,
-    indoor: Boolean,
     onPlan: (RunPlan) -> Unit,
-    onIndoor: (Boolean) -> Unit,
     onStart: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -98,11 +96,11 @@ fun RunStartPage(
     val (number, unit) = goalText(plan, miles)
 
     Box(Modifier.fillMaxSize()) {
-        if (!indoor) AreaMap(Modifier.fillMaxSize(), ready = location.ready, recenter = recenter, onAccuracy = { accuracy = it })
+        AreaMap(Modifier.fillMaxSize(), ready = location.ready, recenter = recenter, onAccuracy = { accuracy = it })
         // Soft navy wash so the goal reads well over the map.
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(NightTop.copy(alpha = 0.55f), Color.Transparent, NightTop.copy(alpha = 0.85f)))))
         Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (!indoor && !location.ready) {
+            if (!location.ready) {
                 // Small banner: what's missing and the one button that fixes it.
                 Row(
                     Modifier.fillMaxWidth().background(com.sulaymoniy.soalarm.ui.theme.SurfaceNavy.copy(alpha = 0.92f), androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -113,7 +111,7 @@ fun RunStartPage(
                         Text(if (!location.allowed) "Allow location" else "Turn on", color = FirstLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     }
                 }
-            } else if (!indoor) {
+            } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     SmallRound("◎", "Centre the map on you", size = 48.dp) { recenter++ }
                 }
@@ -154,16 +152,14 @@ fun RunStartPage(
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     val bars = when {
-                        indoor -> "—"
                         accuracy == null -> "○"
                         accuracy!! <= 10f -> "●●●"
                         accuracy!! <= 25f -> "●●○"
                         else -> "●○○"
                     }
-                    SmallRound(bars, if (indoor) "Indoor run, no GPS" else "GPS signal: " + (accuracy?.let { "±${it.toInt()} m" } ?: "searching")) {
+                    SmallRound(bars, "GPS signal: " + (accuracy?.let { "±${it.toInt()} m" } ?: "searching")) {
                         Toast.makeText(context, accuracy?.let { "GPS ±${it.toInt()} m" } ?: "Looking for GPS…", Toast.LENGTH_SHORT).show()
                     }
-                    SmallRound(if (indoor) "IN" else "OUT", if (indoor) "Indoor (treadmill). Tap for outdoor" else "Outdoor. Tap for indoor") { onIndoor(!indoor) }
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -229,7 +225,23 @@ private fun RunQuickSettings(prefs: Prefs, miles: Boolean, onMiles: (Boolean) ->
     var every by remember { mutableIntStateOf(prefs.runVoiceEveryM) }
     var autoPause by remember { mutableStateOf(prefs.runAutoPause) }
     var countdown by remember { mutableStateOf(prefs.runCountdown) }
+    var track by remember { mutableStateOf(prefs.runTrackMode) }
     Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Tracking", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("AUTO" to "Auto", "GPS" to "GPS", "STEPS" to "Steps").forEach { (m, l) ->
+                FilterChip(selected = track == m, onClick = { track = m; prefs.runTrackMode = m }, label = { Text(l) })
+            }
+        }
+        Text(
+            when (track) {
+                "GPS" -> "Always GPS (outdoors)."
+                "STEPS" -> "Always count steps (treadmill)."
+                else -> "GPS outdoors, steps indoors. Switches by itself during the run."
+            },
+            color = TextSoft,
+            fontSize = 14.sp,
+        )
         Text("Voice updates", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(1000 to "Every km", 500 to "Every 0.5 km", 0 to "Off").forEach { (m, l) ->

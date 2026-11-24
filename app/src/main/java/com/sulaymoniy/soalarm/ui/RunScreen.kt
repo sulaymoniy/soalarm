@@ -111,7 +111,6 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
     var page by rememberSaveable { mutableStateOf(RunPage.Home) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var plan by remember { mutableStateOf(RunPlan(mode = RunMode.DISTANCE, distanceKm = 1.0)) }
-    var indoor by rememberSaveable { mutableStateOf(false) }
     var openRun by rememberSaveable { mutableLongStateOf(0L) }
     var celebrated by rememberSaveable { mutableLongStateOf(0L) }
     var nightTip by remember { mutableStateOf(false) }
@@ -125,15 +124,30 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
 
     fun go() {
         // GPS warms up during the 3-2-1 so the run starts with a fix.
-        if (prefs.runCountdown && !indoor) RunService.warmUp(context)
+        if (prefs.runCountdown && prefs.runTrackMode != RunService.TRACK_STEPS) RunService.warmUp(context)
         page = if (prefs.runCountdown) RunPage.Countdown else RunPage.Home
-        if (!prefs.runCountdown) RunService.start(context, indoor, prefs.strideM, plan)
+        if (!prefs.runCountdown) RunService.start(context, prefs.strideM, plan)
     }
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        if (r[Manifest.permission.ACCESS_FINE_LOCATION] == true) go() else message = "Location is off, so outdoor runs are off. Indoor still works."
+        val gps = Permissions.granted(context, Manifest.permission.ACCESS_FINE_LOCATION)
+        val steps = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || Permissions.granted(context, Manifest.permission.ACTIVITY_RECOGNITION)
+        when {
+            !gps && !steps -> message = "Location and activity are both off, so the run can't measure distance. Allow one of them to start."
+            prefs.runTrackMode == RunService.TRACK_GPS && !gps -> message = "Location is off. Allow it, or set tracking to Auto or Steps."
+            prefs.runTrackMode == RunService.TRACK_STEPS && !steps -> message = "Activity permission is off, so steps can't be counted."
+            else -> go()
+        }
     }
-    val askSteps = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) go() else message = "Activity permission is off, so indoor runs can't count steps."
+    /** Permissions the chosen tracking mode still needs (both for Auto). */
+    fun needed(): List<String> = buildList {
+        val mode = prefs.runTrackMode
+        if (mode != RunService.TRACK_STEPS && !Permissions.granted(context, Manifest.permission.ACCESS_FINE_LOCATION)) {
+            add(Manifest.permission.ACCESS_FINE_LOCATION)
+            add(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+        if (mode != RunService.TRACK_GPS && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !Permissions.granted(context, Manifest.permission.ACTIVITY_RECOGNITION)) {
+            add(Manifest.permission.ACTIVITY_RECOGNITION)
+        }
     }
     fun start() {
         // Before the first run: screen-off tracking needs the battery exemption.
@@ -148,10 +162,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
             return
         }
         when {
-            indoor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !Permissions.granted(context, Manifest.permission.ACTIVITY_RECOGNITION) ->
-                askSteps.launch(Manifest.permission.ACTIVITY_RECOGNITION)
-            !indoor && !Permissions.granted(context, Manifest.permission.ACCESS_FINE_LOCATION) ->
-                askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            needed().isNotEmpty() -> askLocation.launch(needed().toTypedArray())
             else -> go()
         }
     }
@@ -202,7 +213,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
             RunSummaryScreen(runId = ui.savedRunId, onDone = { RunService.reset(); page = RunPage.Home })
         }
         page == RunPage.Countdown -> Countdown(onDone = {
-            RunService.start(context, indoor, prefs.strideM, plan)
+            RunService.start(context, prefs.strideM, plan)
             page = RunPage.Home
         })
         openRun != 0L -> RunPageScaffold("Run", onBack = { openRun = 0L }) { RunSummaryScreen(runId = openRun, onDone = { openRun = 0L }) }
@@ -218,7 +229,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
             if (tab == 2) {
                 ChallengesPage()
             } else if (tab == 0) {
-                RunStartPage(plan = plan, indoor = indoor, onPlan = { plan = it }, onIndoor = { indoor = it }, onStart = ::start)
+                RunStartPage(plan = plan, onPlan = { plan = it }, onStart = ::start)
             } else {
                 ActivityPage(
                     onOpenRun = { openRun = it },
@@ -465,6 +476,14 @@ private fun LiveRun(ui: RunUi) {
                 Stat("Time", RunTracker.formatDuration(ui.movingMs))
                 Stat("Pace", RunUnits.pace(ui.currentPace, miles))
                 Stat("Avg. pace", RunUnits.pace(ui.averagePace, miles))
+            }
+            if (ui.indoor) {
+                Text(
+                    "Indoor · counting steps",
+                    color = TextMain,
+                    fontSize = 14.sp,
+                    modifier = Modifier.background(com.sulaymoniy.soalarm.ui.theme.RaisedNavy, CircleShape).padding(horizontal = 14.dp, vertical = 6.dp),
+                )
             }
             if (ui.plan.mode != RunMode.FREE) Text("Goal: " + ui.plan.describe(), color = TextSoft)
             ui.interval?.let { i ->

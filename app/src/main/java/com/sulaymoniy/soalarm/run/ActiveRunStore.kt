@@ -37,7 +37,7 @@ object ActiveRunStore {
             .put("savedWall", System.currentTimeMillis()).put("savedElapsed", SystemClock.elapsedRealtime())
             .put("mode", plan.mode.name).put("km", plan.distanceKm).put("min", plan.minutes).put("pace", plan.paceSecPerKm)
             .put("fast", plan.fastSec).put("easy", plan.easySec).put("reps", plan.reps)
-            .put("distance", s.distanceM).put("moving", s.movingMs).put("auto", s.autoPaused).put("manual", s.manualPaused)
+            .put("distance", s.distanceM).put("moving", s.movingMs).put("auto", s.autoPaused).put("manual", s.manualPaused).put("steps", s.usedSteps)
             .put("aLat", if (s.anchorLat.isNaN()) JSONObject.NULL else s.anchorLat)
             .put("aLon", if (s.anchorLon.isNaN()) JSONObject.NULL else s.anchorLon)
             .put("splits", JSONArray(s.splitsMs))
@@ -84,6 +84,7 @@ object ActiveRunStore {
                 route = route,
                 autoPaused = j.getBoolean("auto"),
                 manualPaused = j.getBoolean("manual"),
+                usedSteps = j.optBoolean("steps", false),
                 anchorLat = if (j.isNull("aLat")) Double.NaN else j.getDouble("aLat"),
                 anchorLon = if (j.isNull("aLon")) Double.NaN else j.getDouble("aLon"),
             ),

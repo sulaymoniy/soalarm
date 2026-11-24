@@ -120,6 +120,11 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = if (sp.contains("celebrated_challenges")) sp.getStringSet("celebrated_challenges", emptySet())!!.toSet() else null
         set(value) = sp.edit { putStringSet("celebrated_challenges", value ?: emptySet()) }
 
+    /** How runs are tracked: AUTO (GPS outside, steps inside), GPS or STEPS. */
+    var runTrackMode: String
+        get() = sp.getString("run_track_mode", "AUTO") ?: "AUTO"
+        set(value) = sp.edit { putString("run_track_mode", value) }
+
     /** The "allow background" screen was shown before the first run. */
     var runBatteryAsked: Boolean
         get() = sp.getBoolean("run_battery_asked", false)

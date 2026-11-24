@@ -85,6 +85,9 @@ class RunService : Service() {
     private var fusedCallback: LocationCallback? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var indoor = false
+    private var lastGoodFixAt = -1L
+    private var goodFixes = 0
+    private var modeSince = 0L
     private var stride = RunTracker.DEFAULT_STRIDE_M
     private var stepListener: SensorEventListener? = null
     private var tts: TextToSpeech? = null
@@ -112,7 +115,6 @@ class RunService : Service() {
         when (intent?.action) {
             ACTION_WARMUP -> warmUp()
             ACTION_START -> start(
-                indoor = intent.getBooleanExtra(EXTRA_INDOOR, false),
                 stride = intent.getDoubleExtra(EXTRA_STRIDE, RunTracker.DEFAULT_STRIDE_M),
                 plan = RunPlan(
                     mode = RunMode.entries.getOrElse(intent.getIntExtra(EXTRA_MODE, 0)) { RunMode.FREE },
@@ -145,7 +147,7 @@ class RunService : Service() {
             }
             return true
         }
-        if (!goForeground(saved.indoor)) return false
+        if (!goForeground()) return false
         val t = RunTracker(saved.indoor, saved.strideM).apply {
             autoPauseEnabled = Prefs.get(this@RunService).runAutoPause
             restore(saved.snapshot, saved.awayMs)
@@ -158,17 +160,47 @@ class RunService : Service() {
     }
 
     private fun warmUp() {
-        if (!goForeground(indoor = false)) return
+        if (!goForeground()) return
         _state.value = RunUi(status = RunUi.Status.WARMING)
         listenGps()
     }
 
-    private fun start(indoor: Boolean, stride: Double, plan: RunPlan) {
-        if (!goForeground(indoor)) return
+    private val trackMode get() = Prefs.get(this).runTrackMode
+
+    /** Step counting is possible: a step sensor and (Android 10+) the activity permission. */
+    private fun canSteps(): Boolean =
+        getSystemService(SensorManager::class.java).getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null &&
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED)
+
+    private fun canGps(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun hadGoodFix(withinMs: Long) = lastGoodFixAt > 0 && SystemClock.elapsedRealtime() - lastGoodFixAt <= withinMs
+
+    private fun start(stride: Double, plan: RunPlan) {
+        if (!goForeground()) return
+        // Auto: GPS when a good fix is already here (warmed up during the countdown), otherwise
+        // steps until GPS turns good. Forced modes stay put.
+        val indoor = when (trackMode) {
+            TRACK_STEPS -> true
+            TRACK_GPS -> false
+            else -> if (!canSteps()) false else if (!canGps()) true else !hadGoodFix(10_000)
+        }
         val t = RunTracker(indoor, stride).apply { autoPauseEnabled = Prefs.get(this@RunService).runAutoPause }
         altitudes.clear()
         elevationBase = 0.0
         begin(t, indoor, stride, plan, System.currentTimeMillis(), fresh = true)
+    }
+
+    /** Changes how the run is tracked, keeping everything counted so far. */
+    private fun switchMode(t: RunTracker, toIndoor: Boolean) {
+        if (t.indoor == toIndoor) return
+        t.switchTo(toIndoor)
+        indoor = toIndoor
+        modeSince = SystemClock.elapsedRealtime()
+        _state.value = _state.value.copy(indoor = toIndoor)
+        publish()
+        updateNotification()
     }
 
     private fun begin(t: RunTracker, indoor: Boolean, stride: Double, plan: RunPlan, startedAt: Long, fresh: Boolean) {
@@ -183,18 +215,19 @@ class RunService : Service() {
         nextVoiceAtM = if (every > 0) (Math.floor(t.distanceM / every) + 1) * every else 0.0
         startedAtWall = startedAt
         holdWakeLock()
+        modeSince = SystemClock.elapsedRealtime()
         _state.value = RunUi(status = RunUi.Status.RUNNING, indoor = indoor, plan = plan)
         publish()
-        if (indoor) {
-            stopGps()
-            listenSteps()
-        } else {
-            listenGps()
-        }
+        val mode = trackMode
+        if (mode == TRACK_STEPS) stopGps() else listenGps()
+        if (mode == TRACK_GPS) stopSteps() else listenSteps()
         if (fresh && plan.mode == RunMode.INTERVALS) speak("Intervals. Fast first.")
         scope.launch {
             while (isActive && tracker === t) {
-                t.tick(SystemClock.elapsedRealtime())
+                val now = SystemClock.elapsedRealtime()
+                t.tick(now)
+                // Auto: GPS lost for more than 30 s -> count steps until it's good again.
+                if (trackMode == TRACK_AUTO && !t.indoor && canSteps() && now - maxOf(lastGoodFixAt, modeSince) > GPS_LOST_MS) switchMode(t, true)
                 voiceUpdates(t, prefs)
                 publish()
                 delay(1000)
@@ -218,7 +251,7 @@ class RunService : Service() {
         val snap = t.snapshot()
         val alts = altitudes.toList()
         val gain = elevationM
-        scope.launch(Dispatchers.IO) { ActiveRunStore.save(applicationContext, indoor, stride, plan, startedAtWall, gain, alts, snap) }
+        scope.launch(Dispatchers.IO) { ActiveRunStore.save(applicationContext, t.indoor, stride, plan, startedAtWall, gain, alts, snap) }
     }
 
     /** Keeps the CPU awake (screen may be off) from start to finish, at most 6 hours. */
@@ -319,10 +352,18 @@ class RunService : Service() {
 
     private fun onLocation(loc: android.location.Location) {
         _state.value = _state.value.copy(gpsAccuracyM = loc.accuracy)
+        if (loc.accuracy <= GOOD_FIX_M) {
+            lastGoodFixAt = SystemClock.elapsedRealtime()
+            goodFixes++
+        } else {
+            goodFixes = 0
+        }
+        // Auto: a few good fixes in a row while counting steps -> follow GPS from here.
+        tracker?.let { t -> if (trackMode == TRACK_AUTO && t.indoor && goodFixes >= 3) switchMode(t, false) }
         // The fix's own time, so late deliveries don't distort speed.
         val time = loc.elapsedRealtimeNanos / 1_000_000
         val speed = if (loc.hasSpeed()) loc.speed.toDouble() else null
-        val used = tracker?.onFix(loc.latitude, loc.longitude, loc.accuracy, time, speed) == true
+        val used = tracker?.takeIf { !it.indoor }?.onFix(loc.latitude, loc.longitude, loc.accuracy, time, speed) == true
         if (used) {
             val alt = if (loc.hasAltitude()) loc.altitude else Double.NaN
             altitudes += alt
@@ -391,13 +432,11 @@ class RunService : Service() {
         if (ttsReady) tts?.speak(text, TextToSpeech.QUEUE_ADD, null, text)
     }
 
-    private fun goForeground(indoor: Boolean): Boolean {
-        val type = when {
-            indoor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
-            indoor -> 0
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
-            else -> 0
-        }
+    /** Location and/or health type, for whatever this run may use. */
+    private fun goForeground(): Boolean {
+        var type = 0
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && canGps()) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && canSteps()) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
         return try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), type)
             true
@@ -447,7 +486,7 @@ class RunService : Service() {
 
     override fun onDestroy() {
         // Save one last time: if the system killed us, the restart continues from here.
-        tracker?.let { t -> ActiveRunStore.save(applicationContext, indoor, stride, plan, startedAtWall, elevationM, altitudes.toList(), t.snapshot()) }
+        tracker?.let { t -> ActiveRunStore.save(applicationContext, t.indoor, stride, plan, startedAtWall, elevationM, altitudes.toList(), t.snapshot()) }
         scope.cancel()
         stopGps()
         stopSteps()
@@ -464,7 +503,11 @@ class RunService : Service() {
         private const val ACTION_START = "run.start"
         private const val ACTION_TOGGLE_PAUSE = "run.pause"
         private const val ACTION_STOP = "run.stop"
-        private const val EXTRA_INDOOR = "indoor"
+        const val TRACK_AUTO = "AUTO"
+        const val TRACK_GPS = "GPS"
+        const val TRACK_STEPS = "STEPS"
+        private const val GOOD_FIX_M = 25f
+        private const val GPS_LOST_MS = 30_000L
         private const val EXTRA_STRIDE = "stride"
         private const val EXTRA_MODE = "mode"
         private const val EXTRA_KM = "km"
@@ -481,10 +524,10 @@ class RunService : Service() {
         /** Turn GPS on early (from the "Step outside" alarm) so the run starts with a fix. */
         fun warmUp(context: Context) = send(context, Intent(context, RunService::class.java).setAction(ACTION_WARMUP))
 
-        fun start(context: Context, indoor: Boolean, strideM: Double, plan: RunPlan) = send(
+        fun start(context: Context, strideM: Double, plan: RunPlan) = send(
             context,
             Intent(context, RunService::class.java).setAction(ACTION_START)
-                .putExtra(EXTRA_INDOOR, indoor).putExtra(EXTRA_STRIDE, strideM)
+                .putExtra(EXTRA_STRIDE, strideM)
                 .putExtra(EXTRA_MODE, plan.mode.ordinal).putExtra(EXTRA_KM, plan.distanceKm).putExtra(EXTRA_MIN, plan.minutes)
                 .putExtra(EXTRA_PACE, plan.paceSecPerKm).putExtra(EXTRA_FAST, plan.fastSec).putExtra(EXTRA_EASY, plan.easySec)
                 .putExtra(EXTRA_REPS, plan.reps),

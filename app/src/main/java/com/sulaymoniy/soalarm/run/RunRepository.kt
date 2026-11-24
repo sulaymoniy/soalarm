@@ -36,7 +36,7 @@ object RunRepository {
                 endedAt = System.currentTimeMillis(),
                 distanceM = t.distanceM,
                 movingMs = t.movingMs,
-                indoor = t.indoor,
+                indoor = t.usedSteps,
                 goalKm = if (plan.mode == RunMode.DISTANCE) plan.distanceKm else 0.0,
                 calories = estimateCalories(t.distanceM),
                 splits = t.splitsMs.joinToString(","),

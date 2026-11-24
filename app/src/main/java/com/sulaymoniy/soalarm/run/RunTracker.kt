@@ -13,7 +13,30 @@ package com.sulaymoniy.soalarm.run
  * a gap (screen off, tunnel) is bridged with the straight line across it when plausible.
  * Indoor (treadmill): distance = steps x [strideM].
  */
-class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
+class RunTracker(indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
+    /** Counting steps (true) or following GPS (false); can change during the run. */
+    var indoor = indoor
+        private set
+
+    /** Steps were used at some point (stored with the run as "indoor"). */
+    var usedSteps = indoor
+        private set
+
+    /**
+     * Switch between GPS and steps without losing anything: distance and time carry on; the
+     * first GPS fix after switching only sets the starting point.
+     */
+    fun switchTo(indoor: Boolean) {
+        if (indoor == this.indoor) return
+        this.indoor = indoor
+        if (indoor) usedSteps = true
+        autoPaused = false
+        slowSince = -1L
+        lastStepMs = -1L
+        recentSteps.clear()
+        kVar = -1.0
+    }
+
     data class Point(val lat: Double, val lon: Double, val speedMps: Double, val timeMs: Long)
 
     /** Everything needed to continue a run after the service restarts. */
@@ -24,6 +47,7 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
         val route: List<Point>,
         val autoPaused: Boolean,
         val manualPaused: Boolean,
+        val usedSteps: Boolean = false,
         /** The last counted position (distance from it to the route's end isn't counted yet). */
         val anchorLat: Double = Double.NaN,
         val anchorLon: Double = Double.NaN,
@@ -179,7 +203,7 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
         anchorLon = kLon
     }
 
-    fun snapshot() = Snapshot(distanceM, movingMs, splitsMs.toList(), route.toList(), autoPaused, manualPaused, anchorLat, anchorLon)
+    fun snapshot() = Snapshot(distanceM, movingMs, splitsMs.toList(), route.toList(), autoPaused, manualPaused, usedSteps, anchorLat, anchorLon)
 
     /** Continue from [s]; [awayMs] of untracked time counts as moving unless paused. */
     fun restore(s: Snapshot, awayMs: Long = 0) {
@@ -191,6 +215,7 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
         route += s.route
         autoPaused = s.autoPaused && autoPauseEnabled
         manualPaused = s.manualPaused
+        usedSteps = usedSteps || s.usedSteps
         s.route.lastOrNull()?.let { p ->
             kLat = p.lat
             kLon = p.lon
