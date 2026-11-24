@@ -186,6 +186,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenReliability: (() -> Unit)? = null) 
 @Composable
 private fun LookAndFeel(prefs: Prefs) {
     var fogInPreview by remember { mutableStateOf(prefs.fogInPreview) }
+    var simpleList by remember { mutableStateOf(prefs.simpleList) }
     HorizontalDivider()
     Text(
         "Look & feel",
@@ -200,6 +201,14 @@ private fun LookAndFeel(prefs: Prefs) {
         checked = fogInPreview,
         enabled = true,
         onCheckedChange = { fogInPreview = it; prefs.fogInPreview = it },
+    )
+    SwitchRow(
+        icon = R.drawable.ic_tune,
+        title = "Simple list",
+        subtitle = "Show alarms as a plain list instead of floating soap bubbles.",
+        checked = simpleList,
+        enabled = true,
+        onCheckedChange = { simpleList = it; prefs.simpleList = it },
     )
 }
 

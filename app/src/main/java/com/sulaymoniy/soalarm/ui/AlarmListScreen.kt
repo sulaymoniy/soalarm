@@ -40,6 +40,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.geometry.Offset
+import com.sulaymoniy.soalarm.settings.Prefs
 import android.content.Intent
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
@@ -314,6 +317,8 @@ private fun AlarmListScreen(
         }
     }
     val onSky = Sky.onSky(now)
+    // "Simple list" in Settings shows the classic cards instead of bubbles.
+    val simpleList = remember { Prefs.get(labContext).simpleList }
     val nextAlarm = alarms.orEmpty().filter { it.enabled }.minOfOrNull { AlarmTime.nextTrigger(it, now) }
 
     Box(Modifier.fillMaxSize()) {
@@ -439,7 +444,7 @@ private fun AlarmListScreen(
             when {
                 alarms == null -> Unit
                 alarms.isEmpty() -> item(key = "empty") { FrostedPanel(Modifier.fillMaxWidth()) { EmptyState() } }
-                else -> items(alarms, key = { it.id }) { alarm ->
+                simpleList -> items(alarms, key = { it.id }) { alarm ->
                     AlarmCard(
                         alarm,
                         now,
@@ -447,6 +452,25 @@ private fun AlarmListScreen(
                         onToggle = { onToggle(alarm, it) },
                         onAction = { onCardAction(alarm, it) },
                     )
+                }
+                else -> {
+                    // Soap bubbles: soonest first; the next alarm is the biggest bubble.
+                    val sizes = bubbleSizes(alarms, now)
+                    val ordered = alarms.sortedWith(
+                        compareBy<Alarm>({ !it.enabled }, { if (it.enabled) AlarmTime.nextTrigger(it, now) else null }, { it.hour * 60 + it.minute }),
+                    )
+                    itemsIndexed(ordered, key = { _, a -> a.id }) { index, alarm ->
+                        AlarmBubble(
+                            alarm = alarm,
+                            index = index,
+                            sizeFactor = sizes[alarm.id] ?: 0f,
+                            now = now,
+                            tilt = Offset.Zero,
+                            onEdit = { onEdit(alarm) },
+                            onToggle = { onToggle(alarm, it) },
+                            onAction = { onCardAction(alarm, it) },
+                        )
+                    }
                 }
             }
         }
