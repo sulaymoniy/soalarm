@@ -52,6 +52,7 @@ import com.sulaymoniy.soalarm.ring.WashConfig
 import com.sulaymoniy.soalarm.ring.WashTestActivity
 import com.sulaymoniy.soalarm.ui.theme.FrostedPanel
 import com.sulaymoniy.soalarm.ui.theme.rememberHaptics
+import com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
@@ -319,6 +320,8 @@ private fun AlarmListScreen(
     val onSky = Sky.onSky(now)
     // "Simple list" in Settings shows the classic cards instead of bubbles.
     val simpleList = remember { Prefs.get(labContext).simpleList }
+    // Bubbles drift a little with the phone's tilt (off for Simple list and "Remove animations").
+    val tilt = rememberTilt(enabled = !simpleList && !rememberReduceMotion())
     val nextAlarm = alarms.orEmpty().filter { it.enabled }.minOfOrNull { AlarmTime.nextTrigger(it, now) }
 
     Box(Modifier.fillMaxSize()) {
@@ -465,7 +468,7 @@ private fun AlarmListScreen(
                             index = index,
                             sizeFactor = sizes[alarm.id] ?: 0f,
                             now = now,
-                            tilt = Offset.Zero,
+                            tilt = tilt,
                             onEdit = { onEdit(alarm) },
                             onToggle = { onToggle(alarm, it) },
                             onAction = { onCardAction(alarm, it) },
