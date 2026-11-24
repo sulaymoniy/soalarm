@@ -164,13 +164,27 @@ object ChallengeAudio {
         lastInputAt = SystemClock.elapsedRealtime()
     }
 
+    @Volatile private var listening = false
+
     fun reset() {
         active = false
+        listening = false
+    }
+
+    /** While the speech challenge listens, the alarm is nearly silent so it doesn't drown the voice. */
+    fun setListening(on: Boolean) {
+        listening = on
+        if (on) input()
     }
 
     /** Multiplier for the alarm volume right now. */
-    fun factor(): Float =
-        if (active && SystemClock.elapsedRealtime() - lastInputAt < IDLE_MS) DUCKED else 1f
+    fun factor(): Float = when {
+        listening -> LISTENING
+        active && SystemClock.elapsedRealtime() - lastInputAt < IDLE_MS -> DUCKED
+        else -> 1f
+    }
+
+    private const val LISTENING = 0.05f
 }
 
 /**

@@ -75,6 +75,10 @@ import com.sulaymoniy.soalarm.ring.MathLevel
 import com.sulaymoniy.soalarm.ring.Challenges
 import com.sulaymoniy.soalarm.ring.StairsChallenge
 import com.sulaymoniy.soalarm.ring.PushupChallenge
+import com.sulaymoniy.soalarm.alarm.PromiseReminder
+import com.sulaymoniy.soalarm.alarm.PromiseStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.sulaymoniy.soalarm.ring.Wallpapers
@@ -127,6 +131,8 @@ fun AlarmEditorScreen(
     var scanCode by rememberSaveable { mutableStateOf(start.scanCodeValue) }
     var stairsSteps by rememberSaveable { mutableIntStateOf(start.stairsSteps) }
     var pushupCount by rememberSaveable { mutableIntStateOf(start.pushupCount) }
+    var promise by rememberSaveable { mutableStateOf(PromiseReminder.current(context).orEmpty()) }
+    val promiseBefore = remember { promise }
     var showScanRegister by rememberSaveable { mutableStateOf(false) }
 
     if (showScanRegister) {
@@ -204,7 +210,16 @@ fun AlarmEditorScreen(
             // Sticky Save, always reachable however far the form is scrolled.
             Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
                 Button(
-                    onClick = { onSave(draft) },
+                    onClick = {
+                        // The promise belongs to the day, not the alarm: save it on its own.
+                        if (promise.isNotBlank() && promise != promiseBefore) {
+                            val text = promise
+                            val app = context.applicationContext
+                            PromiseStore.save(app, PromiseReminder.targetDate(), text)
+                            CoroutineScope(Dispatchers.IO).launch { runCatching { PromiseReminder.savePromise(app, text) } }
+                        }
+                        onSave(draft)
+                    },
                     enabled = canSave,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -364,6 +379,8 @@ fun AlarmEditorScreen(
                 onStairsSteps = { stairsSteps = it },
                 pushupCount = pushupCount,
                 onPushupCount = { pushupCount = it },
+                promise = promise,
+                onPromise = { promise = it },
             )
 
             if (initial != null) {
@@ -415,6 +432,8 @@ private fun ChallengeSection(
     onStairsSteps: (Int) -> Unit,
     pushupCount: Int,
     onPushupCount: (Int) -> Unit,
+    promise: String,
+    onPromise: (String) -> Unit,
 ) {
     val context = LocalContext.current
     // Permissions are asked for here, when the challenge is picked, never while ringing.
@@ -440,7 +459,7 @@ private fun ChallengeSection(
                 onClick = { onType(Challenge.SCAN) },
                 label = { Text("Scan code") },
             )
-            Challenges.NEW.forEach { kind ->
+            Challenges.NEW.filterNot { it.hiddenOn(context) }.forEach { kind ->
                 val unavailable = remember(kind) { kind.unavailableReason(context) }
                 FilterChip(
                     selected = challengeType == kind.type,
@@ -455,7 +474,7 @@ private fun ChallengeSection(
             }
         }
         // Short explanation for challenges this phone can't do.
-        Challenges.NEW.forEach { kind ->
+        Challenges.NEW.filterNot { it.hiddenOn(context) }.forEach { kind ->
             kind.unavailableReason(context)?.let {
                 Text("${kind.title}: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -484,6 +503,16 @@ private fun ChallengeSection(
         }
         if (challengeType == Challenge.PUSHUPS) {
             AmountChips(PushupChallenge.LEVELS, pushupCount, onPushupCount) { "$it" }
+        }
+        if (challengeType == Challenge.PROMISE) {
+            OutlinedTextField(
+                value = promise,
+                onValueChange = { onPromise(it.replace("\n", " ").take(PromiseStore.MAX_LENGTH)) },
+                label = { Text("Tomorrow's promise") },
+                placeholder = { Text("e.g. Run 5 km before work") },
+                supportingText = { Text("You'll say it out loud to stop the alarm. ${promise.length}/${PromiseStore.MAX_LENGTH}") },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
         if (challengeType == Challenge.SCAN) {
             Text(

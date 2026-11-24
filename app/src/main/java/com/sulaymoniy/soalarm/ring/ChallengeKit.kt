@@ -47,6 +47,9 @@ interface ChallengeKind {
     /** Null when the challenge works on this phone, else a short reason it doesn't. */
     fun unavailableReason(context: Context): String?
 
+    /** True to leave the challenge out of the editor entirely (rather than disabled) when unavailable. */
+    fun hiddenOn(context: Context): Boolean = false
+
     /** Optional note for the editor, e.g. "Less precise on this phone." */
     fun note(context: Context): String? = null
 
@@ -61,7 +64,7 @@ interface ChallengeKind {
 
 /** Registry of the new challenges, in editor order. */
 object Challenges {
-    val NEW: List<ChallengeKind> = listOf(StairsChallenge, PushupChallenge, WaterChallenge)
+    val NEW: List<ChallengeKind> = listOf(StairsChallenge, PushupChallenge, WaterChallenge, PromiseChallenge)
 
     fun byType(type: String): ChallengeKind? = NEW.firstOrNull { it.type == type }
 }
