@@ -425,17 +425,11 @@ private fun AlarmListScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            NextAlarmHeader.textFor(alarms.orEmpty(), now)?.let { text ->
+            if (alarms != null) {
                 item(key = "next") {
-                    // On a frosted panel so it stays readable on any sky.
-                    FrostedPanel(shape = MaterialTheme.shapes.extraLarge) {
-                        Text(
-                            text,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
-                        )
+                    // A small glass of water: how long until the next alarm (on a frosted panel).
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                        NextAlarmGlass(NextAlarmHeader.triggerFor(alarms.orEmpty(), now), now)
                     }
                 }
             }
@@ -574,12 +568,10 @@ private fun AlarmCard(
 
 enum class CardAction { Delete, Preview, SkipOnce, UndoSkip, Duplicate }
 
-/** "Rings in 7 h 30 min" for the soonest enabled alarm, or null when none is on. */
+/** When the soonest enabled alarm rings, or null when none is on. */
 private object NextAlarmHeader {
-    fun textFor(alarms: List<Alarm>, now: ZonedDateTime): String? =
-        alarms.filter { it.enabled }
-            .minOfOrNull { AlarmTime.nextTrigger(it, now) }
-            ?.let { AlarmTime.ringsInText(it, now) }
+    fun triggerFor(alarms: List<Alarm>, now: ZonedDateTime): ZonedDateTime? =
+        alarms.filter { it.enabled }.minOfOrNull { AlarmTime.nextTrigger(it, now) }
 }
 
 @Composable

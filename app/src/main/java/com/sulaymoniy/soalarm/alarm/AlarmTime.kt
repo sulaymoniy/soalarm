@@ -50,13 +50,18 @@ object AlarmTime {
         return from.plusDays(1)
     }
 
+    /** Minutes until [trigger], rounded up so 7 h 29 min 30 s reads as 7 h 30 min. */
+    private fun minutesUntil(trigger: ZonedDateTime, now: ZonedDateTime): Long =
+        Duration.between(now, trigger).toMinutes().let { if (Duration.between(now, trigger).seconds % 60 > 0) it + 1 else it }
+
     /** "Rings in 7 h 30 min" */
-    fun ringsInText(trigger: ZonedDateTime, now: ZonedDateTime = ZonedDateTime.now()): String {
-        val totalMinutes = Duration.between(now, trigger).toMinutes().let {
-            // Round up so 7 h 29 min 30 s reads as "7 h 30 min".
-            if (Duration.between(now, trigger).seconds % 60 > 0) it + 1 else it
-        }
-        if (totalMinutes < 1) return "Rings in less than a minute"
+    fun ringsInText(trigger: ZonedDateTime, now: ZonedDateTime = ZonedDateTime.now()): String =
+        if (minutesUntil(trigger, now) < 1) "Rings in less than a minute" else "Rings in " + untilText(trigger, now)
+
+    /** "7 h 30 min" (compact, for the water glass). */
+    fun untilText(trigger: ZonedDateTime, now: ZonedDateTime = ZonedDateTime.now()): String {
+        val totalMinutes = minutesUntil(trigger, now)
+        if (totalMinutes < 1) return "< 1 min"
         val days = totalMinutes / (24 * 60)
         val hours = (totalMinutes / 60) % 24
         val minutes = totalMinutes % 60
@@ -65,7 +70,22 @@ object AlarmTime {
             if (hours > 0 || days > 0) add("$hours h")
             add("$minutes min")
         }
-        return "Rings in " + parts.joinToString(" ")
+        return parts.joinToString(" ")
+    }
+
+    /** "7 hours 30 minutes" for TalkBack. */
+    fun untilSpoken(trigger: ZonedDateTime, now: ZonedDateTime = ZonedDateTime.now()): String {
+        val totalMinutes = minutesUntil(trigger, now)
+        if (totalMinutes < 1) return "less than a minute"
+        fun unit(n: Long, one: String) = "$n $one" + if (n == 1L) "" else "s"
+        val days = totalMinutes / (24 * 60)
+        val hours = (totalMinutes / 60) % 24
+        val minutes = totalMinutes % 60
+        return buildList {
+            if (days > 0) add(unit(days, "day"))
+            if (hours > 0) add(unit(hours, "hour"))
+            if (minutes > 0) add(unit(minutes, "minute"))
+        }.joinToString(" ")
     }
 
     fun formatTime(context: Context, hour: Int, minute: Int): String {
