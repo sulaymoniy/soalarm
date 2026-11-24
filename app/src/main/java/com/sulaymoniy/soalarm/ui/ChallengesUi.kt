@@ -314,19 +314,19 @@ private fun CreateChallengeDialog(onDismiss: () -> Unit, onCreate: (CustomChalle
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(str(R.string.distance), str(R.string.runs)).forEachIndexed { i, t ->
-                        SegmentedButton(selected = runsMetric == (i == 1), onClick = { runsMetric = i == 1 }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(t) }
+                        SegmentedButton(selected = runsMetric == (i == 1), onClick = { runsMetric = i == 1 }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { FitText(t) }
                     }
                 }
                 OutlinedTextField(
                     value = target,
                     onValueChange = { target = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }.take(5) },
-                    label = { Text(if (runsMetric) "Number of runs" else "Kilometres") },
+                    label = { Text(if (runsMetric) str(R.string.number_of_runs) else str(R.string.kilometres), maxLines = 1) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(str(R.string.week), str(R.string.month), str(R.string.dates)).forEachIndexed { i, t ->
-                        SegmentedButton(selected = period == i, onClick = { period = i; if (i == 2) pickDates = true }, shape = SegmentedButtonDefaults.itemShape(i, 3)) { Text(t) }
+                        SegmentedButton(selected = period == i, onClick = { period = i; if (i == 2) pickDates = true }, shape = SegmentedButtonDefaults.itemShape(i, 3)) { FitText(t) }
                     }
                 }
                 Text(
@@ -334,7 +334,7 @@ private fun CreateChallengeDialog(onDismiss: () -> Unit, onCreate: (CustomChalle
                     color = TextSoft,
                     modifier = Modifier.clickable(enabled = period == 2, onClickLabel = str(R.string.change_the_dates)) { pickDates = true },
                 )
-                OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Name (optional)") }, singleLine = true)
+                OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text(str(R.string.name_optional), maxLines = 1) }, singleLine = true)
             }
         },
         confirmButton = {

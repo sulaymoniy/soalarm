@@ -169,7 +169,7 @@ fun AchievementsScreen(start: AchievementKind, onBack: () -> Unit) {
         Column(Modifier.fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = tab.ordinal, containerColor = Color.Transparent) {
                 AchievementKind.entries.forEach { k ->
-                    Tab(selected = tab == k, onClick = { tab = k }, text = { Text(if (k == AchievementKind.WAKE) str(R.string.wake) else str(R.string.run), fontSize = 17.sp) })
+                    Tab(selected = tab == k, onClick = { tab = k }, text = { FitText(if (k == AchievementKind.WAKE) str(R.string.wake) else str(R.string.run), maxSize = 17.sp, minSize = 12.sp) })
                 }
             }
             if (data == null) return@Column
@@ -212,7 +212,7 @@ fun AchievementsScreen(start: AchievementKind, onBack: () -> Unit) {
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(str(R.string.all), str(R.string.earned), str(R.string.locked)).forEachIndexed { i, t ->
-                            FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(t) })
+                            FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(t, maxLines = 1) })
                         }
                     }
                 }

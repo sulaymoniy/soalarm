@@ -638,13 +638,13 @@ private fun QuickAlarmDialog(onStart: (Int) -> Unit, onDismiss: () -> Unit) {
                 Text(str(R.string.rings_once_then_deletes_itself), style = MaterialTheme.typography.bodyMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QuickAlarm.PRESETS_MINUTES.forEach { minutes ->
-                        AssistChip(onClick = { onStart(minutes) }, label = { Text("+$minutes min") })
+                        AssistChip(onClick = { onStart(minutes) }, label = { Text("+$minutes min", maxLines = 1) })
                     }
                 }
                 OutlinedTextField(
                     value = custom,
                     onValueChange = { v -> custom = v.filter { it.isDigit() }.take(4) },
-                    label = { Text("Custom minutes") },
+                    label = { Text(str(R.string.custom_minutes), maxLines = 1) },
                     singleLine = true,
                     isError = custom.isNotEmpty() && customMinutes == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

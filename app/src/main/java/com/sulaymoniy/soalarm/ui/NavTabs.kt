@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.sp
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.ui.theme.FirstLight
 import com.sulaymoniy.soalarm.ui.theme.SurfaceNavy
@@ -32,7 +33,7 @@ fun BottomTabs(selected: Tab, onSelect: (Tab) -> Unit) {
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                label = { Text(tab.label) },
+                label = { FitText(tab.label, maxSize = 12.sp, minSize = 10.sp) },
                 alwaysShowLabel = true,
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = FirstLight,

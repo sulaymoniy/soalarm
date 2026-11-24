@@ -198,20 +198,20 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
             }
         }
         item {
-            OutlinedTextField(value = note, onValueChange = { note = it.take(300) }, label = { Text("Note (optional)") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = note, onValueChange = { note = it.take(300) }, label = { Text(str(R.string.note_optional), maxLines = 1) }, modifier = Modifier.fillMaxWidth())
         }
         val shoes = loaded.third.filter { !it.retired }
         if (shoes.isNotEmpty()) {
             item {
                 Text(str(R.string.shoes), style = MaterialTheme.typography.titleMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    shoes.forEach { s -> FilterChip(selected = shoeId == s.id, onClick = { shoeId = if (shoeId == s.id) null else s.id }, label = { Text(s.name) }) }
+                    shoes.forEach { s -> FilterChip(selected = shoeId == s.id, onClick = { shoeId = if (shoeId == s.id) null else s.id }, label = { Text(s.name, maxLines = 1) }) }
                 }
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = ::saveAndClose) { Text(str(R.string.done)) }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = ::saveAndClose) { Text(str(R.string.done), maxLines = 1) }
                 com.sulaymoniy.soalarm.share.ShareCardButton(card = {
                     com.sulaymoniy.soalarm.share.ShareCards.Card.RunCard(
                         run = run,
@@ -222,7 +222,7 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
                         date = RunStats.dateOf(run).format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
                     )
                 })
-                OutlinedButton(onClick = { confirmDelete = true }, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(str(R.string.delete_run)) }
+                OutlinedButton(onClick = { confirmDelete = true }, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(str(R.string.delete_run), maxLines = 1) }
             }
         }
         item { Text(str(R.string.routes_are_stored_only_on_this), style = MaterialTheme.typography.bodySmall, color = TextSoft) }
@@ -252,7 +252,7 @@ fun RunHistoryScreen(onBack: () -> Unit) {
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Period.entries.forEach { p -> FilterChip(selected = period == p, onClick = { period = p }, label = { Text(p.label) }) }
+                    Period.entries.forEach { p -> FilterChip(selected = period == p, onClick = { period = p }, label = { Text(p.label, maxLines = 1) }) }
                 }
             }
             item {
@@ -283,7 +283,7 @@ fun RunHistoryScreen(onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(plural(R.plurals.pl_weeks_in_row_runs, streak, streak, perWeek), style = MaterialTheme.typography.titleMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        (1..5).forEach { n -> FilterChip(selected = perWeek == n, onClick = { perWeek = n; prefs.runsPerWeek = n }, label = { Text("$n") }) }
+                        (1..5).forEach { n -> FilterChip(selected = perWeek == n, onClick = { perWeek = n; prefs.runsPerWeek = n }, label = { Text("$n", maxLines = 1) }) }
                     }
                     Text(str(R.string.rest_days_are_part_of_training), style = MaterialTheme.typography.bodySmall, color = TextSoft)
                 }
@@ -330,7 +330,7 @@ fun ShoesList() {
                         if (s.retired) {
                             Text(str(R.string.retired), color = TextSoft)
                         } else {
-                            FilterChip(selected = active == s.id, onClick = { active = s.id; prefs.activeShoeId = s.id }, label = { Text(if (active == s.id) "In use" else "Use these") })
+                            FilterChip(selected = active == s.id, onClick = { active = s.id; prefs.activeShoeId = s.id }, label = { Text(if (active == s.id) str(R.string.soap_in_use) else str(R.string.use_these), maxLines = 1) })
                             TextButton(onClick = { scope.launch(Dispatchers.IO) { dao.retireShoe(s.id, true) } }) { Text(str(R.string.retire)) }
                         }
                     }
@@ -344,7 +344,7 @@ fun ShoesList() {
         AlertDialog(
             onDismissRequest = { adding = false },
             title = { Text(str(R.string.add_shoes)) },
-            text = { OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Name") }, singleLine = true) },
+            text = { OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text(str(R.string.name_label), maxLines = 1) }, singleLine = true) },
             confirmButton = {
                 TextButton(enabled = name.isNotBlank(), onClick = {
                     adding = false

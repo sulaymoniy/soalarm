@@ -243,7 +243,7 @@ private fun RunQuickSettings(prefs: Prefs, miles: Boolean, onMiles: (Boolean) ->
         Text(str(R.string.tracking), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("AUTO" to str(R.string.auto), "GPS" to "GPS", "STEPS" to str(R.string.steps)).forEach { (m, l) ->
-                FilterChip(selected = track == m, onClick = { track = m; prefs.runTrackMode = m }, label = { Text(l) })
+                FilterChip(selected = track == m, onClick = { track = m; prefs.runTrackMode = m }, label = { Text(l, maxLines = 1) })
             }
         }
         Text(
@@ -258,7 +258,7 @@ private fun RunQuickSettings(prefs: Prefs, miles: Boolean, onMiles: (Boolean) ->
         Text(str(R.string.voice_updates), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(1000 to str(R.string.every_km), 500 to str(R.string.every_0_5_km), 0 to str(R.string.off_2)).forEach { (m, l) ->
-                FilterChip(selected = every == m, onClick = { every = m; prefs.runVoiceEveryM = m }, label = { Text(l) })
+                FilterChip(selected = every == m, onClick = { every = m; prefs.runVoiceEveryM = m }, label = { Text(l, maxLines = 1) })
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -271,8 +271,8 @@ private fun RunQuickSettings(prefs: Prefs, miles: Boolean, onMiles: (Boolean) ->
         }
         Text(str(R.string.units), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !miles, onClick = { prefs.runMiles = false; onMiles(false) }, label = { Text("Kilometres") })
-            FilterChip(selected = miles, onClick = { prefs.runMiles = true; onMiles(true) }, label = { Text("Miles") })
+            FilterChip(selected = !miles, onClick = { prefs.runMiles = false; onMiles(false) }, label = { Text(str(R.string.kilometres), maxLines = 1) })
+            FilterChip(selected = miles, onClick = { prefs.runMiles = true; onMiles(true) }, label = { Text(str(R.string.miles), maxLines = 1) })
         }
     }
 }

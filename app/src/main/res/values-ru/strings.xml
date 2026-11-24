@@ -1036,4 +1036,11 @@
     <string name="snooze_for">На сколько</string>
     <string name="smart_wake">Умное пробуждение</string>
     <string name="not_active_short">Не активно</string>
+    <string name="custom_minutes">Своё время, мин</string>
+    <string name="name_optional">Название (необязательно)</string>
+    <string name="note_optional">Заметка (необязательно)</string>
+    <string name="name_label">Название</string>
+    <string name="use_these">Использовать</string>
+    <string name="km_goal_hint">Километры (пусто = без цели)</string>
+    <string name="number_of_runs">Число пробежек</string>
 </resources>

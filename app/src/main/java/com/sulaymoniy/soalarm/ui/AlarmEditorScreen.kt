@@ -671,7 +671,7 @@ private fun ChallengeTiles(
         OutlinedTextField(
             value = promise,
             onValueChange = { onPromise(it.replace("\n", " ").take(PromiseStore.MAX_LENGTH)) },
-            label = { Text("Tomorrow's promise") },
+            label = { Text(str(R.string.tomorrow_s_promise), maxLines = 1) },
             supportingText = { Text(str(R.string.you_ll_say_it_out_loud, promise.length, PromiseStore.MAX_LENGTH)) },
             modifier = Modifier.fillMaxWidth(),
         )

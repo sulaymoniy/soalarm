@@ -1007,4 +1007,11 @@
     <string name="snooze_for">For how long</string>
     <string name="smart_wake">Smart wake</string>
     <string name="not_active_short">Not active</string>
+    <string name="custom_minutes">Custom minutes</string>
+    <string name="name_optional">Name (optional)</string>
+    <string name="note_optional">Note (optional)</string>
+    <string name="name_label">Name</string>
+    <string name="use_these">Use these</string>
+    <string name="km_goal_hint">Kilometres (empty = no goal)</string>
+    <string name="number_of_runs">Number of runs</string>
 </resources>

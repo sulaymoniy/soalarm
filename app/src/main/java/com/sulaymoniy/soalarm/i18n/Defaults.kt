@@ -959,5 +959,12 @@ internal object Defaults {
         m[R.string.snooze_for] = "For how long"
         m[R.string.smart_wake] = "Smart wake"
         m[R.string.not_active_short] = "Not active"
+        m[R.string.custom_minutes] = "Custom minutes"
+        m[R.string.name_optional] = "Name (optional)"
+        m[R.string.note_optional] = "Note (optional)"
+        m[R.string.name_label] = "Name"
+        m[R.string.use_these] = "Use these"
+        m[R.string.km_goal_hint] = "Kilometres (empty = no goal)"
+        m[R.string.number_of_runs] = "Number of runs"
     }
 }

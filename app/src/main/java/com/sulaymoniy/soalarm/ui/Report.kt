@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.foundation.horizontalScroll
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.i18n.plural
 import com.sulaymoniy.soalarm.i18n.str
@@ -101,8 +102,8 @@ fun ReportScreen(onTrackSleep: () -> Unit = {}) {
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ReportPart.entries.forEach { p -> FilterChip(selected = part == p, onClick = { part = p }, label = { Text(p.label) }) }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ReportPart.entries.forEach { p -> FilterChip(selected = part == p, onClick = { part = p }, label = { Text(p.label, maxLines = 1, softWrap = false) }) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { weekOffset-- }) { Text("‹", fontSize = 22.sp) }

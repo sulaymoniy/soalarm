@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.ui.unit.sp
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.i18n.str
 import android.widget.Toast
@@ -120,7 +121,7 @@ fun WallpaperPickerScreen(current: WallpaperChoice, onDone: (WallpaperChoice) ->
             }
             PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 16.dp) {
                 Wallpapers.TABS.forEachIndexed { i, realm ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(realm.title) })
+                    Tab(selected = tab == i, onClick = { tab = i }, text = { FitText(realm.title, maxSize = 14.sp, minSize = 10.sp) })
                 }
             }
             val realm = Wallpapers.TABS[tab]

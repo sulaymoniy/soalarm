@@ -113,7 +113,7 @@ fun ActivityPage(
                         onClick = { period = p; anchor = LocalDate.now() },
                         shape = SegmentedButtonDefaults.itemShape(i, ActivityPeriod.entries.size),
                         colors = SegmentedButtonDefaults.colors(activeContainerColor = FirstLight, activeContentColor = MaterialTheme.colorScheme.onPrimary),
-                        label = { Text(p.short) },
+                        label = { Text(p.short, maxLines = 1) },
                     )
                 }
             }

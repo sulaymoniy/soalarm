@@ -225,7 +225,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
         else -> Column(Modifier.fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
                 listOf(str(R.string.run), str(R.string.activity), str(R.string.challenges)).forEachIndexed { i, t ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t, fontSize = 17.sp) })
+                    Tab(selected = tab == i, onClick = { tab = i }, text = { FitText(t, maxSize = 17.sp, minSize = 12.sp) })
                 }
             }
             if (tab == 2) {
@@ -340,13 +340,13 @@ private fun WeeklyGoalCard() {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = !m, onClick = { m = false }, label = { Text("Weekly") })
-                        FilterChip(selected = m, onClick = { m = true }, label = { Text("Monthly") })
+                        FilterChip(selected = !m, onClick = { m = false }, label = { Text(str(R.string.weekly), maxLines = 1) })
+                        FilterChip(selected = m, onClick = { m = true }, label = { Text(str(R.string.monthly), maxLines = 1) })
                     }
                     OutlinedTextField(
                         value = value,
                         onValueChange = { value = it.filter(Char::isDigit).take(4) },
-                        label = { Text("Kilometres (empty = no goal)") },
+                        label = { Text(str(R.string.km_goal_hint), maxLines = 1) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                     )
@@ -536,7 +536,7 @@ private fun LiveRun(ui: RunUi) {
 fun Stat(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics(mergeDescendants = true) {}) {
         // Big numbers use the brand font (Run and Report).
-        Text(value, style = NumberStyle.copy(fontSize = 26.sp))
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = NumberStyle.copy(fontSize = 26.sp), maxLines = 1, softWrap = false)
+        FitText(label, maxSize = 12.sp, minSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
