@@ -341,8 +341,8 @@ private fun RingScreen(
                         },
                         onDone = { keepGoingAsk = false },
                     )
-                } else streak?.let { result ->
-                    // Real alarms celebrate the streak; previews keep the plain good-morning screen.
+                } else streak?.takeIf { it.counted }?.let { result ->
+                    // Only the first real alarm of the day celebrates; later ones and previews get good morning.
                     StreakCelebration(result = result, promise = promise, onClose = { activity.finishAfterSuccess() })
                 } ?: GoodMorning(
                     streak = 0,

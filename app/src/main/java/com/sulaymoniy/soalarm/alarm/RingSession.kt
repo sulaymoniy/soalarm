@@ -38,6 +38,7 @@ object RingSession {
         val same = p.getLong("id", -1L) == alarmId && now - p.getLong("ring_at", 0L) < SESSION_MAX_AGE_MS
         // An older session that never finished (e.g. snoozed, then the phone died): log it as not completed.
         if (!same && p.getLong("id", -1L) >= 0) logUnfinished(context)
+        if (!same) StreakStore.noteRing(context, now)
         p.edit {
             if (!same) {
                 putLong("id", alarmId)
@@ -114,7 +115,7 @@ object RingSession {
                 completed = false,
             ),
         )
-        StreakStore.record(context, date, clean = false)
+        StreakStore.record(context, date, clean = false, ringAt = ringAt)
     }
 
     fun finish(context: Context, alarmId: Long): StreakResult {
@@ -155,7 +156,7 @@ object RingSession {
         com.sulaymoniy.soalarm.sleep.SleepService.stop(context)
         // The soap wears down with every completed alarm, snoozed or not.
         val newSoap = SoapStore.record(context)
-        return StreakStore.record(context, date, clean = snoozes == 0).copy(newSoap = newSoap?.name)
+        return StreakStore.record(context, date, clean = snoozes == 0, ringAt = ringAt).copy(newSoap = newSoap?.name)
     }
 
     private fun scheduleSnooze(context: Context, alarmId: Long, atMillis: Long) {
@@ -304,15 +305,28 @@ object StreakStore {
         return StreakResult(current, current, counted = false, week = week(LocalDate.now(), done))
     }
 
-    fun record(context: Context, day: LocalDate, clean: Boolean): StreakResult {
+    /** A real alarm started ringing at [ringAt]: remember it if it's the day's first. */
+    fun noteRing(context: Context, ringAt: Long) {
+        val p = DirectBoot.prefs(context, PREFS)
+        val day = Instant.ofEpochMilli(ringAt).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+        if (p.getString("first_ring_day", null) != day) p.edit { putString("first_ring_day", day); putLong("first_ring_at", ringAt) }
+    }
+
+    private fun isFirstRing(context: Context, ringAt: Long): Boolean {
+        val p = DirectBoot.prefs(context, PREFS)
+        val day = Instant.ofEpochMilli(ringAt).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+        // No mark (e.g. rang before this version): treat the first recorded ring as the first.
+        return p.getString("first_ring_day", null) != day || p.getLong("first_ring_at", ringAt) == ringAt
+    }
+
+    /** Records how the ring that started at [ringAt] ended. Only the day's first ring counts. */
+    fun record(context: Context, day: LocalDate, clean: Boolean, ringAt: Long): StreakResult {
         val p = DirectBoot.prefs(context, PREFS)
         val previous = p.getInt("current", 0)
         val lastDay = p.getString("last_day", null)?.let(LocalDate::parse)
         val doneDays = p.getString("done_days", "").orEmpty().split(",").filter { it.isNotEmpty() }.toMutableSet()
-        if (lastDay != null && !day.isAfter(lastDay)) {
-            return StreakResult(previous, previous, counted = false, week = week(day, doneDays))
-        }
-        val current = if (clean) previous + 1 else 0
+        val (current, counted) = com.sulaymoniy.soalarm.data.StreakRules.next(previous, lastDay, day, clean, isFirstRing(context, ringAt))
+        if (!counted) return StreakResult(previous, previous, counted = false, week = week(day, doneDays))
         if (clean) doneDays += day.toString()
         // Keep only the last two weeks of done days.
         val kept = doneDays.filter { !LocalDate.parse(it).isBefore(day.minusDays(14)) }

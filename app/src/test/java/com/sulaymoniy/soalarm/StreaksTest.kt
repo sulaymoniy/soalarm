@@ -1,6 +1,7 @@
 package com.sulaymoniy.soalarm
 
 import com.sulaymoniy.soalarm.data.DayStatus
+import com.sulaymoniy.soalarm.data.StreakRules
 import com.sulaymoniy.soalarm.data.Streaks
 import com.sulaymoniy.soalarm.data.WakeLog
 import org.junit.Assert.assertEquals
@@ -71,5 +72,52 @@ class StreaksTest {
         assertEquals(84, s.days.size)
         assertEquals(today, s.days.keys.max())
         assertEquals(today.minusDays(83), s.days.keys.min())
+    }
+
+    // --- One streak day per date: the day's first real alarm decides ---
+
+    @Test
+    fun twoAlarmsOnOneDayAddOnlyOneDay() {
+        val s = Streaks.summarize(listOf(log(1), log(0, ringAt = 6), log(0, ringAt = 9)), today)
+        assertEquals(2, s.current)
+    }
+
+    @Test
+    fun firstSnoozedThenSecondCompletedResets() {
+        val s = Streaks.summarize(listOf(log(1), log(0, snoozes = 1, ringAt = 6), log(0, ringAt = 7)), today)
+        assertEquals(0, s.current)
+    }
+
+    @Test
+    fun aSkippedDayLeavesTheStreakUnchanged() {
+        // Yesterday's alarm was skipped, so there is no log for it.
+        val s = Streaks.summarize(listOf(log(2), log(0)), today)
+        assertEquals(2, s.current)
+    }
+
+    @Test
+    fun liveRuleTwoAlarmsOnOneDay() {
+        val (afterFirst, counted1) = StreakRules.next(4, today.minusDays(1), today, clean = true, firstRingOfDay = true)
+        assertEquals(5, afterFirst)
+        assertEquals(true, counted1)
+        val (afterSecond, counted2) = StreakRules.next(afterFirst, today, today, clean = true, firstRingOfDay = false)
+        assertEquals(5, afterSecond)
+        assertEquals(false, counted2)
+    }
+
+    @Test
+    fun liveRuleFirstSnoozedThenSecondCompleted() {
+        val (afterFirst, _) = StreakRules.next(4, today.minusDays(1), today, clean = false, firstRingOfDay = true)
+        assertEquals(0, afterFirst)
+        val (afterSecond, counted) = StreakRules.next(afterFirst, today, today, clean = true, firstRingOfDay = false)
+        assertEquals(0, afterSecond)
+        assertEquals(false, counted)
+    }
+
+    @Test
+    fun liveRuleSkipDayUnchanged() {
+        // Day before yesterday counted, yesterday skipped (nothing recorded), today counts.
+        val (n, _) = StreakRules.next(3, today.minusDays(2), today, clean = true, firstRingOfDay = true)
+        assertEquals(4, n)
     }
 }

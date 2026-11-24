@@ -48,3 +48,17 @@ object Streaks {
         return StreakSummary(current, best, days)
     }
 }
+
+/**
+ * The same one-per-day rule for the live streak: only the first real alarm that rings on a
+ * day can change it. Done (challenges, no snooze) adds a day; snoozed or unfinished resets to 0;
+ * a later alarm that day changes nothing; days without an alarm change nothing.
+ */
+object StreakRules {
+    /** Returns the new streak and whether this alarm counted. */
+    fun next(current: Int, lastCountedDay: LocalDate?, day: LocalDate, clean: Boolean, firstRingOfDay: Boolean): Pair<Int, Boolean> {
+        if (!firstRingOfDay) return current to false
+        if (lastCountedDay != null && !day.isAfter(lastCountedDay)) return current to false
+        return (if (clean) current + 1 else 0) to true
+    }
+}
