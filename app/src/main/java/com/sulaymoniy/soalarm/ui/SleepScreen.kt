@@ -163,7 +163,6 @@ fun SleepScreen(onBack: (() -> Unit)?, onBreathe: () -> Unit) {
                 MorningCard(night, onDetails = { details = true })
                 NightSoundsList(night.id)
             }
-            NightSoundsToggle()
             Text(SleepSummary.EXPLANATION, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -313,35 +312,3 @@ private fun NightSoundsList(sessionId: Long) {
     }
 }
 
-/** Off by default. Turning it on asks for the microphone; refusing leaves it off. */
-@Composable
-private fun NightSoundsToggle() {
-    val context = LocalContext.current
-    val prefs = remember { Prefs.get(context) }
-    var on by remember { mutableStateOf(NightSounds.enabled(context)) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        prefs.nightSounds = ok
-        on = ok
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text("Night sounds diary", style = MaterialTheme.typography.titleMedium)
-            Text(NightSounds.EXPLANATION, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Starts with your next Good night.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(
-            checked = on,
-            onCheckedChange = { want ->
-                if (!want) {
-                    prefs.nightSounds = false
-                    on = false
-                } else if (Permissions.granted(context, Manifest.permission.RECORD_AUDIO)) {
-                    prefs.nightSounds = true
-                    on = true
-                } else {
-                    ask.launch(Manifest.permission.RECORD_AUDIO)
-                }
-            },
-        )
-    }
-}

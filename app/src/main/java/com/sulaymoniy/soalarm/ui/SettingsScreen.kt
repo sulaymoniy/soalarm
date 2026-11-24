@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.Color
 import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -67,6 +70,16 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
     val ringing = remember(refresh) { RingState.current(context) != null }
 
     var showPowerDisclosure by remember { mutableStateOf(false) }
+    var pickDefaultSound by remember { mutableStateOf(false) }
+    if (pickDefaultSound) {
+        BackHandler { pickDefaultSound = false }
+        SoundPickerScreen(
+            current = prefs.defaultSoundUri,
+            onDone = { prefs.defaultSoundUri = it; pickDefaultSound = false },
+            onCancel = { pickDefaultSound = false },
+        )
+        return
+    }
     var showUninstallExplain by remember { mutableStateOf(false) }
 
     fun onPowerToggle(want: Boolean) {
@@ -92,8 +105,10 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = { onBack?.let { TextButton(onClick = it) { Text(stringResource(R.string.common_back)) } } },
             )
@@ -105,12 +120,8 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 .padding(padding)
                 .verticalScroll(rememberScrollState()),
         ) {
-            Text(
-                stringResource(R.string.settings_protection_header),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-            )
+            AlarmSettingsGroup(prefs, onPickSound = { pickDefaultSound = true })
+            SettingsGroup("Anti-cheat")
             Text(
                 stringResource(R.string.settings_protection_note),
                 style = MaterialTheme.typography.bodySmall,
@@ -138,10 +149,8 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 enabled = !(adminOn && ringing),
                 onCheckedChange = ::onUninstallToggle,
             )
-            LookAndFeel(prefs)
-            SleepExplanation()
             if (onOpenReliability != null) {
-                HorizontalDivider()
+                SettingsGroup("Reliability")
                 NavRow(
                     icon = R.drawable.ic_tune,
                     title = stringResource(R.string.settings_reliability_title),
@@ -149,6 +158,11 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                     onClick = onOpenReliability,
                 )
             }
+            SleepSettingsGroup(prefs)
+            RunSettingsGroup(prefs)
+            ChallengeSettingsGroup()
+            AboutGroup()
+            Spacer(Modifier.size(24.dp))
         }
     }
 
@@ -182,52 +196,6 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
             onDismiss = { showUninstallExplain = false },
         )
     }
-}
-
-@Composable
-private fun LookAndFeel(prefs: Prefs) {
-    var simpleList by remember { mutableStateOf(prefs.simpleList) }
-    var waterClock by remember { mutableStateOf(prefs.waterClock) }
-    HorizontalDivider()
-    Text(
-        "Look & feel",
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-    )
-    SwitchRow(
-        icon = R.drawable.ic_tune,
-        title = "Simple list",
-        subtitle = "Show alarms as a plain list instead of floating soap bubbles.",
-        checked = simpleList,
-        enabled = true,
-        onCheckedChange = { simpleList = it; prefs.simpleList = it },
-    )
-    SwitchRow(
-        icon = R.drawable.ic_tune,
-        title = "Water clock time picker",
-        subtitle = "Fill a glass to set the hour, make ripples for minutes. Tap the time to type it.",
-        checked = waterClock,
-        enabled = true,
-        onCheckedChange = { waterClock = it; prefs.waterClock = it },
-    )
-}
-
-/** The honest sleep-tracking explanation, always readable here. */
-@Composable
-private fun SleepExplanation() {
-    HorizontalDivider()
-    Text(
-        "About sleep tracking",
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-    )
-    Text(
-        com.sulaymoniy.soalarm.sleep.SleepSummary.EXPLANATION,
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-    )
 }
 
 @Composable

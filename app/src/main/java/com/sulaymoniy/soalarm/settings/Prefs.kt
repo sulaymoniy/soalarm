@@ -58,6 +58,27 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getBoolean(KEY_NIGHT_SOUNDS, false)
         set(value) = sp.edit { putBoolean(KEY_NIGHT_SOUNDS, value) }
 
+    // ---- Defaults for new alarms ----
+    var defaultSoundUri: String?
+        get() = sp.getString("default_sound", null)
+        set(value) = sp.edit { putString("default_sound", value) }
+
+    var defaultVolume: Int
+        get() = sp.getInt("default_volume", 100)
+        set(value) = sp.edit { putInt("default_volume", value) }
+
+    var defaultSnoozeMax: Int
+        get() = sp.getInt("default_snooze_max", 3)
+        set(value) = sp.edit { putInt("default_snooze_max", value) }
+
+    var defaultGentle: Int
+        get() = sp.getInt("default_gentle", 60)
+        set(value) = sp.edit { putInt("default_gentle", value) }
+
+    var defaultSmartWake: Int
+        get() = sp.getInt("default_smart_wake", 0)
+        set(value) = sp.edit { putInt("default_smart_wake", value) }
+
     // ---- Run ----
     var runMiles: Boolean
         get() = sp.getBoolean("run_miles", false)

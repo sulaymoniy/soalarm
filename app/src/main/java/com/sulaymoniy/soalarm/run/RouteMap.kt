@@ -21,6 +21,7 @@ import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.CopyrightOverlay
 import org.osmdroid.views.overlay.Polyline
 import java.io.File
 
@@ -58,6 +59,7 @@ fun RouteMap(points: List<Triple<Double, Double, Double>>, follow: Boolean, modi
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
             controller.setZoom(16.5)
+            overlays.add(CopyrightOverlay(context))
         }
     }
     DisposableEffect(lifecycle) {
@@ -81,7 +83,7 @@ fun RouteMap(points: List<Triple<Double, Double, Double>>, follow: Boolean, modi
         modifier = modifier.semantics { contentDescription = "Map of the route" },
         update = { m ->
             if (points.size < drawn[0]) {
-                m.overlays.clear()
+                m.overlays.removeAll { it is Polyline }
                 drawn[0] = 0
             }
             // Short segments, each coloured by its speed.

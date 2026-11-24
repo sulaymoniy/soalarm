@@ -166,14 +166,12 @@ private fun Legend(color: Color, text: String) {
     }
 }
 
-/** Write tomorrow's promise (up to 120 characters) and set the evening reminder. */
+/** Write tomorrow's promise (up to 120 characters). The reminder is in Settings → Sleep. */
 @Composable
 fun PromiseDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var text by rememberSaveable { mutableStateOf(PromiseReminder.current(context).orEmpty()) }
-    var remind by rememberSaveable { mutableStateOf(PromiseReminder.enabled(context)) }
-    var time by remember { mutableStateOf(PromiseReminder.time(context)) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -188,29 +186,10 @@ fun PromiseDialog(onDismiss: () -> Unit) {
                     supportingText = { Text("${text.length}/${PromiseStore.MAX_LENGTH}") },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Evening reminder", style = MaterialTheme.typography.labelLarge)
-                        TextButton(
-                            enabled = remind,
-                            onClick = {
-                                TimePickerDialog(
-                                    context,
-                                    { _, h, m -> time = LocalTime.of(h, m) },
-                                    time.hour,
-                                    time.minute,
-                                    DateFormat.is24HourFormat(context),
-                                ).show()
-                            },
-                        ) { Text(AlarmTime.formatTime(context, time.hour, time.minute)) }
-                    }
-                    Switch(checked = remind, onCheckedChange = { remind = it })
-                }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                PromiseReminder.update(context, remind, time)
                 val promise = text
                 scope.launch {
                     withContext(Dispatchers.IO) { PromiseReminder.savePromise(context, promise) }

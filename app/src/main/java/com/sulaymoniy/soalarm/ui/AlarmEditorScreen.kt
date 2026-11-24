@@ -123,7 +123,18 @@ fun AlarmEditorScreen(
     onDelete: (Alarm) -> Unit,
 ) {
     val context = LocalContext.current
-    val start = initial ?: LocalTime.now().plusHours(1).let { Alarm(hour = it.hour, minute = 0) }
+    val start = initial ?: LocalTime.now().plusHours(1).let {
+        val prefs = Prefs.get(context)
+        Alarm(
+            hour = it.hour,
+            minute = 0,
+            soundUri = prefs.defaultSoundUri,
+            volume = prefs.defaultVolume,
+            snoozeMaxCount = prefs.defaultSnoozeMax,
+            gentleWakeSeconds = prefs.defaultGentle,
+            smartWakeMinutes = prefs.defaultSmartWake,
+        )
+    }
     val timeState = rememberTimePickerState(
         initialHour = start.hour,
         initialMinute = start.minute,
