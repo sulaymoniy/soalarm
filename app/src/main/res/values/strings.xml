@@ -766,7 +766,6 @@
     <string name="while_this_alarm_rings_soalarm_closes">While this alarm rings, SoAlarm closes the power menu so you can\'t switch the phone off to escape. You need to allow it once in Accessibility settings.</string>
     <string name="win_the_morning">Win the morning</string>
     <string name="without_the_physical_activity_permission_soalarm">Without the physical activity permission SoAlarm can\'t sense your sleep. Everything else works as usual.</string>
-    <string name="x_alarms_finished_in_total_every">%1$s alarms finished in total. Every %2$s wear a bar down and unlock a new soap.</string>
     <string name="x_by_x_x">%1$s by %2$s %3$s</string>
     <string name="x_distance">%1$s distance</string>
     <string name="x_h_x_min">%1$s h %2$s min</string>
@@ -981,4 +980,9 @@
     <string name="buddy_message_overslept">Overslept today 😴 Back at it tomorrow. — SoAlarm</string>
     <string name="buddy_prompt_up">Tell %1$s you\'re up?</string>
     <string name="buddy_prompt_overslept">Tell %1$s you overslept?</string>
+    <string name="soap_in_use">In use</string>
+    <plurals name="pl_alarms_finished_soap">
+        <item quantity="one">%1$s alarm finished in total. Every %2$s wear a bar down and unlock a new soap.</item>
+        <item quantity="other">%1$s alarms finished in total. Every %2$s wear a bar down and unlock a new soap.</item>
+    </plurals>
 </resources>

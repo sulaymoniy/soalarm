@@ -39,6 +39,7 @@ internal object Defaults {
             R.plurals.pl_steps to ("%1\$s step" to "%1\$s steps"),
             R.plurals.pl_of_steps to ("of %1\$s step" to "of %1\$s steps"),
             R.plurals.pl_walk_up_steps to ("Walk up %1\$s step" to "Walk up %1\$s steps"),
+            R.plurals.pl_alarms_finished_soap to ("%1\$s alarm finished in total. Every %2\$s wear a bar down and unlock a new soap." to "%1\$s alarms finished in total. Every %2\$s wear a bar down and unlock a new soap."),
         )
     }
 
@@ -806,7 +807,6 @@ internal object Defaults {
         m[R.string.while_this_alarm_rings_soalarm_closes] = "While this alarm rings, SoAlarm closes the power menu so you can't switch the phone off to escape. You need to allow it once in Accessibility settings."
         m[R.string.win_the_morning] = "Win the morning"
         m[R.string.without_the_physical_activity_permission_soalarm] = "Without the physical activity permission SoAlarm can't sense your sleep. Everything else works as usual."
-        m[R.string.x_alarms_finished_in_total_every] = "%1\$s alarms finished in total. Every %2\$s wear a bar down and unlock a new soap."
         m[R.string.x_by_x_x] = "%1\$s by %2\$s %3\$s"
         m[R.string.x_distance] = "%1\$s distance"
         m[R.string.x_h_x_min] = "%1\$s h %2\$s min"
@@ -856,10 +856,10 @@ internal object Defaults {
         m[R.string.sleep_explanation] = "Your phone measures when you sleep, how long, and how restless you are, using movement and sound. It can't see sleep stages like deep sleep or REM — only medical devices can. Use it to spot patterns, not to diagnose anything."
         m[R.string.night_sounds_explanation] = "SoAlarm listens for loud sounds while you sleep and keeps short clips on your phone for 7 days. Nothing leaves your phone."
         m[R.string.sec_mornings] = "Mornings"
+        m[R.string.sec_monthly_mornings] = "Monthly mornings"
     }
 
     private fun part4(m: HashMap<Int, String>) {
-        m[R.string.sec_monthly_mornings] = "Monthly mornings"
         m[R.string.sec_first_steps] = "First steps"
         m[R.string.sec_monthly_distance] = "Monthly distance"
         m[R.string.sec_week_streaks] = "Week streaks"
@@ -936,5 +936,6 @@ internal object Defaults {
         m[R.string.buddy_message_overslept] = "Overslept today 😴 Back at it tomorrow. — SoAlarm"
         m[R.string.buddy_prompt_up] = "Tell %1\$s you're up?"
         m[R.string.buddy_prompt_overslept] = "Tell %1\$s you overslept?"
+        m[R.string.soap_in_use] = "In use"
     }
 }

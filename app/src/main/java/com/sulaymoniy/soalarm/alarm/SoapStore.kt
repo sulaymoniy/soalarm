@@ -5,8 +5,8 @@ import com.sulaymoniy.soalarm.i18n.str
 import android.content.Context
 import androidx.core.content.edit
 
-/** A soap's look. */
-enum class SoapShape { BAR, OVAL, PEBBLE, ROUND }
+/** Every soap has its own shape, matching its name (drawn in ui/SoapArt.kt). */
+enum class SoapShape { WAVE, CAPSULE, CITRUS, ROSE, LOG, CHARCOAL, HONEY, LEAF, SHELL, CUBE, DOME, TEARDROP }
 
 data class Soap(val name: String, val color: Long, val shape: SoapShape)
 
@@ -21,18 +21,18 @@ object SoapStore {
     private const val PREFS = "soap"
 
     val CATALOG = listOf(
-        Soap(str(R.string.ocean_mint), 0xFF7FD6C8, SoapShape.BAR),
-        Soap(str(R.string.lavender_discipline), 0xFFB8A3E3, SoapShape.OVAL),
-        Soap(str(R.string.citrus_monk_mode), 0xFFFFC857, SoapShape.PEBBLE),
-        Soap(str(R.string.rose_grit), 0xFFF7B2C1, SoapShape.ROUND),
-        Soap(str(R.string.cedar_early_bird), 0xFFC89F7A, SoapShape.BAR),
-        Soap(str(R.string.charcoal_focus), 0xFF6B7280, SoapShape.PEBBLE),
-        Soap(str(R.string.honey_momentum), 0xFFF2B25C, SoapShape.OVAL),
-        Soap(str(R.string.eucalyptus_clear_head), 0xFF9ED3B0, SoapShape.ROUND),
-        Soap(str(R.string.sea_salt_resolve), 0xFFCFE3F0, SoapShape.BAR),
-        Soap(str(R.string.matcha_calm_fire), 0xFFA3C46B, SoapShape.PEBBLE),
-        Soap(str(R.string.coconut_comeback), 0xFFF3EDE2, SoapShape.OVAL),
-        Soap(str(R.string.peppermint_pace), 0xFFA8E6E2, SoapShape.ROUND),
+        Soap(str(R.string.ocean_mint), 0xFF7FD6C8, SoapShape.WAVE),
+        Soap(str(R.string.lavender_discipline), 0xFFB8A3E3, SoapShape.CAPSULE),
+        Soap(str(R.string.citrus_monk_mode), 0xFFFFC857, SoapShape.CITRUS),
+        Soap(str(R.string.rose_grit), 0xFFF7B2C1, SoapShape.ROSE),
+        Soap(str(R.string.cedar_early_bird), 0xFFC89F7A, SoapShape.LOG),
+        Soap(str(R.string.charcoal_focus), 0xFF6B7280, SoapShape.CHARCOAL),
+        Soap(str(R.string.honey_momentum), 0xFFF2B25C, SoapShape.HONEY),
+        Soap(str(R.string.eucalyptus_clear_head), 0xFF9ED3B0, SoapShape.LEAF),
+        Soap(str(R.string.sea_salt_resolve), 0xFFCFE3F0, SoapShape.SHELL),
+        Soap(str(R.string.matcha_calm_fire), 0xFFA3C46B, SoapShape.CUBE),
+        Soap(str(R.string.coconut_comeback), 0xFFF3EDE2, SoapShape.DOME),
+        Soap(str(R.string.peppermint_pace), 0xFFA8E6E2, SoapShape.TEARDROP),
     )
 
     fun total(context: Context): Int = prefs(context).getInt("total", 0)

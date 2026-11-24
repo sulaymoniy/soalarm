@@ -1,6 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
 import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
 import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -47,11 +48,12 @@ fun SoapBar(total: Int, tint: Color, onClick: () -> Unit) {
                 contentDescription = str(R.string.soap_x_x_of_x_washes, soap.name, used, SoapStore.USES_PER_SOAP)
             },
     ) {
-        drawSoap(soap, scale = 1f - 0.65f * SoapStore.wear(total), outline = tint)
+        // Only the soap in use gets foam, and it shrinks as it wears down.
+        drawSoap(soap, scale = 1f - 0.65f * SoapStore.wear(total), foam = true)
     }
 }
 
-/** Every soap: unlocked ones in colour with their names, the rest as grey silhouettes. */
+/** Every soap: unlocked ones in full, the rest frosted (real shape and colour, faded) as "???". */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SoapCollectionDialog(total: Int, onDismiss: () -> Unit) {
@@ -62,7 +64,7 @@ fun SoapCollectionDialog(total: Int, onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    str(R.string.x_alarms_finished_in_total_every, total, SoapStore.USES_PER_SOAP),
+                    plural(R.plurals.pl_alarms_finished_soap, total, total, SoapStore.USES_PER_SOAP),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -72,22 +74,29 @@ fun SoapCollectionDialog(total: Int, onDismiss: () -> Unit) {
                             Modifier
                                 .width(76.dp)
                                 .semantics(mergeDescendants = true) {
-                                    contentDescription = if (open) str(R.string.x_unlocked, soap.name) else str(R.string.locked_soap)
+                                    contentDescription = when {
+                                        !open -> str(R.string.locked_soap)
+                                        i == SoapStore.currentIndex(total) -> str(R.string.x_unlocked, soap.name) + ", " + str(R.string.soap_in_use)
+                                        else -> str(R.string.x_unlocked, soap.name)
+                                    }
                                 },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Canvas(Modifier.size(width = 56.dp, height = 40.dp).clearAndSetSemantics { }) {
-                                drawSoap(
-                                    if (open) soap else soap.copy(color = 0xFF9AA3AD),
-                                    scale = 1f,
-                                    outline = Color(0x55000000),
-                                )
-                            }
+                            val inUse = open && i == SoapStore.currentIndex(total)
+                            SoapIcon(
+                                soap,
+                                locked = !open,
+                                size = 60.dp,
+                                scale = if (inUse) 1f - 0.5f * SoapStore.wear(total) else 1f,
+                                foam = inUse,
+                                modifier = Modifier.clearAndSetSemantics { },
+                            )
                             Text(
                                 if (open) soap.name else "???",
                                 style = MaterialTheme.typography.labelSmall,
                                 textAlign = TextAlign.Center,
                             )
+                            if (inUse) Text(str(R.string.soap_in_use), style = MaterialTheme.typography.labelSmall, color = com.sulaymoniy.soalarm.ui.theme.FirstLight)
                         }
                     }
                 }
@@ -95,24 +104,4 @@ fun SoapCollectionDialog(total: Int, onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(str(R.string.close)) } },
     )
-}
-
-/** A soap of [soap]'s colour and shape, scaled by [scale] around the centre, with a few bubbles. */
-fun DrawScope.drawSoap(soap: Soap, scale: Float, outline: Color) {
-    val w = size.width * scale
-    val h = size.height * 0.7f * scale
-    val tl = Offset((size.width - w) / 2, size.height - h - size.height * 0.08f)
-    val color = Color(soap.color)
-    when (soap.shape) {
-        SoapShape.BAR -> drawRoundRect(color, tl, Size(w, h), CornerRadius(h * 0.3f))
-        SoapShape.OVAL -> drawOval(color, tl, Size(w, h))
-        SoapShape.PEBBLE -> drawRoundRect(color, tl, Size(w, h), CornerRadius(w * 0.45f, h * 0.6f))
-        SoapShape.ROUND -> drawCircle(color, radius = h / 2, center = Offset(size.width / 2, tl.y + h / 2))
-    }
-    // Shine and a little foam on top.
-    drawRoundRect(Color.White.copy(alpha = 0.45f), tl + Offset(w * 0.18f, h * 0.18f), Size(w * 0.35f, h * 0.14f), CornerRadius(h * 0.1f))
-    val foam = Color.White.copy(alpha = 0.9f)
-    drawCircle(foam, radius = size.height * 0.09f, center = Offset(size.width * 0.3f, tl.y))
-    drawCircle(foam, radius = size.height * 0.12f, center = Offset(size.width * 0.45f, tl.y - size.height * 0.04f))
-    drawCircle(outline.copy(alpha = 0.6f), radius = size.height * 0.07f, center = Offset(size.width * 0.62f, tl.y - size.height * 0.02f))
 }

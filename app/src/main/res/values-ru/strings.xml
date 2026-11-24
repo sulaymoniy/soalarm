@@ -749,7 +749,6 @@
     <string name="while_this_alarm_rings_soalarm_closes">Пока звонит этот будильник, SoAlarm закрывает меню питания, чтобы нельзя было сбежать, выключив телефон. Для этого один раз разрешите его в настройках специальных возможностей.</string>
     <string name="win_the_morning">Выиграй утро</string>
     <string name="without_the_physical_activity_permission_soalarm">Без разрешения на физическую активность SoAlarm не чувствует ваш сон. Всё остальное работает как обычно.</string>
-    <string name="x_alarms_finished_in_total_every">Всего выполнено будильников: %1$s. Каждые %2$s смыливают кусок и открывают новое мыло.</string>
     <string name="x_by_x_x">%1$s до %2$s %3$s</string>
     <string name="x_distance">%1$s: дистанция</string>
     <string name="x_h_x_min">%1$s ч %2$s мин</string>
@@ -1008,4 +1007,11 @@
     <string name="buddy_message_overslept">Сегодня проспал 😴 Завтра снова в строю. — SoAlarm</string>
     <string name="buddy_prompt_up">Написать %1$s, что вы встали?</string>
     <string name="buddy_prompt_overslept">Признаться %1$s, что проспали?</string>
+    <string name="soap_in_use">В работе</string>
+    <plurals name="pl_alarms_finished_soap">
+        <item quantity="one">Выполнен %1$s будильник. Каждые %2$s смыливают кусок и открывают новое мыло.</item>
+        <item quantity="few">Выполнено %1$s будильника. Каждые %2$s смыливают кусок и открывают новое мыло.</item>
+        <item quantity="many">Выполнено %1$s будильников. Каждые %2$s смыливают кусок и открывают новое мыло.</item>
+        <item quantity="other">Выполнено %1$s будильника. Каждые %2$s смыливают кусок и открывают новое мыло.</item>
+    </plurals>
 </resources>
