@@ -46,12 +46,32 @@ private fun colorFor(speedMps: Double) = lerp(Slow, Fast, (speedMps / 4.5).toFlo
  * run stays cheap to draw. [follow] keeps the latest point centred (live); otherwise the
  * whole route is fitted once (summary).
  */
+/** The runner's current position: a peach dot with a white ring. */
+private class RunnerDot : org.osmdroid.views.overlay.Overlay() {
+    var at: GeoPoint? = null
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+    override fun draw(c: android.graphics.Canvas, map: MapView, shadow: Boolean) {
+        val p = at ?: return
+        if (shadow) return
+        val pt = map.projection.toPixels(p, null)
+        val d = map.context.resources.displayMetrics.density
+        paint.color = 0x55F4B183
+        c.drawCircle(pt.x.toFloat(), pt.y.toFloat(), 18 * d, paint)
+        paint.color = 0xFFFFFFFF.toInt()
+        c.drawCircle(pt.x.toFloat(), pt.y.toFloat(), 9 * d, paint)
+        paint.color = 0xFFF4B183.toInt()
+        c.drawCircle(pt.x.toFloat(), pt.y.toFloat(), 7 * d, paint)
+    }
+}
+
 @Composable
 fun RouteMap(points: List<Triple<Double, Double, Double>>, follow: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val drawn = remember { intArrayOf(0) }
     val fitted = remember { booleanArrayOf(false) }
+    val dot = remember { RunnerDot() }
     val map = remember {
         setUpOsm(context)
         MapView(context).apply {
@@ -59,6 +79,8 @@ fun RouteMap(points: List<Triple<Double, Double, Double>>, follow: Boolean, modi
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
             controller.setZoom(16.5)
+            overlayManager.tilesOverlay.setColorFilter(nightTileFilter())
+            overlayManager.tilesOverlay.loadingBackgroundColor = 0xFF0B1330.toInt()
             overlays.add(CopyrightOverlay(context))
         }
     }
@@ -102,6 +124,10 @@ fun RouteMap(points: List<Triple<Double, Double, Double>>, follow: Boolean, modi
             drawn[0] = points.size
             val last = points.lastOrNull()
             if (follow && last != null) {
+                // Keep the dot on top of the newest route segments.
+                m.overlays.remove(dot)
+                m.overlays.add(dot)
+                dot.at = GeoPoint(last.first, last.second)
                 m.controller.setCenter(GeoPoint(last.first, last.second))
             } else if (!follow && points.size >= 2 && !fitted[0]) {
                 fitted[0] = true

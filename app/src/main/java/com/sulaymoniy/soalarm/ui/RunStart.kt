@@ -92,13 +92,32 @@ fun RunStartPage(
     var typeSheet by remember { mutableStateOf(false) }
     var settingsSheet by remember { mutableStateOf(false) }
     var keypad by remember { mutableStateOf(false) }
+    val location = com.sulaymoniy.soalarm.run.rememberLocationStatus()
+    val locationActions = com.sulaymoniy.soalarm.run.rememberLocationActions(location)
+    var recenter by remember { mutableStateOf(0) }
     val (number, unit) = goalText(plan, miles)
 
     Box(Modifier.fillMaxSize()) {
-        if (!indoor) AreaMap(Modifier.fillMaxSize(), onAccuracy = { accuracy = it })
+        if (!indoor) AreaMap(Modifier.fillMaxSize(), ready = location.ready, recenter = recenter, onAccuracy = { accuracy = it })
         // Soft navy wash so the goal reads well over the map.
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(NightTop.copy(alpha = 0.55f), Color.Transparent, NightTop.copy(alpha = 0.85f)))))
         Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (!indoor && !location.ready) {
+                // Small banner: what's missing and the one button that fixes it.
+                Row(
+                    Modifier.fillMaxWidth().background(com.sulaymoniy.soalarm.ui.theme.SurfaceNavy.copy(alpha = 0.92f), androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(if (!location.allowed) "Location isn't allowed" else "Location is off", color = TextMain, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.TextButton(onClick = { if (!location.allowed) locationActions.askPermission() else locationActions.turnOn() }) {
+                        Text(if (!location.allowed) "Allow location" else "Turn on", color = FirstLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    }
+                }
+            } else if (!indoor) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    SmallRound("◎", "Centre the map on you", size = 48.dp) { recenter++ }
+                }
+            }
             Spacer(Modifier.weight(1f))
             // The goal: big italic number, thin underline, unit underneath. Tap to type.
             Column(

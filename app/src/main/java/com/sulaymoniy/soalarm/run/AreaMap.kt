@@ -1,7 +1,5 @@
 package com.sulaymoniy.soalarm.run
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorMatrix
@@ -16,7 +14,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -59,16 +56,25 @@ private fun hereDot(sizePx: Int): Bitmap {
     return b
 }
 
+/** The dot overlay with a soft peach accuracy circle. */
+private class HereOverlay(context: android.content.Context, map: MapView) : MyLocationNewOverlay(GpsMyLocationProvider(context), map) {
+    init {
+        mCirclePaint.color = 0x33F4B183
+        mCirclePaint.isAntiAlias = true
+        isDrawAccuracyEnabled = true
+    }
+}
+
 /**
- * The user's current area, darkened to the navy theme, with a "you are here" dot (only with
- * location permission; GPS runs only while this screen is visible). [onAccuracy] reports the
- * latest fix accuracy (metres) for the GPS signal button.
+ * The user's area, darkened to the navy theme, with a "you are here" dot and accuracy circle
+ * once [ready] (permission given and location on). It centres on the first fix (zoom 16) and
+ * again whenever [recenter] changes. GPS runs only while this screen is visible.
+ * [onAccuracy] reports the latest fix accuracy (metres) for the GPS signal button.
  */
 @Composable
-fun AreaMap(modifier: Modifier = Modifier, onAccuracy: (Float?) -> Unit = {}) {
+fun AreaMap(modifier: Modifier = Modifier, ready: Boolean, recenter: Int = 0, onAccuracy: (Float?) -> Unit = {}) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val allowed = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
     val map = remember {
         val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1"
         Configuration.getInstance().apply {
@@ -80,25 +86,26 @@ fun AreaMap(modifier: Modifier = Modifier, onAccuracy: (Float?) -> Unit = {}) {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-            controller.setZoom(if (allowed) 16.0 else 3.0)
+            controller.setZoom(3.0)
             overlayManager.tilesOverlay.setColorFilter(nightTileFilter())
             overlayManager.tilesOverlay.loadingBackgroundColor = 0xFF0B1330.toInt()
             overlayManager.tilesOverlay.loadingLineColor = 0xFF111936.toInt()
             overlays.add(CopyrightOverlay(context))
         }
     }
-    val here = remember {
-        if (!allowed) null else MyLocationNewOverlay(GpsMyLocationProvider(context), map).apply {
+    // Created when location becomes available (no need to leave the screen), removed when not.
+    val here = remember(ready) {
+        if (!ready) null else HereOverlay(context, map).apply {
             val dot = hereDot((40 * context.resources.displayMetrics.density).toInt())
             setPersonIcon(dot)
             setDirectionIcon(dot)
             setPersonAnchor(0.5f, 0.5f)
             setDirectionAnchor(0.5f, 0.5f)
-            runOnFirstFix { map.post { myLocation?.let { map.controller.animateTo(it) } } }
+            runOnFirstFix { map.post { myLocation?.let { map.controller.animateTo(it, 16.0, 700L) } } }
             map.overlays.add(this)
         }
     }
-    DisposableEffect(lifecycle) {
+    DisposableEffect(lifecycle, here) {
         val observer = LifecycleEventObserver { _, e ->
             when (e) {
                 Lifecycle.Event.ON_RESUME -> { map.onResume(); here?.enableMyLocation() }
@@ -112,9 +119,17 @@ fun AreaMap(modifier: Modifier = Modifier, onAccuracy: (Float?) -> Unit = {}) {
         onDispose {
             lifecycle.removeObserver(observer)
             here?.disableMyLocation()
+            here?.let { map.overlays.remove(it) }
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
             map.onPause()
             map.onDetach()
         }
+    }
+    LaunchedEffect(recenter) {
+        if (recenter > 0) here?.myLocation?.let { map.controller.animateTo(it, 16.0, 600L) }
     }
     // GPS signal for the little button (polled while visible).
     LaunchedEffect(here) {
@@ -123,5 +138,5 @@ fun AreaMap(modifier: Modifier = Modifier, onAccuracy: (Float?) -> Unit = {}) {
             delay(2000)
         }
     }
-    AndroidView(factory = { map }, modifier = modifier.semantics { contentDescription = "Map of your area" })
+    AndroidView(factory = { map }, modifier = modifier.semantics { contentDescription = if (ready) "Map of your area, with your position" else "Map" })
 }
