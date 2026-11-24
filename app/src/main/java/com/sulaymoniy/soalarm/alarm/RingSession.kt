@@ -134,7 +134,9 @@ object RingSession {
             ),
         )
         p.edit { clear() }
-        return StreakStore.record(context, date, clean = snoozes == 0)
+        // The soap wears down with every completed alarm, snoozed or not.
+        val newSoap = SoapStore.record(context)
+        return StreakStore.record(context, date, clean = snoozes == 0).copy(newSoap = newSoap?.name)
     }
 
     private fun scheduleSnooze(context: Context, alarmId: Long, atMillis: Long) {
@@ -257,6 +259,8 @@ data class StreakResult(
     val counted: Boolean,
     /** Days of the current week (Mon..Sun) that were done. */
     val week: List<Boolean>,
+    /** Name of a soap unlocked by this completion, if a bar was just used up. */
+    val newSoap: String? = null,
 ) {
     val broken: Boolean get() = current == 0
 }

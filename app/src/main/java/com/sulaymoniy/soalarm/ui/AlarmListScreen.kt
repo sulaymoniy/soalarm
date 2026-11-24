@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import com.sulaymoniy.soalarm.ring.ChallengeLabActivity
 import com.sulaymoniy.soalarm.ring.Challenges
 import com.sulaymoniy.soalarm.alarm.StreakStore
+import com.sulaymoniy.soalarm.alarm.SoapStore
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Box
@@ -270,7 +271,13 @@ private fun AlarmListScreen(
     var showLab by remember { mutableStateOf(false) }
     val labContext = LocalContext.current
     var streakNow by remember { mutableIntStateOf(StreakStore.current(labContext)) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { streakNow = StreakStore.current(labContext) }
+    var soapTotal by remember { mutableIntStateOf(SoapStore.total(labContext)) }
+    var showSoaps by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        streakNow = StreakStore.current(labContext)
+        soapTotal = SoapStore.total(labContext)
+    }
+    if (showSoaps) SoapCollectionDialog(soapTotal, onDismiss = { showSoaps = false })
     if (showLab) {
         AlertDialog(
             onDismissRequest = { showLab = false },
@@ -337,6 +344,9 @@ private fun AlarmListScreen(
                                 modifier = Modifier.semantics { contentDescription = "$streakNow day streak" },
                             )
                         }
+                        // The soap sits next to the flame; it counts every finished alarm.
+                        Spacer(Modifier.width(10.dp))
+                        SoapBar(total = soapTotal, tint = onSky, onClick = { showSoaps = true })
                     }
                 },
                 actions = {

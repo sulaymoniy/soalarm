@@ -131,6 +131,15 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
                     modifier = Modifier.padding(top = 12.dp),
                 )
             }
+            result.newSoap?.let {
+                Text(
+                    "🧼 Bar used up! New soap unlocked: $it",
+                    color = Color(0xFFBFF3F6),
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
             Spacer(Modifier.height(28.dp))
             WeekRow(result.week, accent)
             Spacer(Modifier.height(36.dp))
