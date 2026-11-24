@@ -74,6 +74,15 @@ import com.sulaymoniy.soalarm.ring.MathGenerator
 import com.sulaymoniy.soalarm.ring.MathLevel
 import com.sulaymoniy.soalarm.ring.Challenges
 import com.sulaymoniy.soalarm.ui.theme.rememberHaptics
+import com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.sulaymoniy.soalarm.ring.NEEDS_REAR_CAMERA
 import com.sulaymoniy.soalarm.ring.hasRearCamera
 import com.sulaymoniy.soalarm.ring.StairsChallenge
@@ -208,6 +217,12 @@ fun AlarmEditorScreen(
     val haptics = rememberHaptics()
     val canSave = challengeType != Challenge.SCAN || !scanCode.isNullOrEmpty()
 
+    // Water ripple from the Save button (~600 ms), then the alarm is saved.
+    val reduceMotion = rememberReduceMotion()
+    var saveCenter by remember { mutableStateOf(Offset.Zero) }
+    var rippleFrom by remember { mutableStateOf<Offset?>(null) }
+    val ripple = remember { Animatable(0f) }
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -227,11 +242,23 @@ fun AlarmEditorScreen(
                             PromiseStore.save(app, PromiseReminder.targetDate(), text)
                             CoroutineScope(Dispatchers.IO).launch { runCatching { PromiseReminder.savePromise(app, text) } }
                         }
-                        haptics.ripple()
-                        onSave(draft)
+                        if (rippleFrom == null) {
+                            haptics.ripple()
+                            if (reduceMotion) {
+                                onSave(draft)
+                            } else {
+                                rippleFrom = saveCenter
+                                val saved = draft
+                                scope.launch {
+                                    ripple.animateTo(1f, tween(600))
+                                    onSave(saved)
+                                }
+                            }
+                        }
                     },
                     enabled = canSave,
                     modifier = Modifier
+                        .onGloballyPositioned { saveCenter = it.boundsInRoot().center }
                         .fillMaxWidth()
                         .navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -403,6 +430,36 @@ fun AlarmEditorScreen(
                     Icon(painterResource(R.drawable.ic_delete), contentDescription = null)
                     Text("Delete alarm", modifier = Modifier.padding(start = 8.dp))
                 }
+            }
+        }
+    }
+    SaveRipple(rippleFrom, ripple.value)
+    }
+}
+
+/** Rings of water spreading from [from] across the screen; [progress] 0..1. Decorative only. */
+@Composable
+private fun SaveRipple(from: Offset?, progress: Float) {
+    if (from == null || progress <= 0f) return
+    val color = MaterialTheme.colorScheme.primaryContainer
+    Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
+        val far = maxOf(
+            (from - Offset(0f, 0f)).getDistance(),
+            (from - Offset(size.width, 0f)).getDistance(),
+            (from - Offset(0f, size.height)).getDistance(),
+            (from - Offset(size.width, size.height)).getDistance(),
+        )
+        val fade = 1f - progress
+        drawCircle(color.copy(alpha = 0.18f * fade), radius = far * progress, center = from)
+        for (k in 0 until 3) {
+            val p = (progress - k * 0.12f).coerceAtLeast(0f)
+            if (p > 0f) {
+                drawCircle(
+                    color.copy(alpha = 0.55f * fade),
+                    radius = far * p,
+                    center = from,
+                    style = Stroke(width = 6.dp.toPx() * (1f - p * 0.6f)),
+                )
             }
         }
     }
