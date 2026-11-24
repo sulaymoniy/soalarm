@@ -979,4 +979,15 @@
     <string name="settings_power_subtitle">Budilnik chalinayotganda quvvat menyusi yopiladi va telefonni oʻchira olmaysiz.</string>
     <string name="settings_protection_note">Siz yoqmaguningizcha oʻchiq. Hech narsa telefondan chiqmaydi.</string>
     <string name="settings_reliability_subtitle">Budilniklar oʻz vaqtida chalinishini tekshiring.</string>
+    <string name="daily">Har kuni</string>
+    <string name="emoji">Emoji</string>
+    <string name="label">Nom</string>
+    <string name="volume">Ovoz balandligi</string>
+    <string name="after_it_rings">Chalingandan keyin</string>
+    <string name="snooze_value">%1$s daq, %2$s×</string>
+    <string name="snooze_desc">Necha marta va qancha vaqtga kechiktirish.</string>
+    <string name="snooze_how_many">Necha marta</string>
+    <string name="snooze_for">Qancha vaqtga</string>
+    <string name="smart_wake">Aqlli uygʻotish</string>
+    <string name="not_active_short">Faol emas</string>
 </resources>

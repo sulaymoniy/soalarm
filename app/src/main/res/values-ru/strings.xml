@@ -1025,4 +1025,15 @@
     <string name="settings_power_subtitle">Пока звонит будильник, меню питания закрывается и телефон не выключить.</string>
     <string name="settings_protection_note">Выключено, пока вы не включите. Ничего не покидает телефон.</string>
     <string name="settings_reliability_subtitle">Проверьте, что будильники звонят вовремя.</string>
+    <string name="daily">Ежедневно</string>
+    <string name="emoji">Эмодзи</string>
+    <string name="label">Название</string>
+    <string name="volume">Громкость</string>
+    <string name="after_it_rings">После звонка</string>
+    <string name="snooze_value">%1$s мин, %2$s×</string>
+    <string name="snooze_desc">Сколько повторов и на сколько.</string>
+    <string name="snooze_how_many">Сколько раз</string>
+    <string name="snooze_for">На сколько</string>
+    <string name="smart_wake">Умное пробуждение</string>
+    <string name="not_active_short">Не активно</string>
 </resources>

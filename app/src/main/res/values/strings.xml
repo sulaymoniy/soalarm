@@ -996,4 +996,15 @@
     <string name="settings_power_subtitle">While an alarm rings, the power menu closes so you can\'t turn the phone off.</string>
     <string name="settings_protection_note">Off until you turn them on. Nothing leaves your phone.</string>
     <string name="settings_reliability_subtitle">Check that alarms can ring on time.</string>
+    <string name="daily">Daily</string>
+    <string name="emoji">Emoji</string>
+    <string name="label">Label</string>
+    <string name="volume">Volume</string>
+    <string name="after_it_rings">After it rings</string>
+    <string name="snooze_value">%1$s min, %2$s×</string>
+    <string name="snooze_desc">How many snoozes, and for how long.</string>
+    <string name="snooze_how_many">How many times</string>
+    <string name="snooze_for">For how long</string>
+    <string name="smart_wake">Smart wake</string>
+    <string name="not_active_short">Not active</string>
 </resources>

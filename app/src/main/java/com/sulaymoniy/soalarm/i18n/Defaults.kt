@@ -948,5 +948,16 @@ internal object Defaults {
         m[R.string.settings_power_subtitle] = "While an alarm rings, the power menu closes so you can't turn the phone off."
         m[R.string.settings_protection_note] = "Off until you turn them on. Nothing leaves your phone."
         m[R.string.settings_reliability_subtitle] = "Check that alarms can ring on time."
+        m[R.string.daily] = "Daily"
+        m[R.string.emoji] = "Emoji"
+        m[R.string.label] = "Label"
+        m[R.string.volume] = "Volume"
+        m[R.string.after_it_rings] = "After it rings"
+        m[R.string.snooze_value] = "%1\$s min, %2\$s×"
+        m[R.string.snooze_desc] = "How many snoozes, and for how long."
+        m[R.string.snooze_how_many] = "How many times"
+        m[R.string.snooze_for] = "For how long"
+        m[R.string.smart_wake] = "Smart wake"
+        m[R.string.not_active_short] = "Not active"
     }
 }

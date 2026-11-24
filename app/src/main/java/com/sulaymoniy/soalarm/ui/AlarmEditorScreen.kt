@@ -1,5 +1,9 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.ui.theme.TextSoft
+import com.sulaymoniy.soalarm.ui.theme.TextMain
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextOverflow
 import com.sulaymoniy.soalarm.i18n.plural
 import com.sulaymoniy.soalarm.i18n.str
 import android.content.Intent
@@ -310,154 +314,195 @@ fun AlarmEditorScreen(
             }
         },
     ) { padding ->
+        var sheet by remember { mutableStateOf("") }
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(22.dp),
+                // Room under the last card so nothing hides behind Save.
+                .padding(bottom = 32.dp),
         ) {
-            // 1. Time
-            val waterClock = remember { Prefs.get(context).waterClock }
-            if (waterClock) {
-                WaterClockPicker(timeState.hour, timeState.minute) { h, m ->
-                    timeState.hour = h
-                    timeState.minute = m
-                }
-            } else {
-                TimePicker(state = timeState)
-            }
-            Text(
-                AlarmTime.ringsInText(AlarmTime.nextTrigger(draft)),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            // 2. Repeat days
-            Section(str(R.string.repeat)) { RepeatDays(days) { days = it } }
-
-            // 3. Wake-up challenges
-            Section(str(R.string.wake_up_challenges)) {
-                ChallengeTiles(
-                    steps = steps,
-                    onChange = { stepsText = ChallengeSteps.encode(it) },
-                    scanCode = scanCode,
-                    onRegisterScan = { showScanRegister = true },
-                    mathCount = mathCount,
-                    onMathCount = { mathCount = it },
-                    promise = promise,
-                    onPromise = { promise = it },
-                )
-            }
-
-            // 4. Wake-up check
-            Section(str(R.string.wake_up_check)) { WakeCheckSettings(wakeCheck) { wakeCheck = it } }
-
-            // 5. Prevent power-off
-            PowerOffSwitch(checked = powerOff, onChecked = { powerOff = it })
-
-            // 6. Sound, gentle wake-up, snooze
-            Section(str(R.string.sound)) {
-                Surface(
-                    onClick = { showPicker = true },
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(AlarmSound.name(context, soundUri), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                        FilledTonalIconButton(
-                            onClick = {
-                                if (previewing) {
-                                    preview.stop()
-                                    previewing = false
-                                } else {
-                                    previewing = true
-                                    preview.volume = volume / 100f
-                                    scope.launch { preview.play(soundUri) { previewing = false } }
-                                }
-                            },
-                        ) { Text(if (previewing) "■" else "▶", fontWeight = FontWeight.Bold) }
-                        Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Time
+            SectionHeader(str(R.string.time))
+            SettingsCard {
+                Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    val waterClock = remember { Prefs.get(context).waterClock }
+                    if (waterClock) {
+                        WaterClockPicker(timeState.hour, timeState.minute) { h, m ->
+                            timeState.hour = h
+                            timeState.minute = m
+                        }
+                    } else {
+                        TimePicker(state = timeState)
                     }
+                    Text(
+                        AlarmTime.ringsInText(AlarmTime.nextTrigger(draft)),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                SoundSettings(
-                    volume = volume,
-                    onVolume = { volume = it; preview.volume = it / 100f },
-                    vibrate = vibrate,
-                    onVibrate = { vibrate = it },
-                    gentle = gentle,
-                    onGentle = { gentle = it },
-                )
-                SnoozeSettings(
-                    minutes = snoozeMinutes,
-                    onMinutes = { snoozeMinutes = it },
-                    maxCount = snoozeMax,
-                    onMaxCount = { snoozeMax = it },
+            }
+
+            // Repeat
+            SectionHeader(str(R.string.repeat))
+            SettingsCard { Box(Modifier.padding(12.dp)) { RepeatDays(days) { days = it } } }
+
+            // Wake-up challenges: the row of tiles.
+            SectionHeader(str(R.string.wake_up_challenges))
+            SettingsCard {
+                Box(Modifier.padding(12.dp)) {
+                    ChallengeTiles(
+                        steps = steps,
+                        onChange = { stepsText = ChallengeSteps.encode(it) },
+                        scanCode = scanCode,
+                        onRegisterScan = { showScanRegister = true },
+                        mathCount = mathCount,
+                        onMathCount = { mathCount = it },
+                        promise = promise,
+                        onPromise = { promise = it },
+                    )
+                }
+            }
+
+            // Wake-up check, prevent power-off
+            SectionHeader(str(R.string.after_it_rings))
+            SettingsCard {
+                ValueRow(str(R.string.wake_up_check), offOr(wakeCheck) { str(R.string.x_min, it) }, onClick = { sheet = "check" })
+                CardDivider()
+                PowerOffRow(checked = powerOff, onChecked = { powerOff = it })
+            }
+
+            // Sound
+            SectionHeader(str(R.string.sound))
+            SettingsCard {
+                Row(
+                    Modifier.fillMaxWidth().clickable { showPicker = true }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(AlarmSound.name(context, soundUri), color = TextMain, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    FilledTonalIconButton(
+                        onClick = {
+                            if (previewing) {
+                                preview.stop()
+                                previewing = false
+                            } else {
+                                previewing = true
+                                preview.volume = volume / 100f
+                                scope.launch { preview.play(soundUri) { previewing = false } }
+                            }
+                        },
+                    ) { Text(if (previewing) "■" else "▶", fontWeight = FontWeight.Bold) }
+                    Text(" ›", color = TextSoft, fontSize = 20.sp)
+                }
+                CardDivider()
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(str(R.string.volume), color = TextMain, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                        Text("$volume%", color = TextSoft, fontSize = 15.sp)
+                    }
+                    Slider(
+                        value = volume.toFloat(),
+                        onValueChange = { volume = it.roundToInt(); preview.volume = volume / 100f },
+                        valueRange = 10f..100f,
+                        colors = quietSlider(),
+                    )
+                }
+                CardDivider()
+                SwitchRow(str(R.string.vibrate), vibrate, { vibrate = it })
+                CardDivider()
+                ValueRow(str(R.string.gentle_wake_up), offOr(gentle) { str(R.string.unit_s, it) }, onClick = { sheet = "gentle" })
+                CardDivider()
+                ValueRow(
+                    str(R.string.snooze),
+                    if (snoozeMax == 0) str(R.string.off_2) else str(R.string.snooze_value, snoozeMinutes, snoozeMax),
+                    onClick = { sheet = "snooze" },
                 )
             }
 
-            // 7. Wallpaper
-            Surface(
-                onClick = { showWallpaperPicker = true },
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(width = 45.dp, height = 80.dp).clip(MaterialTheme.shapes.small)) {
+            // Wallpaper
+            SectionHeader(str(R.string.wallpaper))
+            SettingsCard {
+                Row(
+                    Modifier.fillMaxWidth().clickable { showWallpaperPicker = true }.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(width = 30.dp, height = 52.dp).clip(MaterialTheme.shapes.extraSmall)) {
                         if (wallpaperType == Wallpapers.NONE) {
                             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
                         } else {
                             Wallpaper(wallpaperType, wallpaperId, wallpaperUri, thumbnail = true)
                         }
                     }
-                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                        Text(str(R.string.wallpaper), style = MaterialTheme.typography.labelMedium)
-                        Text(Wallpapers.name(wallpaperType, wallpaperId), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                    }
-                    Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(str(R.string.wallpaper), color = TextMain, fontSize = 16.sp, modifier = Modifier.weight(1f).padding(start = 14.dp))
+                    Text(Wallpapers.name(wallpaperType, wallpaperId), color = TextSoft, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
+                    Text("  ›", color = TextSoft, fontSize = 20.sp)
                 }
             }
 
-            // 8. More options
-            TextButton(onClick = { moreOptions = !moreOptions }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (moreOptions) str(R.string.hide_more_options) else str(R.string.more_options), fontSize = 16.sp)
-            }
-            if (moreOptions) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = emoji,
-                        onValueChange = { emoji = it.take(8) },
-                        label = { Text("Emoji") },
-                        placeholder = { Text("☀️") },
-                        singleLine = true,
-                        modifier = Modifier.width(96.dp),
-                    )
-                    OutlinedTextField(
-                        value = label,
-                        onValueChange = { label = it.take(40) },
-                        label = { Text("Label") },
-                        placeholder = { Text(str(R.string.e_g_work)) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                SmartWakeSettings(minutes = smartWake, onMinutes = { smartWake = it }, hour = timeState.hour, minute = timeState.minute)
-                if (initial != null) {
-                    OutlinedButton(
-                        onClick = { onDelete(initial) },
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Icon(painterResource(R.drawable.ic_delete), contentDescription = null)
-                        Text(str(R.string.delete_alarm), modifier = Modifier.padding(start = 8.dp))
+            // More options
+            SectionHeader(str(R.string.more_options_2))
+            SettingsCard {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = emoji,
+                            onValueChange = { emoji = it.take(8) },
+                            label = { Text(str(R.string.emoji), maxLines = 1) },
+                            placeholder = { Text("☀️") },
+                            singleLine = true,
+                            modifier = Modifier.width(96.dp),
+                        )
+                        OutlinedTextField(
+                            value = label,
+                            onValueChange = { label = it.take(40) },
+                            label = { Text(str(R.string.label), maxLines = 1) },
+                            placeholder = { Text(str(R.string.e_g_work)) },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
+                CardDivider()
+                ValueRow(str(R.string.smart_wake), offOr(smartWake) { str(R.string.x_min, it) }, onClick = { sheet = "smart" })
+                if (initial != null) {
+                    CardDivider()
+                    ValueRow(str(R.string.delete_alarm), null, titleColor = Danger, chevron = false, onClick = { onDelete(initial) })
+                }
+            }
+        }
+
+        when (sheet) {
+            "check" -> ChoiceSheet(
+                str(R.string.wake_up_check), str(R.string.a_few_minutes_after_your_alarm),
+                listOf(0, 3, 5, 10).map { it to offOr(it) { m -> str(R.string.x_min, m) } }, wakeCheck, { wakeCheck = it }, { sheet = "" },
+            )
+            "gentle" -> ChoiceSheet(
+                str(R.string.gentle_wake_up), str(R.string.volume_rises_slowly_over_this_time),
+                listOf(0, 15, 30, 60).map { it to offOr(it) { s -> str(R.string.unit_s, s) } }, gentle, { gentle = it }, { sheet = "" },
+            )
+            "snooze" -> SettingSheet(str(R.string.snooze), str(R.string.snooze_desc), onDismiss = { sheet = "" }) {
+                SectionHeader(str(R.string.snooze_how_many))
+                (0..5).forEach { n -> ChoiceLine(offOr(n) { "$it×" }, snoozeMax == n) { snoozeMax = n } }
+                if (snoozeMax > 0) {
+                    SectionHeader(str(R.string.snooze_for))
+                    listOf(1, 3, 5, 10).forEach { m -> ChoiceLine(str(R.string.x_min, m), snoozeMinutes == m) { snoozeMinutes = m } }
+                }
+            }
+            "smart" -> {
+                val window = if (smartWake > 0) smartWake else 20
+                val to = java.time.LocalTime.of(timeState.hour, timeState.minute)
+                val from = to.minusMinutes(window.toLong())
+                ChoiceSheet(
+                    str(R.string.smart_wake),
+                    com.sulaymoniy.soalarm.alarm.SmartWake.explanation(
+                        window,
+                        AlarmTime.formatTime(context, from.hour, from.minute),
+                        AlarmTime.formatTime(context, to.hour, to.minute),
+                    ) + str(R.string.it_only_works_while_a_sleep),
+                    com.sulaymoniy.soalarm.alarm.SmartWake.OPTIONS.map { it to offOr(it) { m -> str(R.string.x_min, m) } }, smartWake, { smartWake = it }, { sheet = "" },
+                )
             }
         }
     }
@@ -465,14 +510,6 @@ fun AlarmEditorScreen(
     }
 }
 
-/** A titled block in the editor. */
-@Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        content()
-    }
-}
 
 /** S M T W T F S chips (Sunday first) plus "Daily". */
 @Composable
@@ -494,47 +531,50 @@ private fun RepeatDays(days: Int, onDays: (Int) -> Unit) {
             FilterChip(
                 selected = days == Days.EVERY_DAY,
                 onClick = { onDays(if (days == Days.EVERY_DAY) 0 else Days.EVERY_DAY) },
-                label = { Text("Daily") },
+                label = { Text(str(R.string.daily), maxLines = 1) },
             )
-            Text(AlarmTime.daysText(days), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(AlarmTime.daysText(days), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
-/** "Wake-up check": Off / 3 / 5 / 10 min. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun WakeCheckSettings(minutes: Int, onMinutes: (Int) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(0, 3, 5, 10).forEach { m ->
-            FilterChip(selected = minutes == m, onClick = { onMinutes(m) }, label = { Text(if (m == 0) "Off" else "$m min") })
-        }
-    }
-    Text(
-        str(R.string.a_few_minutes_after_your_alarm),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
 
 /**
  * "Prevent power-off" for this alarm. Uses the existing PowerGuardService; if its
  * accessibility service isn't on yet, explains why and opens the system setting.
  */
 @Composable
-private fun PowerOffSwitch(checked: Boolean, onChecked: (Boolean) -> Unit) {
+private fun PowerOffRow(checked: Boolean, onChecked: (Boolean) -> Unit) {
     val context = LocalContext.current
     var explain by remember { mutableStateOf(false) }
+    var open by remember { mutableStateOf(false) }
     var refresh by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
     val serviceOn = remember(refresh) { Protection.isPowerGuardServiceEnabled(context) }
+    ValueRow(
+        str(R.string.prevent_power_off),
+        when {
+            !checked -> str(R.string.off_2)
+            !serviceOn -> str(R.string.not_active_short)
+            else -> str(R.string.on_short)
+        },
+        onClick = { open = true },
+    )
+    if (open) {
+        SettingSheet(str(R.string.prevent_power_off), str(R.string.closes_the_power_menu_while_this), onDismiss = { open = false }) {
+            SwitchRow(
+                str(R.string.prevent_power_off),
+                checked,
+                { want -> if (want && !serviceOn) explain = true else onChecked(want) },
+                note = if (checked && !serviceOn) str(R.string.not_active_yet_allow_soalarm_in) else null,
+            )
+        }
+    }
     if (explain) {
         AlertDialog(
             onDismissRequest = { explain = false },
             title = { Text(str(R.string.prevent_power_off)) },
-            text = {
-                Text(str(R.string.while_this_alarm_rings_soalarm_closes))
-            },
+            text = { Text(str(R.string.while_this_alarm_rings_soalarm_closes)) },
             confirmButton = {
                 TextButton(onClick = {
                     explain = false
@@ -543,20 +583,6 @@ private fun PowerOffSwitch(checked: Boolean, onChecked: (Boolean) -> Unit) {
                 }) { Text(str(R.string.open_accessibility_settings)) }
             },
             dismissButton = { TextButton(onClick = { explain = false }) { Text(str(R.string.not_now)) } },
-        )
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(str(R.string.prevent_power_off), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(
-                if (checked && !serviceOn) str(R.string.not_active_yet_allow_soalarm_in) else str(R.string.closes_the_power_menu_while_this),
-                style = MaterialTheme.typography.bodySmall,
-                color = if (checked && !serviceOn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = { want -> if (want && !serviceOn) explain = true else onChecked(want) },
         )
     }
 }
@@ -757,70 +783,7 @@ private fun DayToggle(letter: String, description: String, selected: Boolean, on
     }
 }
 
-/** Volume, vibration and gentle wake-up (volume rising from low to the set level). */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SoundSettings(
-    volume: Int,
-    onVolume: (Int) -> Unit,
-    vibrate: Boolean,
-    onVibrate: (Boolean) -> Unit,
-    gentle: Int,
-    onGentle: (Int) -> Unit,
-) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(str(R.string.volume_x_pct_pct, volume), style = MaterialTheme.typography.labelLarge)
-        Slider(
-            value = volume.toFloat(),
-            onValueChange = { onVolume(it.roundToInt()) },
-            valueRange = 10f..100f,
-            colors = quietSlider(),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = vibrate, onCheckedChange = onVibrate)
-            Text(str(R.string.vibrate), style = MaterialTheme.typography.bodyLarge)
-        }
-        Text(str(R.string.gentle_wake_up), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(0, 15, 30, 60).forEach { seconds ->
-                FilterChip(
-                    selected = gentle == seconds,
-                    onClick = { onGentle(seconds) },
-                    label = { Text(if (seconds == 0) "Off" else "$seconds s") },
-                )
-            }
-        }
-    }
-}
 
-/** Snooze interval and how many snoozes are allowed (0 = snooze off). */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SnoozeSettings(minutes: Int, onMinutes: (Int) -> Unit, maxCount: Int, onMaxCount: (Int) -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(str(R.string.snooze), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (0..5).forEach { n ->
-                FilterChip(
-                    selected = maxCount == n,
-                    onClick = { onMaxCount(n) },
-                    label = { Text(if (n == 0) "Off" else "${n}×") },
-                )
-            }
-        }
-        if (maxCount > 0) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(1, 3, 5, 10).forEach { m ->
-                    FilterChip(
-                        selected = minutes == m,
-                        onClick = { onMinutes(m) },
-                        label = { Text("$m min") },
-                    )
-                }
-            }
-        }
-    }
-}
 
 /** Level chips for a challenge amount: "Easy · 10 steps" and so on. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -839,29 +802,3 @@ private fun AmountChips(levels: List<Pair<Int, String>>, value: Int, onValue: (I
 
 private val CAMERA_CHALLENGES = setOf(Challenge.WASH, Challenge.SCAN, Challenge.PUSHUPS, Challenge.WATER)
 
-/** "Smart wake: ring up to N min early if you're sleeping lightly". Off by default. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SmartWakeSettings(minutes: Int, onMinutes: (Int) -> Unit, hour: Int, minute: Int) {
-    val context = LocalContext.current
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(str(R.string.smart_wake_ring_up_to_this), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            com.sulaymoniy.soalarm.alarm.SmartWake.OPTIONS.forEach { m ->
-                FilterChip(selected = minutes == m, onClick = { onMinutes(m) }, label = { Text(if (m == 0) "Off" else "$m min") })
-            }
-        }
-        val window = if (minutes > 0) minutes else 20
-        val to = java.time.LocalTime.of(hour, minute)
-        val from = to.minusMinutes(window.toLong())
-        Text(
-            com.sulaymoniy.soalarm.alarm.SmartWake.explanation(
-                window,
-                AlarmTime.formatTime(context, from.hour, from.minute),
-                AlarmTime.formatTime(context, to.hour, to.minute),
-            ) + str(R.string.it_only_works_while_a_sleep),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
