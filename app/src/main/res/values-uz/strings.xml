@@ -997,4 +997,5 @@
     <string name="use_these">Shularni ishlatish</string>
     <string name="km_goal_hint">Kilometr (boʻsh = maqsadsiz)</string>
     <string name="number_of_runs">Yugurishlar soni</string>
+    <string name="day_by_day">Kunma-kun</string>
 </resources>

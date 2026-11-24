@@ -99,7 +99,7 @@ fun ReportScreen(onTrackSleep: () -> Unit = {}) {
         topBar = { TopAppBar(title = { Text(str(R.string.report)) }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)) },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -119,6 +119,31 @@ fun ReportScreen(onTrackSleep: () -> Unit = {}) {
                 ReportPart.Sleep -> SleepReport(weekDays, onTrackSleep)
                 ReportPart.Run -> RunReport(weekDays)
                 ReportPart.Habit -> HabitReport(weekDays)
+            }
+        }
+    }
+}
+
+/** "Mon 24 Nov" */
+private fun dayName(d: LocalDate): String = d.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault()))
+
+private fun statusText(s: DayStatus): String = when (s) {
+    DayStatus.CLEAN -> str(R.string.no_snooze)
+    DayStatus.SNOOZED -> str(R.string.snoozed)
+    DayStatus.MISSED -> str(R.string.not_finished)
+    DayStatus.NONE -> str(R.string.no_alarm)
+}
+
+/** Day by day, under a chart: the day on the left, its value in grey on the right. */
+@Composable
+private fun DailyList(rows: List<Pair<String, String>>) {
+    Text(str(R.string.day_by_day), color = TextSoft, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+    Column(Modifier.fillMaxWidth().background(CardNavy, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))) {
+        rows.forEachIndexed { i, (day, value) ->
+            if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = DividerNavy)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(day, modifier = Modifier.weight(1f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(value, color = TextSoft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
     }
@@ -163,6 +188,10 @@ private fun WakeReport(weekDays: List<LocalDate>, onDaily: () -> Unit) {
     )
     ChartTitle(str(R.string.wake_up_times), str(R.string.each_dot_is_when_you_finished))
     DotChart(weekDays.map { d -> week[d]?.let { minutesOfDay(it.dismissedAt) } }, avgWake, weekDays)
+    DailyList(weekDays.map { d ->
+        val l = week[d]
+        dayName(d) to (l?.let { timeOf(it.dismissedAt) + " · " + (if (it.snoozesUsed == 0) str(R.string.no_snooze) else str(R.string.snoozed)) } ?: "–")
+    })
     Button(onClick = onDaily, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.view_daily_report)) }
 }
 
@@ -210,7 +239,7 @@ private fun DailyWakeReport(onBack: () -> Unit) {
                 FrostedPanel(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp)) {
                         Text(LocalDate.parse(l.date).format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())), fontWeight = FontWeight.Bold)
-                        Text(str(R.string.rang_x_off_x_x, timeOf(l.ringAt), timeOf(l.dismissedAt), if (l.snoozesUsed == 0) "no snooze" else "${l.snoozesUsed} snooze"))
+                        Text(str(R.string.rang_x_off_x_x, timeOf(l.ringAt), timeOf(l.dismissedAt), if (l.snoozesUsed == 0) str(R.string.no_snooze) else str(R.string.snoozed)))
                         Text(if (l.completed) ChallengeSteps.title(l.challengeType) else str(R.string.not_finished), color = TextSoft)
                     }
                 }
@@ -253,6 +282,10 @@ private fun SleepReport(weekDays: List<LocalDate>, onTrackSleep: () -> Unit) {
     ChartTitle(str(R.string.sleep_per_night), str(R.string.how_long_you_slept_each_night))
     val perDay = weekDays.map { d -> nights.filter { dateOf(it.endedAt) == d }.sumOf { it.sleepMinutes } / 60.0 }
     BarChart(perDay, Modifier.fillMaxWidth().height(120.dp), description = str(R.string.hours_of_sleep_per_night_this))
+    DailyList(weekDays.map { d ->
+        val m = nights.filter { dateOf(it.endedAt) == d }.sumOf { it.sleepMinutes }
+        dayName(d) to (if (m > 0) str(R.string.x_h_x_min, m / 60, m % 60) else "–")
+    })
     val weekSounds = sounds.filter { dateOf(it.at) in weekDays }
     ChartTitle(str(R.string.night_sounds), str(R.string.loud_moments_the_optional_sounds_diary))
     if (weekSounds.isEmpty()) Text(str(R.string.no_sounds_noticed), color = TextSoft)
@@ -276,6 +309,10 @@ private fun RunReport(weekDays: List<LocalDate>) {
     )
     ChartTitle(str(R.string.distance_per_day), str(R.string.kilometres_you_ran_each_day_this))
     BarChart(weekDays.map { d -> week.filter { RunStats.dateOf(it) == d }.sumOf { it.distanceM } / 1000 }, Modifier.fillMaxWidth().height(120.dp), str(R.string.kilometres_per_day_this_week))
+    DailyList(weekDays.map { d ->
+        val day = week.filter { RunStats.dateOf(it) == d }
+        dayName(d) to (if (day.isEmpty()) "–" else str(R.string.pct_1f_km).format(day.sumOf { it.distanceM } / 1000) + " · " + str(R.string.widget_runs_x, day.size))
+    })
     val r = RunStats.records(runs)
     ChartTitle(str(R.string.personal_records), str(R.string.your_best_ever_across_all_runs))
     Text(str(R.string.fastest_1_km_2) + (r.fastest1kMs?.let(RunTracker::formatDuration) ?: "–"))
@@ -329,12 +366,12 @@ private fun HabitReport(weekDays: List<LocalDate>) {
                             DayStatus.NONE -> MaterialTheme.colorScheme.surfaceVariant
                         },
                         CircleShape,
-                    ).semantics { contentDescription = "$d: ${if (status == DayStatus.CLEAN) "done" else if (status == DayStatus.NONE) "no alarm" else "missed"}" },
+                    ).semantics { contentDescription = dayName(d) + ": " + statusText(status) },
                 )
             }
         }
     }
-    HorizontalDivider()
+    DailyList(weekDays.map { d -> dayName(d) to statusText(summary.days[d] ?: DayStatus.NONE) })
     ChartTitle(str(R.string.soap_collection), str(R.string.every_30_finished_alarms_wear_a))
     SoapCollectionInline(total)
 }

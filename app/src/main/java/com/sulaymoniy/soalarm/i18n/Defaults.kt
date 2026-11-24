@@ -966,5 +966,6 @@ internal object Defaults {
         m[R.string.use_these] = "Use these"
         m[R.string.km_goal_hint] = "Kilometres (empty = no goal)"
         m[R.string.number_of_runs] = "Number of runs"
+        m[R.string.day_by_day] = "Day by day"
     }
 }

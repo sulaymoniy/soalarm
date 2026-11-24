@@ -1014,4 +1014,5 @@
     <string name="use_these">Use these</string>
     <string name="km_goal_hint">Kilometres (empty = no goal)</string>
     <string name="number_of_runs">Number of runs</string>
+    <string name="day_by_day">Day by day</string>
 </resources>
