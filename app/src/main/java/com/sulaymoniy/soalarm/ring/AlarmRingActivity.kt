@@ -547,7 +547,7 @@ private fun GoodMorning(
             modifier = panel.padding(24.dp),
         ) {
             if (streak > 0) {
-                Text("🔥 Day $streak", fontSize = 44.sp, fontWeight = FontWeight.Black, color = fg)
+                com.sulaymoniy.soalarm.ui.SteamStreak(count = streak, size = 140.dp, animate = false)
             } else {
                 Text("☀️", fontSize = 72.sp)
             }

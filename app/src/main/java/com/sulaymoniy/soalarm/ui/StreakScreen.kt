@@ -88,7 +88,7 @@ fun StreakScreen(onBack: (() -> Unit)?) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard("Current", "🔥 ${summary.current}", Modifier.weight(1f))
+                StatCard("Current", "${summary.current}", Modifier.weight(1f))
                 StatCard("Best", "🏆 ${summary.best}", Modifier.weight(1f))
             }
             Text(

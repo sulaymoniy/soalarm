@@ -319,10 +319,10 @@ private fun HabitReport(weekDays: List<LocalDate>) {
     SoapCollectionInline(total)
 }
 
-/** Small streak badge (replaced by the steam design). */
+/** Medium steam badge with the streak, next to the best streak. */
 @Composable
 fun StreakBadge(count: Int) {
-    Text("🔥 $count", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+    SteamStreak(count = count, size = 120.dp)
 }
 
 @Composable
