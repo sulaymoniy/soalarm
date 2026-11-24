@@ -9,6 +9,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -202,10 +203,18 @@ fun AlarmBubble(
                         Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
                     }
                     Text(
-                        if (skipping) "Skipping " + AlarmTime.skippedText(context, alarm) else AlarmTime.daysText(alarm.days),
+                        if (skipping) "Skipping " + AlarmTime.skippedText(context, alarm) + " · Undo" else AlarmTime.daysText(alarm.days),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (skipping) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
+                        modifier = if (skipping) Modifier.clickable(onClickLabel = "Undo skip") { doAction(CardAction.UndoSkip) } else Modifier,
+                    )
+                    // "⋮" also opens the menu (long-press does too).
+                    Text(
+                        "⋮",
+                        fontSize = 22.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.clickable(onClickLabel = "Alarm options") { menu = true }.padding(horizontal = 10.dp),
                     )
                     Switch(checked = on, onCheckedChange = { haptics.bloop(); onToggle(it) })
                 }

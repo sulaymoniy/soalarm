@@ -38,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -118,7 +119,7 @@ class AlarmRingActivity : ComponentActivity() {
         setContent {
             SoAlarmTheme {
                 RingScreen(
-                    extras = extras,
+                    alarmExtras = extras,
                     snoozesLeft = RingSession.snoozesLeft(this, ringId, extras),
                     promise = PromiseStore.today(this),
                     onChallengeStart = {
@@ -196,7 +197,7 @@ private val Navy = com.sulaymoniy.soalarm.ui.theme.RogerNavy
 
 @Composable
 private fun RingScreen(
-    extras: RingExtras,
+    alarmExtras: RingExtras,
     snoozesLeft: Int,
     promise: String?,
     onChallengeStart: () -> Unit,
@@ -209,10 +210,14 @@ private fun RingScreen(
         activity, Manifest.permission.CAMERA,
     ) == PackageManager.PERMISSION_GRANTED
 
-    val wallpaper: (@Composable () -> Unit)? = if (extras.wallpaperType == Wallpapers.NONE) null else {
-        { Wallpaper(extras.wallpaperType, extras.wallpaperId, extras.wallpaperUri) }
+    val wallpaper: (@Composable () -> Unit)? = if (alarmExtras.wallpaperType == Wallpapers.NONE) null else {
+        { Wallpaper(alarmExtras.wallpaperType, alarmExtras.wallpaperId, alarmExtras.wallpaperUri) }
     }
 
+    // The alarm's challenges run in order; the alarm stops after the last one.
+    val steps = remember { alarmExtras.steps() }
+    var stepIndex by rememberSaveable { mutableIntStateOf(0) }
+    val extras = alarmExtras.forStep(steps[stepIndex.coerceIn(0, steps.size - 1)])
     var mode by rememberSaveable { mutableStateOf(RingMode.Intro) }
     var mathReason by rememberSaveable { mutableStateOf<String?>(null) }
     var streak by remember { mutableStateOf<StreakResult?>(null) }
@@ -222,14 +227,7 @@ private fun RingScreen(
     BackHandler(enabled = true) {}
 
     val haptics = rememberHaptics()
-    val pass = {
-        haptics.success()
-        streak = onPassed()
-        mode = RingMode.Done
-    }
-
-    fun startChallenge() {
-        onChallengeStart()
+    fun startChallenge(extras: RingExtras) {
         val kind = Challenges.byType(extras.challenge)
         if (kind != null) {
             // Permissions were asked for in the editor; if they're missing now, go straight to math.
@@ -254,6 +252,19 @@ private fun RingScreen(
         }
     }
 
+    // One challenge done: the next one, or the alarm stops after the last.
+    val pass = {
+        if (stepIndex < steps.size - 1) {
+            haptics.bloop()
+            stepIndex++
+            startChallenge(alarmExtras.forStep(steps[stepIndex]))
+        } else {
+            haptics.success()
+            streak = onPassed()
+            mode = RingMode.Done
+        }
+    }
+
     @Composable
     fun RingContent(m: RingMode) {
         when (m) {
@@ -262,7 +273,10 @@ private fun RingScreen(
                     extras = extras,
                     promise = promise,
                     snoozesLeft = snoozesLeft,
-                    onRoger = ::startChallenge,
+                    onRoger = {
+                        onChallengeStart()
+                        startChallenge(extras)
+                    },
                     onSnooze = onSnooze,
                 )
                 RingMode.Camera -> HandWashScreen(
@@ -313,7 +327,7 @@ private fun RingScreen(
                     problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
                     level = MathLevel.HARD,
                 )
-                RingMode.Done -> if (keepGoingAsk && extras.challenge == Challenge.RUN_START && !extras.preview) {
+                RingMode.Done -> if (keepGoingAsk && steps.any { it.type == Challenge.RUN_START } && !extras.preview) {
                     KeepGoing(
                         onStartRun = {
                             // GPS is already warm from the 50 m check: start the run service now.
@@ -371,7 +385,8 @@ private fun RingScreen(
           if (shown == RingMode.Intro || shown == RingMode.Done) {
             RingContent(shown)
           } else {
-            ChallengeTheme { RingContent(shown) }
+            // A fresh screen for every challenge in the list.
+            ChallengeTheme { key(stepIndex) { RingContent(shown) } }
           }
         }
         if (extras.preview) PreviewBar(onExit = onExitPreview)

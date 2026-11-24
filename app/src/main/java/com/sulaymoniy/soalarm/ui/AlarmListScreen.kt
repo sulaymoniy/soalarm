@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import com.sulaymoniy.soalarm.ring.ChallengeLabActivity
 import com.sulaymoniy.soalarm.ring.Challenges
@@ -121,6 +122,15 @@ fun SoAlarmRoot(
 
     // null = list, 0 = new alarm, otherwise the id being edited.
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    // A duplicated alarm opens in the editor as soon as it's in the list.
+    var openAfterSave by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(alarms, openAfterSave) {
+        val id = openAfterSave ?: return@LaunchedEffect
+        if (alarms?.any { it.id == id } == true) {
+            editingId = id
+            openAfterSave = null
+        }
+    }
     // Bottom navigation: Alarm | Sleep | Run | Report | Settings.
     var tab by rememberSaveable { mutableStateOf(Tab.Alarm) }
     var showBreathe by rememberSaveable { mutableStateOf(false) }
@@ -252,7 +262,7 @@ fun SoAlarmRoot(
                     CardAction.Preview -> AlarmService.preview(context, alarm)
                     CardAction.SkipOnce -> vm.skipOnce(alarm) { showRingsIn(it) }
                     CardAction.UndoSkip -> vm.undoSkip(alarm) { showRingsIn(it) }
-                    CardAction.Duplicate -> vm.duplicate(alarm) { showRingsIn(it) }
+                    CardAction.Duplicate -> vm.duplicate(alarm) { openAfterSave = it }
                 }
             },
             onQuick = { minutes ->
@@ -519,10 +529,12 @@ private fun AlarmCard(
                 }
                 if (skipping) {
                     Text(
-                        "Skipping " + AlarmTime.skippedText(context, alarm),
+                        "Skipping " + AlarmTime.skippedText(context, alarm) + " · Undo",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.padding(top = 4.dp),
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .clickable(onClickLabel = "Undo skip") { onAction(CardAction.UndoSkip) },
                     )
                 }
                 if (alarm.enabled) {

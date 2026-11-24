@@ -1,5 +1,19 @@
 package com.sulaymoniy.soalarm.ui
 
+import android.content.Intent
+import android.provider.Settings
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.sulaymoniy.soalarm.data.ChallengeStep
+import com.sulaymoniy.soalarm.data.ChallengeSteps
+import com.sulaymoniy.soalarm.settings.Protection
+import java.time.DayOfWeek
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -109,7 +123,6 @@ fun AlarmEditorScreen(
     onDelete: (Alarm) -> Unit,
 ) {
     val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0]
     val start = initial ?: LocalTime.now().plusHours(1).let { Alarm(hour = it.hour, minute = 0) }
     val timeState = rememberTimePickerState(
         initialHour = start.hour,
@@ -119,13 +132,16 @@ fun AlarmEditorScreen(
     var days by rememberSaveable { mutableIntStateOf(start.days) }
     var label by rememberSaveable { mutableStateOf(start.label) }
     var soundUri by rememberSaveable { mutableStateOf(start.soundUri) }
-    var challengeType by rememberSaveable {
+    // The challenge list, run in order. No rear camera: camera challenges are left out.
+    var stepsText by rememberSaveable {
         mutableStateOf(
-            // No rear camera: camera challenges aren't offered, so start from math instead.
-            if (!hasRearCamera(context) && start.challengeType in CAMERA_CHALLENGES) Challenge.MATH else start.challengeType,
+            ChallengeSteps.encode(
+                ChallengeSteps.of(start).filter { hasRearCamera(context) || it.type !in CAMERA_CHALLENGES }
+                    .ifEmpty { listOf(ChallengeStep(Challenge.MATH, 1)) },
+            ),
         )
     }
-    var mathLevel by rememberSaveable { mutableIntStateOf(start.mathLevel) }
+    val steps = ChallengeSteps.decode(stepsText)
     var mathCount by rememberSaveable { mutableIntStateOf(start.mathCount) }
     var showPicker by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -147,9 +163,10 @@ fun AlarmEditorScreen(
     var snoozeMinutes by rememberSaveable { mutableIntStateOf(start.snoozeMinutes) }
     var snoozeMax by rememberSaveable { mutableIntStateOf(start.snoozeMaxCount) }
     var scanCode by rememberSaveable { mutableStateOf(start.scanCodeValue) }
-    var stairsSteps by rememberSaveable { mutableIntStateOf(start.stairsSteps) }
-    var pushupCount by rememberSaveable { mutableIntStateOf(start.pushupCount) }
     var smartWake by rememberSaveable { mutableIntStateOf(start.smartWakeMinutes) }
+    var wakeCheck by rememberSaveable { mutableIntStateOf(start.wakeCheckMinutes) }
+    var powerOff by rememberSaveable { mutableStateOf(start.preventPowerOff) }
+    var moreOptions by rememberSaveable { mutableStateOf(false) }
     var promise by rememberSaveable { mutableStateOf(PromiseReminder.current(context).orEmpty()) }
     val promiseBefore = remember { promise }
     var showScanRegister by rememberSaveable { mutableStateOf(false) }
@@ -189,6 +206,8 @@ fun AlarmEditorScreen(
         return
     }
 
+    // The first step also fills the older single-challenge fields, so every path agrees.
+    val first = steps.firstOrNull() ?: ChallengeStep(Challenge.MATH, 1)
     val draft = (initial ?: Alarm(hour = 0, minute = 0)).copy(
         hour = timeState.hour,
         minute = timeState.minute,
@@ -196,8 +215,11 @@ fun AlarmEditorScreen(
         label = label.trim(),
         enabled = true,
         soundUri = soundUri,
-        challengeType = challengeType,
-        mathLevel = mathLevel,
+        challenges = stepsText,
+        challengeType = first.type,
+        mathLevel = steps.firstOrNull { it.type == Challenge.MATH }?.amount ?: start.mathLevel,
+        stairsSteps = steps.firstOrNull { it.type == Challenge.STAIRS }?.amount ?: start.stairsSteps,
+        pushupCount = steps.firstOrNull { it.type == Challenge.PUSHUPS }?.amount ?: start.pushupCount,
         mathCount = mathCount,
         wallpaperType = wallpaperType,
         wallpaperId = wallpaperId,
@@ -209,16 +231,17 @@ fun AlarmEditorScreen(
         snoozeMinutes = snoozeMinutes,
         snoozeMaxCount = snoozeMax,
         scanCodeValue = scanCode,
-        stairsSteps = stairsSteps,
-        pushupCount = pushupCount,
         smartWakeMinutes = smartWake,
+        wakeCheckMinutes = wakeCheck,
+        preventPowerOff = powerOff,
     ).let { a ->
         // A changed time or repeat pattern makes an old "Skip once" meaningless.
         val sameSchedule = initial != null && a.hour == initial.hour && a.minute == initial.minute && a.days == initial.days
         if (sameSchedule) a else a.copy(skipNextUntil = 0)
     }
     val haptics = rememberHaptics()
-    val canSave = challengeType != Challenge.SCAN || !scanCode.isNullOrEmpty()
+    val needsCode = steps.any { it.type == Challenge.SCAN } && scanCode.isNullOrEmpty()
+    val canSave = steps.isNotEmpty() && !needsCode
 
     // Water ripple from the Save button (~600 ms), then the alarm is saved.
     val reduceMotion = rememberReduceMotion()
@@ -227,15 +250,17 @@ fun AlarmEditorScreen(
     val ripple = remember { Animatable(0f) }
     Box(Modifier.fillMaxSize()) {
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = { Text(if (initial == null) "New alarm" else "Edit alarm") },
                 navigationIcon = { TextButton(onClick = onCancel) { Text("Cancel") } },
             )
         },
         bottomBar = {
             // Sticky Save, always reachable however far the form is scrolled.
-            Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
+            Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 6.dp) {
                 Button(
                     onClick = {
                         // The promise belongs to the day, not the alarm: save it on its own.
@@ -265,9 +290,9 @@ fun AlarmEditorScreen(
                         .fillMaxWidth()
                         .navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp)
-                        .height(52.dp),
+                        .height(56.dp),
                 ) {
-                    Text(if (canSave) "Save" else "Register a code to save", fontWeight = FontWeight.Bold)
+                    Text(if (needsCode) "Register a code to save" else "Save", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
             }
         },
@@ -280,9 +305,9 @@ fun AlarmEditorScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            // Optional water clock (Settings → Look & feel); the standard picker otherwise.
+            // 1. Time
             val waterClock = remember { Prefs.get(context).waterClock }
             if (waterClock) {
                 WaterClockPicker(timeState.hour, timeState.minute) { h, m ->
@@ -292,118 +317,85 @@ fun AlarmEditorScreen(
             } else {
                 TimePicker(state = timeState)
             }
-
             Text(
                 AlarmTime.ringsInText(AlarmTime.nextTrigger(draft)),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
 
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Repeat: ${AlarmTime.daysText(days)}", style = MaterialTheme.typography.labelLarge)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Days.ORDER.forEach { day ->
-                        DayToggle(
-                            letter = day.getDisplayName(TextStyle.NARROW, locale),
-                            description = day.getDisplayName(TextStyle.FULL, locale),
-                            selected = Days.has(days, day),
-                            onClick = { days = Days.toggle(days, day) },
-                        )
-                    }
-                }
-            }
+            // 2. Repeat days
+            Section("Repeat") { RepeatDays(days) { days = it } }
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = emoji,
-                    onValueChange = { emoji = it.take(8) },
-                    label = { Text("Emoji") },
-                    placeholder = { Text("☀️") },
-                    singleLine = true,
-                    modifier = Modifier.width(96.dp),
-                )
-                OutlinedTextField(
-                    value = label,
-                    onValueChange = { label = it.take(40) },
-                    label = { Text("Label (optional)") },
-                    placeholder = { Text("e.g. Work") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
+            // 3. Wake-up challenges
+            Section("Wake-up challenges") {
+                ChallengeTiles(
+                    steps = steps,
+                    onChange = { stepsText = ChallengeSteps.encode(it) },
+                    scanCode = scanCode,
+                    onRegisterScan = { showScanRegister = true },
+                    mathCount = mathCount,
+                    onMathCount = { mathCount = it },
+                    promise = promise,
+                    onPromise = { promise = it },
                 )
             }
 
-            Surface(
-                onClick = { showPicker = true },
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            // 4. Wake-up check
+            Section("Wake-up check") { WakeCheckSettings(wakeCheck) { wakeCheck = it } }
+
+            // 5. Prevent power-off
+            PowerOffSwitch(checked = powerOff, onChecked = { powerOff = it })
+
+            // 6. Sound, gentle wake-up, snooze
+            Section("Sound") {
+                Surface(
+                    onClick = { showPicker = true },
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.sound_row_title), style = MaterialTheme.typography.labelMedium)
-                        Text(
-                            AlarmSound.name(context, soundUri),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                        )
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(AlarmSound.name(context, soundUri), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                        FilledTonalIconButton(
+                            onClick = {
+                                if (previewing) {
+                                    preview.stop()
+                                    previewing = false
+                                } else {
+                                    previewing = true
+                                    preview.volume = volume / 100f
+                                    scope.launch { preview.play(soundUri) { previewing = false } }
+                                }
+                            },
+                        ) { Text(if (previewing) "■" else "▶", fontWeight = FontWeight.Bold) }
+                        Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    FilledTonalIconButton(
-                        onClick = {
-                            if (previewing) {
-                                preview.stop()
-                                previewing = false
-                            } else {
-                                previewing = true
-                                preview.volume = volume / 100f
-                                scope.launch { preview.play(soundUri) { previewing = false } }
-                            }
-                        },
-                    ) { Text(if (previewing) "■" else "▶", fontWeight = FontWeight.Bold) }
-                    Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                SoundSettings(
+                    volume = volume,
+                    onVolume = { volume = it; preview.volume = it / 100f },
+                    vibrate = vibrate,
+                    onVibrate = { vibrate = it },
+                    gentle = gentle,
+                    onGentle = { gentle = it },
+                )
+                SnoozeSettings(
+                    minutes = snoozeMinutes,
+                    onMinutes = { snoozeMinutes = it },
+                    maxCount = snoozeMax,
+                    onMaxCount = { snoozeMax = it },
+                )
             }
 
-            SoundSettings(
-                volume = volume,
-                onVolume = { volume = it; preview.volume = it / 100f },
-                vibrate = vibrate,
-                onVibrate = { vibrate = it },
-                gentle = gentle,
-                onGentle = { gentle = it },
-            )
-
-            SmartWakeSettings(
-                minutes = smartWake,
-                onMinutes = { smartWake = it },
-                hour = timeState.hour,
-                minute = timeState.minute,
-            )
-
-            SnoozeSettings(
-                minutes = snoozeMinutes,
-                onMinutes = { snoozeMinutes = it },
-                maxCount = snoozeMax,
-                onMaxCount = { snoozeMax = it },
-            )
-
+            // 7. Wallpaper
             Surface(
                 onClick = { showWallpaperPicker = true },
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Row(
-                    Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier
-                            .size(width = 45.dp, height = 80.dp)
-                            .clip(MaterialTheme.shapes.small),
-                    ) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(width = 45.dp, height = 80.dp).clip(MaterialTheme.shapes.small)) {
                         if (wallpaperType == Wallpapers.NONE) {
                             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
                         } else {
@@ -411,48 +403,298 @@ fun AlarmEditorScreen(
                         }
                     }
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                        Text("Ring wallpaper", style = MaterialTheme.typography.labelMedium)
-                        Text(
-                            Wallpapers.name(wallpaperType, wallpaperId),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                        )
+                        Text("Wallpaper", style = MaterialTheme.typography.labelMedium)
+                        Text(Wallpapers.name(wallpaperType, wallpaperId), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     }
                     Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
-            ChallengeSection(
-                challengeType = challengeType,
-                mathLevel = mathLevel,
-                mathCount = mathCount,
-                onType = { challengeType = it },
-                onLevel = { mathLevel = it },
-                onCount = { mathCount = it },
-                scanCode = scanCode,
-                onRegisterScan = { showScanRegister = true },
-                stairsSteps = stairsSteps,
-                onStairsSteps = { stairsSteps = it },
-                pushupCount = pushupCount,
-                onPushupCount = { pushupCount = it },
-                promise = promise,
-                onPromise = { promise = it },
-            )
-
-            if (initial != null) {
-                OutlinedButton(
-                    onClick = { onDelete(initial) },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(painterResource(R.drawable.ic_delete), contentDescription = null)
-                    Text("Delete alarm", modifier = Modifier.padding(start = 8.dp))
+            // 8. More options
+            TextButton(onClick = { moreOptions = !moreOptions }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (moreOptions) "Hide more options ▴" else "More options ▾", fontSize = 16.sp)
+            }
+            if (moreOptions) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = emoji,
+                        onValueChange = { emoji = it.take(8) },
+                        label = { Text("Emoji") },
+                        placeholder = { Text("☀️") },
+                        singleLine = true,
+                        modifier = Modifier.width(96.dp),
+                    )
+                    OutlinedTextField(
+                        value = label,
+                        onValueChange = { label = it.take(40) },
+                        label = { Text("Label") },
+                        placeholder = { Text("e.g. Work") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                SmartWakeSettings(minutes = smartWake, onMinutes = { smartWake = it }, hour = timeState.hour, minute = timeState.minute)
+                if (initial != null) {
+                    OutlinedButton(
+                        onClick = { onDelete(initial) },
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(painterResource(R.drawable.ic_delete), contentDescription = null)
+                        Text("Delete alarm", modifier = Modifier.padding(start = 8.dp))
+                    }
                 }
             }
         }
     }
     SaveRipple(rippleFrom, ripple.value)
+    }
+}
+
+/** A titled block in the editor. */
+@Composable
+private fun Section(title: String, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        content()
+    }
+}
+
+/** S M T W T F S chips (Sunday first) plus "Daily". */
+@Composable
+private fun RepeatDays(days: Int, onDays: (Int) -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val order = listOf(DayOfWeek.SUNDAY) + DayOfWeek.entries.filter { it != DayOfWeek.SUNDAY }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            order.forEach { day ->
+                DayToggle(
+                    letter = day.getDisplayName(TextStyle.NARROW, locale),
+                    description = day.getDisplayName(TextStyle.FULL, locale),
+                    selected = Days.has(days, day),
+                    onClick = { onDays(Days.toggle(days, day)) },
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FilterChip(
+                selected = days == Days.EVERY_DAY,
+                onClick = { onDays(if (days == Days.EVERY_DAY) 0 else Days.EVERY_DAY) },
+                label = { Text("Daily") },
+            )
+            Text(AlarmTime.daysText(days), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** "Wake-up check": Off / 3 / 5 / 10 min. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WakeCheckSettings(minutes: Int, onMinutes: (Int) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(0, 3, 5, 10).forEach { m ->
+            FilterChip(selected = minutes == m, onClick = { onMinutes(m) }, label = { Text(if (m == 0) "Off" else "$m min") })
+        }
+    }
+    Text(
+        "A few minutes after your alarm, SoAlarm asks if you're still awake. If you don't answer, it rings again.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * "Prevent power-off" for this alarm. Uses the existing PowerGuardService; if its
+ * accessibility service isn't on yet, explains why and opens the system setting.
+ */
+@Composable
+private fun PowerOffSwitch(checked: Boolean, onChecked: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    var explain by remember { mutableStateOf(false) }
+    var refresh by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
+    val serviceOn = remember(refresh) { Protection.isPowerGuardServiceEnabled(context) }
+    if (explain) {
+        AlertDialog(
+            onDismissRequest = { explain = false },
+            title = { Text("Prevent power-off") },
+            text = {
+                Text("While this alarm rings, SoAlarm closes the power menu so you can't switch the phone off to escape. You need to allow it once in Accessibility settings.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    explain = false
+                    onChecked(true)
+                    runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }) { Text("Open Accessibility settings") }
+            },
+            dismissButton = { TextButton(onClick = { explain = false }) { Text("Not now") } },
+        )
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Prevent power-off", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                if (checked && !serviceOn) "Not active yet: allow SoAlarm in Accessibility settings." else "Closes the power menu while this alarm rings.",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (checked && !serviceOn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = { want -> if (want && !serviceOn) explain = true else onChecked(want) },
+        )
+    }
+}
+
+/**
+ * Up to 5 challenge tiles, run in order. Each tile shows an icon and a short setting;
+ * tap = change it, "×" = remove, "+" = add. Permissions are asked here, when picked.
+ */
+@Composable
+private fun ChallengeTiles(
+    steps: List<ChallengeStep>,
+    onChange: (List<ChallengeStep>) -> Unit,
+    scanCode: String?,
+    onRegisterScan: () -> Unit,
+    mathCount: Int,
+    onMathCount: (Int) -> Unit,
+    promise: String,
+    onPromise: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    var adding by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Int?>(null) }
+    val askPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
+
+    fun add(type: String) {
+        onChange(steps + ChallengeStep(type, ChallengeSteps.defaultAmount(type)))
+        Challenges.byType(type)?.missingPermissions(context)?.takeIf { it.isNotEmpty() }?.let { askPermissions.launch(it.toTypedArray()) }
+        if (type == Challenge.WASH) {
+            if (!Permissions.granted(context, android.Manifest.permission.CAMERA)) askPermissions.launch(arrayOf(android.Manifest.permission.CAMERA))
+        }
+        if (type == Challenge.SCAN && scanCode.isNullOrEmpty()) onRegisterScan()
+    }
+
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        steps.forEachIndexed { i, step ->
+            Surface(
+                onClick = { editing = i },
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                modifier = Modifier.size(width = 112.dp, height = 104.dp).semantics {
+                    contentDescription = "Challenge ${i + 1}: ${ChallengeSteps.label(step)}. Tap to change."
+                },
+            ) {
+                Box {
+                    Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(ChallengeSteps.icon(step.type), fontSize = 28.sp)
+                        Text(ChallengeSteps.label(step), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2)
+                    }
+                    if (steps.size > 1) {
+                        Text(
+                            "×",
+                            fontSize = 20.sp,
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .clickable(onClickLabel = "Remove") { onChange(steps.filterIndexed { j, _ -> j != i }) }
+                                .padding(horizontal = 8.dp),
+                        )
+                    }
+                }
+            }
+        }
+        if (steps.size < ChallengeSteps.MAX) {
+            Surface(
+                onClick = { adding = true },
+                shape = MaterialTheme.shapes.medium,
+                color = Color.Transparent,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                modifier = Modifier.size(width = 80.dp, height = 104.dp).semantics { contentDescription = "Add a challenge" },
+            ) {
+                Box(contentAlignment = Alignment.Center) { Text("+", fontSize = 34.sp, color = MaterialTheme.colorScheme.primary) }
+            }
+        }
+    }
+    Text(
+        if (steps.size > 1) "They run in this order. The alarm stops after the last one." else "Add more to do them one after another.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (steps.any { it.type == Challenge.SCAN }) {
+        OutlinedButton(onClick = onRegisterScan) {
+            Text(if (scanCode.isNullOrEmpty()) "Register the code to scan" else "Code registered ✓ · change")
+        }
+    }
+    if (steps.any { it.type == Challenge.PROMISE }) {
+        OutlinedTextField(
+            value = promise,
+            onValueChange = { onPromise(it.replace("\n", " ").take(PromiseStore.MAX_LENGTH)) },
+            label = { Text("Tomorrow's promise") },
+            supportingText = { Text("You'll say it out loud. ${promise.length}/${PromiseStore.MAX_LENGTH}") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+
+    if (adding) {
+        AlertDialog(
+            onDismissRequest = { adding = false },
+            title = { Text("Add a challenge") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    val rear = hasRearCamera(context)
+                    val types = listOf(Challenge.MATH, Challenge.WASH, Challenge.SCAN) + Challenges.NEW.filterNot { it.hiddenOn(context) }.map { it.type }
+                    types.filter { rear || it !in CAMERA_CHALLENGES }.forEach { type ->
+                        val reason = Challenges.byType(type)?.unavailableReason(context)
+                        TextButton(
+                            onClick = { adding = false; add(type) },
+                            enabled = reason == null,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("${ChallengeSteps.icon(type)}  ${ChallengeSteps.title(type)}" + (reason?.let { " — $it" } ?: ""), modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                    if (!rear) Text("Camera challenges need a rear camera.", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { adding = false }) { Text("Cancel") } },
+        )
+    }
+    editing?.let { i ->
+        val step = steps.getOrNull(i) ?: return@let
+        AlertDialog(
+            onDismissRequest = { editing = null },
+            title = { Text("${ChallengeSteps.icon(step.type)} ${ChallengeSteps.title(step.type)}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    fun set(amount: Int) = onChange(steps.mapIndexed { j, s -> if (j == i) s.copy(amount = amount) else s })
+                    when (step.type) {
+                        Challenge.MATH -> {
+                            AmountChips(MathLevel.entries.map { it.ordinal to it.title }, step.amount, ::set) { "" }
+                            Text("${mathCount} problems", style = MaterialTheme.typography.labelLarge)
+                            Slider(
+                                value = mathCount.toFloat(),
+                                onValueChange = { onMathCount(it.roundToInt()) },
+                                valueRange = MathGenerator.MIN_COUNT.toFloat()..MathGenerator.MAX_COUNT.toFloat(),
+                                steps = MathGenerator.MAX_COUNT - MathGenerator.MIN_COUNT - 1,
+                            )
+                        }
+                        Challenge.STAIRS -> AmountChips(StairsChallenge.LEVELS, step.amount, ::set) { "$it steps" }
+                        Challenge.PUSHUPS -> AmountChips(PushupChallenge.LEVELS, step.amount, ::set) { "$it" }
+                        else -> Text(Challenges.byType(step.type)?.note(context) ?: "No settings for this one.")
+                    }
+                    Text(
+                        "Can't do it when the alarm rings? After 3 minutes you can switch to math.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { editing = null }) { Text("Done") } },
+        )
     }
 }
 
@@ -498,161 +740,6 @@ private fun DayToggle(letter: String, description: String, selected: Boolean, on
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(letter, fontWeight = FontWeight.SemiBold)
-        }
-    }
-}
-
-/** How the alarm is stopped: wash hands (camera) or a math challenge with level and count. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ChallengeSection(
-    challengeType: String,
-    mathLevel: Int,
-    mathCount: Int,
-    onType: (String) -> Unit,
-    onLevel: (Int) -> Unit,
-    onCount: (Int) -> Unit,
-    scanCode: String?,
-    onRegisterScan: () -> Unit,
-    stairsSteps: Int,
-    onStairsSteps: (Int) -> Unit,
-    pushupCount: Int,
-    onPushupCount: (Int) -> Unit,
-    promise: String,
-    onPromise: (String) -> Unit,
-) {
-    val context = LocalContext.current
-    // Permissions are asked for here, when the challenge is picked, never while ringing.
-    var permissionTick by remember { mutableIntStateOf(0) }
-    val askPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        permissionTick++
-    }
-    // Camera challenges use only the rear camera; a phone without one doesn't get them.
-    val rearCamera = remember { hasRearCamera(context) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("To stop the alarm", style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (rearCamera) {
-                FilterChip(
-                    selected = challengeType == Challenge.WASH,
-                    onClick = { onType(Challenge.WASH) },
-                    label = { Text("Wash hands") },
-                )
-            }
-            FilterChip(
-                selected = challengeType == Challenge.MATH,
-                onClick = { onType(Challenge.MATH) },
-                label = { Text("Math") },
-            )
-            if (rearCamera) {
-                FilterChip(
-                    selected = challengeType == Challenge.SCAN,
-                    onClick = { onType(Challenge.SCAN) },
-                    label = { Text("Scan code") },
-                )
-            }
-            Challenges.NEW.filterNot { it.hiddenOn(context) }.forEach { kind ->
-                val unavailable = remember(kind) { kind.unavailableReason(context) }
-                FilterChip(
-                    selected = challengeType == kind.type,
-                    enabled = unavailable == null,
-                    onClick = {
-                        onType(kind.type)
-                        val missing = kind.missingPermissions(context)
-                        if (missing.isNotEmpty()) askPermissions.launch(missing.toTypedArray())
-                    },
-                    label = { Text(kind.title) },
-                )
-            }
-        }
-        if (!rearCamera) {
-            Text(
-                "Wash hands, Scan code, Push-ups, Drink water: $NEEDS_REAR_CAMERA.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        // Short explanation for challenges this phone can't do.
-        Challenges.NEW.filterNot { it.hiddenOn(context) }.forEach { kind ->
-            kind.unavailableReason(context)?.let {
-                Text("${kind.title}: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Challenges.byType(challengeType)?.let { kind ->
-            kind.note(context)?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
-            }
-            val missing = remember(kind, permissionTick) { kind.missingPermissions(context) }
-            if (missing.isNotEmpty()) {
-                Text(
-                    "Permission needed, otherwise the alarm will switch to math.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-                OutlinedButton(onClick = { askPermissions.launch(missing.toTypedArray()) }) { Text("Allow") }
-            }
-            Text(
-                "Can't do it when the alarm rings? After 3 minutes you can switch to math.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (challengeType == Challenge.STAIRS) {
-            AmountChips(StairsChallenge.LEVELS, stairsSteps, onStairsSteps) { "$it steps" }
-        }
-        if (challengeType == Challenge.PUSHUPS) {
-            AmountChips(PushupChallenge.LEVELS, pushupCount, onPushupCount) { "$it" }
-        }
-        if (challengeType == Challenge.PROMISE) {
-            OutlinedTextField(
-                value = promise,
-                onValueChange = { onPromise(it.replace("\n", " ").take(PromiseStore.MAX_LENGTH)) },
-                label = { Text("Tomorrow's promise") },
-                placeholder = { Text("e.g. Run 5 km before work") },
-                supportingText = { Text("You'll say it out loud to stop the alarm. ${promise.length}/${PromiseStore.MAX_LENGTH}") },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (challengeType == Challenge.SCAN) {
-            Text(
-                if (scanCode.isNullOrEmpty()) "No code registered yet." else "Registered: ${scanCode.take(40)}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (scanCode.isNullOrEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedButton(onClick = onRegisterScan) {
-                Text(if (scanCode.isNullOrEmpty()) "Register a code" else "Register a different code")
-            }
-            Text(
-                "Can't find it when the alarm rings? After 3 minutes you can switch to hard math.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (challengeType == Challenge.MATH) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MathLevel.entries.forEach { level ->
-                    FilterChip(
-                        selected = mathLevel == level.ordinal,
-                        onClick = { onLevel(level.ordinal) },
-                        label = { Text(level.title) },
-                    )
-                }
-            }
-            Text(
-                MathLevel.of(mathLevel).hint,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                if (mathCount == 1) "1 problem" else "$mathCount problems",
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Slider(
-                value = mathCount.toFloat(),
-                onValueChange = { onCount(it.roundToInt()) },
-                valueRange = MathGenerator.MIN_COUNT.toFloat()..MathGenerator.MAX_COUNT.toFloat(),
-                steps = MathGenerator.MAX_COUNT - MathGenerator.MIN_COUNT - 1,
-            )
         }
     }
 }

@@ -54,7 +54,15 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Skips only the next occurrence; later ones ring as usual. */
+    /**
+     * Skips only the next ring. Repeating alarms carry on afterwards; a one-time alarm has
+     * nothing after it, so skipping it turns it off.
+     */
     fun skipOnce(alarm: Alarm, onScheduled: (ZonedDateTime?) -> Unit) {
+        if (!alarm.repeats) {
+            save(alarm.copy(enabled = false, skipNextUntil = 0), onScheduled)
+            return
+        }
         val skipped = AlarmTime.nextTrigger(alarm.copy(skipNextUntil = 0))
         save(alarm.copy(skipNextUntil = skipped.toInstant().toEpochMilli()), onScheduled)
     }
@@ -63,8 +71,14 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
         save(alarm.copy(skipNextUntil = 0), onScheduled)
     }
 
-    fun duplicate(alarm: Alarm, onScheduled: (ZonedDateTime?) -> Unit) {
-        save(alarm.copy(id = 0, quick = false, skipNextUntil = 0), onScheduled)
+    /** An exact copy (all settings, challenges, wallpaper, sound) saved as a new alarm. */
+    fun duplicate(alarm: Alarm, onSaved: (Long) -> Unit) {
+        viewModelScope.launch {
+            val copy = alarm.copy(id = 0, quick = false, skipNextUntil = 0)
+            val id = dao.insert(copy)
+            AlarmScheduler.schedule(getApplication(), copy.copy(id = id))
+            onSaved(id)
+        }
     }
 
     fun delete(alarm: Alarm) {

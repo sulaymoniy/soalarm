@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [Alarm::class, WakeLog::class, Promise::class, Run::class, SleepSession::class, SoundEvent::class],
-    version = 6,
+    entities = [Alarm::class, WakeLog::class, Promise::class, Run::class, SleepSession::class, SoundEvent::class, Shoe::class],
+    version = 7,
     exportSchema = false,
 )
 abstract class AlarmDatabase : RoomDatabase() {
@@ -155,6 +155,28 @@ abstract class AlarmDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v6 -> v7: several challenges per alarm, the wake-up check and per-alarm "prevent
+         * power-off"; run notes, feel, shoes, elevation and goal mode; a shoes table. Only
+         * ADD COLUMN and CREATE TABLE: no data is lost.
+         */
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE alarms ADD COLUMN challenges TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE alarms ADD COLUMN wakeCheckMinutes INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE alarms ADD COLUMN preventPowerOff INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE runs ADD COLUMN note TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE runs ADD COLUMN feel INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE runs ADD COLUMN shoeId INTEGER")
+                db.execSQL("ALTER TABLE runs ADD COLUMN elevationGainM REAL NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE runs ADD COLUMN mode TEXT NOT NULL DEFAULT 'FREE'")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS shoes (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "name TEXT NOT NULL, addedAt INTEGER NOT NULL, retired INTEGER NOT NULL DEFAULT 0)",
+                )
+            }
+        }
+
         @Volatile
         private var instance: AlarmDatabase? = null
 
@@ -164,7 +186,7 @@ abstract class AlarmDatabase : RoomDatabase() {
                     context.applicationContext,
                     AlarmDatabase::class.java,
                     "soalarm.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build().also { instance = it }
             }
     }
 }

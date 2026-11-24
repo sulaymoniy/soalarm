@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.core.content.edit
 import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.Challenge
+import com.sulaymoniy.soalarm.data.ChallengeStep
+import com.sulaymoniy.soalarm.data.ChallengeSteps
 
 /**
  * Per-alarm settings the ringing service and screen need (challenge, wallpaper, sound
@@ -29,7 +31,22 @@ data class RingExtras(
     val scanCodeValue: String? = null,
     val stairsSteps: Int = 15,
     val pushupCount: Int = 10,
+    val challenges: String = "",
+    val wakeCheckMinutes: Int = 0,
+    val preventPowerOff: Boolean = false,
 ) {
+    /** The challenges to run in order. */
+    fun steps(): List<ChallengeStep> =
+        ChallengeSteps.decode(challenges).ifEmpty { listOf(ChallengeSteps.legacy(challengeType, mathLevel, stairsSteps, pushupCount)) }
+
+    /** These settings with [step] as the current challenge. */
+    fun forStep(step: ChallengeStep): RingExtras = copy(
+        challengeType = step.type,
+        mathLevel = if (step.type == Challenge.MATH) step.amount else mathLevel,
+        stairsSteps = if (step.type == Challenge.STAIRS) step.amount else stairsSteps,
+        pushupCount = if (step.type == Challenge.PUSHUPS) step.amount else pushupCount,
+    )
+
     /** Older saved values ("WASH") and anything unknown mean hand washing. */
     val challenge: String
         get() = when (challengeType) {
@@ -64,6 +81,9 @@ data class RingExtras(
             scanCodeValue = alarm.scanCodeValue,
             stairsSteps = alarm.stairsSteps,
             pushupCount = alarm.pushupCount,
+            challenges = alarm.challenges,
+            wakeCheckMinutes = alarm.wakeCheckMinutes,
+            preventPowerOff = alarm.preventPowerOff,
         )
 
         fun save(context: Context, id: Long, extras: RingExtras) {
@@ -86,6 +106,9 @@ data class RingExtras(
                 putString("${id}_scan", extras.scanCodeValue)
                 putInt("${id}_stairs", extras.stairsSteps)
                 putInt("${id}_pushups", extras.pushupCount)
+                putString("${id}_steps", extras.challenges)
+                putInt("${id}_wake_check", extras.wakeCheckMinutes)
+                putBoolean("${id}_power", extras.preventPowerOff)
             }
         }
 
@@ -113,6 +136,9 @@ data class RingExtras(
                 scanCodeValue = p.getString("${id}_scan", null),
                 stairsSteps = p.getInt("${id}_stairs", d.stairsSteps),
                 pushupCount = p.getInt("${id}_pushups", d.pushupCount),
+                challenges = p.getString("${id}_steps", null).orEmpty(),
+                wakeCheckMinutes = p.getInt("${id}_wake_check", 0),
+                preventPowerOff = p.getBoolean("${id}_power", false),
             )
         }
 

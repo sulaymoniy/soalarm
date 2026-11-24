@@ -59,6 +59,12 @@ data class Alarm(
     @ColumnInfo(defaultValue = "10") val pushupCount: Int = 10,
     /** Smart wake: may ring up to this many minutes early during light sleep (0 = off). */
     @ColumnInfo(defaultValue = "0") val smartWakeMinutes: Int = 0,
+    /** Up to 5 challenges run in order, "TYPE:amount,…" (see ChallengeSteps). Empty = [challengeType]. */
+    @ColumnInfo(defaultValue = "") val challenges: String = "",
+    /** Wake-up check this many minutes after dismissal (0 = off). */
+    @ColumnInfo(defaultValue = "0") val wakeCheckMinutes: Int = 0,
+    /** Close the power menu while this alarm rings (needs the accessibility service). */
+    @ColumnInfo(defaultValue = "0") val preventPowerOff: Boolean = false,
 ) {
     val repeats: Boolean get() = days != 0
 }

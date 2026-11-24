@@ -19,9 +19,10 @@ class PowerGuardService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         event ?: return
         // Act only during a ringing alarm the user hasn't passed yet...
-        if (RingState.current(this) == null) return
-        // ...and only if the user opted in.
-        if (!Prefs.get(this).preventPowerOff) return
+        val ringing = RingState.current(this) ?: return
+        // ...and only if the user opted in: globally, or for this alarm in the editor.
+        val global = runCatching { Prefs.get(this).preventPowerOff }.getOrDefault(false)
+        if (!global && !RingExtras.load(this, ringing).preventPowerOff) return
         if (!looksLikePowerMenu(event)) return
 
         // Back out of the power menu and bring the alarm screen back to the front.

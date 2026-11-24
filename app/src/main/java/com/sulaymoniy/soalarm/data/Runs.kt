@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Insert
@@ -24,6 +25,16 @@ data class Run(
     val calories: Int,
     val splits: String,
     val route: String,
+    /** The user's own note after the run. */
+    @ColumnInfo(defaultValue = "") val note: String = "",
+    /** "How did it feel": 1..5, 0 = not answered. */
+    @ColumnInfo(defaultValue = "0") val feel: Int = 0,
+    /** Shoe used, if the user tracks shoes. */
+    val shoeId: Long? = null,
+    /** Total climb in metres (GPS altitude, when available). */
+    @ColumnInfo(defaultValue = "0") val elevationGainM: Double = 0.0,
+    /** FREE, DISTANCE, TIME, PACE or INTERVALS. */
+    @ColumnInfo(defaultValue = "FREE") val mode: String = "FREE",
 ) {
     fun splitList(): List<Long> = splits.split(",").mapNotNull { it.toLongOrNull() }
 
@@ -54,7 +65,31 @@ interface RunDao {
 
     @Query("DELETE FROM runs WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("UPDATE runs SET note = :note, feel = :feel, shoeId = :shoeId WHERE id = :id")
+    suspend fun updateNote(id: Long, note: String, feel: Int, shoeId: Long?)
+
+    @Insert
+    suspend fun insertShoe(shoe: Shoe): Long
+
+    @Query("SELECT * FROM shoes ORDER BY retired, addedAt DESC")
+    fun observeShoes(): Flow<List<Shoe>>
+
+    @Query("SELECT * FROM shoes ORDER BY retired, addedAt DESC")
+    suspend fun shoes(): List<Shoe>
+
+    @Query("UPDATE shoes SET retired = :retired WHERE id = :id")
+    suspend fun retireShoe(id: Long, retired: Boolean)
 }
+
+/** Running shoes, to track their kilometres (reminder at 600 km). */
+@Entity(tableName = "shoes")
+data class Shoe(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val addedAt: Long,
+    @ColumnInfo(defaultValue = "0") val retired: Boolean = false,
+)
 
 /**
  * One night. [slots] holds a restlessness value 0..100 for every 5 minutes, comma separated
