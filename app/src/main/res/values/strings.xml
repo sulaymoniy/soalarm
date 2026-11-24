@@ -945,4 +945,11 @@
     <string name="share_achievement">Achievement</string>
     <string name="share_run_level">Run level</string>
     <string name="share_wake_level_short">Wake level</string>
+    <string name="widget_next_alarm_name">Next alarm</string>
+    <string name="widget_next_alarm_desc">Time until your next alarm as a glass of water, with your streak.</string>
+    <string name="widget_run_week_name">Run week</string>
+    <string name="widget_run_week_desc">This week\'s distance and runs, with a Start run button.</string>
+    <string name="widget_good_night_name">Good night</string>
+    <string name="widget_good_night_desc">One tap starts your sleep session.</string>
+    <string name="widget_runs_x">Runs: %1$s</string>
 </resources>

@@ -197,5 +197,44 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <receiver
+            android:name=".widget.NextAlarmWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_next_alarm_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_alarm" />
+        </receiver>
+        <receiver
+            android:name=".widget.RunWeekWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_run_week_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_run_week" />
+        </receiver>
+        <receiver
+            android:name=".widget.GoodNightWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_good_night_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_good_night" />
+        </receiver>
+        <activity
+            android:name=".sleep.GoodNightActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

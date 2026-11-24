@@ -119,6 +119,7 @@ object RingSession {
     }
 
     fun finish(context: Context, alarmId: Long): StreakResult {
+        com.sulaymoniy.soalarm.widget.Widgets.refresh(context)
         val p = prefs(context)
         // The re-ring after an unanswered wake-up check only finishes the same wake-up:
         // no second log, no streak or soap change, and no further check.

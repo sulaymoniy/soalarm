@@ -928,4 +928,11 @@
     <string name="share_achievement">Yutuq</string>
     <string name="share_run_level">Yugurish darajasi</string>
     <string name="share_wake_level_short">Uygʻonish darajasi</string>
+    <string name="widget_next_alarm_name">Keyingi budilnik</string>
+    <string name="widget_next_alarm_desc">Keyingi budilnikkacha vaqt — suv stakani koʻrinishida, seriyangiz bilan.</string>
+    <string name="widget_run_week_name">Yugurish haftasi</string>
+    <string name="widget_run_week_desc">Bu haftadagi masofa va yugurishlar, Yugurishni boshlash tugmasi bilan.</string>
+    <string name="widget_good_night_name">Xayrli tun</string>
+    <string name="widget_good_night_desc">Bir bosishda uyqu seansi boshlanadi.</string>
+    <string name="widget_runs_x">Yugurishlar: %1$s</string>
 </resources>

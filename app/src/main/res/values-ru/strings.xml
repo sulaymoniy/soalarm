@@ -972,4 +972,11 @@
     <string name="share_achievement">Достижение</string>
     <string name="share_run_level">Уровень бега</string>
     <string name="share_wake_level_short">Уровень подъёма</string>
+    <string name="widget_next_alarm_name">Следующий будильник</string>
+    <string name="widget_next_alarm_desc">Время до следующего будильника — стакан воды и ваша серия.</string>
+    <string name="widget_run_week_name">Беговая неделя</string>
+    <string name="widget_run_week_desc">Дистанция и пробежки за неделю и кнопка «Начать пробежку».</string>
+    <string name="widget_good_night_name">Спокойной ночи</string>
+    <string name="widget_good_night_desc">Одно касание — и начинается отслеживание сна.</string>
+    <string name="widget_runs_x">Пробежек: %1$s</string>
 </resources>

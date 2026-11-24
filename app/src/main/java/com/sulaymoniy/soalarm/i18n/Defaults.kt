@@ -900,5 +900,12 @@ internal object Defaults {
         m[R.string.share_achievement] = "Achievement"
         m[R.string.share_run_level] = "Run level"
         m[R.string.share_wake_level_short] = "Wake level"
+        m[R.string.widget_next_alarm_name] = "Next alarm"
+        m[R.string.widget_next_alarm_desc] = "Time until your next alarm as a glass of water, with your streak."
+        m[R.string.widget_run_week_name] = "Run week"
+        m[R.string.widget_run_week_desc] = "This week's distance and runs, with a Start run button."
+        m[R.string.widget_good_night_name] = "Good night"
+        m[R.string.widget_good_night_desc] = "One tap starts your sleep session."
+        m[R.string.widget_runs_x] = "Runs: %1\$s"
     }
 }

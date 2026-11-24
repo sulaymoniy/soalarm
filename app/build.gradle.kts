@@ -103,6 +103,8 @@ dependencies {
     implementation(libs.mlkit.pose.detection)
     implementation(libs.osmdroid.android)
     implementation(libs.play.services.location)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
 
     implementation(libs.mediapipe.tasks.vision)
 

@@ -30,6 +30,7 @@ object RunRepository {
             val alt = altitudes.getOrNull(i)?.takeIf { !it.isNaN() }
             String.format(Locale.US, "%.6f,%.6f,%.2f", p.lat, p.lon, p.speedMps) + (alt?.let { String.format(Locale.US, ",%.1f", it) } ?: "")
         }.joinToString(";")
+        com.sulaymoniy.soalarm.widget.Widgets.refresh(context)
         AlarmDatabase.get(context).runDao().insert(
             Run(
                 startedAt = startedAt,
