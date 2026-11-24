@@ -19,6 +19,7 @@ import com.sulaymoniy.soalarm.alarm.SoapStore
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.text.KeyboardOptions
@@ -120,21 +121,19 @@ fun SoAlarmRoot(
 
     // null = list, 0 = new alarm, otherwise the id being edited.
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var showSettings by rememberSaveable { mutableStateOf(false) }
-    var showStreak by rememberSaveable { mutableStateOf(false) }
-    var showRun by rememberSaveable { mutableStateOf(false) }
-    var showSleep by rememberSaveable { mutableStateOf(false) }
+    // Bottom navigation: Alarm | Sleep | Run | Report | Settings.
+    var tab by rememberSaveable { mutableStateOf(Tab.Alarm) }
     var showBreathe by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(openSleep) {
         if (openSleep) {
-            showSleep = true
+            tab = Tab.Sleep
             onSleepOpened()
         }
     }
     var showRunHistory by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(openRun) {
         if (openRun) {
-            showRun = true
+            tab = Tab.Run
             onRunOpened()
         }
     }
@@ -203,30 +202,16 @@ fun SoAlarmRoot(
     }
 
     val editing = editingId
+    // Full-screen sub-pages hide the tabs; everything else lives in a tab.
     if (showBreathe) {
         BackHandler { showBreathe = false }
         BreathingScreen(onDone = { showBreathe = false })
-    } else if (showSleep) {
-        BackHandler { showSleep = false }
-        SleepScreen(onBack = { showSleep = false }, onBreathe = { showBreathe = true })
     } else if (showRunHistory) {
         BackHandler { showRunHistory = false }
         RunHistoryScreen(onBack = { showRunHistory = false })
-    } else if (showRun) {
-        BackHandler { showRun = false }
-        RunScreen(onBack = { showRun = false }, onOpenHistory = { showRunHistory = true })
-    } else if (showStreak) {
-        BackHandler { showStreak = false }
-        StreakScreen(onBack = { showStreak = false })
     } else if (showReliability) {
         BackHandler { showReliability = false }
         ReliabilityScreen(onBack = { showReliability = false })
-    } else if (showSettings) {
-        BackHandler { showSettings = false }
-        SettingsScreen(
-            onBack = { showSettings = false },
-            onOpenReliability = { showReliability = true },
-        )
     } else if (editing != null) {
         BackHandler { editingId = null }
         AlarmEditorScreen(
@@ -245,7 +230,18 @@ fun SoAlarmRoot(
             },
         )
     } else {
-        AlarmListScreen(
+      if (tab != Tab.Alarm) BackHandler { tab = Tab.Alarm }
+      Scaffold(
+        containerColor = Color.Transparent,
+        bottomBar = { BottomTabs(tab) { tab = it } },
+      ) { navPadding ->
+       Box(Modifier.fillMaxSize().padding(navPadding).consumeWindowInsets(navPadding)) {
+        when (tab) {
+        Tab.Sleep -> SleepScreen(onBack = null, onBreathe = { showBreathe = true })
+        Tab.Run -> RunScreen(onBack = null, onOpenHistory = { showRunHistory = true })
+        Tab.Report -> ReportScreen()
+        Tab.Settings -> SettingsScreen(onBack = null, onOpenReliability = { showReliability = true })
+        Tab.Alarm -> AlarmListScreen(
             alarms = alarms,
             missing = missing,
             snackbar = snackbar,
@@ -268,13 +264,11 @@ fun SoAlarmRoot(
             onEdit = { editingId = it.id },
             onToggle = { alarm, on -> vm.setEnabled(alarm, on) { if (on) showRingsIn(it) } },
             onAllow = ::request,
-            onTestWash = { context.startActivity(Intent(context, WashTestActivity::class.java)) },
-            onOpenSettings = { showSettings = true },
-            onOpenStreak = { showStreak = true },
-            onOpenRun = { showRun = true },
-            onOpenSleep = { showSleep = true },
-            onOpenPromise = { showPromise = true },
+            onOpenSleep = { tab = Tab.Sleep },
         )
+        }
+       }
+      }
     }
 }
 
@@ -299,14 +293,8 @@ private fun AlarmListScreen(
     onEdit: (Alarm) -> Unit,
     onToggle: (Alarm, Boolean) -> Unit,
     onAllow: (Need) -> Unit,
-    onTestWash: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onOpenStreak: () -> Unit,
-    onOpenRun: () -> Unit,
     onOpenSleep: () -> Unit,
-    onOpenPromise: () -> Unit,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
     var fabMenuOpen by remember { mutableStateOf(false) }
     var showLab by remember { mutableStateOf(false) }
     val labContext = LocalContext.current
@@ -390,47 +378,6 @@ private fun AlarmListScreen(
                         // The soap sits next to the flame; it counts every finished alarm.
                         Spacer(Modifier.width(10.dp))
                         SoapBar(total = soapTotal, tint = onSky, onClick = { showSoaps = true })
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { menuOpen = true }) {
-                        Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Menu")
-                    }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Sleep") },
-                            leadingIcon = { Text("🌙") },
-                            onClick = { menuOpen = false; onOpenSleep() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Run") },
-                            leadingIcon = { Text("🏃") },
-                            onClick = { menuOpen = false; onOpenRun() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Streak") },
-                            leadingIcon = { Text("🔥") },
-                            onClick = { menuOpen = false; onOpenStreak() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Tomorrow's promise") },
-                            leadingIcon = { Text("✍️") },
-                            onClick = { menuOpen = false; onOpenPromise() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.menu_settings)) },
-                            onClick = {
-                                menuOpen = false
-                                onOpenSettings()
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Test wash check") },
-                            onClick = {
-                                menuOpen = false
-                                onTestWash()
-                            },
-                        )
                     }
                 },
             )

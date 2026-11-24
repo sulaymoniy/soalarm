@@ -64,7 +64,7 @@ private val Missed = Color(0xFFD9534F)
 /** Current and best streak, plus a 12-week calendar of wake-ups. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StreakScreen(onBack: () -> Unit) {
+fun StreakScreen(onBack: (() -> Unit)?) {
     val context = LocalContext.current
     val logs by remember { AlarmDatabase.get(context).wakeLogDao().observeAll() }
         .collectAsStateWithLifecycle(initialValue = emptyList())
@@ -75,7 +75,7 @@ fun StreakScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Streak") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { onBack?.let { TextButton(onClick = it) { Text("Back") } } },
             )
         },
     ) { padding ->

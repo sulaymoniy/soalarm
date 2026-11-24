@@ -59,7 +59,7 @@ val RUN_GOALS = listOf(1.0 to "Easy", 2.0 to "Medium", 3.0 to "Hard", 5.0 to "Ve
 /** Run setup, live run, and (after Stop) the summary. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RunScreen(onBack: () -> Unit, onOpenHistory: () -> Unit) {
+fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
     val ui by RunService.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // Warmed-up GPS that never became a run is switched off when leaving this screen.
@@ -70,7 +70,7 @@ fun RunScreen(onBack: () -> Unit, onOpenHistory: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("Run") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Back") } },
+                navigationIcon = { onBack?.let { TextButton(onClick = it) { Text("Back") } } },
                 actions = { TextButton(onClick = onOpenHistory) { Text("History") } },
             )
         },

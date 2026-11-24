@@ -54,7 +54,7 @@ import com.sulaymoniy.soalarm.settings.Protection
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onOpenReliability: (() -> Unit)? = null) {
+fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = null) {
     val context = LocalContext.current
     val prefs = remember { Prefs.get(context) }
 
@@ -95,7 +95,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenReliability: (() -> Unit)? = null) 
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_title)) },
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.common_back)) } },
+                navigationIcon = { onBack?.let { TextButton(onClick = it) { Text(stringResource(R.string.common_back)) } } },
             )
         },
     ) { padding ->

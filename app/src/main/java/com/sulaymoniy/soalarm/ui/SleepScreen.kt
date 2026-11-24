@@ -124,7 +124,7 @@ fun rememberGoodNight(onStarted: () -> Unit = {}): () -> Unit {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SleepScreen(onBack: () -> Unit, onBreathe: () -> Unit) {
+fun SleepScreen(onBack: (() -> Unit)?, onBreathe: () -> Unit) {
     val context = LocalContext.current
     val active by SleepService.active.collectAsStateWithLifecycle()
     val goodNight = rememberGoodNight()
@@ -143,7 +143,9 @@ fun SleepScreen(onBack: () -> Unit, onBreathe: () -> Unit) {
         return
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Sleep") }, navigationIcon = { TextButton(onClick = onBack) { Text("Back") } }) }) { padding ->
+    var showPromise by rememberSaveable { mutableStateOf(false) }
+    if (showPromise) PromiseDialog(onDismiss = { showPromise = false })
+    Scaffold(topBar = { TopAppBar(title = { Text("Sleep") }, navigationIcon = { onBack?.let { TextButton(onClick = it) { Text("Back") } } }) }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -155,6 +157,7 @@ fun SleepScreen(onBack: () -> Unit, onBreathe: () -> Unit) {
             } else {
                 Button(onClick = goodNight, modifier = Modifier.fillMaxWidth().height(60.dp)) { Text("🌙  Good night", fontSize = 20.sp) }
                 OutlinedButton(onClick = onBreathe, modifier = Modifier.fillMaxWidth()) { Text("🫧  Breathe first") }
+                OutlinedButton(onClick = { showPromise = true }, modifier = Modifier.fillMaxWidth()) { Text("✍️  Tomorrow's promise") }
             }
             if (night != null && !active) {
                 MorningCard(night, onDetails = { details = true })
