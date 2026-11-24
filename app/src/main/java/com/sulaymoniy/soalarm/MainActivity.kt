@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm
 
+import androidx.compose.foundation.background
 import android.content.Intent
 import android.os.Bundle
 import androidx.compose.runtime.getValue
@@ -36,6 +37,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             SoAlarmTheme {
               NightBackground {
+                val dim by androidx.compose.runtime.produceState(com.sulaymoniy.soalarm.sleep.WindDown.isActive(this@MainActivity)) {
+                    while (true) {
+                        value = com.sulaymoniy.soalarm.sleep.WindDown.isActive(this@MainActivity)
+                        kotlinx.coroutines.delay(60_000)
+                    }
+                }
                 SoAlarmRoot(
                     openPromise = openPromise,
                     onPromiseOpened = { openPromise = false },
@@ -43,6 +50,10 @@ class MainActivity : ComponentActivity() {
                     onRunOpened = { openRun = false },
                     openSleep = openSleep,
                     onSleepOpened = { openSleep = false },
+                )
+                // Wind-down: everything a little darker (touches pass through).
+                if (dim) androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier.matchParentSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f)),
                 )
               }
             }

@@ -24,6 +24,7 @@ object AlarmScheduler {
      */
     fun schedule(context: Context, alarm: Alarm, from: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime? {
         com.sulaymoniy.soalarm.widget.Widgets.refresh(context)
+        com.sulaymoniy.soalarm.sleep.WindDown.reschedule(context)
         // Keep the ring-screen settings readable before the first unlock.
         RingExtras.save(context, alarm.id, RingExtras.from(alarm))
         if (!alarm.enabled) {
@@ -40,6 +41,7 @@ object AlarmScheduler {
 
     fun cancel(context: Context, alarmId: Long) {
         com.sulaymoniy.soalarm.widget.Widgets.refresh(context)
+        com.sulaymoniy.soalarm.sleep.WindDown.reschedule(context)
         alarmManager(context).cancel(firePendingIntent(context, alarmId))
         forgetTrigger(context, alarmId)
         SmartWake.cancel(context, alarmId)

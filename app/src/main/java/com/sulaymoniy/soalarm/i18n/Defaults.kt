@@ -907,5 +907,18 @@ internal object Defaults {
         m[R.string.widget_good_night_name] = "Good night"
         m[R.string.widget_good_night_desc] = "One tap starts your sleep session."
         m[R.string.widget_runs_x] = "Runs: %1\$s"
+        m[R.string.wind_down_title] = "Wind down"
+        m[R.string.wind_down_desc] = "A gentle reminder before bed, worked out from your next alarm."
+        m[R.string.wind_down_channel_desc] = "A quiet evening reminder to get ready for bed."
+        m[R.string.wind_down_time] = "Time to wind down."
+        m[R.string.wind_down_if_you_sleep_now] = "If you sleep now, you'll get %1\$s."
+        m[R.string.wind_down_tonight_at] = "On · tonight from %1\$s"
+        m[R.string.wind_down_sleep_goal] = "Sleep goal"
+        m[R.string.wind_down_start_before] = "Start before bedtime"
+        m[R.string.wind_down_step] = "Step %1\$s of %2\$s"
+        m[R.string.wind_down_next] = "Next"
+        m[R.string.wind_down_skip] = "Skip"
+        m[R.string.wind_down_ready] = "Phone down, lights off."
+        m[R.string.channel_tracking] = "Run and sleep tracking"
     }
 }

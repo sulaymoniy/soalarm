@@ -979,4 +979,17 @@
     <string name="widget_good_night_name">Спокойной ночи</string>
     <string name="widget_good_night_desc">Одно касание — и начинается отслеживание сна.</string>
     <string name="widget_runs_x">Пробежек: %1$s</string>
+    <string name="wind_down_title">Подготовка ко сну</string>
+    <string name="wind_down_desc">Мягкое напоминание перед сном по времени следующего будильника.</string>
+    <string name="wind_down_channel_desc">Тихое вечернее напоминание готовиться ко сну.</string>
+    <string name="wind_down_time">Пора готовиться ко сну.</string>
+    <string name="wind_down_if_you_sleep_now">Если уснуть сейчас, вы поспите %1$s.</string>
+    <string name="wind_down_tonight_at">Вкл. · сегодня с %1$s</string>
+    <string name="wind_down_sleep_goal">Цель по сну</string>
+    <string name="wind_down_start_before">Начать до отбоя за</string>
+    <string name="wind_down_step">Шаг %1$s из %2$s</string>
+    <string name="wind_down_next">Далее</string>
+    <string name="wind_down_skip">Пропустить</string>
+    <string name="wind_down_ready">Телефон в сторону, свет выключен.</string>
+    <string name="channel_tracking">Отслеживание бега и сна</string>
 </resources>

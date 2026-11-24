@@ -190,7 +190,7 @@ class GoodNightWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val label = str(R.string.good_night_2)
+        val label = if (com.sulaymoniy.soalarm.sleep.WindDown.isActive(context)) str(R.string.wind_down_title) else str(R.string.good_night_2)
         val open = Intent(context, GoodNightActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         provideContent {
             Card(open) {

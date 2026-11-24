@@ -18,8 +18,9 @@ class SoAlarmApp : Application() {
         com.sulaymoniy.soalarm.i18n.L.init(this)
         createNotificationChannel()
         createReminderChannel()
+        com.sulaymoniy.soalarm.sleep.WindDown.createChannel(this)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_RUN, "Run and sleep tracking", NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(CHANNEL_RUN, str(R.string.channel_tracking), NotificationManager.IMPORTANCE_LOW).apply {
                 description = str(R.string.shown_while_a_run_or_a)
             },
         )

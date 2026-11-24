@@ -114,6 +114,7 @@ fun AlarmSettingsGroup(prefs: Prefs, onPickSound: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SleepSettingsGroup(prefs: Prefs) {
+    WindDownSettings(prefs)
     val context = LocalContext.current
     var sounds by remember { mutableStateOf(NightSounds.enabled(context)) }
     var smart by remember { mutableIntStateOf(prefs.defaultSmartWake) }
@@ -222,6 +223,50 @@ fun ChallengeSettingsGroup() {
             confirmButton = {},
             dismissButton = { TextButton(onClick = { lab = false }) { Text(str(R.string.close)) } },
         )
+    }
+}
+
+/** Settings → Sleep → Wind-down: on/off, sleep goal, how early. */
+@Composable
+fun WindDownSettings(prefs: Prefs) {
+    val context = LocalContext.current
+    var on by remember { mutableStateOf(prefs.windDownOn) }
+    var goal by remember { mutableIntStateOf(prefs.windDownGoalMin) }
+    var lead by remember { mutableIntStateOf(prefs.windDownLeadMin) }
+    val from = remember(on, goal, lead) {
+        if (prefs.windDownFrom > 0) java.time.Instant.ofEpochMilli(prefs.windDownFrom).atZone(java.time.ZoneId.systemDefault()) else null
+    }
+    SettingItem(
+        str(R.string.wind_down_title),
+        if (on && from != null) str(R.string.wind_down_tonight_at, AlarmTime.formatTime(context, from.hour, from.minute)) else str(R.string.wind_down_desc),
+    ) {
+        Switch(checked = on, onCheckedChange = {
+            on = it
+            prefs.windDownOn = it
+            com.sulaymoniy.soalarm.sleep.WindDown.reschedule(context)
+        })
+    }
+    if (on) {
+        Text(str(R.string.wind_down_sleep_goal), color = TextSoft, modifier = Modifier.padding(start = 16.dp))
+        FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(420, 450, 480, 510, 540).forEach { m ->
+                FilterChip(selected = goal == m, onClick = {
+                    goal = m
+                    prefs.windDownGoalMin = m
+                    com.sulaymoniy.soalarm.sleep.WindDown.reschedule(context)
+                }, label = { Text(str(R.string.x_h_x_min, m / 60, m % 60)) })
+            }
+        }
+        Text(str(R.string.wind_down_start_before), color = TextSoft, modifier = Modifier.padding(start = 16.dp))
+        FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(15, 30, 45, 60).forEach { m ->
+                FilterChip(selected = lead == m, onClick = {
+                    lead = m
+                    prefs.windDownLeadMin = m
+                    com.sulaymoniy.soalarm.sleep.WindDown.reschedule(context)
+                }, label = { Text(str(R.string.x_min, m)) })
+            }
+        }
     }
 }
 

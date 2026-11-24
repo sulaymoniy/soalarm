@@ -952,4 +952,17 @@
     <string name="widget_good_night_name">Good night</string>
     <string name="widget_good_night_desc">One tap starts your sleep session.</string>
     <string name="widget_runs_x">Runs: %1$s</string>
+    <string name="wind_down_title">Wind down</string>
+    <string name="wind_down_desc">A gentle reminder before bed, worked out from your next alarm.</string>
+    <string name="wind_down_channel_desc">A quiet evening reminder to get ready for bed.</string>
+    <string name="wind_down_time">Time to wind down.</string>
+    <string name="wind_down_if_you_sleep_now">If you sleep now, you\'ll get %1$s.</string>
+    <string name="wind_down_tonight_at">On · tonight from %1$s</string>
+    <string name="wind_down_sleep_goal">Sleep goal</string>
+    <string name="wind_down_start_before">Start before bedtime</string>
+    <string name="wind_down_step">Step %1$s of %2$s</string>
+    <string name="wind_down_next">Next</string>
+    <string name="wind_down_skip">Skip</string>
+    <string name="wind_down_ready">Phone down, lights off.</string>
+    <string name="channel_tracking">Run and sleep tracking</string>
 </resources>

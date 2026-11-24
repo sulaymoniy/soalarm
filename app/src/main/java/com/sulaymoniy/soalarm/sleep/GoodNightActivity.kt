@@ -3,6 +3,7 @@ package com.sulaymoniy.soalarm.sleep
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import com.sulaymoniy.soalarm.MainActivity
 import com.sulaymoniy.soalarm.settings.Prefs
 
@@ -17,6 +18,14 @@ class GoodNightActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent.getBooleanExtra(WindDown.EXTRA_WIND_DOWN, false) || Prefs.get(this).windDownOn) {
+            setContent {
+                com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme {
+                    WindDownScreen(onClose = { finish() }, onSleeping = { openSleepTab() })
+                }
+            }
+            return
+        }
         if (Prefs.get(this).sleepExplained && SleepService.hasActivityPermission(this) && !SleepService.active.value) {
             SleepService.start(this)
         }

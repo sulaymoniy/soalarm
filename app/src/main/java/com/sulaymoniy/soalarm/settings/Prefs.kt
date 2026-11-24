@@ -129,6 +129,30 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         }
         set(value) = sp.edit { if (value == null) remove("last_map_area") else putString("last_map_area", "${value.first},${value.second}") }
 
+    /** Wind-down: an evening nudge before bed (off by default). */
+    var windDownOn: Boolean
+        get() = sp.getBoolean("wind_down_on", false)
+        set(value) = sp.edit { putBoolean("wind_down_on", value) }
+
+    /** Sleep goal in minutes (bedtime = next alarm − this). */
+    var windDownGoalMin: Int
+        get() = sp.getInt("wind_down_goal", 8 * 60)
+        set(value) = sp.edit { putInt("wind_down_goal", value) }
+
+    /** How long before bedtime the wind-down starts. */
+    var windDownLeadMin: Int
+        get() = sp.getInt("wind_down_lead", 30)
+        set(value) = sp.edit { putInt("wind_down_lead", value) }
+
+    /** The planned wind-down period (epoch ms), kept for dimming and the widget. */
+    var windDownFrom: Long
+        get() = sp.getLong("wind_down_from", 0)
+        set(value) = sp.edit { putLong("wind_down_from", value) }
+
+    var windDownUntil: Long
+        get() = sp.getLong("wind_down_until", 0)
+        set(value) = sp.edit { putLong("wind_down_until", value) }
+
     /** How runs are tracked: AUTO (GPS outside, steps inside), GPS or STEPS. */
     var runTrackMode: String
         get() = sp.getString("run_track_mode", "AUTO") ?: "AUTO"

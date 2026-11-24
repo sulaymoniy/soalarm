@@ -935,4 +935,17 @@
     <string name="widget_good_night_name">Xayrli tun</string>
     <string name="widget_good_night_desc">Bir bosishda uyqu seansi boshlanadi.</string>
     <string name="widget_runs_x">Yugurishlar: %1$s</string>
+    <string name="wind_down_title">Uyquga tayyorlanish</string>
+    <string name="wind_down_desc">Keyingi budilnik asosida hisoblangan, uxlashdan oldingi yumshoq eslatma.</string>
+    <string name="wind_down_channel_desc">Uxlashga tayyorlanish haqida sokin kechki eslatma.</string>
+    <string name="wind_down_time">Uyquga tayyorlanish vaqti.</string>
+    <string name="wind_down_if_you_sleep_now">Hozir uxlasangiz, %1$s uxlaysiz.</string>
+    <string name="wind_down_tonight_at">Yoqilgan · bugun %1$s dan</string>
+    <string name="wind_down_sleep_goal">Uyqu maqsadi</string>
+    <string name="wind_down_start_before">Uxlashdan qancha oldin boshlash</string>
+    <string name="wind_down_step">%2$s qadamdan %1$s-qadam</string>
+    <string name="wind_down_next">Keyingisi</string>
+    <string name="wind_down_skip">Oʻtkazib yuborish</string>
+    <string name="wind_down_ready">Telefonni qoʻying, chiroqni oʻchiring.</string>
+    <string name="channel_tracking">Yugurish va uyqu kuzatuvi</string>
 </resources>
