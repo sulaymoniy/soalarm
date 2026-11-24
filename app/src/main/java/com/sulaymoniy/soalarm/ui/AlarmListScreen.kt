@@ -72,6 +72,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -296,16 +298,28 @@ private fun AlarmListScreen(
         )
     }
     // Refresh "rings in" texts every 30 seconds.
+    // Ticks on each new minute: the sky, the sun and the "rings in" texts update once a minute.
     val now by produceState(ZonedDateTime.now()) {
         while (true) {
-            delay(30_000)
+            val t = ZonedDateTime.now()
+            delay(60_000L - t.second * 1000L - t.nano / 1_000_000L + 50L)
             value = ZonedDateTime.now()
         }
     }
+    val onSky = Sky.onSky(now)
+    val nextAlarm = alarms.orEmpty().filter { it.enabled }.minOfOrNull { AlarmTime.nextTrigger(it, now) }
 
+    Box(Modifier.fillMaxSize()) {
+    SkyBackground(now = now, nextAlarm = nextAlarm)
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    titleContentColor = onSky,
+                    actionIconContentColor = onSky,
+                ),
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Long-press the title: hidden test mode for the sensor/camera challenges.
@@ -319,7 +333,7 @@ private fun AlarmListScreen(
                                 "  🔥$streakNow",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.tertiary,
+                                color = onSky,
                                 modifier = Modifier.semantics { contentDescription = "$streakNow day streak" },
                             )
                         }
@@ -397,13 +411,16 @@ private fun AlarmListScreen(
         ) {
             NextAlarmHeader.textFor(alarms.orEmpty(), now)?.let { text ->
                 item(key = "next") {
-                    Text(
-                        text,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
-                    )
+                    // On a frosted panel so it stays readable on any sky.
+                    FrostedPanel(shape = MaterialTheme.shapes.extraLarge) {
+                        Text(
+                            text,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                        )
+                    }
                 }
             }
             if (missing.isNotEmpty()) {
@@ -411,7 +428,7 @@ private fun AlarmListScreen(
             }
             when {
                 alarms == null -> Unit
-                alarms.isEmpty() -> item(key = "empty") { EmptyState() }
+                alarms.isEmpty() -> item(key = "empty") { FrostedPanel(Modifier.fillMaxWidth()) { EmptyState() } }
                 else -> items(alarms, key = { it.id }) { alarm ->
                     AlarmCard(
                         alarm,
@@ -423,6 +440,7 @@ private fun AlarmListScreen(
                 }
             }
         }
+    }
     }
 }
 
