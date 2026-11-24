@@ -22,6 +22,10 @@ class AlarmReceiver : BroadcastReceiver() {
         val alarmId = intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID, -1L)
         if (alarmId < 0) return
 
+        // Smart wake: an early ring for this alarm already happened, so the set-time fire only
+        // reschedules. (The early ring itself carries EXTRA_SMART and always rings.)
+        val skipRing = !intent.getBooleanExtra(SmartWake.EXTRA_SMART, false) && SmartWake.consumeEarly(context, alarmId)
+
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -31,7 +35,7 @@ class AlarmReceiver : BroadcastReceiver() {
                     val dao = AlarmDatabase.get(context).alarmDao()
                     val alarm = dao.get(alarmId)
                     if (alarm == null || !alarm.enabled) return@launch
-                    AlarmService.start(context, alarmId, alarm.soundUri, alarm.label)
+                    if (!skipRing) AlarmService.start(context, alarmId, alarm.soundUri, alarm.label)
                     if (alarm.repeats) {
                         // Look one minute ahead so the alarm that is ringing now is not picked again.
                         AlarmScheduler.schedule(context, alarm, ZonedDateTime.now().plusMinutes(1))
@@ -42,7 +46,7 @@ class AlarmReceiver : BroadcastReceiver() {
                     // Before the first unlock the database is locked: ring from device-protected
                     // data. The database (enable/reschedule) is sorted out on unlock.
                     val stored = AlarmScheduler.storedFor(context, alarmId)
-                    AlarmService.start(context, alarmId, stored?.soundUri, stored?.label ?: "")
+                    if (!skipRing) AlarmService.start(context, alarmId, stored?.soundUri, stored?.label ?: "")
                 }
             } finally {
                 pending.finish()

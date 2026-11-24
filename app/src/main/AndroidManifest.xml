@@ -99,6 +99,12 @@
             android:name=".sleep.SleepApiReceiver"
             android:exported="false" />
 
+        <!-- Smart wake window start (only acts during a sleep session). -->
+        <receiver
+            android:name=".alarm.SmartWakeReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+
         <!-- Hidden test mode for the sensor/camera challenges (long-press the app title). -->
         <activity
             android:name=".ring.ChallengeLabActivity"

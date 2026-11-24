@@ -149,6 +149,7 @@ fun AlarmEditorScreen(
     var scanCode by rememberSaveable { mutableStateOf(start.scanCodeValue) }
     var stairsSteps by rememberSaveable { mutableIntStateOf(start.stairsSteps) }
     var pushupCount by rememberSaveable { mutableIntStateOf(start.pushupCount) }
+    var smartWake by rememberSaveable { mutableIntStateOf(start.smartWakeMinutes) }
     var promise by rememberSaveable { mutableStateOf(PromiseReminder.current(context).orEmpty()) }
     val promiseBefore = remember { promise }
     var showScanRegister by rememberSaveable { mutableStateOf(false) }
@@ -210,6 +211,7 @@ fun AlarmEditorScreen(
         scanCodeValue = scanCode,
         stairsSteps = stairsSteps,
         pushupCount = pushupCount,
+        smartWakeMinutes = smartWake,
     ).let { a ->
         // A changed time or repeat pattern makes an old "Skip once" meaningless.
         val sameSchedule = initial != null && a.hour == initial.hour && a.minute == initial.minute && a.days == initial.days
@@ -371,6 +373,13 @@ fun AlarmEditorScreen(
                 onVibrate = { vibrate = it },
                 gentle = gentle,
                 onGentle = { gentle = it },
+            )
+
+            SmartWakeSettings(
+                minutes = smartWake,
+                onMinutes = { smartWake = it },
+                hour = timeState.hour,
+                minute = timeState.minute,
             )
 
             SnoozeSettings(
@@ -728,3 +737,30 @@ private fun AmountChips(levels: List<Pair<Int, String>>, value: Int, onValue: (I
 }
 
 private val CAMERA_CHALLENGES = setOf(Challenge.WASH, Challenge.SCAN, Challenge.PUSHUPS, Challenge.WATER)
+
+/** "Smart wake: ring up to N min early if you're sleeping lightly". Off by default. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SmartWakeSettings(minutes: Int, onMinutes: (Int) -> Unit, hour: Int, minute: Int) {
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Smart wake: ring up to this many minutes early if you're sleeping lightly", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            com.sulaymoniy.soalarm.alarm.SmartWake.OPTIONS.forEach { m ->
+                FilterChip(selected = minutes == m, onClick = { onMinutes(m) }, label = { Text(if (m == 0) "Off" else "$m min") })
+            }
+        }
+        val window = if (minutes > 0) minutes else 20
+        val to = java.time.LocalTime.of(hour, minute)
+        val from = to.minusMinutes(window.toLong())
+        Text(
+            com.sulaymoniy.soalarm.alarm.SmartWake.explanation(
+                window,
+                AlarmTime.formatTime(context, from.hour, from.minute),
+                AlarmTime.formatTime(context, to.hour, to.minute),
+            ) + " It only works while a sleep session (Good night) is on.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

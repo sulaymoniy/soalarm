@@ -33,12 +33,14 @@ object AlarmScheduler {
         val triggerMillis = trigger.toInstant().toEpochMilli()
         scheduleAt(context, alarm.id, triggerMillis)
         rememberTrigger(context, alarm, triggerMillis)
+        SmartWake.schedule(context, alarm, triggerMillis)
         return trigger
     }
 
     fun cancel(context: Context, alarmId: Long) {
         alarmManager(context).cancel(firePendingIntent(context, alarmId))
         forgetTrigger(context, alarmId)
+        SmartWake.cancel(context, alarmId)
     }
 
     // ---- Next-trigger store (device-protected, so missed alarms can ring before unlock) ----
