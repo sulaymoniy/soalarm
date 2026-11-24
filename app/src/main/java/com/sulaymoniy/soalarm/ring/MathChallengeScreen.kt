@@ -89,6 +89,7 @@ fun MathChallengeScreen(
                 .padding(16.dp),
             contentAlignment = Alignment.Center,
         ) {
+            if (!hasWallpaper) SubtleRipples()
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = if (hasWallpaper) MaterialTheme.colorScheme.surface.copy(alpha = 0.92f) else Color.Transparent,

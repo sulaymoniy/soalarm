@@ -24,6 +24,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -100,12 +103,22 @@ object StairsChallenge : ChallengeKind {
             null
         }
         ChallengeScaffold(title = "Stairs: $target up, $target down", debug = debug, onCantDo = onCantDo) {
-            Text(
-                if (goingUp) "↑" else "↓",
-                fontSize = 120.sp,
-                fontWeight = FontWeight.Black,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            // Water rises on the way up and falls on the way down.
+            val waterLevel = when {
+                tracker.hasBarometer && tracker.calibrated -> (tracker.heightM / tracker.expectedHeightM).toFloat()
+                goingUp -> tracker.steps / target.toFloat()
+                else -> (tracker.stepsNeeded - tracker.steps) / target.toFloat()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                Text(
+                    if (goingUp) "↑" else "↓",
+                    fontSize = 120.sp,
+                    fontWeight = FontWeight.Black,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.semantics { contentDescription = if (goingUp) "Going up" else "Going down" },
+                )
+                WaterColumn(waterLevel)
+            }
             Text(
                 if (goingUp) "Walk up $target steps" else "Now come back down",
                 style = MaterialTheme.typography.titleLarge,

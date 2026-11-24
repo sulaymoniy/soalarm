@@ -112,6 +112,8 @@ fun ChallengeScaffold(
     modifier: Modifier = Modifier,
     /** Drawn edge to edge behind everything (the camera preview for camera challenges). */
     backdrop: (@Composable () -> Unit)? = null,
+    /** Faint water ripples behind the text (math-like challenges without a camera). */
+    ripples: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val startedAt by rememberSaveable { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -130,6 +132,7 @@ fun ChallengeScaffold(
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
       Box(Modifier.fillMaxSize()) {
         backdrop?.invoke()
+        if (ripples && backdrop == null) SubtleRipples()
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

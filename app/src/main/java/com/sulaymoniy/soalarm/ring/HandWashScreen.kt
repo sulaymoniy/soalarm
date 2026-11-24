@@ -214,6 +214,8 @@ fun HandWashScreen(
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
 
         if (testMode) DebugOverlay(debugFrame)
+        // Foam builds along the edges while washing; it slides off when the hand is away.
+        FoamEdges(amount = if (state.soaped) 0.25f + 0.75f * state.progress else 0f, rinsing = state.soaped && !state.washingNow)
 
         Column(
             Modifier

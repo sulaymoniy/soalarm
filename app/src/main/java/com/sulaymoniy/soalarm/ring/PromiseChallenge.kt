@@ -184,7 +184,7 @@ object PromiseChallenge : ChallengeKind {
             null
         }
 
-        ChallengeScaffold(title = "Say your promise in the light", debug = debug, onCantDo = onCantDo) {
+        ChallengeScaffold(title = "Say your promise in the light", debug = debug, onCantDo = onCantDo, ripples = true) {
             when (step) {
                 Step.LIGHT -> {
                     Text("💡", fontSize = 72.sp)

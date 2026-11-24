@@ -134,7 +134,10 @@ object WaterChallenge : ChallengeKind {
                     )
                 }
             }
-            Text(hint, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                EmptyingGlass(done)
+                Text(hint, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            }
             LinearProgressIndicator(progress = { fill }, modifier = Modifier.fillMaxWidth())
         }
     }
