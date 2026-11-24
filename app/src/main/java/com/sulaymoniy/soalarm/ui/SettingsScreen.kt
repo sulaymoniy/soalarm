@@ -138,6 +138,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenReliability: (() -> Unit)? = null) 
                 enabled = !(adminOn && ringing),
                 onCheckedChange = ::onUninstallToggle,
             )
+            LookAndFeel(prefs)
             if (onOpenReliability != null) {
                 HorizontalDivider()
                 NavRow(
@@ -180,6 +181,26 @@ fun SettingsScreen(onBack: () -> Unit, onOpenReliability: (() -> Unit)? = null) 
             onDismiss = { showUninstallExplain = false },
         )
     }
+}
+
+@Composable
+private fun LookAndFeel(prefs: Prefs) {
+    var fogInPreview by remember { mutableStateOf(prefs.fogInPreview) }
+    HorizontalDivider()
+    Text(
+        "Look & feel",
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
+    SwitchRow(
+        icon = R.drawable.ic_tune,
+        title = "Fogged time in previews",
+        subtitle = "Real alarms always start with the time behind fog. Wipe it with a finger.",
+        checked = fogInPreview,
+        enabled = true,
+        onCheckedChange = { fogInPreview = it; prefs.fogInPreview = it },
+    )
 }
 
 @Composable
