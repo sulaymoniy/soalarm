@@ -48,7 +48,13 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getFloat(KEY_STRIDE, 0.75f).toDouble()
         set(value) = sp.edit { putFloat(KEY_STRIDE, value.toFloat()) }
 
+    /** Weekly run streak target: runs per week. */
+    var runsPerWeek: Int
+        get() = sp.getInt(KEY_RUNS_PER_WEEK, 3)
+        set(value) = sp.edit { putInt(KEY_RUNS_PER_WEEK, value) }
+
     companion object {
+        private const val KEY_RUNS_PER_WEEK = "runs_per_week"
         private const val KEY_STRIDE = "stride_m"
         private const val KEY_WATER_CLOCK = "water_clock"
         private const val KEY_FOG_PREVIEW = "fog_in_preview"

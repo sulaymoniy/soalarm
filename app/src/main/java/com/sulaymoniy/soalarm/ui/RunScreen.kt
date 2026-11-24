@@ -250,21 +250,3 @@ fun Stat(label: String, value: String) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
-
-/** Phase 2 placeholder replaced by the full summary in RunSummary.kt. */
-@Composable
-fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(if (runId > 0) "Run saved." else "Run too short to save.", style = MaterialTheme.typography.titleLarge)
-        Button(onClick = onDone) { Text("Done") }
-    }
-}
-
-/** Phase 2 placeholder replaced by the full history in RunHistory.kt. */
-@Composable
-fun RunHistoryScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp)) {
-        Text("Run history", style = MaterialTheme.typography.titleLarge)
-        TextButton(onClick = onBack) { Text("Back") }
-    }
-}
