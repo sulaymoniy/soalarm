@@ -165,7 +165,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
             page = RunPage.Home
         })
         openRun != 0L -> RunPageScaffold("Run", onBack = { openRun = 0L }) { RunSummaryScreen(runId = openRun, onDone = { openRun = 0L }) }
-        page == RunPage.Achievements -> RunPageScaffold("Achievements", onBack = { page = RunPage.Home }) { AchievementsList() }
+        page == RunPage.Achievements -> AchievementsScreen(com.sulaymoniy.soalarm.data.AchievementKind.RUN, onBack = { page = RunPage.Home })
         page == RunPage.Shoes -> RunPageScaffold("Shoes", onBack = { page = RunPage.Home }) { ShoesList() }
         page == RunPage.Levels -> LevelListScreen(LevelKind.RUN, onBack = { page = RunPage.Home })
         else -> Column(Modifier.fillMaxSize()) {
@@ -181,6 +181,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
                     onOpenRun = { openRun = it },
                     onShoes = { page = RunPage.Shoes },
                     header = { RunActivityHeader(onAchievements = { page = RunPage.Achievements }, onLevels = { page = RunPage.Levels }) },
+                    runBadges = runBadges(),
                 )
             }
         }
@@ -192,8 +193,17 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
 fun RunActivityHeader(onAchievements: () -> Unit, onLevels: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         LevelSection(LevelKind.RUN, onViewLevels = onLevels)
+        AchievementsPreview(onViewAll = onAchievements)
         WeeklyGoalCard()
     }
+}
+
+/** Achievements each run earned, for the small icons on activity cards. */
+@Composable
+private fun runBadges(): (com.sulaymoniy.soalarm.data.Run, List<com.sulaymoniy.soalarm.data.Run>) -> List<com.sulaymoniy.soalarm.data.AchievementDef> {
+    val data = rememberAchievementData()
+    val byRun = remember(data) { data?.run.orEmpty().filter { it.runId != null }.groupBy({ it.runId!! }, { it.def }) }
+    return { run, _ -> byRun[run.id].orEmpty() }
 }
 
 /** A short water-ripple moment with the wordmark after a run, then the summary. */

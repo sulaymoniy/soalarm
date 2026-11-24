@@ -56,7 +56,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sulaymoniy.soalarm.data.AlarmDatabase
 import com.sulaymoniy.soalarm.data.Run
 import com.sulaymoniy.soalarm.data.Shoe
-import com.sulaymoniy.soalarm.run.Achievement
 import com.sulaymoniy.soalarm.run.RouteMap
 import com.sulaymoniy.soalarm.run.RunStats
 import com.sulaymoniy.soalarm.run.RunTracker
@@ -288,48 +287,6 @@ fun RunHistoryScreen(onBack: () -> Unit) {
             }
             item { Text("Routes are stored only on this phone. Open a run to delete it.", style = MaterialTheme.typography.bodySmall, color = TextSoft) }
         }
-    }
-}
-
-/** Original badges: earned in peach, the rest dimmed with how to earn them. */
-@Composable
-fun AchievementsList() {
-    val context = LocalContext.current
-    val runs by remember { AlarmDatabase.get(context).runDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
-    val earned = remember(runs) { Achievement.earned(runs, LocalDate.now()) }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(Achievement.entries.toList()) { a ->
-            val got = a in earned
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {
-                contentDescription = "${a.title}: ${if (got) "earned" else "not yet. ${a.how}"}"
-            }) {
-                Badge(a.emoji, got)
-                Column(Modifier.padding(start = 14.dp)) {
-                    Text(a.title, style = MaterialTheme.typography.titleMedium, color = if (got) FirstLight else MaterialTheme.colorScheme.onSurface)
-                    Text(a.how, color = TextSoft)
-                }
-            }
-        }
-    }
-}
-
-/** A drawn medallion: a ring with little rays, the badge's symbol in the middle. */
-@Composable
-private fun Badge(symbol: String, earned: Boolean) {
-    val ring = if (earned) FirstLight else RaisedNavy
-    Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(64.dp)) {
-            val r = size.minDimension / 2
-            for (k in 0 until 12) {
-                val a = Math.toRadians(k * 30.0)
-                val from = Offset(center.x + (r * 0.82f * Math.cos(a)).toFloat(), center.y + (r * 0.82f * Math.sin(a)).toFloat())
-                val to = Offset(center.x + (r * Math.cos(a)).toFloat(), center.y + (r * Math.sin(a)).toFloat())
-                drawLine(ring.copy(alpha = 0.7f), from, to, strokeWidth = 3f)
-            }
-            drawCircle(ring, r * 0.74f, style = Stroke(4.dp.toPx()))
-            drawCircle(ring.copy(alpha = if (earned) 0.18f else 0.08f), r * 0.66f)
-        }
-        Text(symbol, fontSize = 24.sp, modifier = Modifier.graphicsLayer { alpha = if (earned) 1f else 0.35f })
     }
 }
 

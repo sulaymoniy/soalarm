@@ -290,7 +290,16 @@ private fun HabitReport(weekDays: List<LocalDate>) {
             Box(Modifier.fillMaxSize().background(com.sulaymoniy.soalarm.ui.theme.NightGradient)) { LevelListScreen(LevelKind.WAKE, onBack = { levels = false }) }
         }
     }
+    var achievements by remember { mutableStateOf(false) }
+    if (achievements) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { achievements = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+            Box(Modifier.fillMaxSize().background(com.sulaymoniy.soalarm.ui.theme.NightGradient)) {
+                AchievementsScreen(com.sulaymoniy.soalarm.data.AchievementKind.WAKE, onBack = { achievements = false })
+            }
+        }
+    }
     LevelSection(LevelKind.WAKE, onViewLevels = { levels = true })
+    TextButton(onClick = { achievements = true }) { Text("Achievements", color = com.sulaymoniy.soalarm.ui.theme.FirstLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
     val logs by remember { AlarmDatabase.get(context).wakeLogDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
     val summary = remember(logs) { Streaks.summarize(logs, LocalDate.now()) }
     val current = StreakStore.current(context)

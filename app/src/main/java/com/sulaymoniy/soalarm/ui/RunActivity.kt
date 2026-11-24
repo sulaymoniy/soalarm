@@ -88,7 +88,7 @@ fun ActivityPage(
     onOpenRun: (Long) -> Unit,
     onShoes: () -> Unit,
     header: @Composable () -> Unit = {},
-    runBadges: (Run, List<Run>) -> List<String> = { _, _ -> emptyList() },
+    runBadges: (Run, List<Run>) -> List<com.sulaymoniy.soalarm.data.AchievementDef> = { _, _ -> emptyList() },
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -162,7 +162,10 @@ fun ActivityPage(
                             color = TextSoft,
                         )
                         val badges = runBadges(run, runs)
-                        if (badges.isNotEmpty()) Text(badges.joinToString("  "), fontSize = 16.sp)
+                        if (badges.isNotEmpty()) Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.padding(top = 4.dp).semantics { contentDescription = "Earned: " + badges.joinToString { it.title } },
+                        ) { badges.forEach { AchievementBadge(it, true, 30.dp) } }
                     }
                     Text("✎", color = TextSoft, modifier = Modifier.clickable(onClickLabel = "Rename") { renaming = run }.padding(8.dp))
                 }
