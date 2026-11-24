@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -67,7 +68,7 @@ import com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion
 enum class BadgeShape { DROP, SOAP, BUBBLE }
 
 /** Text that reads on [bg]: navy on light colours, white on dark ones. */
-fun onColor(bg: Color): Color = if (bg.luminance() > 0.4f) NightTop else Color.White
+fun onColor(bg: Color): Color = Color(Levels.textOn(bg.toArgb().toLong() and 0xFFFFFFFFL))
 
 /** A rounded water drop filling the canvas. */
 fun DrawScope.dropPath(): Path {
@@ -88,26 +89,41 @@ fun DrawScope.dropPath(): Path {
  * gradient of [color] and a soft glow. Locked badges are dimmed.
  */
 @Composable
-fun ShapeBadge(shape: BadgeShape, color: Color, locked: Boolean, size: Dp, label: String? = null, modifier: Modifier = Modifier) {
-    val c = if (locked) lerp(color, Color(0xFF39415F), 0.75f) else color
+fun ShapeBadge(
+    shape: BadgeShape,
+    color: Color,
+    locked: Boolean,
+    size: Dp,
+    label: String? = null,
+    modifier: Modifier = Modifier,
+    rim: Color? = null,
+    glow: Boolean = false,
+) {
+    // Locked: the same shape in border navy with a dim outline.
+    val c = if (locked) Color(Levels.LOCKED) else color
+    val edge = if (locked) Color.White.copy(alpha = 0.14f) else (rim ?: lerp(color, Color.White, 0.6f)).copy(alpha = 0.9f)
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             // Soft glow.
-            if (!locked) drawCircle(Brush.radialGradient(listOf(c.copy(alpha = 0.35f), Color.Transparent)), radius = this.size.minDimension * 0.6f)
-            val fill = Brush.linearGradient(listOf(lerp(c, Color.White, 0.35f), c, lerp(c, Color.Black, 0.25f)), start = Offset.Zero, end = Offset(this.size.width, this.size.height))
+            if (!locked) {
+                val g = (rim ?: c).copy(alpha = if (glow) 0.6f else 0.32f)
+                drawCircle(Brush.radialGradient(listOf(g, Color.Transparent)), radius = this.size.minDimension * (if (glow) 0.72f else 0.6f))
+            }
+            val fill = if (locked) Brush.linearGradient(listOf(c, c)) else Brush.linearGradient(listOf(lerp(c, Color.White, 0.25f), c, lerp(c, Color.Black, 0.18f)), start = Offset.Zero, end = Offset(this.size.width, this.size.height))
+            val rimWidth = (if (rim != null) 3.dp else 2.dp).toPx()
             val inset = this.size.minDimension * 0.08f
             when (shape) {
                 BadgeShape.DROP -> {
                     val p = dropPath()
                     drawPath(p, fill)
-                    drawPath(p, Color.White.copy(alpha = if (locked) 0.1f else 0.35f), style = Stroke(1.5.dp.toPx()))
+                    drawPath(p, edge, style = Stroke(rimWidth))
                     drawOval(Color.White.copy(alpha = if (locked) 0.08f else 0.4f), Offset(this.size.width * 0.28f, this.size.height * 0.48f), Size(this.size.width * 0.14f, this.size.height * 0.2f))
                 }
                 BadgeShape.SOAP -> {
                     val top = this.size.height * 0.2f
                     val bar = Size(this.size.width - 2 * inset, this.size.height * 0.62f)
                     drawRoundRect(fill, Offset(inset, top), bar, CornerRadius(bar.height * 0.4f))
-                    drawRoundRect(Color.White.copy(alpha = if (locked) 0.1f else 0.35f), Offset(inset, top), bar, CornerRadius(bar.height * 0.4f), style = Stroke(1.5.dp.toPx()))
+                    drawRoundRect(edge, Offset(inset, top), bar, CornerRadius(bar.height * 0.4f), style = Stroke(rimWidth))
                     drawRoundRect(Color.White.copy(alpha = if (locked) 0.08f else 0.35f), Offset(inset * 2.2f, top + bar.height * 0.18f), Size(bar.width * 0.35f, bar.height * 0.14f), CornerRadius(bar.height * 0.07f))
                     // Foam bubbles on top.
                     if (!locked) {
@@ -117,7 +133,7 @@ fun ShapeBadge(shape: BadgeShape, color: Color, locked: Boolean, size: Dp, label
                 }
                 BadgeShape.BUBBLE -> {
                     drawCircle(fill, this.size.minDimension / 2 - inset)
-                    drawCircle(Color.White.copy(alpha = if (locked) 0.1f else 0.4f), this.size.minDimension / 2 - inset, style = Stroke(1.5.dp.toPx()))
+                    drawCircle(edge, this.size.minDimension / 2 - inset, style = Stroke(rimWidth))
                     drawOval(Color.White.copy(alpha = if (locked) 0.08f else 0.35f), Offset(this.size.width * 0.28f, this.size.height * 0.2f), Size(this.size.width * 0.26f, this.size.height * 0.12f))
                 }
             }
@@ -127,6 +143,13 @@ fun ShapeBadge(shape: BadgeShape, color: Color, locked: Boolean, size: Dp, label
         }
     }
 }
+
+/** A level's badge with its own rim and glow. */
+@Composable
+fun LevelBadge(kind: LevelKind, l: Level, locked: Boolean, size: Dp) = ShapeBadge(
+    kind.shape, Color(l.color), locked, size, label = "${l.index}",
+    rim = l.rim?.let { Color(it) }, glow = l.glow,
+)
 
 enum class LevelKind(val unit: String, val single: String, val shape: BadgeShape) {
     RUN("Total kilometres", "km", BadgeShape.DROP),
@@ -153,7 +176,7 @@ fun LevelCard(kind: LevelKind, p: LevelProgress, onViewLevels: () -> Unit) {
                 RogerWordmark(fontSize = 18.sp, color = fg.copy(alpha = 0.85f))
                 Text(p.level.name, color = fg, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             }
-            ShapeBadge(kind.shape, bg, locked = false, size = 64.dp, label = "${p.level.index}")
+            LevelBadge(kind, p.level, false, 64.dp)
         }
         BigNumber(fmtTotal(kind, p.total), fontSize = 56.sp, color = fg)
         Text(kind.unit, color = fg.copy(alpha = 0.85f))
@@ -189,7 +212,7 @@ fun LevelList(kind: LevelKind, p: LevelProgress) {
                     .semantics(mergeDescendants = true) { contentDescription = "${l.name}: ${range(kind, l, next)}" + if (current) ", your level" else if (locked) ", locked" else "" },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ShapeBadge(kind.shape, Color(l.color), locked, 56.dp, label = "${l.index}")
+                LevelBadge(kind, l, locked, 56.dp)
                 Column(Modifier.padding(start = 14.dp).weight(1f)) {
                     Text(l.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = if (locked) TextSoft else TextMain)
                     Text(range(kind, l, next), color = TextSoft)
@@ -224,7 +247,7 @@ fun LevelUpCelebration(kind: LevelKind, level: Level, onDone: () -> Unit) {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 RogerWordmark(fontSize = 30.sp)
-                ShapeBadge(kind.shape, Color(level.color), locked = false, size = 140.dp, label = "${level.index}")
+                LevelBadge(kind, level, false, 140.dp)
                 Text("New level", color = TextSoft, fontSize = 18.sp)
                 Text(level.name, color = TextMain, fontSize = 34.sp, fontWeight = FontWeight.Bold)
                 TextButton(onClick = onDone) { Text("Continue") }

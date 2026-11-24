@@ -52,4 +52,12 @@ class LevelsTest {
         assertEquals(3, Levels.successfulMornings(logs))
         assertEquals(3, Levels.successfulDays(logs).size)
     }
+
+    @Test
+    fun badgeTextHasEnoughContrast() {
+        (Levels.RUN + Levels.WAKE).forEach { l ->
+            val c = Levels.contrast(l.color, Levels.textOn(l.color))
+            org.junit.Assert.assertTrue("${l.name}: $c", c >= 4.5)
+        }
+    }
 }
