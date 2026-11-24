@@ -102,6 +102,7 @@ object AlarmScheduler {
     suspend fun rescheduleAll(context: Context) {
         QuickAlarm.cleanUp(context)
         AlarmDatabase.get(context).alarmDao().getAll().forEach { schedule(context, it) }
+        com.sulaymoniy.soalarm.buddy.Buddy.scheduleHonesty(context)
     }
 
     fun canScheduleExact(context: Context): Boolean =

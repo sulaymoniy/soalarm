@@ -153,6 +153,34 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getLong("wind_down_until", 0)
         set(value) = sp.edit { putLong("wind_down_until", value) }
 
+    /** Wake-up buddy: name and number from the contact picker, and how to message them. */
+    var buddyName: String
+        get() = sp.getString("buddy_name", "") ?: ""
+        set(value) = sp.edit { putString("buddy_name", value) }
+
+    var buddyPhone: String
+        get() = sp.getString("buddy_phone", "") ?: ""
+        set(value) = sp.edit { putString("buddy_phone", value) }
+
+    /** TELEGRAM, WHATSAPP, SMS or ANY (share sheet). */
+    var buddyChannel: String
+        get() = sp.getString("buddy_channel", "ANY") ?: "ANY"
+        set(value) = sp.edit { putString("buddy_channel", value) }
+
+    /** A notification after each first alarm of the day: "Tell your buddy?" */
+    var buddyAutoPrompt: Boolean
+        get() = sp.getBoolean("buddy_auto", false)
+        set(value) = sp.edit { putBoolean("buddy_auto", value) }
+
+    /** Honesty mode: if the alarm wasn't finished by [buddyHonestyMinute], offer to tell. */
+    var buddyHonesty: Boolean
+        get() = sp.getBoolean("buddy_honesty", false)
+        set(value) = sp.edit { putBoolean("buddy_honesty", value) }
+
+    var buddyHonestyMinute: Int
+        get() = sp.getInt("buddy_honesty_at", 9 * 60)
+        set(value) = sp.edit { putInt("buddy_honesty_at", value) }
+
     /** How runs are tracked: AUTO (GPS outside, steps inside), GPS or STEPS. */
     var runTrackMode: String
         get() = sp.getString("run_track_mode", "AUTO") ?: "AUTO"

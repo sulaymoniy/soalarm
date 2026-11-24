@@ -106,6 +106,16 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
                     ) { Text(str(R.string.continue_text), fontWeight = FontWeight.Bold, fontSize = 18.sp) }
                 }
             }
+            if (ready && com.sulaymoniy.soalarm.buddy.Buddy.isSet(context)) {
+                Button(
+                    onClick = {
+                        stay = true
+                        com.sulaymoniy.soalarm.buddy.Buddy.open(context, com.sulaymoniy.soalarm.buddy.Buddy.upMessage(context, java.time.ZonedDateTime.now(), result.current))
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = com.sulaymoniy.soalarm.ui.theme.RogerNavy, contentColor = Color.White),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(50.dp),
+                ) { Text(str(R.string.buddy_tell_x, com.sulaymoniy.soalarm.settings.Prefs.get(context).buddyName), fontWeight = FontWeight.SemiBold) }
+            }
             if (ready) {
                 com.sulaymoniy.soalarm.share.ShareCardButton(
                     card = {

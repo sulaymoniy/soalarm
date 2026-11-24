@@ -161,6 +161,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 )
             }
             SleepSettingsGroup(prefs)
+            com.sulaymoniy.soalarm.buddy.BuddyGroup(prefs)
             RunSettingsGroup(prefs)
             BackupGroup()
             ChallengeSettingsGroup()

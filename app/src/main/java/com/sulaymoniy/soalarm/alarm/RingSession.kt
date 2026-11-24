@@ -158,7 +158,11 @@ object RingSession {
         com.sulaymoniy.soalarm.sleep.SleepService.stop(context)
         // The soap wears down with every completed alarm, snoozed or not.
         val newSoap = SoapStore.record(context)
-        return StreakStore.record(context, date, clean = snoozes == 0, ringAt = ringAt).copy(newSoap = newSoap?.name)
+        val result = StreakStore.record(context, date, clean = snoozes == 0, ringAt = ringAt).copy(newSoap = newSoap?.name)
+        if (result.counted) {
+            com.sulaymoniy.soalarm.buddy.Buddy.promptMorning(context, java.time.ZonedDateTime.now(), result.current)
+        }
+        return result
     }
 
     private fun scheduleSnooze(context: Context, alarmId: Long, atMillis: Long) {

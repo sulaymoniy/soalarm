@@ -948,4 +948,20 @@
     <string name="wind_down_skip">Oʻtkazib yuborish</string>
     <string name="wind_down_ready">Telefonni qoʻying, chiroqni oʻchiring.</string>
     <string name="channel_tracking">Yugurish va uyqu kuzatuvi</string>
+    <string name="buddy_title">Uygʻonish doʻsti</string>
+    <string name="buddy_contact">Doʻst</string>
+    <string name="buddy_pick">Kontaktni tanlang</string>
+    <string name="buddy_send_with">Qaysi ilova orqali</string>
+    <string name="buddy_any_app">Istalgan ilova</string>
+    <string name="buddy_auto">Har tong soʻrash</string>
+    <string name="buddy_auto_desc">Birinchi budilnikdan soʻng bildirishnoma doʻstingizga xabar berishni taklif qiladi.</string>
+    <string name="buddy_honesty">Halollik rejimi</string>
+    <string name="buddy_honesty_desc">Agar budilnik %1$s gacha bajarilmasa, doʻstingizga uxlab qolganingizni aytishni taklif qiladi.</string>
+    <string name="buddy_never_sends">SoAlarm hech narsani oʻzi yubormaydi: xabar matni tayyor holda messenjeringizni ochadi, yuborishni esa siz bosasiz.</string>
+    <string name="buddy_tell">Doʻstimga aytish</string>
+    <string name="buddy_tell_x">%1$s ga aytish</string>
+    <string name="buddy_message_up">%1$s da turdim ✅ %2$s-kun 🔥 — SoAlarm</string>
+    <string name="buddy_message_overslept">Bugun uxlab qoldim 😴 Ertaga yana boshlayman. — SoAlarm</string>
+    <string name="buddy_prompt_up">%1$s ga turganingizni aytasizmi?</string>
+    <string name="buddy_prompt_overslept">%1$s ga uxlab qolganingizni aytasizmi?</string>
 </resources>

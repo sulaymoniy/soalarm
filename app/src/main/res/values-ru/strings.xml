@@ -992,4 +992,20 @@
     <string name="wind_down_skip">Пропустить</string>
     <string name="wind_down_ready">Телефон в сторону, свет выключен.</string>
     <string name="channel_tracking">Отслеживание бега и сна</string>
+    <string name="buddy_title">Напарник по подъёму</string>
+    <string name="buddy_contact">Напарник</string>
+    <string name="buddy_pick">Выберите контакт</string>
+    <string name="buddy_send_with">Отправлять через</string>
+    <string name="buddy_any_app">Любое приложение</string>
+    <string name="buddy_auto">Спрашивать каждое утро</string>
+    <string name="buddy_auto_desc">После первого будильника уведомление предложит написать напарнику.</string>
+    <string name="buddy_honesty">Режим честности</string>
+    <string name="buddy_honesty_desc">Если будильник не выполнен к %1$s, предложит признаться напарнику, что вы проспали.</string>
+    <string name="buddy_never_sends">SoAlarm ничего не отправляет сам: он открывает мессенджер с готовым текстом, а отправляете вы.</string>
+    <string name="buddy_tell">Написать напарнику</string>
+    <string name="buddy_tell_x">Написать: %1$s</string>
+    <string name="buddy_message_up">Встал в %1$s ✅ День %2$s 🔥 — SoAlarm</string>
+    <string name="buddy_message_overslept">Сегодня проспал 😴 Завтра снова в строю. — SoAlarm</string>
+    <string name="buddy_prompt_up">Написать %1$s, что вы встали?</string>
+    <string name="buddy_prompt_overslept">Признаться %1$s, что проспали?</string>
 </resources>

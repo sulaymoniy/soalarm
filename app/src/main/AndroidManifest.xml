@@ -239,5 +239,14 @@
         <receiver
             android:name=".sleep.WindDownReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".buddy.BuddyHonestyReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".buddy.BuddyActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>
