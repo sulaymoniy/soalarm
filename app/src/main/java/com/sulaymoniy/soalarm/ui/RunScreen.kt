@@ -1,5 +1,9 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.foundation.clickable
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -86,45 +90,133 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
 
-private enum class RunPage { Home, Setup, Countdown, Activity, Achievements, Shoes }
+private enum class RunPage { Home, Countdown, Achievements, Shoes, Run }
 
-/** The Run tab: home → setup → 3-2-1 → live → summary. Works at any time, apart from alarms. */
+/**
+ * The Run tab: top tabs Run | Activity. Run = map start screen → (3-2-1) → live → a short
+ * "ROGER THAT" celebration → summary. Works at any time, apart from alarms.
+ */
 @Composable
 fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
     val ui by RunService.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val prefs = remember { Prefs.get(context) }
     var page by rememberSaveable { mutableStateOf(RunPage.Home) }
-    var plan by remember { mutableStateOf(RunPlan()) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var plan by remember { mutableStateOf(RunPlan(mode = RunMode.DISTANCE, distanceKm = 1.0)) }
     var indoor by rememberSaveable { mutableStateOf(false) }
+    var openRun by rememberSaveable { mutableLongStateOf(0L) }
+    var celebrated by rememberSaveable { mutableLongStateOf(0L) }
+    var nightTip by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
     // Warmed-up GPS that never became a run is switched off when leaving this screen.
     DisposableEffect(Unit) {
         onDispose { if (RunService.state.value.status == RunUi.Status.WARMING) RunService.stop(context) }
     }
-    val busy = ui.status == RunUi.Status.RUNNING || ui.status == RunUi.Status.FINISHED
-    if (page != RunPage.Home && !busy) BackHandler { page = RunPage.Home }
+
+    fun go() {
+        page = if (prefs.runCountdown) RunPage.Countdown else RunPage.Home
+        if (!prefs.runCountdown) RunService.start(context, indoor, prefs.strideM, plan)
+    }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        if (r[Manifest.permission.ACCESS_FINE_LOCATION] == true) go() else message = "Location is off, so outdoor runs are off. Indoor still works."
+    }
+    val askSteps = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) go() else message = "Activity permission is off, so indoor runs can't count steps."
+    }
+    fun start() {
+        // A short safety tip, once, the first time a run starts at night.
+        val night = LocalTime.now().let { it.hour >= 20 || it.hour < 6 }
+        if (night && !prefs.nightRunTipShown) {
+            nightTip = true
+            return
+        }
+        when {
+            indoor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !Permissions.granted(context, Manifest.permission.ACTIVITY_RECOGNITION) ->
+                askSteps.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+            !indoor && !Permissions.granted(context, Manifest.permission.ACCESS_FINE_LOCATION) ->
+                askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            else -> go()
+        }
+    }
+    if (nightTip) {
+        AlertDialog(
+            onDismissRequest = { nightTip = false; prefs.nightRunTipShown = true },
+            title = { Text("Running in the dark") },
+            text = { Text("Dark outside? Wear something bright and stay where people can see you.") },
+            confirmButton = { TextButton(onClick = { nightTip = false; prefs.nightRunTipShown = true; start() }) { Text("Got it") } },
+        )
+    }
+    message?.let { m ->
+        AlertDialog(onDismissRequest = { message = null }, text = { Text(m) }, confirmButton = { TextButton(onClick = { message = null }) { Text("OK") } })
+    }
+    if (page != RunPage.Home && ui.status != RunUi.Status.RUNNING) BackHandler { page = RunPage.Home }
+    if (openRun != 0L) BackHandler { openRun = 0L }
 
     when {
         ui.status == RunUi.Status.RUNNING -> LiveRun(ui)
+        ui.status == RunUi.Status.FINISHED && celebrated != ui.savedRunId && ui.savedRunId > 0 ->
+            RunFinished(ui.distanceM, prefs.runMiles, onDone = { celebrated = ui.savedRunId })
         ui.status == RunUi.Status.FINISHED -> RunPageScaffold("Run summary", onBack = null) {
             RunSummaryScreen(runId = ui.savedRunId, onDone = { RunService.reset(); page = RunPage.Home })
         }
         page == RunPage.Countdown -> Countdown(onDone = {
-            RunService.start(context, indoor, Prefs.get(context).strideM, plan)
+            RunService.start(context, indoor, prefs.strideM, plan)
             page = RunPage.Home
         })
-        page == RunPage.Setup -> RunPageScaffold("New run", onBack = { page = RunPage.Home }) {
-            RunSetup(ui, plan, indoor, onPlan = { plan = it }, onIndoor = { indoor = it }, onGo = { page = RunPage.Countdown })
-        }
-        page == RunPage.Activity -> RunHistoryScreen(onBack = { page = RunPage.Home })
+        openRun != 0L -> RunPageScaffold("Run", onBack = { openRun = 0L }) { RunSummaryScreen(runId = openRun, onDone = { openRun = 0L }) }
         page == RunPage.Achievements -> RunPageScaffold("Achievements", onBack = { page = RunPage.Home }) { AchievementsList() }
         page == RunPage.Shoes -> RunPageScaffold("Shoes", onBack = { page = RunPage.Home }) { ShoesList() }
-        else -> RunPageScaffold("Run", onBack = onBack) {
-            RunHome(
-                onStart = { page = RunPage.Setup },
-                onActivity = { page = RunPage.Activity },
-                onAchievements = { page = RunPage.Achievements },
-                onShoes = { page = RunPage.Shoes },
-            )
+        else -> Column(Modifier.fillMaxSize()) {
+            PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+                listOf("Run", "Activity").forEachIndexed { i, t ->
+                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t, fontSize = 17.sp) })
+                }
+            }
+            if (tab == 0) {
+                RunStartPage(plan = plan, indoor = indoor, onPlan = { plan = it }, onIndoor = { indoor = it }, onStart = ::start)
+            } else {
+                ActivityPage(
+                    onOpenRun = { openRun = it },
+                    onShoes = { page = RunPage.Shoes },
+                    header = { RunActivityHeader(onAchievements = { page = RunPage.Achievements }) },
+                )
+            }
+        }
+    }
+}
+
+/** Shown above "Recent activity": the weekly/monthly goal ring (later: level card, achievements). */
+@Composable
+fun RunActivityHeader(onAchievements: () -> Unit) {
+    WeeklyGoalCard()
+}
+
+/** A short water-ripple moment with the wordmark after a run, then the summary. */
+@Composable
+private fun RunFinished(distanceM: Double, miles: Boolean, onDone: () -> Unit) {
+    val reduce = com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion()
+    val ripple = remember { androidx.compose.animation.core.Animatable(if (reduce) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!reduce) ripple.animateTo(1f, androidx.compose.animation.core.tween(1600))
+        delay(if (reduce) 2500 else 1000)
+        onDone()
+    }
+    Box(
+        Modifier.fillMaxSize().background(NightGradient).clickable(onClickLabel = "Show the summary", onClick = onDone),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val p = ripple.value
+            for (k in 0 until 3) {
+                val q = (p - k * 0.18f).coerceIn(0f, 1f)
+                drawCircle(FirstLight.copy(alpha = 0.5f * (1f - q)), radius = size.minDimension * 0.6f * q, center = center, style = Stroke(3.dp.toPx()))
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            RogerWordmark(fontSize = 44.sp)
+            BigNumber(RunUnits.distance(distanceM, miles), fontSize = 64.sp, modifier = Modifier.padding(top = 8.dp))
+            Text("Run complete", color = TextSoft, fontSize = 18.sp)
         }
     }
 }
@@ -144,54 +236,29 @@ fun RunPageScaffold(title: String, onBack: (() -> Unit)?, content: @Composable (
     ) { p -> Box(Modifier.fillMaxSize().padding(p)) { content() } }
 }
 
-/** Only the Start button, this week's distance (and goal ring), and the last run. */
+/** This week's (or month's) distance against the goal, with a ring; tap to set the goal. */
 @Composable
-private fun RunHome(onStart: () -> Unit, onActivity: () -> Unit, onAchievements: () -> Unit, onShoes: () -> Unit) {
+private fun WeeklyGoalCard() {
     val context = LocalContext.current
     val prefs = remember { Prefs.get(context) }
     val miles = prefs.runMiles
     val runs by remember { AlarmDatabase.get(context).runDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
     val today = LocalDate.now()
     val weekStart = today.with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
-    val weekM = runs.filter { RunStats.dateOf(it) >= weekStart }.sumOf { it.distanceM }
     var goalKm by remember { mutableIntStateOf(prefs.runGoalKm) }
     var monthly by remember { mutableStateOf(prefs.runGoalMonthly) }
     var editGoal by remember { mutableStateOf(false) }
-    val periodM = if (monthly) runs.filter { RunStats.dateOf(it) >= today.withDayOfMonth(1) }.sumOf { it.distanceM } else weekM
-
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        Button(onClick = onStart, modifier = Modifier.size(180.dp), shape = CircleShape) {
-            RogerWordmark(fontSize = 30.sp, color = Color(0xFF0B1330), modifier = Modifier.semantics { contentDescription = "Roger that. Start a run" })
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    val periodM = runs.filter { RunStats.dateOf(it) >= if (monthly) today.withDayOfMonth(1) else weekStart }.sumOf { it.distanceM }
+    FrostedPanel(Modifier.fillMaxWidth(), onClick = { editGoal = true }) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (goalKm > 0) GoalRing((periodM / 1000 / goalKm).toFloat())
             Column {
-                BigNumber(RunUnits.distance(weekM, miles), fontSize = 40.sp)
-                Text("this week", color = TextSoft)
-                TextButton(onClick = { editGoal = true }) {
-                    Text(if (goalKm > 0) "Goal: $goalKm km a ${if (monthly) "month" else "week"} · change" else "Set a distance goal")
-                }
+                BigNumber(RunUnits.distance(periodM, miles), fontSize = 34.sp)
+                Text(
+                    if (goalKm > 0) "of $goalKm km this ${if (monthly) "month" else "week"} · tap to change" else "this week · tap to set a distance goal",
+                    color = TextSoft,
+                )
             }
-        }
-        runs.firstOrNull()?.let { last ->
-            FrostedPanel(Modifier.fillMaxWidth(), onClick = onActivity) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Last run", style = MaterialTheme.typography.labelLarge, color = TextSoft)
-                    Text(
-                        RunUnits.distance(last.distanceM, miles) + " · " + RunTracker.formatDuration(last.movingMs) + " · " + RunUnits.pace(last.averagePaceSecPerKm, miles),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onActivity) { Text("Activity") }
-            TextButton(onClick = onAchievements) { Text("Achievements") }
-            TextButton(onClick = onShoes) { Text("Shoes") }
         }
     }
     if (editGoal) {
@@ -240,98 +307,6 @@ private fun GoalRing(progress: Float) {
             drawArc(fill, -90f, 360f * progress.coerceIn(0f, 1f), false, Offset(s / 2, s / 2), arc, style = Stroke(s, cap = StrokeCap.Round))
         }
         Text("${(progress * 100).toInt().coerceAtMost(999)}%", fontWeight = FontWeight.Bold)
-    }
-}
-
-/** Free run / Distance / Time / Pace goal / Intervals, outdoor or indoor. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RunSetup(ui: RunUi, plan: RunPlan, indoor: Boolean, onPlan: (RunPlan) -> Unit, onIndoor: (Boolean) -> Unit, onGo: () -> Unit) {
-    val context = LocalContext.current
-    val prefs = remember { Prefs.get(context) }
-    var stride by rememberSaveable { mutableStateOf(prefs.strideM.toString()) }
-    var message by rememberSaveable { mutableStateOf<String?>(null) }
-    // A short safety tip, once, the first time a run is set up at night.
-    val night = LocalTime.now().let { it.hour >= 20 || it.hour < 6 }
-    var nightTip by remember { mutableStateOf(night && !prefs.nightRunTipShown) }
-
-    fun go() {
-        prefs.strideM = stride.replace(',', '.').toDoubleOrNull()?.coerceIn(0.3, 1.6) ?: RunTracker.DEFAULT_STRIDE_M
-        onGo()
-    }
-    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        if (r[Manifest.permission.ACCESS_FINE_LOCATION] == true) go()
-        else message = "Location is off, so outdoor runs are off. Indoor still works."
-    }
-    val askSteps = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) go() else message = "Activity permission is off, so indoor runs can't count steps."
-    }
-
-    if (nightTip) {
-        AlertDialog(
-            onDismissRequest = { nightTip = false; prefs.nightRunTipShown = true },
-            title = { Text("Running in the dark") },
-            text = { Text("Wear something bright, take a lit route and tell someone where you're going.") },
-            confirmButton = { TextButton(onClick = { nightTip = false; prefs.nightRunTipShown = true }) { Text("Got it") } },
-        )
-    }
-
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RunMode.entries.forEach { m -> FilterChip(selected = plan.mode == m, onClick = { onPlan(plan.copy(mode = m)) }, label = { Text(m.title) }) }
-        }
-        when (plan.mode) {
-            RunMode.FREE -> Text("Run as far and as long as you like.", color = TextSoft)
-            RunMode.DISTANCE -> NumberSlider("Distance", plan.distanceKm.toFloat(), 1f..42f, { "%.0f km".format(it) }) { onPlan(plan.copy(distanceKm = it.toInt().toDouble())) }
-            RunMode.TIME -> NumberSlider("Time", plan.minutes.toFloat(), 5f..180f, { "%.0f min".format(it) }) { onPlan(plan.copy(minutes = it.toInt())) }
-            RunMode.PACE -> NumberSlider("Pace", plan.paceSecPerKm.toFloat(), 180f..600f, { RunTracker.formatPace(it.toDouble()) + " /km" }) { onPlan(plan.copy(paceSecPerKm = it.toInt())) }
-            RunMode.INTERVALS -> {
-                NumberSlider("Fast", plan.fastSec.toFloat(), 30f..300f, { "%.0f s".format(it) }) { onPlan(plan.copy(fastSec = (it / 15).toInt() * 15)) }
-                NumberSlider("Easy", plan.easySec.toFloat(), 30f..300f, { "%.0f s".format(it) }) { onPlan(plan.copy(easySec = (it / 15).toInt() * 15)) }
-                NumberSlider("Rounds", plan.reps.toFloat(), 1f..15f, { "× %.0f".format(it) }) { onPlan(plan.copy(reps = it.toInt())) }
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !indoor, onClick = { onIndoor(false) }, label = { Text("Outdoor (GPS)") })
-            FilterChip(selected = indoor, onClick = { onIndoor(true) }, label = { Text("Indoor / treadmill") })
-        }
-        if (indoor) {
-            OutlinedTextField(
-                value = stride,
-                onValueChange = { stride = it.take(5) },
-                label = { Text("Stride length (m)") },
-                supportingText = { Text("Distance = steps × stride.") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            )
-        } else {
-            Text("Dark outside? Wear something bright and stay where people can see you.", color = TextSoft)
-            if (ui.status == RunUi.Status.WARMING) {
-                Text(ui.gpsAccuracyM?.let { if (it <= 25f) "GPS ready ✓" else "Finding GPS…" } ?: "Finding GPS…", color = FirstLight)
-            }
-        }
-        message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(
-            onClick = {
-                message = null
-                when {
-                    indoor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !Permissions.granted(context, Manifest.permission.ACTIVITY_RECOGNITION) ->
-                        askSteps.launch(Manifest.permission.ACTIVITY_RECOGNITION)
-                    !indoor && !Permissions.granted(context, Manifest.permission.ACCESS_FINE_LOCATION) ->
-                        askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                    else -> go()
-                }
-            },
-            modifier = Modifier.fillMaxWidth().height(60.dp),
-        ) { Text("Go", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
-    }
-}
-
-@Composable
-private fun NumberSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, display: (Float) -> String, onValue: (Float) -> Unit) {
-    Column {
-        Text("$label: ${display(value)}", style = MaterialTheme.typography.titleMedium)
-        Slider(value = value.coerceIn(range), onValueChange = onValue, valueRange = range)
     }
 }
 

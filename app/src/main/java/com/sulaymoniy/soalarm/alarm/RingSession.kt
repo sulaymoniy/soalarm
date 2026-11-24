@@ -146,6 +146,7 @@ object RingSession {
                 challengeSeconds = ((now - challengeAt) / 1000).toInt(),
                 challengeType = RingExtras.load(context, alarmId).challenge,
                 sleepSessionId = sleepSessionId,
+                challenges = com.sulaymoniy.soalarm.data.ChallengeSteps.encode(RingExtras.load(context, alarmId).steps()),
             ),
         )
         p.edit { clear() }
@@ -242,7 +243,7 @@ object WakeLogQueue {
     fun add(context: Context, log: WakeLog) {
         val line = listOf(
             log.date, log.alarmId, log.ringAt, log.dismissedAt, log.snoozesUsed, log.challengeSeconds,
-            log.challengeType, log.completed, log.sleepSessionId ?: "",
+            log.challengeType, log.completed, log.sleepSessionId ?: "", log.challenges.replace(",", ";"),
         )
             .joinToString("|")
         DirectBoot.prefs(context, PREFS).edit { putString("${log.dismissedAt}_${log.alarmId}", line) }
@@ -264,6 +265,7 @@ object WakeLogQueue {
                         challengeType = f.getOrNull(6) ?: com.sulaymoniy.soalarm.data.Challenge.WASH,
                         completed = f.getOrNull(7)?.toBoolean() ?: true,
                         sleepSessionId = f.getOrNull(8)?.toLongOrNull(),
+                        challenges = f.getOrNull(9).orEmpty().replace(";", ","),
                     ),
                 )
             }.onFailure { Log.w("WakeLogQueue", "Bad entry $key", it) }

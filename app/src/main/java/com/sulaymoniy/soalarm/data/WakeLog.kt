@@ -29,6 +29,8 @@ data class WakeLog(
     @ColumnInfo(defaultValue = "1") val completed: Boolean = true,
     /** The night's sleep session, if "Good night" was used. */
     val sleepSessionId: Long? = null,
+    /** Every challenge done in this wake-up, "TYPE:amount,…" (see ChallengeSteps). */
+    @ColumnInfo(defaultValue = "") val challenges: String = "",
 )
 
 @Dao

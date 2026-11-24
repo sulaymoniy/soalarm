@@ -101,6 +101,11 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getBoolean("run_voice_pace", true)
         set(value) = sp.edit { putBoolean("run_voice_pace", value) }
 
+    /** 3-2-1 before a run starts. */
+    var runCountdown: Boolean
+        get() = sp.getBoolean("run_countdown", true)
+        set(value) = sp.edit { putBoolean("run_countdown", value) }
+
     var runAutoPause: Boolean
         get() = sp.getBoolean("run_auto_pause", true)
         set(value) = sp.edit { putBoolean("run_auto_pause", value) }

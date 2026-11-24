@@ -35,6 +35,8 @@ data class Run(
     @ColumnInfo(defaultValue = "0") val elevationGainM: Double = 0.0,
     /** FREE, DISTANCE, TIME, PACE or INTERVALS. */
     @ColumnInfo(defaultValue = "FREE") val mode: String = "FREE",
+    /** The user's own name for the run; empty = generated ("Monday Evening Run"). */
+    @ColumnInfo(defaultValue = "") val name: String = "",
 ) {
     fun splitList(): List<Long> = splits.split(",").mapNotNull { it.toLongOrNull() }
 
@@ -68,6 +70,9 @@ interface RunDao {
 
     @Query("DELETE FROM runs WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("UPDATE runs SET name = :name WHERE id = :id")
+    suspend fun rename(id: Long, name: String)
 
     @Query("UPDATE runs SET note = :note, feel = :feel, shoeId = :shoeId WHERE id = :id")
     suspend fun updateNote(id: Long, note: String, feel: Int, shoeId: Long?)

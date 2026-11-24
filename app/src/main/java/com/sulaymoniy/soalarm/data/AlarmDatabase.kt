@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Alarm::class, WakeLog::class, Promise::class, Run::class, SleepSession::class, SoundEvent::class, Shoe::class],
-    version = 7,
+    version = 8,
     exportSchema = false,
 )
 abstract class AlarmDatabase : RoomDatabase() {
@@ -177,6 +177,17 @@ abstract class AlarmDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v7 -> v8: a name for each run (rename), and the full challenge list on each wake-up
+         * (for achievements). ADD COLUMN only: nothing is lost.
+         */
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE runs ADD COLUMN name TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE wake_log ADD COLUMN challenges TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         @Volatile
         private var instance: AlarmDatabase? = null
 
@@ -186,7 +197,7 @@ abstract class AlarmDatabase : RoomDatabase() {
                     context.applicationContext,
                     AlarmDatabase::class.java,
                     "soalarm.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build().also { instance = it }
             }
     }
 }
