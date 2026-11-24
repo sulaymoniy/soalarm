@@ -121,6 +121,8 @@ object RingSession {
         val challengeAt = p.getLong("challenge_at", 0L).takeIf { it > 0 } ?: now
         val snoozes = snoozesUsed(context, alarmId)
         val date = Instant.ofEpochMilli(ringAt).atZone(ZoneId.systemDefault()).toLocalDate()
+        // Link this wake-up to the night's sleep session (if "Good night" was used).
+        val sleepSessionId = com.sulaymoniy.soalarm.sleep.SleepStore.activeId(context)
         WakeLogQueue.add(
             context,
             WakeLog(
@@ -131,6 +133,7 @@ object RingSession {
                 snoozesUsed = snoozes,
                 challengeSeconds = ((now - challengeAt) / 1000).toInt(),
                 challengeType = RingExtras.load(context, alarmId).challenge,
+                sleepSessionId = sleepSessionId,
             ),
         )
         p.edit { clear() }
@@ -224,7 +227,7 @@ object WakeLogQueue {
     fun add(context: Context, log: WakeLog) {
         val line = listOf(
             log.date, log.alarmId, log.ringAt, log.dismissedAt, log.snoozesUsed, log.challengeSeconds,
-            log.challengeType, log.completed,
+            log.challengeType, log.completed, log.sleepSessionId ?: "",
         )
             .joinToString("|")
         DirectBoot.prefs(context, PREFS).edit { putString("${log.dismissedAt}_${log.alarmId}", line) }
@@ -245,6 +248,7 @@ object WakeLogQueue {
                         // Entries queued by older versions have no type/completed fields.
                         challengeType = f.getOrNull(6) ?: com.sulaymoniy.soalarm.data.Challenge.WASH,
                         completed = f.getOrNull(7)?.toBoolean() ?: true,
+                        sleepSessionId = f.getOrNull(8)?.toLongOrNull(),
                     ),
                 )
             }.onFailure { Log.w("WakeLogQueue", "Bad entry $key", it) }

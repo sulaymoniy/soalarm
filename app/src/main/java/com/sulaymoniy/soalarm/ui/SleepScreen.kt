@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sulaymoniy.soalarm.data.AlarmDatabase
 import com.sulaymoniy.soalarm.data.SleepSession
 import com.sulaymoniy.soalarm.settings.Prefs
+import com.sulaymoniy.soalarm.sleep.SleepInsight
 import com.sulaymoniy.soalarm.sleep.SleepService
 import com.sulaymoniy.soalarm.sleep.SleepStore
 import com.sulaymoniy.soalarm.sleep.SleepSummary
@@ -157,10 +158,13 @@ fun MorningCard(night: SleepSession, onDetails: () -> Unit, extra: @Composable (
     val context = LocalContext.current
     val slots = night.slotValues()
     val sounds = remember(night.id) { SoundSlots.forSession(context, night.id) }
+    // One insight about sleep and challenge speed, only when the data says something.
+    val insight by produceState<String?>(null, night.id) { value = withContext(Dispatchers.IO) { SleepInsight.load(context) } }
     FrostedPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(SleepSummary.sentence(night.sleepMinutes, slots), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             NightBubbles(SleepSummary.chunks(slots, sounds))
+            insight?.let { Text("💡 $it", style = MaterialTheme.typography.bodyMedium) }
             extra()
             TextButton(onClick = onDetails) { Text("Details") }
         }
