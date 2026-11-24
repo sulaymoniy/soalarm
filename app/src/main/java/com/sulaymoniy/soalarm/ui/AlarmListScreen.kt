@@ -249,7 +249,7 @@ fun SoAlarmRoot(
         when (tab) {
         Tab.Sleep -> SleepScreen(onBack = null, onBreathe = { showBreathe = true })
         Tab.Run -> RunScreen(onBack = null, onOpenHistory = { showRunHistory = true })
-        Tab.Report -> ReportScreen()
+        Tab.Report -> ReportScreen(onTrackSleep = { tab = Tab.Sleep })
         Tab.Settings -> SettingsScreen(onBack = null, onOpenReliability = { showReliability = true })
         Tab.Alarm -> AlarmListScreen(
             alarms = alarms,
