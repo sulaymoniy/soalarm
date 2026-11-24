@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.graphics.Color
@@ -120,8 +121,9 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 .padding(padding)
                 .verticalScroll(rememberScrollState()),
         ) {
+            LanguageGroup()
             AlarmSettingsGroup(prefs, onPickSound = { pickDefaultSound = true })
-            SettingsGroup("Anti-cheat")
+            SettingsGroup(str(R.string.anti_cheat))
             Text(
                 stringResource(R.string.settings_protection_note),
                 style = MaterialTheme.typography.bodySmall,
@@ -150,7 +152,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 onCheckedChange = ::onUninstallToggle,
             )
             if (onOpenReliability != null) {
-                SettingsGroup("Reliability")
+                SettingsGroup(str(R.string.reliability))
                 NavRow(
                     icon = R.drawable.ic_tune,
                     title = stringResource(R.string.settings_reliability_title),

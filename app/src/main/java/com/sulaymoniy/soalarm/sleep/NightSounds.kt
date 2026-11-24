@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.sleep
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -103,7 +106,7 @@ class SoundDetector {
  * Clips are deleted after 7 days. Nothing is uploaded.
  */
 object NightSounds {
-    const val EXPLANATION = "SoAlarm listens for loud sounds while you sleep and keeps short clips on your phone for 7 days. Nothing leaves your phone."
+    val EXPLANATION: String get() = str(R.string.night_sounds_explanation)
     private const val RATE = 8000
     private const val FRAME = RATE / 10 // 100 ms
     private const val PRE_FRAMES = 30 // 3 s before the sound

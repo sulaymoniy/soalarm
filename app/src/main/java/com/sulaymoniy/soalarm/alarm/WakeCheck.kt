@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.alarm
 
+import com.sulaymoniy.soalarm.i18n.str
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -68,8 +69,8 @@ object WakeCheck {
         )
         val n = NotificationCompat.Builder(context, SoAlarmApp.CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Still awake?")
-            .setContentText("Tap within 60 s, or your alarm rings again.")
+            .setContentTitle(str(R.string.still_awake))
+            .setContentText(str(R.string.tap_within_60_s_or_your))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

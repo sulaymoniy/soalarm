@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.run
 
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -106,7 +108,11 @@ class RunService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        tts = TextToSpeech(this) { ttsReady = it == TextToSpeech.SUCCESS }.apply {
+        tts = TextToSpeech(this) { ok ->
+            ttsReady = ok == TextToSpeech.SUCCESS
+            // Speak in the app's language when the voice has it.
+            if (ttsReady) runCatching { tts?.language = com.sulaymoniy.soalarm.i18n.L.locale }
+        }.apply {
             setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).build())
         }
     }
@@ -221,7 +227,7 @@ class RunService : Service() {
         val mode = trackMode
         if (mode == TRACK_STEPS) stopGps() else listenGps()
         if (mode == TRACK_GPS) stopSteps() else listenSteps()
-        if (fresh && plan.mode == RunMode.INTERVALS) speak("Intervals. Fast first.")
+        if (fresh && plan.mode == RunMode.INTERVALS) speak(str(R.string.intervals_fast_first))
         scope.launch {
             while (isActive && tracker === t) {
                 val now = SystemClock.elapsedRealtime()
@@ -277,32 +283,34 @@ class RunService : Service() {
             val parts = buildList {
                 if (prefs.runVoiceDistance) {
                     val d = if (miles) t.distanceM / RunUnits.M_PER_MILE else t.distanceM / 1000
-                    add("%s %s".format(if (d % 1.0 < 0.05) d.toInt().toString() else "%.1f".format(d), if (miles) "miles" else "kilometres"))
+                    // Whole numbers count normally; "2.5" takes the form used for a few (ru: "километра").
+                    val whole = d % 1.0 < 0.05
+                    add(plural(if (miles) R.plurals.pl_miles else R.plurals.pl_kilometres, if (whole) d.toInt() else 2, if (whole) d.toInt().toString() else "%.1f".format(d)))
                 }
                 if (prefs.runVoiceTime) {
                     val s = t.movingMs / 1000
-                    add((if (s >= 3600) "${s / 3600} hours " else "") + "${s / 60 % 60} minutes ${s % 60}")
+                    add((if (s >= 3600) plural(R.plurals.pl_hours, (s / 3600).toInt(), s / 3600) + " " else "") + plural(R.plurals.pl_minutes_and, (s / 60 % 60).toInt(), s / 60 % 60, s % 60))
                 }
                 if (prefs.runVoicePace) {
                     t.averagePaceSecPerKm()?.let { p ->
                         val v = if (miles) p * RunUnits.M_PER_MILE / 1000 else p
-                        add("Pace ${(v / 60).toInt()} minutes ${(v % 60).toInt()} per ${if (miles) "mile" else "kilometre"}")
+                        add(str(if (miles) R.string.pace_x_minutes_x_per_mile else R.string.pace_x_minutes_x_per_kilometre, (v / 60).toInt(), (v % 60).toInt()).trimEnd('.'))
                     }
                 }
-                if (plan.mode == RunMode.PACE) add("Target ${RunTracker.formatPace(plan.paceSecPerKm.toDouble())}")
+                if (plan.mode == RunMode.PACE) add(str(R.string.target_x, RunTracker.formatPace(plan.paceSecPerKm.toDouble())))
             }
             if (parts.isNotEmpty()) speak(parts.joinToString(". ") + ".")
         }
         if (plan.mode == RunMode.INTERVALS) {
             val i = plan.intervalAt(t.movingMs)
             if (!i.finished && i.fast != lastIntervalFast) {
-                if (lastIntervalFast != null) speak(if (i.fast) "Fast" else "Easy")
+                if (lastIntervalFast != null) speak(if (i.fast) str(R.string.fast) else str(R.string.easy))
                 lastIntervalFast = i.fast
             }
         }
         if (!goalAnnounced && plan.goalReached(t.distanceM, t.movingMs)) {
             goalAnnounced = true
-            speak("Goal reached. Well done.")
+            speak(str(R.string.goal_reached_well_done))
         }
     }
 
@@ -456,7 +464,7 @@ class RunService : Service() {
         )
         val builder = NotificationCompat.Builder(this, SoAlarmApp.CHANNEL_RUN)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Run")
+            .setContentTitle(str(R.string.run))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -465,12 +473,12 @@ class RunService : Service() {
             val miles = runCatching { Prefs.get(this).runMiles }.getOrDefault(false)
             val pace = ui.averagePace?.let { RunUnits.pace(it, miles) } ?: "–:––"
             builder.setContentTitle(RunUnits.distance(ui.distanceM, miles) + " · " + RunTracker.formatDuration(ui.movingMs) + " · " + pace)
-            builder.setContentText(if (ui.paused) "Paused" else "Running")
+            builder.setContentText(if (ui.paused) str(R.string.paused) else str(R.string.running))
             builder.setShowWhen(false)
-            builder.addAction(0, if (ui.paused) "Resume" else "Pause", action(ACTION_TOGGLE_PAUSE, 10))
-            builder.addAction(0, "Stop", action(ACTION_STOP, 11))
+            builder.addAction(0, if (ui.paused) str(R.string.resume) else str(R.string.pause), action(ACTION_TOGGLE_PAUSE, 10))
+            builder.addAction(0, str(R.string.stop), action(ACTION_STOP, 11))
         } else {
-            builder.setContentText("Getting GPS ready…")
+            builder.setContentText(str(R.string.getting_gps_ready))
         }
         return builder.build()
     }

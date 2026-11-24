@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.alarm
 
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -91,8 +92,8 @@ object PromiseReminder {
         )
         val notification = NotificationCompat.Builder(context, SoAlarmApp.CHANNEL_REMINDER)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Tomorrow's promise")
-            .setContentText("What's one thing you'll do tomorrow? You'll see it when your alarm rings.")
+            .setContentTitle(str(R.string.tomorrow_s_promise))
+            .setContentText(str(R.string.what_s_one_thing_you_ll))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

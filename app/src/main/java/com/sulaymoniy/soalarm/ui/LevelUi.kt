@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -218,7 +220,7 @@ fun DrawScope.badgePath(shape: BadgeShape): Path = when (shape) {
  */
 @Composable
 fun VeiledBadge(shape: BadgeShape, color: Color, rim: Color?, size: Dp, name: String) {
-    Box(Modifier.size(size).semantics { contentDescription = "$name, locked" }, contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).semantics { contentDescription = str(R.string.x_locked, name) }, contentAlignment = Alignment.Center) {
         val blur = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
         ShapeBadge(
             shape, desaturate(color), locked = false, size = size, rim = rim?.let { desaturate(it) },
@@ -243,8 +245,8 @@ fun VeiledBadge(shape: BadgeShape, color: Color, rim: Color?, size: Dp, name: St
 }
 
 enum class LevelKind(val unit: String, val single: String, val shape: BadgeShape) {
-    RUN("Total kilometres", "km", BadgeShape.DROP),
-    WAKE("Mornings", "mornings", BadgeShape.SOAP),
+    RUN(str(R.string.total_kilometres), "km", BadgeShape.DROP),
+    WAKE(str(R.string.mornings), "mornings", BadgeShape.SOAP),
 }
 
 private fun fmtTotal(kind: LevelKind, v: Double) = if (kind == LevelKind.RUN) "%.1f".format(v) else "%.0f".format(v)
@@ -278,11 +280,11 @@ fun LevelCard(kind: LevelKind, p: LevelProgress, onViewLevels: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(8.dp).padding(top = 4.dp),
         )
         Text(
-            p.next?.let { "${fmtTotal(kind, p.remaining)} ${kind.single} to ${it.name}" } ?: "Top level reached",
+            p.next?.let { str(R.string.x_x_to_x, fmtTotal(kind, p.remaining), kind.single, it.name) } ?: str(R.string.top_level_reached),
             color = fg,
             fontWeight = FontWeight.SemiBold,
         )
-        TextButton(onClick = onViewLevels) { Text("View levels", color = fg, fontWeight = FontWeight.Bold) }
+        TextButton(onClick = onViewLevels) { Text(str(R.string.view_levels), color = fg, fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -300,7 +302,7 @@ fun LevelList(kind: LevelKind, p: LevelProgress) {
                     .fillMaxWidth()
                     .background(if (current) Color(l.color).copy(alpha = 0.22f) else Color.Transparent, RoundedCornerShape(22.dp))
                     .padding(12.dp)
-                    .semantics(mergeDescendants = true) { contentDescription = "${l.name}: ${range(kind, l, next)}" + if (current) ", your level" else if (locked) ", locked" else "" },
+                    .semantics(mergeDescendants = true) { contentDescription = "${l.name}: ${range(kind, l, next)}" + if (current) str(R.string.your_level) else if (locked) str(R.string.locked_2) else "" },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 LevelBadge(kind, l, locked, 56.dp)
@@ -308,16 +310,16 @@ fun LevelList(kind: LevelKind, p: LevelProgress) {
                     Text(l.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = if (locked) TextSoft else TextMain)
                     Text(range(kind, l, next), color = TextSoft)
                 }
-                if (current) Text("You", color = Color(0xFFF4B183), fontWeight = FontWeight.Bold)
+                if (current) Text(str(R.string.you), color = Color(0xFFF4B183), fontWeight = FontWeight.Bold)
             }
         }
     }
 }
 
 private fun range(kind: LevelKind, l: Level, next: Level?): String = if (kind == LevelKind.RUN) {
-    if (next == null) "%,.0f km and more".format(l.from) else "%,.0f – %,.1f km".format(l.from, next.from - 0.1)
+    if (next == null) str(R.string.pct_0f_km_and_more).format(l.from) else str(R.string.pct_0f_pct_1f_km).format(l.from, next.from - 0.1)
 } else {
-    if (next == null) "%,.0f mornings and more".format(l.from) else "%,.0f – %,.0f mornings".format(l.from, next.from - 1)
+    if (next == null) str(R.string.pct_0f_mornings_and_more).format(l.from) else str(R.string.pct_0f_pct_0f_mornings).format(l.from, next.from - 1)
 }
 
 /** A short celebration when a new level is reached (water ripple, steam-style glow). */
@@ -339,9 +341,9 @@ fun LevelUpCelebration(kind: LevelKind, level: Level, onDone: () -> Unit) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 RogerWordmark(fontSize = 30.sp)
                 LevelBadge(kind, level, false, 140.dp)
-                Text("New level", color = TextSoft, fontSize = 18.sp)
+                Text(str(R.string.new_level), color = TextSoft, fontSize = 18.sp)
                 Text(level.name, color = TextMain, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                TextButton(onClick = onDone) { Text("Continue") }
+                TextButton(onClick = onDone) { Text(str(R.string.continue_text)) }
             }
         }
     }
@@ -377,5 +379,5 @@ fun LevelListScreen(kind: LevelKind, onBack: () -> Unit) {
     val runs by remember { db.runDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
     val logs by remember { db.wakeLogDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
     val p = if (kind == LevelKind.RUN) Levels.runProgress(runs) else Levels.wakeProgress(logs)
-    RunPageScaffold(if (kind == LevelKind.RUN) "Run levels" else "Wake levels", onBack = onBack) { LevelList(kind, p) }
+    RunPageScaffold(if (kind == LevelKind.RUN) str(R.string.run_levels) else str(R.string.wake_levels), onBack = onBack) { LevelList(kind, p) }
 }

@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.text.format.DateFormat
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -81,10 +83,10 @@ fun WaterClockPicker(hour: Int, minute: Int, onChange: (hour: Int, minute: Int) 
         val state = rememberTimePickerState(hour, minute, DateFormat.is24HourFormat(context))
         AlertDialog(
             onDismissRequest = { typing = false },
-            title = { Text("Type a time") },
+            title = { Text(str(R.string.type_a_time)) },
             text = { TimeInput(state = state) },
             confirmButton = { TextButton(onClick = { onChange(state.hour, state.minute); typing = false }) { Text("OK") } },
-            dismissButton = { TextButton(onClick = { typing = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { typing = false }) { Text(str(R.string.cancel)) } },
         )
     }
 
@@ -92,12 +94,12 @@ fun WaterClockPicker(hour: Int, minute: Int, onChange: (hour: Int, minute: Int) 
         Modifier
             .size(width = 240.dp, height = 300.dp)
             .semantics {
-                contentDescription = "Water clock, $timeText. Drag up or down for the hour, sideways for minutes, or tap the time to type it."
+                contentDescription = str(R.string.water_clock_x_drag_up_or, timeText)
                 customActions = listOf(
-                    CustomAccessibilityAction("Hour later") { onChange((hour + 1) % 24, minute); true },
-                    CustomAccessibilityAction("Hour earlier") { onChange((hour + 23) % 24, minute); true },
-                    CustomAccessibilityAction("Minute later") { onChange(hour, (minute + 1) % 60); true },
-                    CustomAccessibilityAction("Minute earlier") { onChange(hour, (minute + 59) % 60); true },
+                    CustomAccessibilityAction(str(R.string.hour_later)) { onChange((hour + 1) % 24, minute); true },
+                    CustomAccessibilityAction(str(R.string.hour_earlier)) { onChange((hour + 23) % 24, minute); true },
+                    CustomAccessibilityAction(str(R.string.minute_later)) { onChange(hour, (minute + 1) % 60); true },
+                    CustomAccessibilityAction(str(R.string.minute_earlier)) { onChange(hour, (minute + 59) % 60); true },
                 )
             }
             .pointerInput(Unit) {
@@ -163,7 +165,7 @@ fun WaterClockPicker(hour: Int, minute: Int, onChange: (hour: Int, minute: Int) 
         Column(
             Modifier
                 .offset(y = (surfaceDp - 64.dp).coerceIn(0.dp, glassH - 64.dp))
-                .clickable(onClickLabel = "Type the time") { typing = true }
+                .clickable(onClickLabel = str(R.string.type_the_time)) { typing = true }
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

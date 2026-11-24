@@ -1,5 +1,9 @@
 package com.sulaymoniy.soalarm.run
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
+
 /**
  * Distance, moving time, pace, auto-pause and km splits for one run. Pure Kotlin, unit tested.
  *
@@ -324,11 +328,11 @@ class RunTracker(indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
         fun announcement(km: Int, movingMs: Long, avgPaceSecPerKm: Double?): String {
             val s = movingMs / 1000
             val time = buildString {
-                if (s >= 3600) append("${s / 3600} hours ")
-                append("${s / 60 % 60} minutes ${s % 60}")
+                if (s >= 3600) append(plural(R.plurals.pl_hours, (s / 3600).toInt(), s / 3600) + " ")
+                append(plural(R.plurals.pl_minutes_and, (s / 60 % 60).toInt(), s / 60 % 60, s % 60))
             }
-            val pace = avgPaceSecPerKm?.let { "Pace ${(it / 60).toInt()} minutes ${(it % 60).toInt()} per kilometre." } ?: ""
-            return "$km ${if (km == 1) "kilometre" else "kilometres"}. $time. $pace".trim()
+            val pace = avgPaceSecPerKm?.let { str(R.string.pace_x_minutes_x_per_kilometre, (it / 60).toInt(), (it % 60).toInt()) } ?: ""
+            return (plural(R.plurals.pl_kilometres, km, km) + ". $time. $pace").trim()
         }
     }
 }

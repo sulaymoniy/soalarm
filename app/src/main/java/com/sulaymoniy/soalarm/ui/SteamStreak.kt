@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -119,7 +122,7 @@ fun SteamStreak(count: Int, size: Dp, animate: Boolean = true, celebrate: Boolea
     val broken = count <= 0
     Column(
         modifier.semantics(mergeDescendants = true) {
-            contentDescription = if (broken) "Streak 0 days. Start again today." else "$count day streak"
+            contentDescription = if (broken) str(R.string.streak_0_days_start_again_today) else plural(R.plurals.pl_day_streak, count, count)
         },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -165,7 +168,7 @@ fun SteamStreak(count: Int, size: Dp, animate: Boolean = true, celebrate: Boolea
         }
         if (!small) {
             Text(
-                if (broken) "Start again today." else "day streak",
+                if (broken) str(R.string.start_again_today) else plural(R.plurals.pl_day_streak_label, count),
                 color = LabelGrey,
                 fontSize = (size.value * 0.075f).sp,
                 fontWeight = FontWeight.SemiBold,

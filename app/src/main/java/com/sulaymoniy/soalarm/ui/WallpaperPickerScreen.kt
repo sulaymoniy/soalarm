@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -73,7 +75,7 @@ fun WallpaperPickerScreen(current: WallpaperChoice, onDone: (WallpaperChoice) ->
         scope.launch {
             val name = Wallpapers.importFromGallery(context, picked)
             if (name == null) {
-                Toast.makeText(context, "Couldn't open that photo", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, str(R.string.couldn_t_open_that_photo), Toast.LENGTH_SHORT).show()
             } else {
                 type = Wallpapers.Realm.GALLERY.name
                 id = null
@@ -85,11 +87,11 @@ fun WallpaperPickerScreen(current: WallpaperChoice, onDone: (WallpaperChoice) ->
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Ring wallpaper") },
-                navigationIcon = { TextButton(onClick = onCancel) { Text("Cancel") } },
+                title = { Text(str(R.string.ring_wallpaper)) },
+                navigationIcon = { TextButton(onClick = onCancel) { Text(str(R.string.cancel)) } },
                 actions = {
                     TextButton(onClick = { onDone(WallpaperChoice(type, id, uri)) }) {
-                        Text("Done", fontWeight = FontWeight.Bold)
+                        Text(str(R.string.done), fontWeight = FontWeight.Bold)
                     }
                 },
             )
@@ -103,15 +105,15 @@ fun WallpaperPickerScreen(current: WallpaperChoice, onDone: (WallpaperChoice) ->
                 FilledTonalButton(
                     onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     modifier = Modifier.weight(1f),
-                ) { Text("From gallery") }
+                ) { Text(str(R.string.from_gallery)) }
                 OutlinedButton(
                     onClick = { type = Wallpapers.NONE; id = null; uri = null },
                     modifier = Modifier.weight(1f),
-                ) { Text(if (type == Wallpapers.NONE) "✓ None" else "None") }
+                ) { Text(if (type == Wallpapers.NONE) str(R.string.none_2) else str(R.string.none)) }
             }
             if (type == Wallpapers.Realm.GALLERY.name) {
                 Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Thumb(selected = true, title = "Your photo", onClick = {}, modifier = Modifier.fillMaxWidth(0.3f)) {
+                    Thumb(selected = true, title = str(R.string.your_photo), onClick = {}, modifier = Modifier.fillMaxWidth(0.3f)) {
                         Wallpaper(type, id, uri, thumbnail = true)
                     }
                 }

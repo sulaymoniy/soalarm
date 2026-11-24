@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm
 
+import com.sulaymoniy.soalarm.i18n.str
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
@@ -7,13 +8,19 @@ import android.app.NotificationManager
 import com.sulaymoniy.soalarm.alarm.PromiseReminder
 
 class SoAlarmApp : Application() {
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        com.sulaymoniy.soalarm.i18n.L.refresh(this)
+    }
+
     override fun onCreate() {
         super.onCreate()
+        com.sulaymoniy.soalarm.i18n.L.init(this)
         createNotificationChannel()
         createReminderChannel()
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL_RUN, "Run and sleep tracking", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while a run or a sleep session is active"
+                description = str(R.string.shown_while_a_run_or_a)
             },
         )
         PromiseReminder.schedule(this)
@@ -23,19 +30,19 @@ class SoAlarmApp : Application() {
     private fun createReminderChannel() {
         val channel = NotificationChannel(
             CHANNEL_REMINDER,
-            "Evening promise reminder",
+            str(R.string.evening_promise_reminder),
             NotificationManager.IMPORTANCE_DEFAULT,
-        ).apply { description = "Asks for one goal for tomorrow" }
+        ).apply { description = str(R.string.asks_for_one_goal_for_tomorrow) }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ALARM,
-            "Ringing alarms",
+            str(R.string.ringing_alarms),
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "Shows the alarm screen when an alarm rings"
+            description = str(R.string.shows_the_alarm_screen_when_an)
             // The service plays the song and vibrates itself, so the channel stays quiet.
             setSound(null, null)
             enableVibration(false)

@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.run
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -245,5 +247,5 @@ fun AreaMap(
             }
         }
     }
-    AndroidView(factory = { map }, modifier = modifier.semantics { contentDescription = if (ready) "Map of your area, with your position" else "Map of your area" })
+    AndroidView(factory = { map }, modifier = modifier.semantics { contentDescription = if (ready) str(R.string.map_of_your_area_with_your) else str(R.string.map_of_your_area) })
 }

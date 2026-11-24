@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.sleep
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
+
 /**
  * Plain-language summaries of a night from its 5-minute restlessness slots (0..100, -1 = no
  * data). Describes movement and timing only: no sleep stages and no medical meaning.
@@ -12,10 +15,9 @@ object SleepSummary {
     /** One bubble of the night picture: [calm] 0..1, plus whether a sound happened in it. */
     data class Chunk(val calm: Float, val hasData: Boolean, val sound: Boolean)
 
-    const val EXPLANATION = "Your phone measures when you sleep, how long, and how restless you are, using movement and sound. " +
-        "It can't see sleep stages like deep sleep or REM — only medical devices can. Use it to spot patterns, not to diagnose anything."
+    val EXPLANATION: String get() = str(R.string.sleep_explanation)
 
-    fun duration(minutes: Int): String = "${minutes / 60} h ${minutes % 60} min"
+    fun duration(minutes: Int): String = str(R.string.x_h_x_min, minutes / 60, minutes % 60)
 
     /** "You slept 6 h 48 min. Calm most of the night." */
     fun sentence(sleepMinutes: Int, slots: List<Int>): String {
@@ -23,11 +25,11 @@ object SleepSummary {
         val calmShare = if (known.isEmpty()) -1f else known.count { it < RESTLESS } / known.size.toFloat()
         val mood = when {
             calmShare < 0 -> ""
-            calmShare >= 0.8f -> " Calm most of the night."
-            calmShare >= 0.55f -> " Mostly calm, a few restless moments."
-            else -> " Restless for a good part of the night."
+            calmShare >= 0.8f -> str(R.string.calm_most_of_the_night)
+            calmShare >= 0.55f -> str(R.string.mostly_calm_a_few_restless_moments)
+            else -> str(R.string.restless_for_a_good_part_of)
         }
-        return "You slept ${duration(sleepMinutes)}.$mood"
+        return str(R.string.you_slept_x_x, duration(sleepMinutes), mood)
     }
 
     /**

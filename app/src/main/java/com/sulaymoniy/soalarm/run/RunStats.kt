@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.run
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import com.sulaymoniy.soalarm.data.Run
 import java.time.DayOfWeek
 import java.time.Instant
@@ -11,7 +13,7 @@ import java.time.temporal.TemporalAdjusters
 object RunStats {
     data class Records(val fastest1kMs: Long?, val fastest5kMs: Long?, val longestM: Double?)
 
-    enum class Record(val title: String) { FASTEST_1K("Fastest 1 km"), FASTEST_5K("Fastest 5 km"), LONGEST("Longest run") }
+    enum class Record(val title: String) { FASTEST_1K(str(R.string.fastest_1_km)), FASTEST_5K(str(R.string.fastest_5_km)), LONGEST(str(R.string.longest_run)) }
 
     fun records(runs: List<Run>): Records = Records(
         fastest1kMs = runs.flatMap { it.kmTimes() }.filter { it > 0 }.minOrNull(),

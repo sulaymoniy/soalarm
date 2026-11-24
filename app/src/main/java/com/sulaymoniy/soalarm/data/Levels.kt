@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.data
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import java.time.LocalDate
 
 /**
@@ -23,25 +25,25 @@ data class LevelProgress(val level: Level, val next: Level?, val total: Double) 
 object Levels {
     // Water: clearly different steps that all sit in the pre-dawn navy palette.
     val RUN = listOf(
-        Level(1, "Drop", 0.0, 0xFF9CC9E8),
-        Level(2, "Stream", 25.0, 0xFF6CC4C9),
-        Level(3, "River", 100.0, 0xFF4FA3D9),
-        Level(4, "Lake", 300.0, 0xFF6E86E0),
-        Level(5, "Sea", 750.0, 0xFF4766C4),
-        Level(6, "Ocean", 1500.0, 0xFF2F4FA8, rim = 0xFF9CC9E8),
-        Level(7, "Tide", 3000.0, 0xFF3FB8A8),
-        Level(8, "Deep Blue", 6000.0, 0xFF1C2E6B, rim = 0xFFE8B54A),
+        Level(1, str(R.string.drop), 0.0, 0xFF9CC9E8),
+        Level(2, str(R.string.stream), 25.0, 0xFF6CC4C9),
+        Level(3, str(R.string.river), 100.0, 0xFF4FA3D9),
+        Level(4, str(R.string.lake), 300.0, 0xFF6E86E0),
+        Level(5, str(R.string.sea), 750.0, 0xFF4766C4),
+        Level(6, str(R.string.ocean), 1500.0, 0xFF2F4FA8, rim = 0xFF9CC9E8),
+        Level(7, str(R.string.tide), 3000.0, 0xFF3FB8A8),
+        Level(8, str(R.string.deep_blue), 6000.0, 0xFF1C2E6B, rim = 0xFFE8B54A),
     )
 
     // Dawn sky, night to day.
     val WAKE = listOf(
-        Level(1, "Night Owl", 0.0, 0xFF4B5A8C),
-        Level(2, "Twilight", 7.0, 0xFF7B6CC2),
-        Level(3, "First Light", 30.0, 0xFFB98BC9),
-        Level(4, "Daybreak", 90.0, 0xFFE99AA3),
-        Level(5, "Sunrise", 180.0, 0xFFF4B183),
-        Level(6, "Early Bird", 365.0, 0xFFE8B54A),
-        Level(7, "Morning Star", 730.0, 0xFFFFE3A3, glow = true),
+        Level(1, str(R.string.night_owl), 0.0, 0xFF4B5A8C),
+        Level(2, str(R.string.twilight), 7.0, 0xFF7B6CC2),
+        Level(3, str(R.string.first_light), 30.0, 0xFFB98BC9),
+        Level(4, str(R.string.daybreak), 90.0, 0xFFE99AA3),
+        Level(5, str(R.string.sunrise), 180.0, 0xFFF4B183),
+        Level(6, str(R.string.early_bird), 365.0, 0xFFE8B54A),
+        Level(7, str(R.string.morning_star), 730.0, 0xFFFFE3A3, glow = true),
     )
 
     const val LOCKED = 0xFF26314F

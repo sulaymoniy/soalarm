@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -15,11 +16,11 @@ import com.sulaymoniy.soalarm.ui.theme.TextSoft
 
 /** The five main sections. */
 enum class Tab(val label: String, val icon: Int) {
-    Alarm("Alarm", R.drawable.ic_nav_alarm),
-    Sleep("Sleep", R.drawable.ic_nav_sleep),
-    Run("Run", R.drawable.ic_nav_run),
-    Report("Report", R.drawable.ic_nav_report),
-    Settings("Settings", R.drawable.ic_nav_settings),
+    Alarm(str(R.string.alarm), R.drawable.ic_nav_alarm),
+    Sleep(str(R.string.sleep), R.drawable.ic_nav_sleep),
+    Run(str(R.string.run), R.drawable.ic_nav_run),
+    Report(str(R.string.report), R.drawable.ic_nav_report),
+    Settings(str(R.string.settings), R.drawable.ic_nav_settings),
 }
 
 /** Line icons with the label underneath; the selected tab is peach. */

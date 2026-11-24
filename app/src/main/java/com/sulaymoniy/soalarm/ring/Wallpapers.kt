@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -53,7 +55,7 @@ import kotlin.math.sin
  */
 object Wallpapers {
 
-    enum class Realm(val title: String) { SPACE("Space"), NATURE("Nature"), COLOR("Colors"), SUCCESS("Success"), LEGENDS("Legends"), GALLERY("Gallery") }
+    enum class Realm(val title: String) { SPACE(str(R.string.space)), NATURE(str(R.string.nature)), COLOR(str(R.string.colors)), SUCCESS(str(R.string.success)), LEGENDS(str(R.string.legends)), GALLERY(str(R.string.gallery)) }
 
     const val NONE = "NONE"
 
@@ -70,16 +72,16 @@ object Wallpapers {
 
     val IMAGES: Map<Realm, List<Pair<String, String>>> = mapOf(
         Realm.SPACE to listOf(
-            "space_andromeda" to "Andromeda",
-            "space_earth" to "Blue Marble",
-            "space_jupiter" to "Jupiter",
-            "space_pillars" to "Pillars of Creation",
+            "space_andromeda" to str(R.string.andromeda),
+            "space_earth" to str(R.string.blue_marble),
+            "space_jupiter" to str(R.string.jupiter),
+            "space_pillars" to str(R.string.pillars_of_creation),
         ),
         Realm.NATURE to listOf(
-            "nature_bahamas" to "Bahamas",
-            "nature_everest" to "Himalayas",
-            "nature_glacier" to "Grey Glacier",
-            "nature_paine" to "Torres del Paine",
+            "nature_bahamas" to str(R.string.bahamas),
+            "nature_everest" to str(R.string.himalayas),
+            "nature_glacier" to str(R.string.grey_glacier),
+            "nature_paine" to str(R.string.torres_del_paine),
         ),
     )
 
@@ -88,12 +90,12 @@ object Wallpapers {
     class Gradient(val id: String, val title: String, val colors: List<Color>)
 
     val GRADIENTS = listOf(
-        Gradient("sunrise", "Sunrise", listOf(Color(0xFFFF7E5F), Color(0xFFFEB47B))),
-        Gradient("ocean", "Ocean", listOf(Color(0xFF2193B0), Color(0xFF6DD5ED))),
-        Gradient("forest", "Forest", listOf(Color(0xFF134E5E), Color(0xFF71B280))),
-        Gradient("violet", "Violet", listOf(Color(0xFF41295A), Color(0xFF2F0743))),
-        Gradient("ember", "Ember", listOf(Color(0xFFCB2D3E), Color(0xFFEF473A))),
-        Gradient("night", "Night", DEFAULT),
+        Gradient("sunrise", str(R.string.sunrise), listOf(Color(0xFFFF7E5F), Color(0xFFFEB47B))),
+        Gradient("ocean", str(R.string.ocean), listOf(Color(0xFF2193B0), Color(0xFF6DD5ED))),
+        Gradient("forest", str(R.string.forest), listOf(Color(0xFF134E5E), Color(0xFF71B280))),
+        Gradient("violet", str(R.string.violet), listOf(Color(0xFF41295A), Color(0xFF2F0743))),
+        Gradient("ember", str(R.string.ember), listOf(Color(0xFFCB2D3E), Color(0xFFEF473A))),
+        Gradient("night", str(R.string.night), DEFAULT),
     )
 
     // ---- Success designs (drawn in code) ----
@@ -101,21 +103,21 @@ object Wallpapers {
     class Design(val id: String, val title: String, val caption: String, val colors: List<Color>, val draw: DrawScope.() -> Unit)
 
     val DESIGNS = listOf(
-        Design("summit", "Summit", "Reach the top", listOf(Color(0xFF0B486B), Color(0xFFF56217))) { drawSummit() },
-        Design("growth", "Growth", "1% better every day", listOf(Color(0xFF11998E), Color(0xFF38EF7D))) { drawGrowth() },
-        Design("medal", "Gold", "Win the morning", listOf(Color(0xFF141E30), Color(0xFF243B55))) { drawMedal() },
-        Design("rise", "Rise", "Rise and win", listOf(Color(0xFF2C3E50), Color(0xFFFD746C))) { drawRays() },
+        Design("summit", str(R.string.summit), str(R.string.reach_the_top), listOf(Color(0xFF0B486B), Color(0xFFF56217))) { drawSummit() },
+        Design("growth", str(R.string.growth), str(R.string.t_1_pct_better_every_day), listOf(Color(0xFF11998E), Color(0xFF38EF7D))) { drawGrowth() },
+        Design("medal", str(R.string.gold), str(R.string.win_the_morning), listOf(Color(0xFF141E30), Color(0xFF243B55))) { drawMedal() },
+        Design("rise", str(R.string.rise), str(R.string.rise_and_win), listOf(Color(0xFF2C3E50), Color(0xFFFD746C))) { drawRays() },
     )
 
     /** Display name for a saved choice. */
     fun name(type: String, id: String?): String = when (type) {
         Realm.SPACE.name, Realm.NATURE.name ->
             IMAGES[Realm.valueOf(type)]?.firstOrNull { it.first == id }?.second ?: "Image"
-        Realm.COLOR.name -> GRADIENTS.firstOrNull { it.id == id }?.title ?: "Color"
-        Realm.SUCCESS.name -> DESIGNS.firstOrNull { it.id == id }?.title ?: "Success"
-        Realm.LEGENDS.name -> Legends.DESIGNS.firstOrNull { it.id == id }?.title ?: "Legends"
-        Realm.GALLERY.name -> "From gallery"
-        else -> "None"
+        Realm.COLOR.name -> GRADIENTS.firstOrNull { it.id == id }?.title ?: str(R.string.color)
+        Realm.SUCCESS.name -> DESIGNS.firstOrNull { it.id == id }?.title ?: str(R.string.success)
+        Realm.LEGENDS.name -> Legends.DESIGNS.firstOrNull { it.id == id }?.title ?: str(R.string.legends)
+        Realm.GALLERY.name -> str(R.string.from_gallery)
+        else -> str(R.string.none)
     }
 
     // ---- Gallery ----

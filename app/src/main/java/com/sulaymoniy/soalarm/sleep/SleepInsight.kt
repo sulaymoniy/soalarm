@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.sleep
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.Context
 import com.sulaymoniy.soalarm.data.AlarmDatabase
 import kotlin.math.roundToInt
@@ -26,9 +28,9 @@ object SleepInsight {
         val s = short.average()
         return when {
             l < s && (s - l) / s >= MIN_DIFFERENCE ->
-                "After 7+ hours of sleep, you finish your challenge ${((s - l) / s * 100).roundToInt()}% faster."
+                str(R.string.after_7_hours_of_sleep_you, ((s - l) / s * 100).roundToInt())
             s < l && (l - s) / l >= MIN_DIFFERENCE ->
-                "After less than 7 hours of sleep, you finish your challenge ${((l - s) / l * 100).roundToInt()}% faster."
+                str(R.string.after_less_than_7_hours_of, ((l - s) / l * 100).roundToInt())
             else -> null
         }
     }

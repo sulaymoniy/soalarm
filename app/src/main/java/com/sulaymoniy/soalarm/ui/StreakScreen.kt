@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.app.TimePickerDialog
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
@@ -74,8 +76,8 @@ fun StreakScreen(onBack: (() -> Unit)?) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Streak") },
-                navigationIcon = { onBack?.let { TextButton(onClick = it) { Text("Back") } } },
+                title = { Text(str(R.string.streak)) },
+                navigationIcon = { onBack?.let { TextButton(onClick = it) { Text(str(R.string.back)) } } },
             )
         },
     ) { padding ->
@@ -88,20 +90,20 @@ fun StreakScreen(onBack: (() -> Unit)?) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard("Current", "${summary.current}", Modifier.weight(1f))
-                StatCard("Best", "🏆 ${summary.best}", Modifier.weight(1f))
+                StatCard(str(R.string.current), "${summary.current}", Modifier.weight(1f))
+                StatCard(str(R.string.best), "🏆 ${summary.best}", Modifier.weight(1f))
             }
             Text(
-                "Each day, your first alarm counts: finish its challenge without snoozing to keep the streak. Days with no alarm don't break it.",
+                str(R.string.each_day_your_first_alarm_counts),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Heatmap(summary.days, today)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Legend(Clean, "No snooze")
-                Legend(Snoozed, "Snoozed")
-                Legend(Missed, "Not finished")
-                Legend(MaterialTheme.colorScheme.surfaceContainerHighest, "No alarm")
+                Legend(Clean, str(R.string.no_snooze))
+                Legend(Snoozed, str(R.string.snoozed))
+                Legend(Missed, str(R.string.not_finished))
+                Legend(MaterialTheme.colorScheme.surfaceContainerHighest, str(R.string.no_alarm))
             }
         }
     }
@@ -175,14 +177,14 @@ fun PromiseDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Tomorrow's promise") },
+        title = { Text(str(R.string.tomorrow_s_promise)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("One goal for tomorrow. You'll see it when your alarm rings.", style = MaterialTheme.typography.bodyMedium)
+                Text(str(R.string.one_goal_for_tomorrow_you_ll), style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it.replace("\n", " ").take(PromiseStore.MAX_LENGTH) },
-                    placeholder = { Text("e.g. Run 5 km before work") },
+                    placeholder = { Text(str(R.string.e_g_run_5_km_before)) },
                     supportingText = { Text("${text.length}/${PromiseStore.MAX_LENGTH}") },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -195,8 +197,8 @@ fun PromiseDialog(onDismiss: () -> Unit) {
                     withContext(Dispatchers.IO) { PromiseReminder.savePromise(context, promise) }
                     onDismiss()
                 }
-            }) { Text("Save", fontWeight = FontWeight.Bold) }
+            }) { Text(str(R.string.save), fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }

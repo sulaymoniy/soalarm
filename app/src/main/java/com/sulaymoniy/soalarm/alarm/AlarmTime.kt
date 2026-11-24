@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.alarm
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.Context
 import android.text.format.DateFormat
 import com.sulaymoniy.soalarm.data.Alarm
@@ -56,19 +59,19 @@ object AlarmTime {
 
     /** "Rings in 7 h 30 min" */
     fun ringsInText(trigger: ZonedDateTime, now: ZonedDateTime = ZonedDateTime.now()): String =
-        if (minutesUntil(trigger, now) < 1) "Rings in less than a minute" else "Rings in " + untilText(trigger, now)
+        if (minutesUntil(trigger, now) < 1) str(R.string.rings_in_less_than_a_minute) else str(R.string.rings_in) + untilText(trigger, now)
 
     /** "7 h 30 min" (compact, for the water glass). */
     fun untilText(trigger: ZonedDateTime, now: ZonedDateTime = ZonedDateTime.now()): String {
         val totalMinutes = minutesUntil(trigger, now)
-        if (totalMinutes < 1) return "< 1 min"
+        if (totalMinutes < 1) return str(R.string.t_1_min)
         val days = totalMinutes / (24 * 60)
         val hours = (totalMinutes / 60) % 24
         val minutes = totalMinutes % 60
         val parts = buildList {
-            if (days > 0) add("$days d")
-            if (hours > 0 || days > 0) add("$hours h")
-            add("$minutes min")
+            if (days > 0) add(str(R.string.unit_d, days))
+            if (hours > 0 || days > 0) add(str(R.string.unit_h, hours))
+            add(str(R.string.x_min, minutes))
         }
         return parts.joinToString(" ")
     }
@@ -76,15 +79,14 @@ object AlarmTime {
     /** "7 hours 30 minutes" for TalkBack. */
     fun untilSpoken(trigger: ZonedDateTime, now: ZonedDateTime = ZonedDateTime.now()): String {
         val totalMinutes = minutesUntil(trigger, now)
-        if (totalMinutes < 1) return "less than a minute"
-        fun unit(n: Long, one: String) = "$n $one" + if (n == 1L) "" else "s"
+        if (totalMinutes < 1) return str(R.string.less_than_a_minute)
         val days = totalMinutes / (24 * 60)
         val hours = (totalMinutes / 60) % 24
         val minutes = totalMinutes % 60
         return buildList {
-            if (days > 0) add(unit(days, "day"))
-            if (hours > 0) add(unit(hours, "hour"))
-            if (minutes > 0) add(unit(minutes, "minute"))
+            if (days > 0) add(plural(R.plurals.pl_days, days.toInt(), days))
+            if (hours > 0) add(plural(R.plurals.pl_hours, hours.toInt(), hours))
+            if (minutes > 0) add(plural(R.plurals.pl_minutes, minutes.toInt(), minutes))
         }.joinToString(" ")
     }
 
@@ -94,10 +96,10 @@ object AlarmTime {
     }
 
     fun daysText(mask: Int): String = when (mask) {
-        0 -> "Once"
-        Days.EVERY_DAY -> "Every day"
-        Days.WEEKDAYS -> "Weekdays"
-        Days.WEEKEND -> "Weekends"
+        0 -> str(R.string.once)
+        Days.EVERY_DAY -> str(R.string.every_day)
+        Days.WEEKDAYS -> str(R.string.weekdays)
+        Days.WEEKEND -> str(R.string.weekends)
         else -> Days.ORDER.filter { Days.has(mask, it) }
             .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
     }

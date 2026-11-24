@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -81,7 +83,7 @@ fun EmptyingGlass(stagesDone: Int) {
     Canvas(
         Modifier
             .size(width = 44.dp, height = 60.dp)
-            .semantics { contentDescription = "Glass ${(level * 100).toInt()} percent full" },
+            .semantics { contentDescription = str(R.string.glass_x_percent_full, (level * 100).toInt()) },
     ) {
         val top = size.width * 0.1f
         val glass = Path().apply {
@@ -124,7 +126,7 @@ fun DropJar(count: Int, target: Int) {
     Canvas(
         Modifier
             .size(width = 56.dp, height = 76.dp)
-            .semantics { contentDescription = "Jar $count of $target drops" },
+            .semantics { contentDescription = str(R.string.jar_x_of_x_drops, count, target) },
     ) {
         val jarTop = size.height * 0.2f
         val jar = Size(size.width * 0.8f, size.height - jarTop)
@@ -147,7 +149,7 @@ fun WaterColumn(level: Float) {
     Canvas(
         Modifier
             .size(width = 30.dp, height = 150.dp)
-            .semantics { contentDescription = "Water level ${(shown * 100).toInt()} percent" },
+            .semantics { contentDescription = str(R.string.water_level_x_percent, (shown * 100).toInt()) },
     ) {
         val r = CornerRadius(size.width / 2)
         drawRoundRect(Color.White.copy(alpha = 0.15f), cornerRadius = r)

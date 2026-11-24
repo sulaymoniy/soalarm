@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,7 +74,7 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
             SteamStreak(count = result.current, size = 240.dp, animate = true, celebrate = !result.broken)
             if (promise != null) {
                 Text(
-                    "Today you promised: $promise",
+                    str(R.string.today_you_promised_x, promise),
                     color = Color.White.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 16.dp),
@@ -80,7 +82,7 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
             }
             result.newSoap?.let {
                 Text(
-                    "🧼 Bar used up! New soap unlocked: $it",
+                    str(R.string.bar_used_up_new_soap_unlocked, it),
                     color = FirstLight,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
@@ -96,7 +98,7 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
                         onClick = onClose,
                         colors = ButtonDefaults.buttonColors(containerColor = FirstLight, contentColor = Color(0xFF2A1708)),
                         modifier = Modifier.fillMaxWidth().height(54.dp),
-                    ) { Text("Continue", fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                    ) { Text(str(R.string.continue_text), fontWeight = FontWeight.Bold, fontSize = 18.sp) }
                 }
             }
         }

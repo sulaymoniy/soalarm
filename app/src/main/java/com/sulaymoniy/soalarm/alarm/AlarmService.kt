@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.alarm
 
+import com.sulaymoniy.soalarm.i18n.str
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -138,7 +139,7 @@ class AlarmService : Service() {
         )
         return NotificationCompat.Builder(this, SoAlarmApp.CHANNEL_ALARM)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(label.ifBlank { "Wake up!" })
+            .setContentTitle(label.ifBlank { str(R.string.wake_up) })
             .setContentText(stopText(alarmId))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -154,11 +155,11 @@ class AlarmService : Service() {
     private fun stopText(alarmId: Long): String {
         val extras = RingExtras.load(this, alarmId)
         return if (extras.challenge == Challenge.MATH) {
-            "Solve ${extras.mathCount} math problems to stop the alarm"
+            str(R.string.solve_x_math_problems_to_stop, extras.mathCount)
         } else if (extras.challenge == Challenge.SCAN) {
-            "Scan your registered code to stop the alarm"
+            str(R.string.scan_your_registered_code_to_stop)
         } else {
-            "Wash your hand with soap for ${WashConfig.WASH_SECONDS_REQUIRED.toInt()} seconds to stop the alarm"
+            str(R.string.wash_your_hand_with_soap_for, WashConfig.WASH_SECONDS_REQUIRED.toInt())
         }
     }
 
@@ -325,7 +326,7 @@ class AlarmService : Service() {
         fun preview(context: Context, alarm: Alarm?) {
             val a = alarm ?: Alarm(hour = 0, minute = 0)
             RingExtras.save(context, RingExtras.PREVIEW_ID, RingExtras.from(a, preview = true))
-            start(context, RingExtras.PREVIEW_ID, a.soundUri, "Preview" + a.label.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty())
+            start(context, RingExtras.PREVIEW_ID, a.soundUri, str(R.string.preview) + a.label.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty())
         }
 
         /** Stops ringing for a snooze; the alarm's settings and session are kept for the next ring. */

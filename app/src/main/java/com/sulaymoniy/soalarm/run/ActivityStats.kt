@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.run
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import com.sulaymoniy.soalarm.data.Run
 import java.time.DayOfWeek
 import java.time.Instant
@@ -11,7 +13,7 @@ import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
 /** W | M | Y | All for the Activity screen. */
-enum class ActivityPeriod(val short: String) { Week("W"), Month("M"), Year("Y"), All("All") }
+enum class ActivityPeriod(val short: String) { Week("W"), Month("M"), Year("Y"), All(str(R.string.all)) }
 
 /** Totals and chart bars for one period. Pure Kotlin, unit tested. */
 object ActivityStats {
@@ -22,12 +24,12 @@ object ActivityStats {
     fun generatedName(startedAt: Long, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.ENGLISH): String {
         val t = Instant.ofEpochMilli(startedAt).atZone(zone)
         val part = when (t.hour) {
-            in 5..11 -> "Morning"
-            in 12..16 -> "Afternoon"
-            in 17..20 -> "Evening"
-            else -> "Night"
+            in 5..11 -> str(R.string.morning)
+            in 12..16 -> str(R.string.afternoon)
+            in 17..20 -> str(R.string.evening)
+            else -> str(R.string.night)
         }
-        return "${t.dayOfWeek.getDisplayName(TextStyle.FULL, locale)} $part Run"
+        return str(R.string.x_x_run, t.dayOfWeek.getDisplayName(TextStyle.FULL, locale), part)
     }
 
     fun displayName(run: Run): String = run.name.ifBlank { generatedName(run.startedAt) }
@@ -92,7 +94,7 @@ object ActivityStats {
         }
         ActivityPeriod.Month -> "${anchor.month.getDisplayName(TextStyle.FULL, locale)} ${anchor.year}"
         ActivityPeriod.Year -> "${anchor.year}"
-        ActivityPeriod.All -> "All time"
+        ActivityPeriod.All -> str(R.string.all_time)
     }
 
     /** Earlier periods to pick from (newest first). */

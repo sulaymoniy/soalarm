@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -58,20 +61,19 @@ import java.util.Locale
  */
 object RunStartChallenge : ChallengeKind {
     override val type = Challenge.RUN_START
-    override val title = "Step outside"
+    override val title = str(R.string.step_outside)
     /** Location for the 50 m check; activity recognition for the step fallback (Android 10+). */
     override val permissions: List<String>
         get() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION) +
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listOf(Manifest.permission.ACTIVITY_RECOGNITION) else emptyList()
 
-    const val HOW_IT_WORKS = "How it works: Walk 50 m from where you are — about 70 steps. GPS checks the distance, " +
-        "so it works best outside or near a window. No signal? After 3 minutes you'll get a step challenge instead."
+    val HOW_IT_WORKS: String get() = str(R.string.run_start_how_it_works)
 
     const val GPS_WAIT_MS = 3 * 60 * 1000L
     const val FALLBACK_STEPS = 60
 
     override fun unavailableReason(context: Context): String? =
-        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)) "This phone has no GPS." else null
+        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)) str(R.string.this_phone_has_no_gps) else null
 
     override fun note(context: Context) = HOW_IT_WORKS
 
@@ -141,30 +143,30 @@ object RunStartChallenge : ChallengeKind {
             null
         }
 
-        ChallengeScaffold(title = "Step outside", debug = debug, onCantDo = onCantDo) {
+        ChallengeScaffold(title = str(R.string.step_outside), debug = debug, onCantDo = onCantDo) {
             when (mode) {
                 Mode.GPS -> {
                     val progress = (distance / RunStartChecker.TARGET_M).toFloat().coerceIn(0f, 1f)
                     ProgressRing(progress) {
                         if (!hasStart) {
-                            Text("Finding GPS…", style = MaterialTheme.typography.titleLarge)
+                            Text(str(R.string.finding_gps), style = MaterialTheme.typography.titleLarge)
                         } else {
                             Text("${distance.toInt()} m", fontSize = 56.sp, fontWeight = FontWeight.Black)
-                            Text("of ${RunStartChecker.TARGET_M.toInt()} m", style = MaterialTheme.typography.titleMedium)
+                            Text(str(R.string.of_x_m, RunStartChecker.TARGET_M.toInt()), style = MaterialTheme.typography.titleMedium)
                         }
                     }
                     Text(
-                        accuracy?.let { "GPS accuracy: ${it.toInt()} m" + if (it > RunStartChecker.MAX_ACCURACY_M) " (waiting for better)" else "" }
-                            ?: "Waiting for a GPS signal…",
+                        accuracy?.let { str(R.string.gps_accuracy_x_m, it.toInt()) + if (it > RunStartChecker.MAX_ACCURACY_M) str(R.string.waiting_for_better) else "" }
+                            ?: str(R.string.waiting_for_a_gps_signal),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
                 Mode.STEPS -> {
                     ProgressRing(steps / FALLBACK_STEPS.toFloat()) {
                         Text("$steps", fontSize = 56.sp, fontWeight = FontWeight.Black)
-                        Text("of $FALLBACK_STEPS steps", style = MaterialTheme.typography.titleMedium)
+                        Text(plural(R.plurals.pl_of_steps, FALLBACK_STEPS, FALLBACK_STEPS), style = MaterialTheme.typography.titleMedium)
                     }
-                    Text("No good GPS signal, so walk $FALLBACK_STEPS steps instead.", textAlign = TextAlign.Center)
+                    Text(str(R.string.no_good_gps_signal_so_walk, FALLBACK_STEPS), textAlign = TextAlign.Center)
                 }
             }
             Text(HOW_IT_WORKS, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -176,7 +178,7 @@ object RunStartChallenge : ChallengeKind {
         val track = MaterialTheme.colorScheme.surfaceVariant
         val fill = MaterialTheme.colorScheme.primary
         Box(
-            Modifier.size(220.dp).semantics { contentDescription = "${(progress * 100).toInt()} percent done" },
+            Modifier.size(220.dp).semantics { contentDescription = str(R.string.x_percent_done, (progress * 100).toInt()) },
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.size(220.dp)) {

@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -105,17 +108,17 @@ fun rememberGoodNight(onStarted: () -> Unit = {}): () -> Unit {
     if (explain) {
         AlertDialog(
             onDismissRequest = { explain = false },
-            title = { Text("How sleep tracking works") },
-            text = { Text(SleepSummary.EXPLANATION + "\n\nTo sense when you sleep, SoAlarm needs the physical activity permission.") },
-            confirmButton = { TextButton(onClick = { explain = false; prefs.sleepExplained = true; go() }) { Text("Good night") } },
-            dismissButton = { TextButton(onClick = { explain = false }) { Text("Not now") } },
+            title = { Text(str(R.string.how_sleep_tracking_works)) },
+            text = { Text(SleepSummary.EXPLANATION + str(R.string.to_sense_when_you_sleep_soalarm)) },
+            confirmButton = { TextButton(onClick = { explain = false; prefs.sleepExplained = true; go() }) { Text(str(R.string.good_night_3)) } },
+            dismissButton = { TextButton(onClick = { explain = false }) { Text(str(R.string.not_now)) } },
         )
     }
     if (refused) {
         AlertDialog(
             onDismissRequest = { refused = false },
-            title = { Text("Sleep tracking is off") },
-            text = { Text("Without the physical activity permission SoAlarm can't sense your sleep. Everything else works as usual.") },
+            title = { Text(str(R.string.sleep_tracking_is_off)) },
+            text = { Text(str(R.string.without_the_physical_activity_permission_soalarm)) },
             confirmButton = { TextButton(onClick = { refused = false }) { Text("OK") } },
         )
     }
@@ -145,19 +148,19 @@ fun SleepScreen(onBack: (() -> Unit)?, onBreathe: () -> Unit) {
 
     var showPromise by rememberSaveable { mutableStateOf(false) }
     if (showPromise) PromiseDialog(onDismiss = { showPromise = false })
-    Scaffold(topBar = { TopAppBar(title = { Text("Sleep") }, navigationIcon = { onBack?.let { TextButton(onClick = it) { Text("Back") } } }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(str(R.string.sleep)) }, navigationIcon = { onBack?.let { TextButton(onClick = it) { Text(str(R.string.back)) } } }) }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (active) {
                 val since = SleepStore.activeId(context)?.let { timeOf(it) } ?: ""
-                Text("Sleeping since $since 🌙", style = MaterialTheme.typography.titleLarge)
-                Button(onClick = { SleepService.stop(context) }, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text("I'm up", fontSize = 18.sp) }
+                Text(str(R.string.sleeping_since_x, since), style = MaterialTheme.typography.titleLarge)
+                Button(onClick = { SleepService.stop(context) }, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(str(R.string.i_m_up), fontSize = 18.sp) }
             } else {
-                Button(onClick = goodNight, modifier = Modifier.fillMaxWidth().height(60.dp)) { Text("🌙  Good night", fontSize = 20.sp) }
-                OutlinedButton(onClick = onBreathe, modifier = Modifier.fillMaxWidth()) { Text("🫧  Breathe first") }
-                OutlinedButton(onClick = { showPromise = true }, modifier = Modifier.fillMaxWidth()) { Text("✍️  Tomorrow's promise") }
+                Button(onClick = goodNight, modifier = Modifier.fillMaxWidth().height(60.dp)) { Text(str(R.string.good_night_2), fontSize = 20.sp) }
+                OutlinedButton(onClick = onBreathe, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.breathe_first)) }
+                OutlinedButton(onClick = { showPromise = true }, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.tomorrow_s_promise_2)) }
             }
             if (night != null && !active) {
                 MorningCard(night, onDetails = { details = true })
@@ -182,7 +185,7 @@ fun MorningCard(night: SleepSession, onDetails: () -> Unit, extra: @Composable (
             NightBubbles(SleepSummary.chunks(slots, sounds))
             insight?.let { Text("💡 $it", style = MaterialTheme.typography.bodyMedium) }
             extra()
-            TextButton(onClick = onDetails) { Text("Details") }
+            TextButton(onClick = onDetails) { Text(str(R.string.details)) }
         }
     }
 }
@@ -203,7 +206,7 @@ fun NightBubbles(chunks: List<SleepSummary.Chunk>) {
         Modifier
             .fillMaxWidth()
             .height(90.dp)
-            .semantics { contentDescription = "The night as bubbles: ${chunks.size} half hours, $calmShare percent calm, ${chunks.count { it.sound }} with sounds" },
+            .semantics { contentDescription = str(R.string.the_night_as_bubbles_x_half, chunks.size, calmShare, chunks.count { it.sound }) },
     ) {
         if (chunks.isEmpty()) return@Canvas
         val slot = size.width / chunks.size
@@ -241,13 +244,13 @@ fun NightBubbles(chunks: List<SleepSummary.Chunk>) {
 private fun SleepDetails(night: SleepSession, onBack: () -> Unit) {
     val slots = night.slotValues()
     val periods = SleepSummary.restlessPeriods(slots)
-    Scaffold(topBar = { TopAppBar(title = { Text("Night details") }, navigationIcon = { TextButton(onClick = onBack) { Text("Back") } }) }) { p ->
+    Scaffold(topBar = { TopAppBar(title = { Text(str(R.string.night_details)) }, navigationIcon = { TextButton(onClick = onBack) { Text(str(R.string.back)) } }) }) { p ->
         Column(Modifier.fillMaxSize().padding(p).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row { Text("Bedtime", Modifier.weight(1f)); Text(timeOf(night.startedAt), fontWeight = FontWeight.Bold) }
-            Row { Text("Wake time", Modifier.weight(1f)); Text(timeOf(night.endedAt), fontWeight = FontWeight.Bold) }
-            Row { Text("Asleep", Modifier.weight(1f)); Text(SleepSummary.duration(night.sleepMinutes), fontWeight = FontWeight.Bold) }
-            Text("Restless periods", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
-            if (periods.isEmpty()) Text("None noticed.")
+            Row { Text(str(R.string.bedtime), Modifier.weight(1f)); Text(timeOf(night.startedAt), fontWeight = FontWeight.Bold) }
+            Row { Text(str(R.string.wake_time), Modifier.weight(1f)); Text(timeOf(night.endedAt), fontWeight = FontWeight.Bold) }
+            Row { Text(str(R.string.asleep), Modifier.weight(1f)); Text(SleepSummary.duration(night.sleepMinutes), fontWeight = FontWeight.Bold) }
+            Text(str(R.string.restless_periods), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            if (periods.isEmpty()) Text(str(R.string.none_noticed))
             periods.forEach { r ->
                 val from = night.startedAt + r.first * SleepSummary.SLOT_MINUTES * 60_000L
                 val to = night.startedAt + (r.last + 1) * SleepSummary.SLOT_MINUTES * 60_000L
@@ -276,7 +279,7 @@ private fun NightSoundsList(sessionId: Long) {
     if (sounds.isEmpty()) return
     FrostedPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("${sounds.size} ${if (sounds.size == 1) "sound" else "sounds"} last night", style = MaterialTheme.typography.titleMedium)
+            Text(plural(R.plurals.pl_sounds_last_night, sounds.size, sounds.size), style = MaterialTheme.typography.titleMedium)
             sounds.forEach { e ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${timeOf(e.at)}  ·  ${e.label}", Modifier.weight(1f))
@@ -297,7 +300,7 @@ private fun NightSoundsList(sessionId: Long) {
                             }.getOrNull()
                             playing = if (player != null) e.id else null
                         }
-                    }) { Text(if (playing == e.id) "■ Stop" else "▶ Play") }
+                    }) { Text(if (playing == e.id) str(R.string.stop_2) else str(R.string.play)) }
                 }
             }
             OutlinedButton(onClick = {
@@ -307,7 +310,7 @@ private fun NightSoundsList(sessionId: Long) {
                     withContext(Dispatchers.IO) { NightSounds.deleteAll(context) }
                     refresh++
                 }
-            }) { Text("Delete all") }
+            }) { Text(str(R.string.delete_all)) }
         }
     }
 }

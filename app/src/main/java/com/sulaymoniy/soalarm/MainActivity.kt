@@ -18,6 +18,10 @@ import com.sulaymoniy.soalarm.ui.theme.NightBackground
 import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.sulaymoniy.soalarm.i18n.L.wrap(newBase))
+    }
+
     /** Set when opened from the evening promise notification. */
     private var openPromise by mutableStateOf(false)
     private var openRun by mutableStateOf(false)

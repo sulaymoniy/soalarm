@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -82,7 +85,7 @@ private fun TrophyCard(t: Trophy) {
             .width(120.dp)
             .background(SurfaceNavy, RoundedCornerShape(20.dp))
             .padding(12.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "Trophy: ${t.title}, ${t.month}" },
+            .semantics(mergeDescendants = true) { contentDescription = str(R.string.trophy_x_x, t.title, t.month) },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -125,6 +128,18 @@ fun AchievementDef.shape(): BadgeShape = when {
     else -> BadgeShape.SOAP
 }
 
+/** The section's name in the app's language (the constants stay English keys). */
+fun sectionTitle(section: String): String = when (section) {
+    Achievements.S_MORNINGS -> str(R.string.sec_mornings)
+    Achievements.S_MONTHLY_MORNINGS -> str(R.string.sec_monthly_mornings)
+    Achievements.S_FIRST -> str(R.string.sec_first_steps)
+    Achievements.S_MONTHLY_KM -> str(R.string.sec_monthly_distance)
+    Achievements.S_WEEKS -> str(R.string.sec_week_streaks)
+    Achievements.S_WEEKEND -> str(R.string.sec_weekend_runs)
+    Achievements.S_MORE -> str(R.string.sec_more)
+    else -> section
+}
+
 @Composable
 fun AchievementBadge(def: AchievementDef, earned: Boolean, size: Dp) =
     ShapeBadge(def.shape(), Color(def.color), locked = !earned, size = size, label = def.label)
@@ -140,7 +155,7 @@ fun recordValue(r: PersonalRecord, miles: Boolean): String = when (r.unit) {
     RecordUnit.DURATION_MS -> (r.value / 1000).toLong().let { s -> if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
     RecordUnit.SECONDS -> "${r.value.toInt()} s"
     RecordUnit.CLOCK_MINUTES -> "%d:%02d".format(r.value.toInt() / 60, r.value.toInt() % 60)
-    RecordUnit.DAYS -> "${r.value.toInt()} days"
+    RecordUnit.DAYS -> plural(R.plurals.pl_days, r.value.toInt(), r.value.toInt())
 }
 
 /** Achievements: Wake | Run tabs, "New" cards, records and the full grid. */
@@ -150,11 +165,11 @@ fun AchievementsScreen(start: AchievementKind, onBack: () -> Unit) {
     var filter by rememberSaveable { mutableStateOf(0) } // 0 all, 1 earned, 2 locked
     var open by remember { mutableStateOf<Earned?>(null) }
     val data = rememberAchievementData()
-    RunPageScaffold("Achievements", onBack = onBack) {
+    RunPageScaffold(str(R.string.achievements), onBack = onBack) {
         Column(Modifier.fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = tab.ordinal, containerColor = Color.Transparent) {
                 AchievementKind.entries.forEach { k ->
-                    Tab(selected = tab == k, onClick = { tab = k }, text = { Text(if (k == AchievementKind.WAKE) "Wake" else "Run", fontSize = 17.sp) })
+                    Tab(selected = tab == k, onClick = { tab = k }, text = { Text(if (k == AchievementKind.WAKE) str(R.string.wake) else str(R.string.run), fontSize = 17.sp) })
                 }
             }
             if (data == null) return@Column
@@ -168,17 +183,17 @@ fun AchievementsScreen(start: AchievementKind, onBack: () -> Unit) {
             }
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 item {
-                    Text("${list.count { it.earned }} of ${list.size} earned", color = TextSoft)
+                    Text(str(R.string.x_of_x_earned, list.count { it.earned }, list.size), color = TextSoft)
                 }
                 if (newOnes.isNotEmpty()) {
-                    item { SectionTitle("New") }
+                    item { SectionTitle(str(R.string.new_text)) }
                     item {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             items(newOnes) { e -> NewCard(e) { open = e } }
                         }
                     }
                 }
-                item { SectionTitle(if (tab == AchievementKind.RUN) "Personal records" else "Records") }
+                item { SectionTitle(if (tab == AchievementKind.RUN) str(R.string.personal_records) else str(R.string.records)) }
                 item {
                     RecordsRow(
                         records, data.miles, if (tab == AchievementKind.RUN) BadgeShape.DROP else BadgeShape.SOAP,
@@ -186,17 +201,17 @@ fun AchievementsScreen(start: AchievementKind, onBack: () -> Unit) {
                     )
                 }
                 if (tab == AchievementKind.RUN && data.trophies.isNotEmpty()) {
-                    item { SectionTitle("Trophies") }
+                    item { SectionTitle(str(R.string.trophies)) }
                     item {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             items(data.trophies) { t -> TrophyCard(t) }
                         }
                     }
                 }
-                item { SectionTitle("All achievements") }
+                item { SectionTitle(str(R.string.all_achievements)) }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("All", "Earned", "Locked").forEachIndexed { i, t ->
+                        listOf(str(R.string.all), str(R.string.earned), str(R.string.locked)).forEachIndexed { i, t ->
                             FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(t) })
                         }
                     }
@@ -204,7 +219,7 @@ fun AchievementsScreen(start: AchievementKind, onBack: () -> Unit) {
                 shown.groupBy { it.def.section }.forEach { (section, group) ->
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(section, color = TextSoft, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text(sectionTitle(section), color = TextSoft, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                             group.firstNotNullOfOrNull { it.note }?.let { Text(it, color = FirstLight, fontSize = 14.sp) }
                         }
                     }
@@ -230,13 +245,13 @@ private fun NewCard(e: Earned, onClick: () -> Unit) {
         Modifier
             .width(170.dp)
             .background(Color(e.def.color).copy(alpha = 0.22f), RoundedCornerShape(24.dp))
-            .clickable(onClickLabel = "Open", onClick = onClick)
+            .clickable(onClickLabel = str(R.string.open), onClick = onClick)
             .padding(16.dp)
-            .semantics(mergeDescendants = true) { contentDescription = "New: ${e.def.title}, earned ${e.date?.let(::fmt)}" },
+            .semantics(mergeDescendants = true) { contentDescription = str(R.string.new_x_earned_x, e.def.title, e.date?.let(::fmt)) },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("New", color = FirstLight, fontWeight = FontWeight.Bold)
+        Text(str(R.string.new_text), color = FirstLight, fontWeight = FontWeight.Bold)
         AchievementBadge(e.def, true, 96.dp)
         Text(e.def.title, color = TextMain, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         e.date?.let { Text(fmt(it), color = TextSoft, fontSize = 13.sp) }
@@ -248,13 +263,13 @@ private fun GridTile(e: Earned, modifier: Modifier, onClick: () -> Unit) {
     Column(
         modifier
             .background(if (e.earned) SurfaceNavy else Color.Transparent, RoundedCornerShape(20.dp))
-            .clickable(onClickLabel = "Open", onClick = onClick)
+            .clickable(onClickLabel = str(R.string.open), onClick = onClick)
             .padding(10.dp)
             .semantics(mergeDescendants = true) {
                 contentDescription = e.def.title + when {
-                    !e.earned -> ", locked. ${e.def.how}"
-                    e.def.repeatable -> ", earned ${e.times} times, last ${e.date?.let(::fmt)}"
-                    else -> ", earned ${e.date?.let(::fmt)}"
+                    !e.earned -> str(R.string.locked_x, e.def.how)
+                    e.def.repeatable -> plural(R.plurals.pl_earned_times_last, e.times, e.times, e.date?.let(::fmt))
+                    else -> str(R.string.earned_x, e.date?.let(::fmt))
                 }
             },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -265,7 +280,7 @@ private fun GridTile(e: Earned, modifier: Modifier, onClick: () -> Unit) {
         when {
             !e.earned -> Text(e.def.how, color = TextSoft, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 3)
             e.def.repeatable -> {
-                Text("${e.times} ${if (e.times == 1) "time" else "times"}", color = FirstLight, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(plural(R.plurals.pl_times, e.times, e.times), color = FirstLight, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 e.date?.let { Text(fmt(it), color = TextSoft, fontSize = 11.sp) }
             }
             else -> e.date?.let { Text(fmt(it), color = TextSoft, fontSize = 11.sp) }
@@ -286,14 +301,14 @@ fun RecordsRow(records: List<PersonalRecord>, miles: Boolean, shape: BadgeShape,
                     .width(120.dp)
                     .background(if (r != null) SurfaceNavy else Color.Transparent, RoundedCornerShape(20.dp))
                     .padding(12.dp)
-                    .semantics(mergeDescendants = true) { contentDescription = if (r != null) "$title: $value, ${fmt(r.date)}" else "$title: not yet" },
+                    .semantics(mergeDescendants = true) { contentDescription = if (r != null) "$title: $value, ${fmt(r.date)}" else str(R.string.x_not_yet, title) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 ShapeBadge(shape, if (shape == BadgeShape.DROP) Color(0xFF4FA3D9) else FirstLight, locked = r == null, size = 64.dp)
                 Text(value, color = if (r != null) TextMain else TextSoft, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(title, color = TextSoft, fontSize = 13.sp, textAlign = TextAlign.Center)
-                Text(r?.let { fmt(it.date) } ?: "Not yet", color = TextSoft, fontSize = 12.sp)
+                Text(r?.let { fmt(it.date) } ?: str(R.string.not_yet), color = TextSoft, fontSize = 12.sp)
             }
         }
     }
@@ -303,7 +318,7 @@ fun RecordsRow(records: List<PersonalRecord>, miles: Boolean, shape: BadgeShape,
 @Composable
 fun AchievementDetail(e: Earned, onDone: () -> Unit) {
     Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(NightGradient).clickable(onClickLabel = "Close", onClick = onDone), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(NightGradient).clickable(onClickLabel = str(R.string.close), onClick = onDone), contentAlignment = Alignment.Center) {
             Column(
                 Modifier.padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -315,16 +330,16 @@ fun AchievementDetail(e: Earned, onDone: () -> Unit) {
                 Text(e.def.how, color = TextSoft, fontSize = 17.sp, textAlign = TextAlign.Center)
                 Text(
                     when {
-                        !e.earned -> "Not yet"
-                        e.def.repeatable -> "Earned ${e.times} ${if (e.times == 1) "time" else "times"} · last ${fmt(e.date!!)}"
-                        else -> "Earned ${fmt(e.date!!)}"
+                        !e.earned -> str(R.string.not_yet)
+                        e.def.repeatable -> plural(R.plurals.pl_earned_times_last_dot, e.times, e.times, fmt(e.date!!))
+                        else -> str(R.string.earned_x_2, fmt(e.date!!))
                     },
                     color = if (e.earned) FirstLight else TextSoft,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
                 )
                 e.note?.let { Text(it, color = TextSoft) }
-                TextButton(onClick = onDone) { Text("Close") }
+                TextButton(onClick = onDone) { Text(str(R.string.close)) }
             }
         }
     }
@@ -341,16 +356,16 @@ fun AchievementsPreview(onViewAll: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Achievements", color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            TextButton(onClick = onViewAll) { Text("View all", color = FirstLight) }
+            Text(str(R.string.achievements), color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            TextButton(onClick = onViewAll) { Text(str(R.string.view_all), color = FirstLight) }
         }
         if (latest.isEmpty()) {
-            Text("Finish a run to earn your first drop.", color = TextSoft)
+            Text(str(R.string.finish_a_run_to_earn_your), color = TextSoft)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 latest.forEach { e ->
                     Column(
-                        Modifier.weight(1f).clickable(onClickLabel = "Open") { open = e },
+                        Modifier.weight(1f).clickable(onClickLabel = str(R.string.open)) { open = e },
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         AchievementBadge(e.def, true, 64.dp)
@@ -360,7 +375,7 @@ fun AchievementsPreview(onViewAll: () -> Unit) {
                 repeat(3 - latest.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        Text("Records", color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(str(R.string.records), color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         RecordsRow(data.runRecords, data.miles, BadgeShape.DROP, Achievements.RUN_RECORD_TITLES)
     }
     open?.let { AchievementDetail(it) { open = null } }

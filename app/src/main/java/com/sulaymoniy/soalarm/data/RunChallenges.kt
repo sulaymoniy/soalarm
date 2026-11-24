@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.data
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.time.DayOfWeek
@@ -69,10 +71,10 @@ object RunChallenges {
     private data class Theme(val id: String, val title: String, val description: String, val metric: ChallengeMetric, val target: Double)
 
     private val THEMES = listOf(
-        Theme("dawn_runner", "Dawn Runner", "8 runs that start before 8:00", ChallengeMetric.DAWN_RUNS, 8.0),
-        Theme("night_shift", "Night Shift", "5 runs that start after 20:00", ChallengeMetric.NIGHT_RUNS, 5.0),
-        Theme("wake_and_run", "Wake & Run", "10 runs within 30 minutes of your alarm", ChallengeMetric.WAKE_RUNS, 10.0),
-        Theme("consistency", "Consistency", "Run on 12 different days", ChallengeMetric.DAYS, 12.0),
+        Theme("dawn_runner", str(R.string.dawn_runner), str(R.string.t_8_runs_that_start_before_8), ChallengeMetric.DAWN_RUNS, 8.0),
+        Theme("night_shift", str(R.string.night_shift), str(R.string.t_5_runs_that_start_after_20), ChallengeMetric.NIGHT_RUNS, 5.0),
+        Theme("wake_and_run", str(R.string.wake_and_run), str(R.string.t_10_runs_within_30_minutes_of), ChallengeMetric.WAKE_RUNS, 10.0),
+        Theme("consistency", str(R.string.consistency), str(R.string.run_on_12_different_days), ChallengeMetric.DAYS, 12.0),
     )
 
     fun monday(d: LocalDate): LocalDate = d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
@@ -80,7 +82,7 @@ object RunChallenges {
     fun weekly(anyDay: LocalDate): List<RunChallenge> {
         val start = monday(anyDay)
         return listOf(5 to ORANGE, 10 to CARROT, 15 to GOLDEN).map { (km, color) ->
-            RunChallenge("$start:week_$km", "week_$km", "Run $km km this week", "$km km between Monday and Sunday", ChallengeMetric.DISTANCE_KM, km.toDouble(), start, start.plusDays(6), color, ChallengePeriod.WEEK)
+            RunChallenge("$start:week_$km", "week_$km", str(R.string.run_x_km_this_week, km), str(R.string.x_km_between_monday_and_sunday, km), ChallengeMetric.DISTANCE_KM, km.toDouble(), start, start.plusDays(6), color, ChallengePeriod.WEEK)
         }
     }
 
@@ -91,7 +93,7 @@ object RunChallenges {
         return listOf(
             RunChallenge("$ym:theme", "theme", theme.title, theme.description, theme.metric, theme.target, start, end, NAVY, ChallengePeriod.MONTH, featured = true),
         ) + listOf(25 to ORANGE, 50 to CARROT, 100 to GOLDEN).map { (km, color) ->
-            RunChallenge("$ym:month_$km", "month_$km", "Run $km km this month", "$km km in ${ym.month.name.lowercase().replaceFirstChar { it.uppercase() }}", ChallengeMetric.DISTANCE_KM, km.toDouble(), start, end, color, ChallengePeriod.MONTH)
+            RunChallenge("$ym:month_$km", "month_$km", str(R.string.run_x_km_this_month, km), str(R.string.x_km_in_x, km, ym.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.getDefault())), ChallengeMetric.DISTANCE_KM, km.toDouble(), start, end, color, ChallengePeriod.MONTH)
         }
     }
 
@@ -99,9 +101,9 @@ object RunChallenges {
         val metric = runCatching { ChallengeMetric.valueOf(c.metric) }.getOrDefault(ChallengeMetric.DISTANCE_KM)
         val start = LocalDate.parse(c.startDate)
         val end = LocalDate.parse(c.endDate)
-        val what = if (metric == ChallengeMetric.RUNS) "%.0f runs".format(c.target) else "%.0f km".format(c.target)
+        val what = if (metric == ChallengeMetric.RUNS) str(R.string.pct_0f_runs).format(c.target) else str(R.string.pct_0f_km).format(c.target)
         return RunChallenge(
-            "custom_${c.id}", "custom_${c.id}", c.name.ifBlank { what }, "$what by ${end.dayOfMonth} ${end.month.name.lowercase().replaceFirstChar { it.uppercase() }}",
+            "custom_${c.id}", "custom_${c.id}", c.name.ifBlank { what }, str(R.string.x_by_x_x, what, end.dayOfMonth, end.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.getDefault())),
             metric, c.target, start, end, if (metric == ChallengeMetric.RUNS) CARROT else ORANGE, ChallengePeriod.CUSTOM, customId = c.id,
         )
     }

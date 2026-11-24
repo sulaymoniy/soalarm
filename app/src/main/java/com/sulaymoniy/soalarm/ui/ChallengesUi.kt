@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -86,13 +89,13 @@ import java.util.Locale
 private val SHORT = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault())
 
 private fun amount(c: RunChallenge, v: Double) = when (c.metric) {
-    ChallengeMetric.DISTANCE_KM -> "%.1f / %.0f km".format(v, c.target)
-    ChallengeMetric.DAYS -> "%.0f / %.0f days".format(v, c.target)
-    else -> "%.0f / %.0f runs".format(v, c.target)
+    ChallengeMetric.DISTANCE_KM -> str(R.string.pct_1f_pct_0f_km).format(v, c.target)
+    ChallengeMetric.DAYS -> str(R.string.pct_0f_pct_0f_days).format(v, c.target)
+    else -> str(R.string.pct_0f_pct_0f_runs).format(v, c.target)
 }
 
 private fun left(c: RunChallenge, today: LocalDate): String = RunChallenges.daysLeft(c, today).let { d ->
-    if (d == 1L) "Last day" else "$d days left"
+    if (d == 1L) str(R.string.last_day) else plural(R.plurals.pl_days_left, d.toInt(), d)
 }
 
 /** The Run tab's third page: this week's and month's challenges, your own, and history. */
@@ -141,12 +144,12 @@ fun ChallengesPage() {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         featured?.let { f -> item { FeaturedCard(f, today, hidden = f.challenge.templateId in hidden) { setHidden(f.challenge.templateId, it) } } }
         item {
-            Button(onClick = { create = true }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Create a challenge", fontSize = 17.sp) }
+            Button(onClick = { create = true }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(str(R.string.create_a_challenge), fontSize = 17.sp) }
         }
         val groups = listOf(
-            "This week" to visible.filter { it.challenge.period == ChallengePeriod.WEEK },
-            "This month" to visible.filter { it.challenge.period == ChallengePeriod.MONTH && !it.challenge.featured },
-            "Your challenges" to visible.filter { it.challenge.period == ChallengePeriod.CUSTOM },
+            str(R.string.this_week) to visible.filter { it.challenge.period == ChallengePeriod.WEEK },
+            str(R.string.this_month) to visible.filter { it.challenge.period == ChallengePeriod.MONTH && !it.challenge.featured },
+            str(R.string.your_challenges) to visible.filter { it.challenge.period == ChallengePeriod.CUSTOM },
         )
         groups.forEach { (title, list) ->
             if (list.isNotEmpty()) {
@@ -165,12 +168,12 @@ fun ChallengesPage() {
         if (hiddenCount > 0 || showHidden) {
             item {
                 TextButton(onClick = { showHidden = !showHidden }) {
-                    Text(if (showHidden) "Hide the hidden ones" else "Show hidden ($hiddenCount)", color = FirstLight)
+                    Text(if (showHidden) str(R.string.hide_the_hidden_ones) else str(R.string.show_hidden_x, hiddenCount), color = FirstLight)
                 }
             }
         }
         if (past.isNotEmpty()) {
-            item { Text("History", color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)) }
+            item { Text(str(R.string.history), color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)) }
             items(past.take(30), key = { "past:" + it.challenge.key }) { p -> HistoryRow(p) }
         }
     }
@@ -193,16 +196,16 @@ private fun FeaturedCard(p: ChallengeProgress, today: LocalDate, hidden: Boolean
             .background(color.copy(alpha = 0.3f), RoundedCornerShape(28.dp))
             .padding(20.dp)
             .semantics(mergeDescendants = true) {
-                contentDescription = "Featured: ${c.title}. ${c.description}. ${amount(c, p.value)}. " + if (p.done) "Completed" else left(c, today)
+                contentDescription = str(R.string.featured_x_x_x, c.title, c.description, amount(c, p.value)) + if (p.done) str(R.string.completed) else left(c, today)
             },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(YearMonth.from(c.start).month.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault()) + " challenge", color = FirstLight, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(YearMonth.from(c.start).month.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault()) + str(R.string.challenge_2), color = FirstLight, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Box {
                 TextButton(onClick = { menu = true }) { Text("⋯", color = TextSoft, fontSize = 20.sp) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(if (hidden) "Show" else "Hide") }, onClick = { menu = false; onHide(!hidden) })
+                    DropdownMenuItem(text = { Text(if (hidden) str(R.string.show) else str(R.string.hide)) }, onClick = { menu = false; onHide(!hidden) })
                 }
             }
         }
@@ -220,7 +223,7 @@ private fun FeaturedCard(p: ChallengeProgress, today: LocalDate, hidden: Boolean
                 Text(c.title, color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text(c.description, color = TextSoft)
                 Text(amount(c, p.value), color = TextMain, fontWeight = FontWeight.SemiBold)
-                Text(if (p.done) "Completed ${p.completedOn!!.format(SHORT)}" else left(c, today), color = FirstLight, fontWeight = FontWeight.Bold)
+                Text(if (p.done) str(R.string.completed_x, p.completedOn!!.format(SHORT)) else left(c, today), color = FirstLight, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -235,10 +238,10 @@ private fun ChallengeRow(p: ChallengeProgress, today: LocalDate, hidden: Boolean
         Modifier
             .fillMaxWidth()
             .background(SurfaceNavy.copy(alpha = if (hidden) 0.5f else 1f), RoundedCornerShape(22.dp))
-            .combinedClickable(onClick = {}, onLongClick = { menu = true }, onLongClickLabel = "More options")
+            .combinedClickable(onClick = {}, onLongClick = { menu = true }, onLongClickLabel = str(R.string.more_options_2))
             .padding(14.dp)
             .semantics(mergeDescendants = true) {
-                contentDescription = "${c.title}. ${c.description}. ${amount(c, p.value)}. " + if (p.done) "Completed" else left(c, today)
+                contentDescription = "${c.title}. ${c.description}. ${amount(c, p.value)}. " + if (p.done) str(R.string.completed) else left(c, today)
             },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -254,14 +257,14 @@ private fun ChallengeRow(p: ChallengeProgress, today: LocalDate, hidden: Boolean
             )
             Row {
                 Text(amount(c, p.value), color = TextSoft, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                Text(if (p.done) "Done ✓" else left(c, today), color = if (p.done) FirstLight else TextSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (p.done) str(R.string.done_3) else left(c, today), color = if (p.done) FirstLight else TextSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Box {
             TextButton(onClick = { menu = true }) { Text("⋯", color = TextSoft, fontSize = 20.sp) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text(if (hidden) "Show" else "Hide") }, onClick = { menu = false; onHide(!hidden) })
-                if (onDelete != null) DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })
+                DropdownMenuItem(text = { Text(if (hidden) str(R.string.show) else str(R.string.hide)) }, onClick = { menu = false; onHide(!hidden) })
+                if (onDelete != null) DropdownMenuItem(text = { Text(str(R.string.delete)) }, onClick = { menu = false; onDelete() })
             }
         }
     }
@@ -283,7 +286,7 @@ private fun HistoryRow(p: ChallengeProgress) {
             Text(c.title, color = if (p.done) TextMain else TextSoft)
             Text(period, color = TextSoft, fontSize = 12.sp)
         }
-        Text(if (p.done) "Completed" else "Missed", color = if (p.done) FirstLight else TextSoft, fontSize = 13.sp)
+        Text(if (p.done) str(R.string.completed) else str(R.string.missed), color = if (p.done) FirstLight else TextSoft, fontSize = 13.sp)
     }
 }
 
@@ -306,11 +309,11 @@ private fun CreateChallengeDialog(onDismiss: () -> Unit, onCreate: (CustomChalle
     val value = target.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Create a challenge") },
+        title = { Text(str(R.string.create_a_challenge)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf("Distance", "Runs").forEachIndexed { i, t ->
+                    listOf(str(R.string.distance), str(R.string.runs)).forEachIndexed { i, t ->
                         SegmentedButton(selected = runsMetric == (i == 1), onClick = { runsMetric = i == 1 }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(t) }
                     }
                 }
@@ -322,14 +325,14 @@ private fun CreateChallengeDialog(onDismiss: () -> Unit, onCreate: (CustomChalle
                     singleLine = true,
                 )
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf("Week", "Month", "Dates").forEachIndexed { i, t ->
+                    listOf(str(R.string.week), str(R.string.month), str(R.string.dates)).forEachIndexed { i, t ->
                         SegmentedButton(selected = period == i, onClick = { period = i; if (i == 2) pickDates = true }, shape = SegmentedButtonDefaults.itemShape(i, 3)) { Text(t) }
                     }
                 }
                 Text(
                     "${start.format(SHORT)} – ${end.format(SHORT)}",
                     color = TextSoft,
-                    modifier = Modifier.clickable(enabled = period == 2, onClickLabel = "Change the dates") { pickDates = true },
+                    modifier = Modifier.clickable(enabled = period == 2, onClickLabel = str(R.string.change_the_dates)) { pickDates = true },
                 )
                 OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Name (optional)") }, singleLine = true)
             }
@@ -346,9 +349,9 @@ private fun CreateChallengeDialog(onDismiss: () -> Unit, onCreate: (CustomChalle
                         createdAt = System.currentTimeMillis(),
                     ),
                 )
-            }) { Text("Create") }
+            }) { Text(str(R.string.create)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
     if (pickDates) {
         val state = rememberDateRangePickerState(
@@ -367,7 +370,7 @@ private fun CreateChallengeDialog(onDismiss: () -> Unit, onCreate: (CustomChalle
                     pickDates = false
                 }) { Text("OK") }
             },
-            dismissButton = { TextButton(onClick = { pickDates = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pickDates = false }) { Text(str(R.string.cancel)) } },
         ) {
             DateRangePicker(state = state, modifier = Modifier.height(480.dp))
         }
@@ -380,14 +383,14 @@ private fun ChallengeDone(c: RunChallenge, onDone: () -> Unit) {
     val haptics = rememberHaptics()
     LaunchedEffect(Unit) { haptics.success() }
     Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(NightGradient).clickable(onClickLabel = "Close", onClick = onDone), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(NightGradient).clickable(onClickLabel = str(R.string.close), onClick = onDone), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(32.dp)) {
                 RogerWordmark(fontSize = 30.sp)
                 ChallengeBadge(Color(c.color), locked = false, size = 160.dp, label = c.label)
-                Text("Challenge complete", color = TextSoft, fontSize = 18.sp)
+                Text(str(R.string.challenge_complete), color = TextSoft, fontSize = 18.sp)
                 Text(c.title, color = TextMain, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                if (c.period != ChallengePeriod.WEEK) Text("A trophy is waiting in Achievements.", color = FirstLight)
-                TextButton(onClick = onDone) { Text("Continue") }
+                if (c.period != ChallengePeriod.WEEK) Text(str(R.string.a_trophy_is_waiting_in_achievements), color = FirstLight)
+                TextButton(onClick = onDone) { Text(str(R.string.continue_text)) }
             }
         }
     }

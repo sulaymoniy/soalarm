@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
@@ -66,10 +68,10 @@ import com.sulaymoniy.soalarm.ui.theme.TextSoft
 
 /** The goal as the big number and its unit line. */
 private fun goalText(plan: RunPlan, miles: Boolean): Pair<String, String> = when (plan.mode) {
-    RunMode.DISTANCE -> "%.2f".format(if (miles) plan.distanceKm * 1000 / RunUnits.M_PER_MILE else plan.distanceKm) to if (miles) "Miles" else "Kilometres"
-    RunMode.TIME -> "%d:%02d".format(plan.minutes / 60, plan.minutes % 60) to "Hours : Minutes"
-    RunMode.PACE -> RunTracker.formatPace(plan.paceSecPerKm.toDouble()) to if (miles) "Min / km (goal)" else "Min / km"
-    else -> "FREE" to "Run as you like"
+    RunMode.DISTANCE -> "%.2f".format(if (miles) plan.distanceKm * 1000 / RunUnits.M_PER_MILE else plan.distanceKm) to if (miles) str(R.string.miles) else str(R.string.kilometres)
+    RunMode.TIME -> "%d:%02d".format(plan.minutes / 60, plan.minutes % 60) to str(R.string.hours_minutes)
+    RunMode.PACE -> RunTracker.formatPace(plan.paceSecPerKm.toDouble()) to if (miles) str(R.string.min_km_goal) else str(R.string.min_km)
+    else -> "FREE" to str(R.string.run_as_you_like)
 }
 
 /**
@@ -107,9 +109,9 @@ fun RunStartPage(
                     Modifier.fillMaxWidth().background(com.sulaymoniy.soalarm.ui.theme.SurfaceNavy.copy(alpha = 0.92f), androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(if (!location.allowed) "Location isn't allowed" else "Location is off", color = TextMain, modifier = Modifier.weight(1f))
+                    Text(if (!location.allowed) str(R.string.location_isn_t_allowed) else str(R.string.location_is_off), color = TextMain, modifier = Modifier.weight(1f))
                     androidx.compose.material3.TextButton(onClick = { if (!location.allowed) locationActions.askPermission() else locationActions.turnOn() }) {
-                        Text(if (!location.allowed) "Allow location" else "Turn on", color = FirstLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                        Text(if (!location.allowed) str(R.string.allow_location) else str(R.string.turn_on), color = FirstLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                     }
                 }
             } else {
@@ -117,14 +119,14 @@ fun RunStartPage(
                     // Only until the first position arrives.
                     if (!hasFix) {
                         Text(
-                            "Finding your location…",
+                            str(R.string.finding_your_location),
                             color = TextMain,
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(end = 8.dp),
                         )
                     }
-                    SmallRound("◎", "Centre the map on you", size = 48.dp) { recenter++ }
+                    SmallRound("◎", str(R.string.centre_the_map_on_you), size = 48.dp) { recenter++ }
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -132,8 +134,8 @@ fun RunStartPage(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .clickable(enabled = plan.mode != RunMode.FREE, onClickLabel = "Change the goal") { keypad = true }
-                    .semantics { contentDescription = "Goal $number $unit" },
+                    .clickable(enabled = plan.mode != RunMode.FREE, onClickLabel = str(R.string.change_the_goal)) { keypad = true }
+                    .semantics { contentDescription = str(R.string.goal_x_x, number, unit) },
             ) {
                 BigNumber(number, fontSize = 88.sp)
                 Box(Modifier.width(160.dp).height(1.5.dp).background(TextMain.copy(alpha = 0.7f)))
@@ -143,12 +145,12 @@ fun RunStartPage(
             // The main action with the small round buttons around it.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    SmallRound("⚙", "Run settings") { settingsSheet = true }
-                    SmallRound("♫", "Open your music app") {
+                    SmallRound("⚙", str(R.string.run_settings)) { settingsSheet = true }
+                    SmallRound("♫", str(R.string.open_your_music_app)) {
                         try {
                             context.startActivity(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         } catch (_: ActivityNotFoundException) {
-                            Toast.makeText(context, "No music app found", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, str(R.string.no_music_app_found), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -157,7 +159,7 @@ fun RunStartPage(
                     shape = CircleShape,
                     color = FirstLight,
                     shadowElevation = 8.dp,
-                    modifier = Modifier.size(172.dp).semantics { contentDescription = "Roger that. Start the run"; role = Role.Button },
+                    modifier = Modifier.size(172.dp).semantics { contentDescription = str(R.string.roger_that_start_the_run); role = Role.Button },
                 ) {
                     Box(contentAlignment = Alignment.Center) { RogerWordmark(fontSize = 34.sp, color = NightTop) }
                 }
@@ -168,8 +170,8 @@ fun RunStartPage(
                         accuracy!! <= 25f -> "●●○"
                         else -> "●○○"
                     }
-                    SmallRound(bars, "GPS signal: " + (accuracy?.let { "±${it.toInt()} m" } ?: "searching")) {
-                        Toast.makeText(context, accuracy?.let { "GPS ±${it.toInt()} m" } ?: "Looking for GPS…", Toast.LENGTH_SHORT).show()
+                    SmallRound(bars, str(R.string.gps_signal) + (accuracy?.let { "±${it.toInt()} m" } ?: "searching")) {
+                        Toast.makeText(context, accuracy?.let { str(R.string.gps_x_m, it.toInt()) } ?: str(R.string.looking_for_gps), Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -177,10 +179,10 @@ fun RunStartPage(
             FilledTonalButton(onClick = { typeSheet = true }) {
                 Text(
                     when (plan.mode) {
-                        RunMode.DISTANCE -> "Distance"
-                        RunMode.TIME -> "Time"
-                        RunMode.PACE -> "Pace"
-                        else -> "Free run"
+                        RunMode.DISTANCE -> str(R.string.distance)
+                        RunMode.TIME -> str(R.string.time)
+                        RunMode.PACE -> str(R.string.pace)
+                        else -> str(R.string.free_run)
                     } + "  ⌄",
                     fontSize = 16.sp,
                 )
@@ -192,11 +194,11 @@ fun RunStartPage(
     if (typeSheet) {
         ModalBottomSheet(onDismissRequest = { typeSheet = false }, containerColor = SurfaceNavy) {
             Column(Modifier.padding(bottom = 24.dp)) {
-                listOf(RunMode.DISTANCE to "Distance", RunMode.TIME to "Time", RunMode.PACE to "Pace", RunMode.FREE to "Free run").forEach { (m, label) ->
+                listOf(RunMode.DISTANCE to str(R.string.distance), RunMode.TIME to str(R.string.time), RunMode.PACE to str(R.string.pace), RunMode.FREE to str(R.string.free_run)).forEach { (m, label) ->
                     SheetRow(label, selected = plan.mode == m) { onPlan(plan.copy(mode = m)); typeSheet = false }
                 }
                 HorizontalDivider()
-                SheetRow("Clear", selected = false) { onPlan(RunPlan()); typeSheet = false }
+                SheetRow(str(R.string.clear), selected = false) { onPlan(RunPlan()); typeSheet = false }
             }
         }
     }
@@ -238,36 +240,36 @@ private fun RunQuickSettings(prefs: Prefs, miles: Boolean, onMiles: (Boolean) ->
     var countdown by remember { mutableStateOf(prefs.runCountdown) }
     var track by remember { mutableStateOf(prefs.runTrackMode) }
     Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Tracking", style = MaterialTheme.typography.titleMedium)
+        Text(str(R.string.tracking), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("AUTO" to "Auto", "GPS" to "GPS", "STEPS" to "Steps").forEach { (m, l) ->
+            listOf("AUTO" to str(R.string.auto), "GPS" to "GPS", "STEPS" to str(R.string.steps)).forEach { (m, l) ->
                 FilterChip(selected = track == m, onClick = { track = m; prefs.runTrackMode = m }, label = { Text(l) })
             }
         }
         Text(
             when (track) {
-                "GPS" -> "Always GPS (outdoors)."
-                "STEPS" -> "Always count steps (treadmill)."
-                else -> "GPS outdoors, steps indoors. Switches by itself during the run."
+                "GPS" -> str(R.string.always_gps_outdoors)
+                "STEPS" -> str(R.string.always_count_steps_treadmill)
+                else -> str(R.string.gps_outdoors_steps_indoors_switches_by)
             },
             color = TextSoft,
             fontSize = 14.sp,
         )
-        Text("Voice updates", style = MaterialTheme.typography.titleMedium)
+        Text(str(R.string.voice_updates), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(1000 to "Every km", 500 to "Every 0.5 km", 0 to "Off").forEach { (m, l) ->
+            listOf(1000 to str(R.string.every_km), 500 to str(R.string.every_0_5_km), 0 to str(R.string.off_2)).forEach { (m, l) ->
                 FilterChip(selected = every == m, onClick = { every = m; prefs.runVoiceEveryM = m }, label = { Text(l) })
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Auto-pause", Modifier.weight(1f), fontSize = 18.sp)
+            Text(str(R.string.auto_pause), Modifier.weight(1f), fontSize = 18.sp)
             Switch(checked = autoPause, onCheckedChange = { autoPause = it; prefs.runAutoPause = it })
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("3-2-1 countdown", Modifier.weight(1f), fontSize = 18.sp)
+            Text(str(R.string.t_3_2_1_countdown), Modifier.weight(1f), fontSize = 18.sp)
             Switch(checked = countdown, onCheckedChange = { countdown = it; prefs.runCountdown = it })
         }
-        Text("Units", style = MaterialTheme.typography.titleMedium)
+        Text(str(R.string.units), style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = !miles, onClick = { prefs.runMiles = false; onMiles(false) }, label = { Text("Kilometres") })
             FilterChip(selected = miles, onClick = { prefs.runMiles = true; onMiles(true) }, label = { Text("Miles") })
@@ -311,19 +313,19 @@ private fun GoalKeypad(plan: RunPlan, miles: Boolean, onDone: (RunPlan) -> Unit,
                                 enabled = k.isNotEmpty(),
                                 shape = CircleShape,
                                 color = if (k.isEmpty()) Color.Transparent else RaisedNavy,
-                                modifier = Modifier.size(72.dp).semantics { contentDescription = if (k == "⌫") "Delete" else k },
+                                modifier = Modifier.size(72.dp).semantics { contentDescription = if (k == "⌫") str(R.string.delete) else k },
                             ) { Box(contentAlignment = Alignment.Center) { Text(k, fontSize = 28.sp, color = TextMain) } }
                         }
                     }
                 }
                 Row {
-                    TextButton(onClick = onDismiss) { Text("Cancel") }
-                    TextButton(onClick = { result()?.let(onDone) ?: onDismiss() }) { Text("Done", fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) }
+                    TextButton(onClick = { result()?.let(onDone) ?: onDismiss() }) { Text(str(R.string.done), fontWeight = FontWeight.Bold) }
                 }
                 Text(
                     when (plan.mode) {
-                        RunMode.TIME -> "Type hours and minutes, e.g. 045 = 0:45"
-                        RunMode.PACE -> "Type minutes and seconds, e.g. 550 = 5:50 per km"
+                        RunMode.TIME -> str(R.string.type_hours_and_minutes_e_g)
+                        RunMode.PACE -> str(R.string.type_minutes_and_seconds_e_g)
                         else -> ""
                     },
                     color = TextSoft,

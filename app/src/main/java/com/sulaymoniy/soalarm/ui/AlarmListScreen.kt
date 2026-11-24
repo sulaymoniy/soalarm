@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -319,7 +320,7 @@ private fun AlarmListScreen(
     if (showLab) {
         AlertDialog(
             onDismissRequest = { showLab = false },
-            title = { Text("Challenge test mode") },
+            title = { Text(str(R.string.challenge_test_mode)) },
             text = {
                 Column {
                     Challenges.NEW.forEach { kind ->
@@ -331,7 +332,7 @@ private fun AlarmListScreen(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { showLab = false }) { Text("Close") } },
+            dismissButton = { TextButton(onClick = { showLab = false }) { Text(str(R.string.close)) } },
         )
     }
     var showQuick by rememberSaveable { mutableStateOf(false) }
@@ -395,18 +396,18 @@ private fun AlarmListScreen(
                 FloatingActionButton(onClick = { fabMenuOpen = !fabMenuOpen }) {
                     Icon(
                         painterResource(R.drawable.ic_add),
-                        contentDescription = if (fabMenuOpen) "Close menu" else "Add",
+                        contentDescription = if (fabMenuOpen) str(R.string.close_menu) else str(R.string.add),
                         modifier = Modifier.rotate(turn),
                     )
                 }
                 DropdownMenu(expanded = fabMenuOpen, onDismissRequest = { fabMenuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text("Alarm") },
+                        text = { Text(str(R.string.alarm)) },
                         leadingIcon = { Text("⏰") },
                         onClick = { fabMenuOpen = false; onAdd() },
                     )
                     DropdownMenuItem(
-                        text = { Text("Quick alarm") },
+                        text = { Text(str(R.string.quick_alarm)) },
                         leadingIcon = { Text("⚡") },
                         onClick = { fabMenuOpen = false; showQuick = true },
                     )
@@ -520,12 +521,12 @@ private fun AlarmCard(
                 }
                 if (skipping) {
                     Text(
-                        "Skipping " + AlarmTime.skippedText(context, alarm) + " · Undo",
+                        str(R.string.skipping) + AlarmTime.skippedText(context, alarm) + str(R.string.undo),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.tertiary,
                         modifier = Modifier
                             .padding(top = 4.dp)
-                            .clickable(onClickLabel = "Undo skip") { onAction(CardAction.UndoSkip) },
+                            .clickable(onClickLabel = str(R.string.undo_skip)) { onAction(CardAction.UndoSkip) },
                     )
                 }
                 if (alarm.enabled) {
@@ -540,24 +541,24 @@ private fun AlarmCard(
             Switch(checked = alarm.enabled, onCheckedChange = { haptics.bloop(); onToggle(it) })
             Box {
                 IconButton(onClick = { cardMenu = true }) {
-                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Alarm options")
+                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = str(R.string.alarm_options))
                 }
                 DropdownMenu(expanded = cardMenu, onDismissRequest = { cardMenu = false }) {
                     fun pick(action: CardAction) {
                         cardMenu = false
                         onAction(action)
                     }
-                    DropdownMenuItem(text = { Text("Preview alarm") }, onClick = { pick(CardAction.Preview) })
+                    DropdownMenuItem(text = { Text(str(R.string.preview_alarm)) }, onClick = { pick(CardAction.Preview) })
                     if (alarm.enabled) {
                         if (skipping) {
-                            DropdownMenuItem(text = { Text("Don't skip") }, onClick = { pick(CardAction.UndoSkip) })
+                            DropdownMenuItem(text = { Text(str(R.string.don_t_skip)) }, onClick = { pick(CardAction.UndoSkip) })
                         } else {
-                            DropdownMenuItem(text = { Text("Skip once") }, onClick = { pick(CardAction.SkipOnce) })
+                            DropdownMenuItem(text = { Text(str(R.string.skip_once)) }, onClick = { pick(CardAction.SkipOnce) })
                         }
                     }
-                    DropdownMenuItem(text = { Text("Duplicate alarm") }, onClick = { pick(CardAction.Duplicate) })
+                    DropdownMenuItem(text = { Text(str(R.string.duplicate_alarm)) }, onClick = { pick(CardAction.Duplicate) })
                     DropdownMenuItem(
-                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                        text = { Text(str(R.string.delete), color = MaterialTheme.colorScheme.error) },
                         onClick = { pick(CardAction.Delete) },
                     )
                 }
@@ -582,7 +583,7 @@ private fun PermissionsCard(missing: List<Need>, onAllow: (Need) -> Unit) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                "A few settings so your alarms always ring",
+                str(R.string.a_few_settings_so_your_alarms),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -594,7 +595,7 @@ private fun PermissionsCard(missing: List<Need>, onAllow: (Need) -> Unit) {
                         Text(need.why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                     Spacer(Modifier.width(12.dp))
-                    FilledTonalButton(onClick = { onAllow(need) }) { Text("Allow") }
+                    FilledTonalButton(onClick = { onAllow(need) }) { Text(str(R.string.allow)) }
                 }
             }
         }
@@ -611,10 +612,10 @@ private fun EmptyState() {
     ) {
         Text("⏰💧", style = MaterialTheme.typography.displayMedium)
         Spacer(Modifier.height(16.dp))
-        Text("No alarms yet", style = MaterialTheme.typography.titleLarge)
+        Text(str(R.string.no_alarms_yet), style = MaterialTheme.typography.titleLarge)
         Text(
-            "Tap + to add one. To stop it in the morning, you'll wash your hand with soap for " +
-                "${WashConfig.WASH_SECONDS_REQUIRED.toInt()} seconds. One hand is enough.",
+            str(R.string.tap_to_add_one_to_stop) +
+                str(R.string.x_seconds_one_hand_is_enough, WashConfig.WASH_SECONDS_REQUIRED.toInt()),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -631,10 +632,10 @@ private fun QuickAlarmDialog(onStart: (Int) -> Unit, onDismiss: () -> Unit) {
     val customMinutes = custom.toIntOrNull()?.takeIf { it in 1..QuickAlarm.MAX_MINUTES }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Quick alarm") },
+        title = { Text(str(R.string.quick_alarm)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Rings once, then deletes itself.", style = MaterialTheme.typography.bodyMedium)
+                Text(str(R.string.rings_once_then_deletes_itself), style = MaterialTheme.typography.bodyMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QuickAlarm.PRESETS_MINUTES.forEach { minutes ->
                         AssistChip(onClick = { onStart(minutes) }, label = { Text("+$minutes min") })
@@ -653,10 +654,10 @@ private fun QuickAlarmDialog(onStart: (Int) -> Unit, onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(enabled = customMinutes != null, onClick = { customMinutes?.let(onStart) }) {
-                Text("Start")
+                Text(str(R.string.start))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }
 
@@ -677,7 +678,7 @@ private fun GoodNightRow(onOpenSleep: () -> Unit) {
     FrostedPanel(Modifier.fillMaxWidth().padding(top = if (!active && lastNight != null) 12.dp else 0.dp), onClick = if (active) onOpenSleep else goodNight) {
         Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (active) "🌙  Sleeping… tap for \"I'm up\"" else "🌙  Good night",
+                if (active) str(R.string.sleeping_tap_for_i_m_up) else str(R.string.good_night_2),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),

@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -105,7 +106,7 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
     val songPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         if (!AlarmSound.keepAccess(context, uri)) {
-            Toast.makeText(context, "This app may lose access to the song after a restart; Orkney will play then.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, str(R.string.this_app_may_lose_access_to), Toast.LENGTH_LONG).show()
         }
         scope.launch {
             val title = withContext(Dispatchers.IO) { AlarmSound.songName(context, uri.toString()) }
@@ -147,7 +148,7 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
                     onClick = { preview.stop(); playingKey = null; songPicker.launch(arrayOf("audio/*")) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
-                    Text("♪  Pick a song", style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
+                    Text(str(R.string.pick_a_song), style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
                 }
                 HorizontalDivider()
             }

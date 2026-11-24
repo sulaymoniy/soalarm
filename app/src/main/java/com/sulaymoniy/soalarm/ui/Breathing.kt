@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -53,9 +55,9 @@ import kotlinx.coroutines.launch
 private data class BreathStep(val cue: String, val seconds: Int, val target: Float)
 
 private val STEPS = listOf(
-    BreathStep("Breathe in", 4, 1f),
-    BreathStep("Hold", 7, 1f),
-    BreathStep("Breathe out", 8, 0.45f),
+    BreathStep(str(R.string.breathe_in), 4, 1f),
+    BreathStep(str(R.string.hold), 7, 1f),
+    BreathStep(str(R.string.breathe_out), 8, 0.45f),
 )
 
 /**
@@ -87,7 +89,7 @@ fun BreathingScreen(onDone: () -> Unit) {
             for (step in STEPS) {
                 cue = step.cue
                 haptics.bloop()
-                val anim = if (!reduce) launch { size.animateTo(step.target, tween(step.seconds * 1000, easing = if (step.cue == "Hold") LinearEasing else FastOutSlowInEasing)) } else null
+                val anim = if (!reduce) launch { size.animateTo(step.target, tween(step.seconds * 1000, easing = if (step.cue == str(R.string.hold)) LinearEasing else FastOutSlowInEasing)) } else null
                 for (s in step.seconds downTo 1) {
                     secondsLeft = s
                     delay(1000)
@@ -122,22 +124,22 @@ fun BreathingScreen(onDone: () -> Unit) {
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(Modifier.fillMaxWidth()) {
-                TextButton(onClick = { running = false; onDone() }) { Text("Close", color = Color.White) }
+                TextButton(onClick = { running = false; onDone() }) { Text(str(R.string.close), color = Color.White) }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
                 if (running) {
                     Text(cue, color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.SemiBold)
                     Text("$secondsLeft", color = Color.White, fontSize = if (reduce) 96.sp else 48.sp, fontWeight = FontWeight.Bold)
-                    Text("Round $cycle of $cycles", color = Color.White.copy(alpha = 0.8f))
+                    Text(str(R.string.round_x_of_x, cycle, cycles), color = Color.White.copy(alpha = 0.8f))
                 } else if (!finished) {
-                    Text("Breathe with the bubble", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                    Text("In for 4, hold for 7, out for 8.", color = Color.White.copy(alpha = 0.85f))
+                    Text(str(R.string.breathe_with_the_bubble), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    Text(str(R.string.in_for_4_hold_for_7), color = Color.White.copy(alpha = 0.85f))
                 }
             }
             if (!running) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Rounds:", color = Color.White)
+                        Text(str(R.string.rounds), color = Color.White)
                         listOf(2, 4, 6).forEach { n ->
                             TextButton(onClick = { cycles = n }) {
                                 Text(if (cycles == n) "[$n]" else "$n", color = Color.White, fontWeight = if (cycles == n) FontWeight.Bold else FontWeight.Normal)
@@ -146,9 +148,9 @@ fun BreathingScreen(onDone: () -> Unit) {
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = thenSleep, onCheckedChange = { thenSleep = it })
-                        Text("Then start Good night", color = Color.White)
+                        Text(str(R.string.then_start_good_night), color = Color.White)
                     }
-                    Button(onClick = { finished = false; running = true }, modifier = Modifier.fillMaxWidth()) { Text("Start") }
+                    Button(onClick = { finished = false; running = true }, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.start)) }
                 }
             }
         }

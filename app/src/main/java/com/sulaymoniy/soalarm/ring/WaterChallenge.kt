@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.content.Context
 import android.os.SystemClock
@@ -48,14 +50,14 @@ import java.util.Locale
 /** Drink a glass of water in three camera-checked stages: full → some drunk → empty. */
 object WaterChallenge : ChallengeKind {
     override val type = Challenge.WATER
-    override val title = "Drink water"
+    override val title = str(R.string.drink_water)
     override val permissions = listOf(Manifest.permission.CAMERA)
 
     override fun unavailableReason(context: Context): String? = if (!hasRearCamera(context)) NEEDS_REAR_CAMERA else null
 
     override fun hiddenOn(context: Context) = !hasRearCamera(context)
 
-    override fun note(context: Context) = "Use a clear glass, so the water line is visible. Keep it by your bed or in the kitchen."
+    override fun note(context: Context) = str(R.string.use_a_clear_glass_so_the)
 
     /** The on-screen frame, as fractions of the preview. */
     private const val FRAME_LEFT = 0.25f
@@ -86,7 +88,7 @@ object WaterChallenge : ChallengeKind {
         }
 
         ChallengeScaffold(
-            title = "Drink a glass of water",
+            title = str(R.string.drink_a_glass_of_water),
             debug = debug,
             onCantDo = onCantDo,
             backdrop = {
@@ -114,7 +116,7 @@ object WaterChallenge : ChallengeKind {
                         GlassFrame(fill)
                     } else {
                         Text(
-                            "${cameraError.orEmpty()} Use \"Can't do it right now?\" below when it unlocks.",
+                            str(R.string.x_use_can_t_do_it, cameraError.orEmpty()),
                             color = Color.White,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.align(Alignment.Center).padding(32.dp),
@@ -124,10 +126,10 @@ object WaterChallenge : ChallengeKind {
             },
         ) {
             if (done == 0) {
-                Text("Use a clear glass. Fit it inside the frame: rim at the top, base at the bottom.", textAlign = TextAlign.Center)
+                Text(str(R.string.use_a_clear_glass_fit_it), textAlign = TextAlign.Center)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                listOf("Full", "Half", "Empty").forEachIndexed { i, label ->
+                listOf(str(R.string.full), str(R.string.half), str(R.string.empty)).forEachIndexed { i, label ->
                     Text(
                         (if (done > i) "✅ " else "${i + 1}. ") + label,
                         fontWeight = if (done == i) FontWeight.Bold else FontWeight.Normal,

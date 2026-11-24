@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
@@ -17,25 +19,25 @@ import com.sulaymoniy.soalarm.ring.WashConfig
 /** One thing the app needs from the user, with a plain-language reason. */
 enum class Need(val title: String, val why: String) {
     Notifications(
-        "Notifications",
-        "Needed to show the alarm screen when an alarm rings.",
+        str(R.string.notifications),
+        str(R.string.needed_to_show_the_alarm_screen),
     ),
     ExactAlarms(
-        "Alarms & reminders",
-        "Lets SoAlarm ring at the exact minute you chose.",
+        str(R.string.alarms_and_reminders),
+        str(R.string.lets_soalarm_ring_at_the_exact),
     ),
     FullScreen(
-        "Full-screen alarms",
-        "Lets the alarm screen open over your lock screen.",
+        str(R.string.full_screen_alarms),
+        str(R.string.lets_the_alarm_screen_open_over),
     ),
     Camera(
-        "Camera",
-        "Used only while an alarm rings, to check you're washing your hand with soap " +
-            "(${WashConfig.WASH_SECONDS_REQUIRED.toInt()} seconds). Pictures never leave your phone.",
+        str(R.string.camera),
+        str(R.string.used_only_while_an_alarm_rings) +
+            str(R.string.x_seconds_pictures_never_leave_your, WashConfig.WASH_SECONDS_REQUIRED.toInt()),
     ),
     Battery(
-        "Battery: unrestricted",
-        "Stops Android from putting SoAlarm to sleep, so alarms aren't missed.",
+        str(R.string.battery_unrestricted),
+        str(R.string.stops_android_from_putting_soalarm_to),
     ),
 }
 

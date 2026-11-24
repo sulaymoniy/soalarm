@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,8 +51,8 @@ fun ScanRegisterScreen(onDone: (String) -> Unit, onCancel: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Register a code") },
-                navigationIcon = { TextButton(onClick = onCancel) { Text("Cancel") } },
+                title = { Text(str(R.string.register_a_code)) },
+                navigationIcon = { TextButton(onClick = onCancel) { Text(str(R.string.cancel)) } },
             )
         },
     ) { padding ->
@@ -59,15 +61,15 @@ fun ScanRegisterScreen(onDone: (String) -> Unit, onCancel: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                "Point the camera at a barcode or QR code somewhere away from your bed, " +
-                    "like the toothpaste in the bathroom. You'll scan it to stop the alarm.",
+                str(R.string.point_the_camera_at_a_barcode) +
+                    str(R.string.like_the_toothpaste_in_the_bathroom),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 when {
                     !allowed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Camera access is needed to scan a code.", textAlign = TextAlign.Center)
-                        Button(onClick = { ask.launch(Manifest.permission.CAMERA) }) { Text("Allow camera") }
+                        Text(str(R.string.camera_access_is_needed_to_scan), textAlign = TextAlign.Center)
+                        Button(onClick = { ask.launch(Manifest.permission.CAMERA) }) { Text(str(R.string.allow_camera)) }
                     }
                     error != null -> Text(error.orEmpty(), textAlign = TextAlign.Center)
                     found == null -> CodeScannerView(
@@ -77,15 +79,15 @@ fun ScanRegisterScreen(onDone: (String) -> Unit, onCancel: () -> Unit) {
                     )
                     else -> Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Code found", style = MaterialTheme.typography.titleMedium)
+                            Text(str(R.string.code_found), style = MaterialTheme.typography.titleMedium)
                             Text(found.orEmpty(), maxLines = 3, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
             }
             if (found != null) {
-                Button(onClick = { found?.let(onDone) }, modifier = Modifier.fillMaxWidth()) { Text("Use this code") }
-                OutlinedButton(onClick = { found = null }, modifier = Modifier.fillMaxWidth()) { Text("Scan again") }
+                Button(onClick = { found?.let(onDone) }, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.use_this_code)) }
+                OutlinedButton(onClick = { found = null }, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.scan_again)) }
             }
         }
     }

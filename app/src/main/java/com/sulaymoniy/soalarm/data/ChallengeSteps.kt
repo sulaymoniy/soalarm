@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.data
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
+
 /** One wake-up challenge in an alarm's list, with its one setting (level, count or steps). */
 data class ChallengeStep(val type: String, val amount: Int)
 
@@ -11,7 +14,7 @@ data class ChallengeStep(val type: String, val amount: Int)
 object ChallengeSteps {
     const val MAX = 5
 
-    private val MATH_LEVELS = listOf("Easy", "Medium", "Hard", "Very hard", "Holy moly")
+    private val MATH_LEVELS = listOf(str(R.string.easy), str(R.string.medium), str(R.string.hard), str(R.string.very_hard), str(R.string.holy_moly))
 
     fun encode(steps: List<ChallengeStep>): String = steps.take(MAX).joinToString(",") { "${it.type}:${it.amount}" }
 
@@ -42,22 +45,22 @@ object ChallengeSteps {
     }
 
     fun title(type: String): String = when (type) {
-        Challenge.WASH -> "Wash hands"
-        Challenge.MATH -> "Math"
-        Challenge.SCAN -> "Scan code"
-        Challenge.STAIRS -> "Stairs"
-        Challenge.PUSHUPS -> "Push-ups"
-        Challenge.WATER -> "Drink water"
-        Challenge.PROMISE -> "Say promise"
-        Challenge.RUN_START -> "Step outside"
-        else -> "Challenge"
+        Challenge.WASH -> str(R.string.wash_hands)
+        Challenge.MATH -> str(R.string.math)
+        Challenge.SCAN -> str(R.string.scan_code)
+        Challenge.STAIRS -> str(R.string.stairs)
+        Challenge.PUSHUPS -> str(R.string.push_ups)
+        Challenge.WATER -> str(R.string.drink_water)
+        Challenge.PROMISE -> str(R.string.say_promise)
+        Challenge.RUN_START -> str(R.string.step_outside)
+        else -> str(R.string.challenge)
     }
 
     /** Short tile text: "Math · Hard", "Push-ups · 10", "Stairs · 15". */
     fun label(step: ChallengeStep): String = when (step.type) {
-        Challenge.MATH -> "Math · ${MATH_LEVELS.getOrElse(step.amount) { "Medium" }}"
-        Challenge.STAIRS -> "Stairs · ${step.amount}"
-        Challenge.PUSHUPS -> "Push-ups · ${step.amount}"
+        Challenge.MATH -> str(R.string.math_x, MATH_LEVELS.getOrElse(step.amount) { str(R.string.medium) })
+        Challenge.STAIRS -> str(R.string.stairs_x, step.amount)
+        Challenge.PUSHUPS -> str(R.string.push_ups_x, step.amount)
         else -> title(step.type)
     }
 

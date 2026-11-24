@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -14,11 +16,11 @@ import kotlin.math.sqrt
 data class Pt(val x: Float, val y: Float)
 
 enum class WashHint(val text: String) {
-    ShowHand("Show your hand to the camera"),
-    AddSoap("Add soap"),
-    CheckingSoap("Soap found, keep lathering…"),
-    RubHand("Rub your hand"),
-    KeepGoing("Keep going!"),
+    ShowHand(str(R.string.show_your_hand_to_the_camera)),
+    AddSoap(str(R.string.add_soap)),
+    CheckingSoap(str(R.string.soap_found_keep_lathering)),
+    RubHand(str(R.string.rub_your_hand)),
+    KeepGoing(str(R.string.keep_going)),
 }
 
 /** Live values for the test-mode overlay. */

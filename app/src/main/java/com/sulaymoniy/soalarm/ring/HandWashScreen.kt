@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.i18n.str
 import android.util.Log
 import android.util.Size
 import android.widget.Toast
@@ -158,7 +159,7 @@ fun HandWashScreen(
     }
 
     if (analyzer == null) {
-        LaunchedEffect(Unit) { currentOnFailed("The hand tracker could not start, so solve 3 quick problems instead.") }
+        LaunchedEffect(Unit) { currentOnFailed(str(R.string.the_hand_tracker_could_not_start)) }
         return
     }
 
@@ -178,7 +179,7 @@ fun HandWashScreen(
             // Rear camera only. Never fall back to the selfie camera.
             val selector = CameraSelector.DEFAULT_BACK_CAMERA
             if (!provider.hasCamera(selector)) {
-                currentOnFailed("No rear camera was found, so solve 3 quick problems instead.")
+                currentOnFailed(str(R.string.no_rear_camera_was_found_so))
                 return@LaunchedEffect
             }
             val preview = Preview.Builder()
@@ -195,14 +196,14 @@ fun HandWashScreen(
             provider.bindToLifecycle(lifecycleOwner, selector, preview, analysis)
         } catch (e: Exception) {
             Log.e("HandWashScreen", "Camera failed", e)
-            currentOnFailed("The camera could not start, so solve 3 quick problems instead.")
+            currentOnFailed(str(R.string.the_camera_could_not_start_so))
             return@LaunchedEffect
         }
         // Safety net: a camera that opens but never sends pictures counts as broken.
         val framesBefore = stateFlow.value.frames
         delay(WashConfig.CAMERA_NO_FRAMES_TIMEOUT_MS)
         if (stateFlow.value.frames == framesBefore) {
-            currentOnFailed("The camera is not sending pictures, so solve 3 quick problems instead.")
+            currentOnFailed(str(R.string.the_camera_is_not_sending_pictures))
         }
     }
 
@@ -232,13 +233,13 @@ fun HandWashScreen(
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     Text(
-                        if (testMode) "Test wash check (no alarm)" else "Wash your hand with soap to stop the alarm",
+                        if (testMode) str(R.string.test_wash_check_no_alarm) else str(R.string.wash_your_hand_with_soap_to),
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.White,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        "One hand is enough 🖐️",
+                        str(R.string.one_hand_is_enough),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.85f),
                     )
@@ -250,7 +251,7 @@ fun HandWashScreen(
                 DebugValues(state)
                 Spacer(Modifier.padding(top = 8.dp))
                 FilledTonalButton(onClick = { analyzer.requestSave() }) {
-                    Text("Save frame")
+                    Text(str(R.string.save_frame))
                 }
             }
 
@@ -266,7 +267,7 @@ fun HandWashScreen(
                         .padding(bottom = 8.dp)
                         .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(50)),
                 ) {
-                    Text("Can't wash right now? Solve math instead")
+                    Text(str(R.string.can_t_wash_right_now_solve))
                 }
             }
 
@@ -301,7 +302,7 @@ private fun ProgressRing(state: WashState) {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("$secondsLeft", style = MaterialTheme.typography.displayLarge, color = Color.White, fontWeight = FontWeight.Bold)
-            Text("seconds left", style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(str(R.string.seconds_left), style = MaterialTheme.typography.bodyMedium, color = Color.White)
         }
     }
 }
@@ -331,7 +332,7 @@ private fun HintCard(state: WashState) {
         )
         if (state.soaped) {
             Text(
-                "✅ Soap confirmed. Now just rub.",
+                str(R.string.soap_confirmed_now_just_rub),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.85f),
                 modifier = Modifier.padding(top = 4.dp),

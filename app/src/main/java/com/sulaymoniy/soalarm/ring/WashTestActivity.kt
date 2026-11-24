@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -43,6 +45,10 @@ import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
  * thresholds in [WashConfig] can be tuned at the sink.
  */
 class WashTestActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.sulaymoniy.soalarm.i18n.L.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -73,23 +79,23 @@ private fun WashTestScreen(onClose: () -> Unit) {
 
     when {
         !cameraAllowed -> Message(
-            title = "Camera needed",
-            text = "The wash check uses the camera. Pictures never leave your phone.",
-            button = "Allow camera",
+            title = str(R.string.camera_needed),
+            text = str(R.string.the_wash_check_uses_the_camera),
+            button = str(R.string.allow_camera),
             onButton = { launcher.launch(Manifest.permission.CAMERA) },
             onClose = onClose,
         )
         result == PASSED -> Message(
-            title = "✅ Passed",
-            text = "This would have stopped the alarm.",
-            button = "Test again",
+            title = str(R.string.passed_2),
+            text = str(R.string.this_would_have_stopped_the_alarm),
+            button = str(R.string.test_again),
             onButton = { result = null; attempt++ },
             onClose = onClose,
         )
         result != null -> Message(
-            title = "Camera problem",
+            title = str(R.string.camera_problem),
             text = result.orEmpty(),
-            button = "Try again",
+            button = str(R.string.try_again),
             onButton = { result = null; attempt++ },
             onClose = onClose,
         )
@@ -117,7 +123,7 @@ private fun Message(title: String, text: String, button: String, onButton: () ->
             Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             Button(onClick = onButton, modifier = Modifier.fillMaxWidth()) { Text(button) }
-            TextButton(onClick = onClose) { Text("Close") }
+            TextButton(onClick = onClose) { Text(str(R.string.close)) }
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.SystemClock
@@ -69,7 +71,7 @@ interface ChallengeKind {
 fun hasRearCamera(context: Context): Boolean =
     context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA)
 
-const val NEEDS_REAR_CAMERA = "Needs a rear camera"
+val NEEDS_REAR_CAMERA: String get() = str(R.string.needs_rear_camera)
 
 /** Registry of the new challenges, in editor order. */
 object Challenges {
@@ -174,12 +176,12 @@ fun ChallengeScaffold(
 private fun CantDoButton(elapsed: Long, onCantDo: () -> Unit) {
     if (elapsed >= CANT_DO_AFTER_MS) {
         Button(onClick = onCantDo, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text("Can't do it right now? Solve math instead")
+            Text(str(R.string.can_t_do_it_right_now_2))
         }
     } else {
         val left = (CANT_DO_AFTER_MS - elapsed).coerceAtLeast(0) / 1000
         OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-            Text("Can't do it right now? Available in %d:%02d".format(left / 60, left % 60))
+            Text(str(R.string.can_t_do_it_right_now_3).format(left / 60, left % 60))
         }
     }
 }

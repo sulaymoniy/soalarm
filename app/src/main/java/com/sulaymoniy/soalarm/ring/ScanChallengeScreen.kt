@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.SystemClock
@@ -48,7 +50,7 @@ fun ScanChallengeScreen(expected: String, onPassed: () -> Unit, onFallback: () -
     val cameraAllowed = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
         PackageManager.PERMISSION_GRANTED
     val startedAt by rememberSaveable { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    var cameraError by rememberSaveable { mutableStateOf<String?>(if (cameraAllowed) null else "Camera access is off.") }
+    var cameraError by rememberSaveable { mutableStateOf<String?>(if (cameraAllowed) null else str(R.string.camera_access_is_off)) }
     var wrongCodeAt by rememberSaveable { mutableLongStateOf(0L) }
     var done by rememberSaveable { mutableStateOf(false) }
 
@@ -82,8 +84,8 @@ fun ScanChallengeScreen(expected: String, onPassed: () -> Unit, onFallback: () -
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                cameraError?.let { "$it You can switch to hard math instead." }
-                    ?: "Scan your registered code to stop the alarm",
+                cameraError?.let { str(R.string.x_you_can_switch_to_hard, it) }
+                    ?: str(R.string.scan_your_registered_code_to_stop),
                 color = Color.White,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -101,7 +103,7 @@ fun ScanChallengeScreen(expected: String, onPassed: () -> Unit, onFallback: () -
                 }
                 if (wrongCodeAt > 0) {
                     Text(
-                        "That's a different code. Find the one you registered.",
+                        str(R.string.that_s_a_different_code_find),
                         color = Color.White,
                         modifier = Modifier
                             .background(MaterialTheme.colorScheme.error, MaterialTheme.shapes.small)
@@ -110,13 +112,13 @@ fun ScanChallengeScreen(expected: String, onPassed: () -> Unit, onFallback: () -
                 }
                 if (fallbackReady) {
                     Button(onClick = onFallback, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                        Text("Can't find it? Solve hard math", fontWeight = FontWeight.Bold)
+                        Text(str(R.string.can_t_find_it_solve_hard), fontWeight = FontWeight.Bold)
                     }
                 } else {
                     val left = (SCAN_FALLBACK_MS - elapsed).coerceAtLeast(0) / 1000
                     OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            "Can't find it? Available in %d:%02d".format(left / 60, left % 60),
+                            str(R.string.can_t_find_it_available_in).format(left / 60, left % 60),
                             color = Color.White.copy(alpha = 0.8f),
                         )
                     }

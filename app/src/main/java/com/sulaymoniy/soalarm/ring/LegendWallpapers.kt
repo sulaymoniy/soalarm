@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -20,13 +22,13 @@ import kotlin.math.sin
  */
 object Legends {
     val DESIGNS: List<Wallpapers.Design> = listOf(
-        Wallpapers.Design("voyage", "Endless voyage", "Keep sailing.", listOf(Color(0xFF1B2A4E), Color(0xFFF08A4B))) { drawVoyage() },
-        Wallpapers.Design("climb", "The climb", "Keep climbing.", listOf(Color(0xFF151A24), Color(0xFF3A4458))) { drawClimb() },
-        Wallpapers.Design("portal", "Portal", "Step through.", listOf(Color(0xFF05080A), Color(0xFF0B1A14))) { drawPortal() },
-        Wallpapers.Design("reef", "Underwater dawn", "Rise to the light.", listOf(Color(0xFF2FB8C9), Color(0xFF0B3A66))) { drawReef() },
-        Wallpapers.Design("city", "Rise", "Rise.", listOf(Color(0xFF070B1F), Color(0xFF1C1F4A))) { drawCity() },
-        Wallpapers.Design("stage", "Curtain up", "The show begins.", listOf(Color(0xFF0D0A0A), Color(0xFF1E1312))) { drawStage() },
-        Wallpapers.Design("fists", "Fists at dawn", "Fight for today.", listOf(Color(0xFF2A1640), Color(0xFFF2994A))) { drawFists() },
+        Wallpapers.Design("voyage", str(R.string.endless_voyage), str(R.string.keep_sailing), listOf(Color(0xFF1B2A4E), Color(0xFFF08A4B))) { drawVoyage() },
+        Wallpapers.Design("climb", str(R.string.the_climb), str(R.string.keep_climbing), listOf(Color(0xFF151A24), Color(0xFF3A4458))) { drawClimb() },
+        Wallpapers.Design("portal", str(R.string.portal), str(R.string.step_through), listOf(Color(0xFF05080A), Color(0xFF0B1A14))) { drawPortal() },
+        Wallpapers.Design("reef", str(R.string.underwater_dawn), str(R.string.rise_to_the_light), listOf(Color(0xFF2FB8C9), Color(0xFF0B3A66))) { drawReef() },
+        Wallpapers.Design("city", str(R.string.rise), str(R.string.rise_2), listOf(Color(0xFF070B1F), Color(0xFF1C1F4A))) { drawCity() },
+        Wallpapers.Design("stage", str(R.string.curtain_up), str(R.string.the_show_begins), listOf(Color(0xFF0D0A0A), Color(0xFF1E1312))) { drawStage() },
+        Wallpapers.Design("fists", str(R.string.fists_at_dawn), str(R.string.fight_for_today), listOf(Color(0xFF2A1640), Color(0xFFF2994A))) { drawFists() },
     )
 }
 

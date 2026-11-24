@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
@@ -129,7 +131,7 @@ private fun MathCard(
                 )
             }
             Text(
-                "Problem ${solved + 1} of $problems",
+                str(R.string.problem_x_of_x, solved + 1, problems),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -158,7 +160,7 @@ private fun MathCard(
                 }
             }
             if (wrong) {
-                Text("Not quite. Here is a new one.", color = MaterialTheme.colorScheme.error)
+                Text(str(R.string.not_quite_here_is_a_new), color = MaterialTheme.colorScheme.error)
             }
             Keypad(
                 onKey = { key ->
@@ -177,10 +179,10 @@ private fun MathCard(
                 enabled = answer.isNotEmpty() && answer != "-",
                 modifier = Modifier.fillMaxWidth().height(60.dp),
             ) {
-                Text("Check", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(str(R.string.check), fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             if (onBack != null) {
-                TextButton(onClick = onBack) { Text("Back to hand washing") }
+                TextButton(onClick = onBack) { Text(str(R.string.back_to_hand_washing)) }
             }
         }
 }
@@ -210,8 +212,8 @@ private fun Keypad(onKey: (String) -> Unit) {
 }
 
 private fun keyName(key: String) = when (key) {
-    "−" -> "Minus"
-    "⌫" -> "Delete"
+    "−" -> str(R.string.minus)
+    "⌫" -> str(R.string.delete)
     else -> key
 }
 

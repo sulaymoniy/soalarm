@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -91,8 +94,8 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
     val run = loaded.first
     if (run == null) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("This run was too short to save.", style = MaterialTheme.typography.titleLarge)
-            Button(onClick = onDone) { Text("Done") }
+            Text(str(R.string.this_run_was_too_short_to), style = MaterialTheme.typography.titleLarge)
+            Button(onClick = onDone) { Text(str(R.string.done)) }
         }
         return
     }
@@ -109,8 +112,8 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete this run?") },
-            text = { Text("The run and its route are removed from this phone. This can't be undone.") },
+            title = { Text(str(R.string.delete_this_run)) },
+            text = { Text(str(R.string.the_run_and_its_route_are)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
@@ -118,9 +121,9 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
                         withContext(Dispatchers.IO) { dao.delete(run.id) }
                         onDone()
                     }
-                }) { Text("Delete") }
+                }) { Text(str(R.string.delete)) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(str(R.string.cancel)) } },
         )
     }
     val kmTimes = run.kmTimes()
@@ -131,20 +134,20 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
         if (records.isNotEmpty()) {
             item {
                 FrostedPanel(Modifier.fillMaxWidth(), tint = MaterialTheme.colorScheme.primaryContainer) {
-                    Text("🏅 New record! " + records.joinToString(", ") { it.title }, fontWeight = FontWeight.Bold, modifier = Modifier.padding(14.dp))
+                    Text(str(R.string.new_record) + records.joinToString(", ") { it.title }, fontWeight = FontWeight.Bold, modifier = Modifier.padding(14.dp))
                 }
             }
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Stat("Distance", RunUnits.distance(run.distanceM, miles))
-                Stat("Time", RunTracker.formatDuration(run.movingMs))
-                Stat("Avg pace", RunUnits.pace(run.averagePaceSecPerKm, miles))
+                Stat(str(R.string.distance), RunUnits.distance(run.distanceM, miles))
+                Stat(str(R.string.time), RunTracker.formatDuration(run.movingMs))
+                Stat(str(R.string.avg_pace), RunUnits.pace(run.averagePaceSecPerKm, miles))
             }
         }
         item {
             Text(
-                "~${run.calories} kcal (estimate)" + if (run.elevationGainM >= 1) " · ↑ ${run.elevationGainM.toInt()} m climb" else "",
+                str(R.string.x_kcal_estimate, run.calories) + if (run.elevationGainM >= 1) str(R.string.x_m_climb, run.elevationGainM.toInt()) else "",
                 color = TextSoft,
             )
         }
@@ -153,19 +156,19 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
             .filter { it > 0.5 }.map { 1000 / it }
         if (paces.size >= 2) {
             item {
-                Text("Pace over the run", style = MaterialTheme.typography.titleMedium)
-                LineChart(paces, Modifier.fillMaxWidth().height(100.dp).padding(top = 8.dp), "Pace over the run")
+                Text(str(R.string.pace_over_the_run), style = MaterialTheme.typography.titleMedium)
+                LineChart(paces, Modifier.fillMaxWidth().height(100.dp).padding(top = 8.dp), str(R.string.pace_over_the_run))
             }
         }
         val alts = run.altitudes()
         if (alts.size >= 2 && run.elevationGainM >= 1) {
             item {
-                Text("Elevation", style = MaterialTheme.typography.titleMedium)
-                LineChart(alts.map { -it }, Modifier.fillMaxWidth().height(80.dp).padding(top = 8.dp), "Elevation along the route")
+                Text(str(R.string.elevation), style = MaterialTheme.typography.titleMedium)
+                LineChart(alts.map { -it }, Modifier.fillMaxWidth().height(80.dp).padding(top = 8.dp), str(R.string.elevation_along_the_route))
             }
         }
         if (kmTimes.isNotEmpty()) {
-            item { Text("Splits", style = MaterialTheme.typography.titleMedium) }
+            item { Text(str(R.string.splits), style = MaterialTheme.typography.titleMedium) }
             items(kmTimes.withIndex().toList()) { (i, ms) ->
                 val best = ms == fastest
                 Row(
@@ -173,20 +176,20 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
                         .background(if (best) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.small)
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                 ) {
-                    Text("Km ${i + 1}", modifier = Modifier.weight(1f))
-                    Text(RunTracker.formatDuration(ms) + if (best) "  ⚡ fastest" else "", fontWeight = if (best) FontWeight.Bold else FontWeight.Normal)
+                    Text(str(R.string.km_x, i + 1), modifier = Modifier.weight(1f))
+                    Text(RunTracker.formatDuration(ms) + if (best) str(R.string.fastest) else "", fontWeight = if (best) FontWeight.Bold else FontWeight.Normal)
                 }
             }
         }
         item {
-            Text("How did it feel?", style = MaterialTheme.typography.titleMedium)
+            Text(str(R.string.how_did_it_feel), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FEELS.forEachIndexed { i, e ->
                     Text(
                         e,
                         fontSize = if (feel == i + 1) 38.sp else 28.sp,
                         modifier = Modifier
-                            .clickable(onClickLabel = "Felt ${i + 1} of 5") { feel = i + 1 }
+                            .clickable(onClickLabel = str(R.string.felt_x_of_5, i + 1)) { feel = i + 1 }
                             .background(if (feel == i + 1) RaisedNavy else androidx.compose.ui.graphics.Color.Transparent, CircleShape)
                             .padding(6.dp),
                     )
@@ -199,7 +202,7 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
         val shoes = loaded.third.filter { !it.retired }
         if (shoes.isNotEmpty()) {
             item {
-                Text("Shoes", style = MaterialTheme.typography.titleMedium)
+                Text(str(R.string.shoes), style = MaterialTheme.typography.titleMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     shoes.forEach { s -> FilterChip(selected = shoeId == s.id, onClick = { shoeId = if (shoeId == s.id) null else s.id }, label = { Text(s.name) }) }
                 }
@@ -207,15 +210,15 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = ::saveAndClose) { Text("Done") }
-                OutlinedButton(onClick = { confirmDelete = true }) { Text("Delete run") }
+                Button(onClick = ::saveAndClose) { Text(str(R.string.done)) }
+                OutlinedButton(onClick = { confirmDelete = true }) { Text(str(R.string.delete_run)) }
             }
         }
-        item { Text("Routes are stored only on this phone.", style = MaterialTheme.typography.bodySmall, color = TextSoft) }
+        item { Text(str(R.string.routes_are_stored_only_on_this), style = MaterialTheme.typography.bodySmall, color = TextSoft) }
     }
 }
 
-private enum class Period(val label: String) { Week("Weekly"), Month("Monthly"), Year("Yearly") }
+private enum class Period(val label: String) { Week(str(R.string.weekly)), Month(str(R.string.monthly)), Year(str(R.string.yearly)) }
 
 /** Activity: totals with charts, records, weekly streak and every past run. */
 @Composable
@@ -231,10 +234,10 @@ fun RunHistoryScreen(onBack: () -> Unit) {
 
     if (openRun != 0L) {
         BackHandler { openRun = 0L }
-        RunPageScaffold("Run", onBack = { openRun = 0L }) { RunSummaryScreen(runId = openRun, onDone = { openRun = 0L }) }
+        RunPageScaffold(str(R.string.run), onBack = { openRun = 0L }) { RunSummaryScreen(runId = openRun, onDone = { openRun = 0L }) }
         return
     }
-    RunPageScaffold("Activity", onBack = onBack) {
+    RunPageScaffold(str(R.string.activity), onBack = onBack) {
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -247,8 +250,8 @@ fun RunHistoryScreen(onBack: () -> Unit) {
                     Period.Month -> RunStats.monthlyTotals(runs, today, 12).map { (d, m) -> d.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()) to m }
                     Period.Year -> (4 downTo 0).map { y -> val year = today.year - y; "$year" to runs.filter { RunStats.dateOf(it).year == year }.sumOf { it.distanceM } }
                 }
-                Text("${period.label} total: " + RunUnits.distance(totals.last().second, miles), style = MaterialTheme.typography.titleMedium)
-                BarChart(totals.map { it.second / 1000 }, Modifier.fillMaxWidth().height(120.dp).padding(top = 8.dp), "${period.label} distance")
+                Text(str(R.string.x_total, period.label) + RunUnits.distance(totals.last().second, miles), style = MaterialTheme.typography.titleMedium)
+                BarChart(totals.map { it.second / 1000 }, Modifier.fillMaxWidth().height(120.dp).padding(top = 8.dp), str(R.string.x_distance, period.label))
                 Row(Modifier.fillMaxWidth()) {
                     totals.forEach { Text(it.first, style = MaterialTheme.typography.labelSmall, color = TextSoft, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, maxLines = 1) }
                 }
@@ -257,35 +260,35 @@ fun RunHistoryScreen(onBack: () -> Unit) {
                 val r = RunStats.records(runs)
                 FrostedPanel(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Personal records", style = MaterialTheme.typography.titleMedium)
-                        Text("Fastest 1 km: " + (r.fastest1kMs?.let(RunTracker::formatDuration) ?: "–"))
-                        Text("Fastest 5 km: " + (r.fastest5kMs?.let(RunTracker::formatDuration) ?: "–"))
-                        Text("Longest run: " + (r.longestM?.let { RunUnits.distance(it, miles) } ?: "–"))
+                        Text(str(R.string.personal_records), style = MaterialTheme.typography.titleMedium)
+                        Text(str(R.string.fastest_1_km_2) + (r.fastest1kMs?.let(RunTracker::formatDuration) ?: "–"))
+                        Text(str(R.string.fastest_5_km_2) + (r.fastest5kMs?.let(RunTracker::formatDuration) ?: "–"))
+                        Text(str(R.string.longest_run_2) + (r.longestM?.let { RunUnits.distance(it, miles) } ?: "–"))
                     }
                 }
             }
             item {
                 val streak = RunStats.weeklyStreak(runs, perWeek, today)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("$streak ${if (streak == 1) "week" else "weeks"} in a row with $perWeek+ runs", style = MaterialTheme.typography.titleMedium)
+                    Text(plural(R.plurals.pl_weeks_in_row_runs, streak, streak, perWeek), style = MaterialTheme.typography.titleMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         (1..5).forEach { n -> FilterChip(selected = perWeek == n, onClick = { perWeek = n; prefs.runsPerWeek = n }, label = { Text("$n") }) }
                     }
-                    Text("Rest days are part of training, so your streak counts weeks, not days.", style = MaterialTheme.typography.bodySmall, color = TextSoft)
+                    Text(str(R.string.rest_days_are_part_of_training), style = MaterialTheme.typography.bodySmall, color = TextSoft)
                 }
             }
             item { HorizontalDivider() }
-            if (runs.isEmpty()) item { Text("No runs yet.") }
+            if (runs.isEmpty()) item { Text(str(R.string.no_runs_yet)) }
             items(runs, key = { it.id }) { run ->
                 Row(Modifier.fillMaxWidth().clickable { openRun = run.id }.padding(vertical = 10.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(RunStats.dateOf(run).format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())), fontWeight = FontWeight.SemiBold)
-                        Text((if (run.indoor) (if (run.route.isNotBlank()) "GPS + steps · " else "Indoor · ") else "") + RunTracker.formatDuration(run.movingMs) + (if (run.feel > 0) "  " + FEELS[run.feel - 1] else ""), color = TextSoft)
+                        Text((if (run.indoor) (if (run.route.isNotBlank()) str(R.string.gps_steps) else str(R.string.indoor)) else "") + RunTracker.formatDuration(run.movingMs) + (if (run.feel > 0) "  " + FEELS[run.feel - 1] else ""), color = TextSoft)
                     }
                     Text(RunUnits.distance(run.distanceM, miles), fontWeight = FontWeight.Bold)
                 }
             }
-            item { Text("Routes are stored only on this phone. Open a run to delete it.", style = MaterialTheme.typography.bodySmall, color = TextSoft) }
+            item { Text(str(R.string.routes_are_stored_only_on_this_2), style = MaterialTheme.typography.bodySmall, color = TextSoft) }
         }
     }
 }
@@ -302,34 +305,34 @@ fun ShoesList() {
     var active by remember { mutableLongStateOf(prefs.activeShoeId) }
     var adding by remember { mutableStateOf(false) }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Text("New runs use the shoe marked “in use”. Change it on a run's summary.", color = TextSoft) }
+        item { Text(str(R.string.new_runs_use_the_shoe_marked), color = TextSoft) }
         items(shoes, key = { it.id }) { s ->
             val km = runs.filter { it.shoeId == s.id }.sumOf { it.distanceM } / 1000
             FrostedPanel(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(s.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        Text("%.0f km".format(km), fontWeight = FontWeight.Bold)
+                        Text(str(R.string.pct_0f_km).format(km), fontWeight = FontWeight.Bold)
                     }
-                    if (km >= RunUnits.SHOE_REMINDER_KM) Text("Over 600 km: these may be worn out. Time to check them.", color = FirstLight)
+                    if (km >= RunUnits.SHOE_REMINDER_KM) Text(str(R.string.over_600_km_these_may_be), color = FirstLight)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (s.retired) {
-                            Text("Retired", color = TextSoft)
+                            Text(str(R.string.retired), color = TextSoft)
                         } else {
                             FilterChip(selected = active == s.id, onClick = { active = s.id; prefs.activeShoeId = s.id }, label = { Text(if (active == s.id) "In use" else "Use these") })
-                            TextButton(onClick = { scope.launch(Dispatchers.IO) { dao.retireShoe(s.id, true) } }) { Text("Retire") }
+                            TextButton(onClick = { scope.launch(Dispatchers.IO) { dao.retireShoe(s.id, true) } }) { Text(str(R.string.retire)) }
                         }
                     }
                 }
             }
         }
-        item { Button(onClick = { adding = true }) { Text("Add shoes") } }
+        item { Button(onClick = { adding = true }) { Text(str(R.string.add_shoes)) } }
     }
     if (adding) {
         var name by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { adding = false },
-            title = { Text("Add shoes") },
+            title = { Text(str(R.string.add_shoes)) },
             text = { OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text("Name") }, singleLine = true) },
             confirmButton = {
                 TextButton(enabled = name.isNotBlank(), onClick = {
@@ -340,9 +343,9 @@ fun ShoesList() {
                         active = id
                         prefs.activeShoeId = id
                     }
-                }) { Text("Add") }
+                }) { Text(str(R.string.add)) }
             },
-            dismissButton = { TextButton(onClick = { adding = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { adding = false }) { Text(str(R.string.cancel)) } },
         )
     }
 }

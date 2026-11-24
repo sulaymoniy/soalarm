@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -28,6 +30,10 @@ import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
  * no wake log.
  */
 class ChallengeLabActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.sulaymoniy.soalarm.i18n.L.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -46,12 +52,12 @@ class ChallengeLabActivity : ComponentActivity() {
                 val reason = kind.unavailableReason(this)
                 when {
                     reason != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(reason) }
-                    !ready -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Permission needed") }
+                    !ready -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(str(R.string.permission_needed)) }
                     else -> kind.Screen(
                         extras = RingExtras(challengeType = kind.type, preview = true),
                         testMode = true,
-                        onPassed = { done("Passed ✅") },
-                        onCantDo = { done("Fallback: math would start now") },
+                        onPassed = { done(str(R.string.passed)) },
+                        onCantDo = { done(str(R.string.fallback_math_would_start_now)) },
                     )
                 }
             }

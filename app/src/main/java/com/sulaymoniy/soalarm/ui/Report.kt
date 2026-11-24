@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -69,7 +72,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
-private enum class ReportPart(val label: String) { Wake("Wake up"), Sleep("Sleep"), Run("Run"), Habit("Habit") }
+private enum class ReportPart(val label: String) { Wake(str(R.string.wake_up_2)), Sleep(str(R.string.sleep)), Run(str(R.string.run)), Habit(str(R.string.habit)) }
 
 /** The Report tab: Wake up | Sleep | Run | Habit, one week at a time. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,7 +95,7 @@ fun ReportScreen(onTrackSleep: () -> Unit = {}) {
 
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = { TopAppBar(title = { Text("Report") }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)) },
+        topBar = { TopAppBar(title = { Text(str(R.string.report)) }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)) },
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
@@ -104,7 +107,7 @@ fun ReportScreen(onTrackSleep: () -> Unit = {}) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { weekOffset-- }) { Text("‹", fontSize = 22.sp) }
                 Text(
-                    (if (weekOffset == 0) "This week  " else "") + "${weekStart.format(fmt)} – ${weekDays.last().format(fmt)}",
+                    (if (weekOffset == 0) str(R.string.this_week_2) else "") + "${weekStart.format(fmt)} – ${weekDays.last().format(fmt)}",
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
@@ -130,7 +133,7 @@ private fun ChartTitle(title: String, info: String) {
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        Text("ⓘ", fontSize = 20.sp, color = TextSoft, modifier = Modifier.clickable(onClickLabel = "About this chart") { open = !open }.padding(8.dp))
+        Text("ⓘ", fontSize = 20.sp, color = TextSoft, modifier = Modifier.clickable(onClickLabel = str(R.string.about_this_chart)) { open = !open }.padding(8.dp))
     }
     if (open) Text(info, style = MaterialTheme.typography.bodySmall, color = TextSoft)
 }
@@ -154,12 +157,12 @@ private fun WakeReport(weekDays: List<LocalDate>, onDaily: () -> Unit) {
     val avgWake = done.map { minutesOfDay(it.dismissedAt) }.takeIf { it.isNotEmpty() }?.average()?.toInt()
     val avgToWake = done.map { (it.dismissedAt - it.ringAt) / 60_000.0 }.takeIf { it.isNotEmpty() }?.average()
     BigNumbers(
-        "Avg wake-up" to (avgWake?.let(::clock) ?: "–"),
-        "Avg time to wake" to (avgToWake?.let { "%.0f min".format(it) } ?: "–"),
+        str(R.string.avg_wake_up) to (avgWake?.let(::clock) ?: "–"),
+        str(R.string.avg_time_to_wake) to (avgToWake?.let { str(R.string.pct_0f_min).format(it) } ?: "–"),
     )
-    ChartTitle("Wake-up times", "Each dot is when you finished your first alarm that day. The line is your average.")
+    ChartTitle(str(R.string.wake_up_times), str(R.string.each_dot_is_when_you_finished))
     DotChart(weekDays.map { d -> week[d]?.let { minutesOfDay(it.dismissedAt) } }, avgWake, weekDays)
-    Button(onClick = onDaily, modifier = Modifier.fillMaxWidth()) { Text("View daily report") }
+    Button(onClick = onDaily, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.view_daily_report)) }
 }
 
 /** Wake-up time per day as dots, earlier = higher, with a dashed average line. */
@@ -173,7 +176,7 @@ private fun DotChart(values: List<Int?>, average: Int?, days: List<LocalDate>) {
     Column {
         Canvas(
             Modifier.fillMaxWidth().height(140.dp).semantics {
-                contentDescription = "Wake-up times this week" + (average?.let { ", average ${clock(it)}" } ?: "")
+                contentDescription = str(R.string.wake_up_times_this_week) + (average?.let { str(R.string.average_x, clock(it)) } ?: "")
             },
         ) {
             fun y(m: Int) = (m - lo).toFloat() / (hi - lo) * size.height
@@ -198,16 +201,16 @@ private fun DailyWakeReport(onBack: () -> Unit) {
     val logs by remember { AlarmDatabase.get(context).wakeLogDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
     Scaffold(
         containerColor = Color.Transparent,
-        topBar = { TopAppBar(title = { Text("Daily report") }, navigationIcon = { TextButton(onClick = onBack) { Text("Back") } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)) },
+        topBar = { TopAppBar(title = { Text(str(R.string.daily_report)) }, navigationIcon = { TextButton(onClick = onBack) { Text(str(R.string.back)) } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)) },
     ) { p ->
         Column(Modifier.fillMaxSize().padding(p).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (logs.isEmpty()) Text("No wake-ups yet.")
+            if (logs.isEmpty()) Text(str(R.string.no_wake_ups_yet))
             logs.sortedByDescending { it.ringAt }.forEach { l: WakeLog ->
                 FrostedPanel(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp)) {
                         Text(LocalDate.parse(l.date).format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())), fontWeight = FontWeight.Bold)
-                        Text("Rang ${timeOf(l.ringAt)} · off ${timeOf(l.dismissedAt)} · ${if (l.snoozesUsed == 0) "no snooze" else "${l.snoozesUsed} snooze"}")
-                        Text(if (l.completed) ChallengeSteps.title(l.challengeType) else "Not finished", color = TextSoft)
+                        Text(str(R.string.rang_x_off_x_x, timeOf(l.ringAt), timeOf(l.dismissedAt), if (l.snoozesUsed == 0) "no snooze" else "${l.snoozesUsed} snooze"))
+                        Text(if (l.completed) ChallengeSteps.title(l.challengeType) else str(R.string.not_finished), color = TextSoft)
                     }
                 }
             }
@@ -230,8 +233,8 @@ private fun SleepReport(weekDays: List<LocalDate>, onTrackSleep: () -> Unit) {
     val nights = all.filter { dateOf(it.endedAt) in weekDays }
     if (all.isEmpty()) {
         Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("No sleep yet", style = MaterialTheme.typography.titleLarge)
-            Button(onClick = onTrackSleep) { Text("Track my sleep") }
+            Text(str(R.string.no_sleep_yet), style = MaterialTheme.typography.titleLarge)
+            Button(onClick = onTrackSleep) { Text(str(R.string.track_my_sleep)) }
         }
         return
     }
@@ -243,17 +246,17 @@ private fun SleepReport(weekDays: List<LocalDate>, onTrackSleep: () -> Unit) {
         if (i < 0 || slots.all { it < 0 }) null else i * 5
     }.takeIf { it.isNotEmpty() }?.average()?.toInt()
     BigNumbers(
-        "Avg sleep" to (avg?.let { "${it / 60} h ${it % 60} min" } ?: "–"),
-        "Avg to fall asleep" to (toSleep?.let { "$it min" } ?: "–"),
+        str(R.string.avg_sleep) to (avg?.let { str(R.string.x_h_x_min, it / 60, it % 60) } ?: "–"),
+        str(R.string.avg_to_fall_asleep) to (toSleep?.let { str(R.string.x_min, it) } ?: "–"),
     )
-    ChartTitle("Sleep per night", "How long you slept each night this week, from movement and the Sleep API.")
+    ChartTitle(str(R.string.sleep_per_night), str(R.string.how_long_you_slept_each_night))
     val perDay = weekDays.map { d -> nights.filter { dateOf(it.endedAt) == d }.sumOf { it.sleepMinutes } / 60.0 }
-    BarChart(perDay, Modifier.fillMaxWidth().height(120.dp), description = "Hours of sleep per night this week")
+    BarChart(perDay, Modifier.fillMaxWidth().height(120.dp), description = str(R.string.hours_of_sleep_per_night_this))
     val weekSounds = sounds.filter { dateOf(it.at) in weekDays }
-    ChartTitle("Night sounds", "Loud moments the optional sounds diary kept this week (clips are deleted after 7 days).")
-    if (weekSounds.isEmpty()) Text("No sounds noticed.", color = TextSoft)
+    ChartTitle(str(R.string.night_sounds), str(R.string.loud_moments_the_optional_sounds_diary))
+    if (weekSounds.isEmpty()) Text(str(R.string.no_sounds_noticed), color = TextSoft)
     weekSounds.sortedByDescending { it.peakDb }.take(3).forEach { Text("${dateOf(it.at).format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault()))} ${timeOf(it.at)} · ${it.label}") }
-    Text("Sleep tracking can't see sleep stages; it shows patterns only.", style = MaterialTheme.typography.bodySmall, color = TextSoft)
+    Text(str(R.string.sleep_tracking_can_t_see_sleep), style = MaterialTheme.typography.bodySmall, color = TextSoft)
 }
 
 // ---- Run ----
@@ -266,17 +269,17 @@ private fun RunReport(weekDays: List<LocalDate>) {
     val dist = week.sumOf { it.distanceM }
     val moving = week.sumOf { it.movingMs }
     BigNumbers(
-        "Distance" to "%.1f km".format(dist / 1000),
-        "Runs" to "${week.size}",
-        "Avg pace" to (if (dist > 50) RunTracker.formatPace(moving / 1000.0 / (dist / 1000)) else "–:––"),
+        str(R.string.distance) to str(R.string.pct_1f_km).format(dist / 1000),
+        str(R.string.runs) to "${week.size}",
+        str(R.string.avg_pace) to (if (dist > 50) RunTracker.formatPace(moving / 1000.0 / (dist / 1000)) else "–:––"),
     )
-    ChartTitle("Distance per day", "Kilometres you ran each day this week.")
-    BarChart(weekDays.map { d -> week.filter { RunStats.dateOf(it) == d }.sumOf { it.distanceM } / 1000 }, Modifier.fillMaxWidth().height(120.dp), "Kilometres per day this week")
+    ChartTitle(str(R.string.distance_per_day), str(R.string.kilometres_you_ran_each_day_this))
+    BarChart(weekDays.map { d -> week.filter { RunStats.dateOf(it) == d }.sumOf { it.distanceM } / 1000 }, Modifier.fillMaxWidth().height(120.dp), str(R.string.kilometres_per_day_this_week))
     val r = RunStats.records(runs)
-    ChartTitle("Personal records", "Your best ever, across all runs.")
-    Text("Fastest 1 km: " + (r.fastest1kMs?.let(RunTracker::formatDuration) ?: "–"))
-    Text("Fastest 5 km: " + (r.fastest5kMs?.let(RunTracker::formatDuration) ?: "–"))
-    Text("Longest run: " + (r.longestM?.let { "%.2f km".format(it / 1000) } ?: "–"))
+    ChartTitle(str(R.string.personal_records), str(R.string.your_best_ever_across_all_runs))
+    Text(str(R.string.fastest_1_km_2) + (r.fastest1kMs?.let(RunTracker::formatDuration) ?: "–"))
+    Text(str(R.string.fastest_5_km_2) + (r.fastest5kMs?.let(RunTracker::formatDuration) ?: "–"))
+    Text(str(R.string.longest_run_2) + (r.longestM?.let { str(R.string.pct_2f_km).format(it / 1000) } ?: "–"))
 }
 
 // ---- Habit ----
@@ -299,7 +302,7 @@ private fun HabitReport(weekDays: List<LocalDate>) {
         }
     }
     LevelSection(LevelKind.WAKE, onViewLevels = { levels = true })
-    TextButton(onClick = { achievements = true }) { Text("Achievements", color = com.sulaymoniy.soalarm.ui.theme.FirstLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
+    TextButton(onClick = { achievements = true }) { Text(str(R.string.achievements), color = com.sulaymoniy.soalarm.ui.theme.FirstLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
     val logs by remember { AlarmDatabase.get(context).wakeLogDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
     val summary = remember(logs) { Streaks.summarize(logs, LocalDate.now()) }
     val current = StreakStore.current(context)
@@ -307,11 +310,11 @@ private fun HabitReport(weekDays: List<LocalDate>) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         StreakBadge(current)
         Column {
-            Text("Best streak: ${maxOf(summary.best, current)} days", style = MaterialTheme.typography.titleMedium)
-            Text("Your first alarm each day counts: finish it without snoozing.", style = MaterialTheme.typography.bodySmall, color = TextSoft)
+            Text(maxOf(summary.best, current).let { plural(R.plurals.pl_best_streak_days, it, it) }, style = MaterialTheme.typography.titleMedium)
+            Text(str(R.string.your_first_alarm_each_day_counts), style = MaterialTheme.typography.bodySmall, color = TextSoft)
         }
     }
-    ChartTitle("This week", "Done = first alarm finished without snooze. Missed = snoozed or not finished. Grey = no alarm.")
+    ChartTitle(str(R.string.this_week), str(R.string.done_first_alarm_finished_without_snooze))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         weekDays.forEach { d ->
             val status = summary.days[d] ?: DayStatus.NONE
@@ -331,7 +334,7 @@ private fun HabitReport(weekDays: List<LocalDate>) {
         }
     }
     HorizontalDivider()
-    ChartTitle("Soap collection", "Every 30 finished alarms wear a soap bar down and unlock a new one.")
+    ChartTitle(str(R.string.soap_collection), str(R.string.every_30_finished_alarms_wear_a))
     SoapCollectionInline(total)
 }
 
@@ -345,7 +348,7 @@ fun StreakBadge(count: Int) {
 private fun SoapCollectionInline(total: Int) {
     var open by remember { mutableStateOf(false) }
     val unlocked = SoapStore.unlockedCount(total)
-    Text("$unlocked of ${SoapStore.CATALOG.size} soaps · current: ${SoapStore.current(total).name}")
-    TextButton(onClick = { open = true }) { Text("See the collection") }
+    Text(str(R.string.x_of_x_soaps_current_x, unlocked, SoapStore.CATALOG.size, SoapStore.current(total).name))
+    TextButton(onClick = { open = true }) { Text(str(R.string.see_the_collection)) }
     if (open) SoapCollectionDialog(total, onDismiss = { open = false })
 }

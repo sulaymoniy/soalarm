@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.Intent
@@ -88,22 +90,22 @@ fun AlarmSettingsGroup(prefs: Prefs, onPickSound: () -> Unit) {
     var gentle by remember { mutableIntStateOf(prefs.defaultGentle) }
     var simpleList by remember { mutableStateOf(prefs.simpleList) }
     var waterClock by remember { mutableStateOf(prefs.waterClock) }
-    SettingsGroup("Alarms")
-    SettingItem("Default sound", AlarmSound.name(context, prefs.defaultSoundUri) + " · for new alarms", onClick = onPickSound) { Text("›") }
-    SettingItem("Default volume", "$volume% · for new alarms")
+    SettingsGroup(str(R.string.alarms))
+    SettingItem(str(R.string.default_sound), AlarmSound.name(context, prefs.defaultSoundUri) + str(R.string.for_new_alarms), onClick = onPickSound) { Text("›") }
+    SettingItem(str(R.string.default_volume), str(R.string.x_pct_pct_for_new_alarms, volume))
     Slider(value = volume.toFloat(), onValueChange = { volume = it.toInt(); prefs.defaultVolume = volume }, valueRange = 10f..100f, modifier = Modifier.padding(horizontal = 16.dp))
-    SettingItem("Default snooze", "How many snoozes new alarms allow (Off = none).")
+    SettingItem(str(R.string.default_snooze), str(R.string.how_many_snoozes_new_alarms_allow))
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         (0..5).forEach { n -> FilterChip(selected = snooze == n, onClick = { snooze = n; prefs.defaultSnoozeMax = n }, label = { Text(if (n == 0) "Off" else "$n×") }) }
     }
-    SettingItem("Default gentle wake-up", "Volume rises slowly over this time.")
+    SettingItem(str(R.string.default_gentle_wake_up), str(R.string.volume_rises_slowly_over_this_time))
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(0, 15, 30, 60).forEach { s -> FilterChip(selected = gentle == s, onClick = { gentle = s; prefs.defaultGentle = s }, label = { Text(if (s == 0) "Off" else "$s s") }) }
     }
-    SettingItem("Simple list", "A plain list instead of floating bubbles.") {
+    SettingItem(str(R.string.simple_list), str(R.string.a_plain_list_instead_of_floating)) {
         Switch(checked = simpleList, onCheckedChange = { simpleList = it; prefs.simpleList = it })
     }
-    SettingItem("Water clock time picker", "Fill a glass to set the time. Off = the usual clock.") {
+    SettingItem(str(R.string.water_clock_time_picker), str(R.string.fill_a_glass_to_set_the)) {
         Switch(checked = waterClock, onCheckedChange = { waterClock = it; prefs.waterClock = it })
     }
 }
@@ -121,8 +123,8 @@ fun SleepSettingsGroup(prefs: Prefs) {
         prefs.nightSounds = ok
         sounds = ok
     }
-    SettingsGroup("Sleep")
-    SettingItem("Night sounds diary", NightSounds.EXPLANATION) {
+    SettingsGroup(str(R.string.sleep))
+    SettingItem(str(R.string.night_sounds_diary), NightSounds.EXPLANATION) {
         Switch(checked = sounds, onCheckedChange = { want ->
             when {
                 !want -> { prefs.nightSounds = false; sounds = false }
@@ -131,13 +133,13 @@ fun SleepSettingsGroup(prefs: Prefs) {
             }
         })
     }
-    SettingItem("Smart wake for new alarms", "Ring up to this early during light sleep (needs Good night).")
+    SettingItem(str(R.string.smart_wake_for_new_alarms), str(R.string.ring_up_to_this_early_during))
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SmartWake.OPTIONS.forEach { m -> FilterChip(selected = smart == m, onClick = { smart = m; prefs.defaultSmartWake = m }, label = { Text(if (m == 0) "Off" else "$m min") }) }
     }
     SettingItem(
-        "Bedtime promise reminder",
-        if (remind) "Every evening at ${AlarmTime.formatTime(context, time.hour, time.minute)}. Tap to change the time." else "Off",
+        str(R.string.bedtime_promise_reminder),
+        if (remind) str(R.string.every_evening_at_x_tap_to, AlarmTime.formatTime(context, time.hour, time.minute)) else str(R.string.off_2),
         onClick = {
             if (remind) {
                 TimePickerDialog(context, { _, h, m ->
@@ -149,7 +151,7 @@ fun SleepSettingsGroup(prefs: Prefs) {
     ) {
         Switch(checked = remind, onCheckedChange = { remind = it; PromiseReminder.update(context, it, time) })
     }
-    SettingItem("How sleep tracking works", SleepSummary.EXPLANATION)
+    SettingItem(str(R.string.how_sleep_tracking_works), SleepSummary.EXPLANATION)
 }
 
 /** Run: units, voice updates, stride, auto-pause. */
@@ -163,26 +165,26 @@ fun RunSettingsGroup(prefs: Prefs) {
     var vPace by remember { mutableStateOf(prefs.runVoicePace) }
     var stride by remember { mutableStateOf(prefs.strideM.toString()) }
     var autoPause by remember { mutableStateOf(prefs.runAutoPause) }
-    SettingsGroup("Run")
-    SettingItem("Units", "Kilometres or miles for distance and pace.")
+    SettingsGroup(str(R.string.run))
+    SettingItem(str(R.string.units), str(R.string.kilometres_or_miles_for_distance_and))
     Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(selected = !miles, onClick = { miles = false; prefs.runMiles = false }, label = { Text("km") })
         FilterChip(selected = miles, onClick = { miles = true; prefs.runMiles = true }, label = { Text("mi") })
     }
-    SettingItem("Voice updates", "Spoken during a run.")
+    SettingItem(str(R.string.voice_updates), str(R.string.spoken_during_a_run))
     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(1000 to "Every km", 500 to "Every 0.5 km", 0 to "Off").forEach { (m, l) ->
+        listOf(1000 to str(R.string.every_km), 500 to str(R.string.every_0_5_km), 0 to str(R.string.off_2)).forEach { (m, l) ->
             FilterChip(selected = every == m, onClick = { every = m; prefs.runVoiceEveryM = m }, label = { Text(l) })
         }
     }
     if (every > 0) {
         Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = vDist, onCheckedChange = { vDist = it; prefs.runVoiceDistance = it }); Text("Distance")
-            Checkbox(checked = vTime, onCheckedChange = { vTime = it; prefs.runVoiceTime = it }); Text("Time")
-            Checkbox(checked = vPace, onCheckedChange = { vPace = it; prefs.runVoicePace = it }); Text("Pace")
+            Checkbox(checked = vDist, onCheckedChange = { vDist = it; prefs.runVoiceDistance = it }); Text(str(R.string.distance))
+            Checkbox(checked = vTime, onCheckedChange = { vTime = it; prefs.runVoiceTime = it }); Text(str(R.string.time))
+            Checkbox(checked = vPace, onCheckedChange = { vPace = it; prefs.runVoicePace = it }); Text(str(R.string.pace))
         }
     }
-    SettingItem("Stride length", "Used for indoor runs: distance = steps × stride.")
+    SettingItem(str(R.string.stride_length), str(R.string.used_for_indoor_runs_distance_steps))
     OutlinedTextField(
         value = stride,
         onValueChange = { v -> stride = v.take(5); v.replace(',', '.').toDoubleOrNull()?.takeIf { it in 0.3..1.6 }?.let { prefs.strideM = it } },
@@ -191,7 +193,7 @@ fun RunSettingsGroup(prefs: Prefs) {
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = Modifier.padding(horizontal = 16.dp),
     )
-    SettingItem("Auto-pause", "Pause the run when you stop moving for 10 s.") {
+    SettingItem(str(R.string.auto_pause), str(R.string.pause_the_run_when_you_stop)) {
         Switch(checked = autoPause, onCheckedChange = { autoPause = it; prefs.runAutoPause = it })
     }
 }
@@ -201,15 +203,15 @@ fun RunSettingsGroup(prefs: Prefs) {
 fun ChallengeSettingsGroup() {
     val context = LocalContext.current
     var lab by remember { mutableStateOf(false) }
-    SettingsGroup("Challenges")
-    SettingItem("Challenge Lab", "Try a sensor or camera challenge without an alarm.", onClick = { lab = true }) { Text("›") }
-    SettingItem("Test wash check", "Try the hand-washing camera check.", onClick = {
+    SettingsGroup(str(R.string.challenges))
+    SettingItem(str(R.string.challenge_lab), str(R.string.try_a_sensor_or_camera_challenge), onClick = { lab = true }) { Text("›") }
+    SettingItem(str(R.string.test_wash_check), str(R.string.try_the_hand_washing_camera_check), onClick = {
         context.startActivity(Intent(context, WashTestActivity::class.java))
     }) { Text("›") }
     if (lab) {
         AlertDialog(
             onDismissRequest = { lab = false },
-            title = { Text("Challenge Lab") },
+            title = { Text(str(R.string.challenge_lab)) },
             text = {
                 Column {
                     Challenges.NEW.forEach { kind ->
@@ -218,7 +220,53 @@ fun ChallengeSettingsGroup() {
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { lab = false }) { Text("Close") } },
+            dismissButton = { TextButton(onClick = { lab = false }) { Text(str(R.string.close)) } },
+        )
+    }
+}
+
+/** Language: System / English / O'zbekcha / Русский (per-app language). */
+@Composable
+fun LanguageGroup() {
+    val context = LocalContext.current
+    val activity = context as? android.app.Activity
+    var open by remember { mutableStateOf(false) }
+    val current = remember { com.sulaymoniy.soalarm.i18n.L.chosen(context) }
+    fun name(tag: String) = when (tag) {
+        "en" -> "English"
+        "uz" -> "O'zbekcha"
+        "ru" -> "Русский"
+        else -> str(R.string.language_system)
+    }
+    SettingsGroup(str(R.string.language))
+    SettingItem(str(R.string.language), name(current), onClick = { open = true }) { Text("›") }
+    if (open && activity != null) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(str(R.string.language)) },
+            text = {
+                Column {
+                    com.sulaymoniy.soalarm.i18n.L.CHOICES.forEach { tag ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                open = false
+                                if (tag != current) {
+                                    // A run or sleep session keeps going: then only the screens restart.
+                                    val busy = com.sulaymoniy.soalarm.run.RunService.state.value.status == com.sulaymoniy.soalarm.run.RunUi.Status.RUNNING ||
+                                        com.sulaymoniy.soalarm.sleep.SleepService.active.value ||
+                                        com.sulaymoniy.soalarm.alarm.RingState.ringingId.value != null
+                                    com.sulaymoniy.soalarm.i18n.L.set(activity, tag, restartProcess = !busy)
+                                }
+                            }.padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.RadioButton(selected = tag == current, onClick = null)
+                            Text(name(tag), modifier = Modifier.padding(start = 12.dp), fontSize = androidx.compose.ui.unit.TextUnit(18f, androidx.compose.ui.unit.TextUnitType.Sp))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { open = false }) { Text(str(R.string.cancel)) } },
         )
     }
 }
@@ -229,22 +277,22 @@ fun AboutGroup() {
     val context = LocalContext.current
     var credits by remember { mutableStateOf(false) }
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?" }
-    SettingsGroup("About")
-    SettingItem("Version", "SoAlarm $version")
-    SettingItem("Credits", "Wallpaper images (NASA, public domain) and map data © OpenStreetMap contributors.", onClick = { credits = true }) { Text("›") }
+    SettingsGroup(str(R.string.about))
+    SettingItem(str(R.string.version), str(R.string.soalarm_x, version))
+    SettingItem(str(R.string.credits), str(R.string.wallpaper_images_nasa_public_domain_and), onClick = { credits = true }) { Text("›") }
     if (credits) {
         val text = remember { runCatching { context.assets.open("wallpapers/CREDITS.md").bufferedReader().readText() }.getOrDefault("") }
         AlertDialog(
             onDismissRequest = { credits = false },
-            title = { Text("Credits") },
+            title = { Text(str(R.string.credits)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("Maps: © OpenStreetMap contributors (openstreetmap.org/copyright).\n")
-                    Text("Font: Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1.\n")
+                    Text(str(R.string.maps_openstreetmap_contributors_openstreetmap_or))
+                    Text(str(R.string.font_barlow_condensed_the_barlow_project))
                     Text(text, style = MaterialTheme.typography.bodySmall)
                 }
             },
-            confirmButton = { TextButton(onClick = { credits = false }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { credits = false }) { Text(str(R.string.close)) } },
         )
     }
 }

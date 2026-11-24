@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -69,15 +71,15 @@ fun NextAlarmGlass(trigger: ZonedDateTime?, now: ZonedDateTime) {
     }
     val minutes = trigger?.let { Duration.between(now, it).toMinutes().coerceAtLeast(0) }
     val level = minutes?.let { (it.toFloat() / FULL_MINUTES).coerceIn(0.04f, 1f) } ?: 0f
-    val text = trigger?.let { AlarmTime.untilText(it, now) } ?: "No alarm set"
-    val spoken = trigger?.let { "Next alarm in " + AlarmTime.untilSpoken(it, now) } ?: "No alarm set"
+    val text = trigger?.let { AlarmTime.untilText(it, now) } ?: str(R.string.no_alarm_set)
+    val spoken = trigger?.let { str(R.string.next_alarm_in) + AlarmTime.untilSpoken(it, now) } ?: str(R.string.no_alarm_set)
     val exact = trigger?.let {
-        "Next alarm: " + it.format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault())) + " " + AlarmTime.formatTime(context, it.hour, it.minute)
+        str(R.string.next_alarm) + it.format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault())) + " " + AlarmTime.formatTime(context, it.hour, it.minute)
     }
     FrostedPanel(shape = MaterialTheme.shapes.extraLarge) {
         Column(
             Modifier
-                .clickable(enabled = exact != null, onClickLabel = "Show the exact time") { tip = !tip }
+                .clickable(enabled = exact != null, onClickLabel = str(R.string.show_the_exact_time)) { tip = !tip }
                 .padding(horizontal = 14.dp, vertical = 6.dp)
                 .semantics(mergeDescendants = true) {
                     contentDescription = spoken

@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
@@ -174,11 +176,11 @@ fun AlarmBubble(
     val timeText = AlarmTime.formatTime(context, alarm.hour, alarm.minute)
     val label = listOf(alarm.emoji, alarm.label.trim()).filter { it.isNotEmpty() }.joinToString(" ")
     val description = buildString {
-        append("Alarm $timeText")
+        append(str(R.string.alarm_x, timeText))
         if (label.isNotEmpty()) append(", $label")
         append(", ${AlarmTime.daysText(alarm.days)}")
-        append(if (on) ", on" else ", off")
-        if (skipping) append(", skipping next")
+        append(if (on) str(R.string.on) else str(R.string.off))
+        if (skipping) append(str(R.string.skipping_next))
     }
 
     BoxWithConstraints(modifier.fillMaxWidth().padding(vertical = CELL_PADDING_V)) {
@@ -204,16 +206,16 @@ fun AlarmBubble(
                     .combinedClickable(
                         onClick = { haptics.bloop(); onEdit() },
                         onLongClick = { haptics.bloop(); menu = true },
-                        onLongClickLabel = "Alarm options",
+                        onLongClickLabel = str(R.string.alarm_options),
                     )
                     .semantics(mergeDescendants = true) {
                         customActions = listOf(
-                            CustomAccessibilityAction("Preview alarm") { doAction(CardAction.Preview); true },
-                            CustomAccessibilityAction(if (skipping) "Don't skip" else "Skip once") {
+                            CustomAccessibilityAction(str(R.string.preview_alarm)) { doAction(CardAction.Preview); true },
+                            CustomAccessibilityAction(if (skipping) str(R.string.don_t_skip) else str(R.string.skip_once)) {
                                 doAction(if (skipping) CardAction.UndoSkip else CardAction.SkipOnce); true
                             },
-                            CustomAccessibilityAction("Duplicate alarm") { doAction(CardAction.Duplicate); true },
-                            CustomAccessibilityAction("Delete") { doAction(CardAction.Delete); true },
+                            CustomAccessibilityAction(str(R.string.duplicate_alarm)) { doAction(CardAction.Duplicate); true },
+                            CustomAccessibilityAction(str(R.string.delete)) { doAction(CardAction.Delete); true },
                         )
                     },
                 contentAlignment = Alignment.Center,
@@ -229,31 +231,31 @@ fun AlarmBubble(
                         Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
                     }
                     Text(
-                        if (skipping) "Skipping " + AlarmTime.skippedText(context, alarm) + " · Undo" else AlarmTime.daysText(alarm.days),
+                        if (skipping) str(R.string.skipping) + AlarmTime.skippedText(context, alarm) + str(R.string.undo) else AlarmTime.daysText(alarm.days),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (skipping) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        modifier = if (skipping) Modifier.clickable(onClickLabel = "Undo skip") { doAction(CardAction.UndoSkip) } else Modifier,
+                        modifier = if (skipping) Modifier.clickable(onClickLabel = str(R.string.undo_skip)) { doAction(CardAction.UndoSkip) } else Modifier,
                     )
                     // "⋮" also opens the menu (long-press does too).
                     Text(
                         "⋮",
                         fontSize = 22.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.clickable(onClickLabel = "Alarm options") { menu = true }.padding(horizontal = 10.dp),
+                        modifier = Modifier.clickable(onClickLabel = str(R.string.alarm_options)) { menu = true }.padding(horizontal = 10.dp),
                     )
                     Switch(checked = on, onCheckedChange = { haptics.bloop(); onToggle(it) })
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Preview alarm") }, onClick = { doAction(CardAction.Preview) })
+                    DropdownMenuItem(text = { Text(str(R.string.preview_alarm)) }, onClick = { doAction(CardAction.Preview) })
                     if (on) {
                         DropdownMenuItem(
-                            text = { Text(if (skipping) "Don't skip" else "Skip once") },
+                            text = { Text(if (skipping) str(R.string.don_t_skip) else str(R.string.skip_once)) },
                             onClick = { doAction(if (skipping) CardAction.UndoSkip else CardAction.SkipOnce) },
                         )
                     }
-                    DropdownMenuItem(text = { Text("Duplicate alarm") }, onClick = { doAction(CardAction.Duplicate) })
-                    DropdownMenuItem(text = { Text("Delete", color = MaterialTheme.colorScheme.error) }, onClick = { doAction(CardAction.Delete) })
+                    DropdownMenuItem(text = { Text(str(R.string.duplicate_alarm)) }, onClick = { doAction(CardAction.Duplicate) })
+                    DropdownMenuItem(text = { Text(str(R.string.delete), color = MaterialTheme.colorScheme.error) }, onClick = { doAction(CardAction.Delete) })
                 }
             }
             Splash(diameter, pop)

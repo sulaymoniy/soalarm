@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -50,7 +52,7 @@ import kotlin.math.ln
  */
 object PromiseChallenge : ChallengeKind {
     override val type = Challenge.PROMISE
-    override val title = "Say your promise"
+    override val title = str(R.string.say_your_promise)
     override val permissions = listOf(Manifest.permission.RECORD_AUDIO)
 
     const val MIN_LUX = 50f
@@ -62,13 +64,13 @@ object PromiseChallenge : ChallengeKind {
     override fun hiddenOn(context: Context) = !speechAvailable(context)
 
     override fun unavailableReason(context: Context): String? = when {
-        !speechAvailable(context) -> "Speech recognition isn't available on this phone."
+        !speechAvailable(context) -> str(R.string.speech_recognition_isn_t_available_on)
         context.getSystemService(SensorManager::class.java).getDefaultSensor(Sensor.TYPE_LIGHT) == null ->
-            "This phone has no light sensor."
+            str(R.string.this_phone_has_no_light_sensor)
         else -> null
     }
 
-    override fun note(context: Context) = "Turn on the light, then say tomorrow's promise out loud."
+    override fun note(context: Context) = str(R.string.turn_on_the_light_then_say)
 
     private enum class Step { LIGHT, SPEAK }
 
@@ -120,7 +122,7 @@ object PromiseChallenge : ChallengeKind {
         }
 
         fun listen() {
-            val r = recognizer ?: run { message = "Speech recognition couldn't start."; return }
+            val r = recognizer ?: run { message = str(R.string.speech_recognition_couldn_t_start); return }
             heard = null
             message = null
             r.setRecognitionListener(object : RecognitionListener {
@@ -130,13 +132,13 @@ object PromiseChallenge : ChallengeKind {
                     val guesses = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
                     heard = guesses.firstOrNull()
                     bestScore = guesses.maxOfOrNull { PromiseMatch.similarity(phrase, it) }?.toFloat() ?: 0f
-                    if (PromiseMatch.matches(phrase, guesses)) currentOnPassed() else message = "Not quite. Tap the mic and say it again."
+                    if (PromiseMatch.matches(phrase, guesses)) currentOnPassed() else message = str(R.string.not_quite_tap_the_mic_and)
                 }
 
                 override fun onError(error: Int) {
                     listening = false
                     ChallengeAudio.setListening(false)
-                    message = "Didn't catch that. Tap the mic and try again."
+                    message = str(R.string.didn_t_catch_that_tap_the)
                 }
 
                 override fun onReadyForSpeech(params: Bundle?) = Unit
@@ -158,7 +160,7 @@ object PromiseChallenge : ChallengeKind {
             runCatching { r.startListening(intent) }.onFailure {
                 listening = false
                 ChallengeAudio.setListening(false)
-                message = "Speech recognition couldn't start."
+                message = str(R.string.speech_recognition_couldn_t_start)
             }
         }
 
@@ -172,7 +174,7 @@ object PromiseChallenge : ChallengeKind {
                 } else if (step == Step.SPEAK && lux <= MIN_LUX) {
                     stopListening()
                     step = Step.LIGHT
-                    message = "Too dark again. Keep the light on."
+                    message = str(R.string.too_dark_again_keep_the_light)
                 }
                 delay(200)
             }
@@ -184,12 +186,12 @@ object PromiseChallenge : ChallengeKind {
             null
         }
 
-        ChallengeScaffold(title = "Say your promise in the light", debug = debug, onCantDo = onCantDo, ripples = true) {
+        ChallengeScaffold(title = str(R.string.say_your_promise_in_the_light), debug = debug, onCantDo = onCantDo, ripples = true) {
             when (step) {
                 Step.LIGHT -> {
                     Text("💡", fontSize = 72.sp)
                     Text(
-                        "Turn on the light or open the curtains",
+                        str(R.string.turn_on_the_light_or_open),
                         style = MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center,
                     )
@@ -197,12 +199,12 @@ object PromiseChallenge : ChallengeKind {
                     val level = (ln(1f + lux) / ln(1f + MIN_LUX * 4)).coerceIn(0f, 1f)
                     LinearProgressIndicator(progress = { level }, modifier = Modifier.fillMaxWidth().height(12.dp))
                     Text(
-                        if (lux > MIN_LUX) "Bright enough. Hold it…" else "Brightness: ${lux.toInt()} lux (need ${MIN_LUX.toInt()})",
+                        if (lux > MIN_LUX) str(R.string.bright_enough_hold_it) else str(R.string.brightness_x_lux_need_x, lux.toInt(), MIN_LUX.toInt()),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
                 Step.SPEAK -> {
-                    Text("Say this out loud:", style = MaterialTheme.typography.titleMedium)
+                    Text(str(R.string.say_this_out_loud), style = MaterialTheme.typography.titleMedium)
                     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
                         Text(
                             "“$phrase”",
@@ -213,11 +215,11 @@ object PromiseChallenge : ChallengeKind {
                         )
                     }
                     if (listening) {
-                        Text("🎙️ Listening…", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(str(R.string.listening), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     } else {
-                        Button(onClick = ::listen, modifier = Modifier.height(56.dp)) { Text("🎙️  Tap and speak") }
+                        Button(onClick = ::listen, modifier = Modifier.height(56.dp)) { Text(str(R.string.tap_and_speak)) }
                     }
-                    heard?.let { Text("I heard: “$it”", textAlign = TextAlign.Center) }
+                    heard?.let { Text(str(R.string.i_heard_x, it), textAlign = TextAlign.Center) }
                 }
             }
             message?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }

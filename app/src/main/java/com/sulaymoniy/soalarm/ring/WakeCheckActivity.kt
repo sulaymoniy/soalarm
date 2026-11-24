@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -38,6 +40,10 @@ import kotlinx.coroutines.delay
 
 /** "Still awake? Tap within 60 s." Shows over the lock screen and turns the screen on. */
 class WakeCheckActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.sulaymoniy.soalarm.i18n.L.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
@@ -66,8 +72,8 @@ class WakeCheckActivity : ComponentActivity() {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
                 ) {
-                    Text("Still awake?", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold)
-                    Text("Tap within 60 s.", color = Color.White, fontSize = 22.sp, textAlign = TextAlign.Center)
+                    Text(str(R.string.still_awake), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold)
+                    Text(str(R.string.tap_within_60_s), color = Color.White, fontSize = 22.sp, textAlign = TextAlign.Center)
                     Text("$left", color = FirstLight, fontSize = 72.sp, fontWeight = FontWeight.Black)
                     Button(
                         onClick = {
@@ -76,7 +82,7 @@ class WakeCheckActivity : ComponentActivity() {
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = FirstLight, contentColor = Color(0xFF2A1708)),
                         modifier = Modifier.fillMaxWidth().height(96.dp),
-                    ) { Text("I'm awake", fontSize = 28.sp, fontWeight = FontWeight.Bold) }
+                    ) { Text(str(R.string.i_m_awake), fontSize = 28.sp, fontWeight = FontWeight.Bold) }
                 }
             }
         }

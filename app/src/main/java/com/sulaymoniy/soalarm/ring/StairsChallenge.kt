@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.content.Context
 import android.hardware.Sensor
@@ -39,19 +42,19 @@ import java.util.Locale
 /** Walk up a flight of stairs and back down. Step detector + barometer. */
 object StairsChallenge : ChallengeKind {
     override val type = Challenge.STAIRS
-    override val title = "Stairs"
+    override val title = str(R.string.stairs)
 
     /** Levels Easy → Holy moly, in stair steps. */
-    val LEVELS = listOf(10 to "Easy", 15 to "Medium", 20 to "Hard", 25 to "Very hard", 30 to "Holy moly")
+    val LEVELS = listOf(10 to str(R.string.easy), 15 to str(R.string.medium), 20 to str(R.string.hard), 25 to str(R.string.very_hard), 30 to str(R.string.holy_moly))
 
     override val permissions: List<String>
         get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listOf(Manifest.permission.ACTIVITY_RECOGNITION) else emptyList()
 
     override fun unavailableReason(context: Context): String? =
-        if (sensors(context).getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) == null) "This phone has no step sensor." else null
+        if (sensors(context).getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) == null) str(R.string.this_phone_has_no_step_sensor) else null
 
     override fun note(context: Context): String? =
-        if (!hasBarometer(context)) "Less precise on this phone (no barometer, so only steps are counted)." else null
+        if (!hasBarometer(context)) str(R.string.less_precise_on_this_phone_no) else null
 
     fun hasBarometer(context: Context) = sensors(context).getDefaultSensor(Sensor.TYPE_PRESSURE) != null
 
@@ -102,7 +105,7 @@ object StairsChallenge : ChallengeKind {
         } else {
             null
         }
-        ChallengeScaffold(title = "Stairs: $target up, $target down", debug = debug, onCantDo = onCantDo) {
+        ChallengeScaffold(title = str(R.string.stairs_x_up_x_down, target, target), debug = debug, onCantDo = onCantDo) {
             // Water rises on the way up and falls on the way down.
             val waterLevel = when {
                 tracker.hasBarometer && tracker.calibrated -> (tracker.heightM / tracker.expectedHeightM).toFloat()
@@ -115,12 +118,12 @@ object StairsChallenge : ChallengeKind {
                     fontSize = 120.sp,
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.semantics { contentDescription = if (goingUp) "Going up" else "Going down" },
+                    modifier = Modifier.semantics { contentDescription = if (goingUp) str(R.string.going_up) else str(R.string.going_down) },
                 )
                 WaterColumn(waterLevel)
             }
             Text(
-                if (goingUp) "Walk up $target steps" else "Now come back down",
+                if (goingUp) plural(R.plurals.pl_walk_up_steps, target, target) else str(R.string.now_come_back_down),
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
@@ -132,16 +135,16 @@ object StairsChallenge : ChallengeKind {
             )
             if (tracker.hasBarometer) {
                 val trend = when (tracker.direction) {
-                    1 -> "You're going up ↑"
-                    -1 -> "You're going down ↓"
-                    else -> if (tracker.calibrated) "Level" else "Calibrating… stand still for 2 s"
+                    1 -> str(R.string.you_re_going_up)
+                    -1 -> str(R.string.you_re_going_down)
+                    else -> if (tracker.calibrated) str(R.string.level) else str(R.string.calibrating_stand_still_for_2_s)
                 }
                 Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Text(trend, style = MaterialTheme.typography.bodyLarge)
                 }
                 if (tracker.steps >= tracker.stepsNeeded && !tracker.done) {
                     Text(
-                        if (goingUp) "Keep climbing: the height change isn't enough yet." else "Go all the way back down.",
+                        if (goingUp) str(R.string.keep_climbing_the_height_change_isn) else str(R.string.go_all_the_way_back_down),
                         color = MaterialTheme.colorScheme.error,
                         textAlign = TextAlign.Center,
                     )

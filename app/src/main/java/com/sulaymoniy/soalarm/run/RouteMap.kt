@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.run
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -102,7 +104,7 @@ fun RouteMap(points: List<Triple<Double, Double, Double>>, follow: Boolean, modi
     }
     AndroidView(
         factory = { map },
-        modifier = modifier.semantics { contentDescription = "Map of the route" },
+        modifier = modifier.semantics { contentDescription = str(R.string.map_of_the_route) },
         update = { m ->
             if (points.size < drawn[0]) {
                 m.overlays.removeAll { it is Polyline }

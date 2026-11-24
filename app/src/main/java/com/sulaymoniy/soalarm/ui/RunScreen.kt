@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import com.sulaymoniy.soalarm.ui.theme.TextMain
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.Surface
@@ -132,9 +134,9 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
         val gps = Permissions.granted(context, Manifest.permission.ACCESS_FINE_LOCATION)
         val steps = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || Permissions.granted(context, Manifest.permission.ACTIVITY_RECOGNITION)
         when {
-            !gps && !steps -> message = "Location and activity are both off, so the run can't measure distance. Allow one of them to start."
-            prefs.runTrackMode == RunService.TRACK_GPS && !gps -> message = "Location is off. Allow it, or set tracking to Auto or Steps."
-            prefs.runTrackMode == RunService.TRACK_STEPS && !steps -> message = "Activity permission is off, so steps can't be counted."
+            !gps && !steps -> message = str(R.string.location_and_activity_are_both_off)
+            prefs.runTrackMode == RunService.TRACK_GPS && !gps -> message = str(R.string.location_is_off_allow_it_or)
+            prefs.runTrackMode == RunService.TRACK_STEPS && !steps -> message = str(R.string.activity_permission_is_off_so_steps)
             else -> go()
         }
     }
@@ -169,20 +171,20 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
     if (nightTip) {
         AlertDialog(
             onDismissRequest = { nightTip = false; prefs.nightRunTipShown = true },
-            title = { Text("Running in the dark") },
-            text = { Text("Dark outside? Wear something bright and stay where people can see you.") },
-            confirmButton = { TextButton(onClick = { nightTip = false; prefs.nightRunTipShown = true; start() }) { Text("Got it") } },
+            title = { Text(str(R.string.running_in_the_dark)) },
+            text = { Text(str(R.string.dark_outside_wear_something_bright_and)) },
+            confirmButton = { TextButton(onClick = { nightTip = false; prefs.nightRunTipShown = true; start() }) { Text(str(R.string.got_it)) } },
         )
     }
     if (batteryAsk) {
         val samsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
         AlertDialog(
             onDismissRequest = { batteryAsk = false; prefs.runBatteryAsked = true },
-            title = { Text("Track with the screen off") },
+            title = { Text(str(R.string.track_with_the_screen_off)) },
             text = {
                 Text(
-                    "To track runs with the screen off, allow SoAlarm to run in the background." +
-                        if (samsung) "\n\nOn Samsung, also add SoAlarm to \"Never sleeping apps\" (Settings → Battery → Background usage limits)." else "",
+                    str(R.string.to_track_runs_with_the_screen) +
+                        if (samsung) str(R.string.on_samsung_also_add_soalarm_to) else "",
                 )
             },
             confirmButton = {
@@ -194,9 +196,9 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
                             android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + context.packageName)),
                         )
                     }
-                }) { Text("Allow") }
+                }) { Text(str(R.string.allow)) }
             },
-            dismissButton = { TextButton(onClick = { batteryAsk = false; prefs.runBatteryAsked = true; start() }) { Text("Not now") } },
+            dismissButton = { TextButton(onClick = { batteryAsk = false; prefs.runBatteryAsked = true; start() }) { Text(str(R.string.not_now)) } },
         )
     }
     message?.let { m ->
@@ -209,20 +211,20 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
         ui.status == RunUi.Status.RUNNING -> LiveRun(ui)
         ui.status == RunUi.Status.FINISHED && celebrated != ui.savedRunId && ui.savedRunId > 0 ->
             RunFinished(ui.distanceM, prefs.runMiles, onDone = { celebrated = ui.savedRunId })
-        ui.status == RunUi.Status.FINISHED -> RunPageScaffold("Run summary", onBack = null) {
+        ui.status == RunUi.Status.FINISHED -> RunPageScaffold(str(R.string.run_summary), onBack = null) {
             RunSummaryScreen(runId = ui.savedRunId, onDone = { RunService.reset(); page = RunPage.Home })
         }
         page == RunPage.Countdown -> Countdown(onDone = {
             RunService.start(context, prefs.strideM, plan)
             page = RunPage.Home
         })
-        openRun != 0L -> RunPageScaffold("Run", onBack = { openRun = 0L }) { RunSummaryScreen(runId = openRun, onDone = { openRun = 0L }) }
+        openRun != 0L -> RunPageScaffold(str(R.string.run), onBack = { openRun = 0L }) { RunSummaryScreen(runId = openRun, onDone = { openRun = 0L }) }
         page == RunPage.Achievements -> AchievementsScreen(com.sulaymoniy.soalarm.data.AchievementKind.RUN, onBack = { page = RunPage.Home })
-        page == RunPage.Shoes -> RunPageScaffold("Shoes", onBack = { page = RunPage.Home }) { ShoesList() }
+        page == RunPage.Shoes -> RunPageScaffold(str(R.string.shoes), onBack = { page = RunPage.Home }) { ShoesList() }
         page == RunPage.Levels -> LevelListScreen(LevelKind.RUN, onBack = { page = RunPage.Home })
         else -> Column(Modifier.fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-                listOf("Run", "Activity", "Challenges").forEachIndexed { i, t ->
+                listOf(str(R.string.run), str(R.string.activity), str(R.string.challenges)).forEachIndexed { i, t ->
                     Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t, fontSize = 17.sp) })
                 }
             }
@@ -271,7 +273,7 @@ private fun RunFinished(distanceM: Double, miles: Boolean, onDone: () -> Unit) {
         onDone()
     }
     Box(
-        Modifier.fillMaxSize().background(NightGradient).clickable(onClickLabel = "Show the summary", onClick = onDone),
+        Modifier.fillMaxSize().background(NightGradient).clickable(onClickLabel = str(R.string.show_the_summary), onClick = onDone),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
@@ -284,7 +286,7 @@ private fun RunFinished(distanceM: Double, miles: Boolean, onDone: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             RogerWordmark(fontSize = 44.sp)
             BigNumber(RunUnits.distance(distanceM, miles), fontSize = 64.sp, modifier = Modifier.padding(top = 8.dp))
-            Text("Run complete", color = TextSoft, fontSize = 18.sp)
+            Text(str(R.string.run_complete), color = TextSoft, fontSize = 18.sp)
         }
     }
 }
@@ -297,7 +299,7 @@ fun RunPageScaffold(title: String, onBack: (() -> Unit)?, content: @Composable (
         topBar = {
             TopAppBar(
                 title = { Text(title) },
-                navigationIcon = { onBack?.let { TextButton(onClick = it) { Text("Back") } } },
+                navigationIcon = { onBack?.let { TextButton(onClick = it) { Text(str(R.string.back)) } } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
         },
@@ -323,7 +325,7 @@ private fun WeeklyGoalCard() {
             Column {
                 BigNumber(RunUnits.distance(periodM, miles), fontSize = 34.sp)
                 Text(
-                    if (goalKm > 0) "of $goalKm km this ${if (monthly) "month" else "week"} · tap to change" else "this week · tap to set a distance goal",
+                    if (goalKm > 0) str(if (monthly) R.string.of_x_km_this_month_tap else R.string.of_x_km_this_week_tap, goalKm) else str(R.string.this_week_tap_to_set_a),
                     color = TextSoft,
                 )
             }
@@ -334,7 +336,7 @@ private fun WeeklyGoalCard() {
         var m by remember { mutableStateOf(monthly) }
         AlertDialog(
             onDismissRequest = { editGoal = false },
-            title = { Text("Distance goal") },
+            title = { Text(str(R.string.distance_goal)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -357,9 +359,9 @@ private fun WeeklyGoalCard() {
                     prefs.runGoalKm = goalKm
                     prefs.runGoalMonthly = m
                     editGoal = false
-                }) { Text("Save") }
+                }) { Text(str(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { editGoal = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { editGoal = false }) { Text(str(R.string.cancel)) } },
         )
     }
 }
@@ -367,7 +369,7 @@ private fun WeeklyGoalCard() {
 @Composable
 private fun GoalRing(progress: Float) {
     val fill = FirstLight
-    Box(Modifier.size(96.dp).semantics { contentDescription = "${(progress * 100).toInt()} percent of your goal" }, contentAlignment = Alignment.Center) {
+    Box(Modifier.size(96.dp).semantics { contentDescription = str(R.string.x_percent_of_your_goal, (progress * 100).toInt()) }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(96.dp)) {
             val s = 10.dp.toPx()
             val arc = Size(size.width - s, size.height - s)
@@ -414,18 +416,18 @@ private fun Countdown(onDone: () -> Unit) {
         finish()
     }
     Box(
-        Modifier.fillMaxSize().background(FirstLight).clickable(onClickLabel = "Skip the countdown") { finish() },
+        Modifier.fillMaxSize().background(FirstLight).clickable(onClickLabel = str(R.string.skip_the_countdown)) { finish() },
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            if (step < 3) "${3 - step}" else "GO!",
+            if (step < 3) "${3 - step}" else str(R.string.go),
             style = NumberStyle.copy(fontSize = if (step < 3) 260.sp else 150.sp),
             color = NightTop,
             modifier = Modifier
                 .graphicsLayer { scaleX = scale.value; scaleY = scale.value; this.alpha = alpha.value }
                 .semantics { liveRegion = LiveRegionMode.Assertive },
         )
-        Text("Tap to skip", color = NightTop.copy(alpha = 0.75f), fontSize = 16.sp, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp))
+        Text(str(R.string.tap_to_skip), color = NightTop.copy(alpha = 0.75f), fontSize = 16.sp, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp))
     }
 }
 
@@ -471,36 +473,36 @@ private fun LiveRun(ui: RunUi) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             RollingNumber("%.2f".format(value), fontSize = 96.sp)
-            Text(if (miles) "Miles" else "Kilometres", color = TextSoft, fontSize = 18.sp)
+            Text(if (miles) str(R.string.miles) else str(R.string.kilometres), color = TextSoft, fontSize = 18.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp), modifier = Modifier.padding(top = 6.dp)) {
-                Stat("Time", RunTracker.formatDuration(ui.movingMs))
-                Stat("Pace", RunUnits.pace(ui.currentPace, miles))
-                Stat("Avg. pace", RunUnits.pace(ui.averagePace, miles))
+                Stat(str(R.string.time), RunTracker.formatDuration(ui.movingMs))
+                Stat(str(R.string.pace), RunUnits.pace(ui.currentPace, miles))
+                Stat(str(R.string.avg_pace_2), RunUnits.pace(ui.averagePace, miles))
             }
             if (ui.indoor) {
                 Text(
-                    "Indoor · counting steps",
+                    str(R.string.indoor_counting_steps),
                     color = TextMain,
                     fontSize = 14.sp,
                     modifier = Modifier.background(com.sulaymoniy.soalarm.ui.theme.RaisedNavy, CircleShape).padding(horizontal = 14.dp, vertical = 6.dp),
                 )
             }
-            if (ui.plan.mode != RunMode.FREE) Text("Goal: " + ui.plan.describe(), color = TextSoft)
+            if (ui.plan.mode != RunMode.FREE) Text(str(R.string.goal) + ui.plan.describe(), color = TextSoft)
             ui.interval?.let { i ->
                 Text(
-                    if (i.finished) "Intervals done" else "${if (i.fast) "FAST" else "Easy"} · ${i.msLeft / 1000} s · round ${i.rep}/${ui.plan.reps}",
+                    if (i.finished) str(R.string.intervals_done) else str(R.string.x_x_s_round_x_x, if (i.fast) str(R.string.fast).uppercase() else str(R.string.easy), i.msLeft / 1000, i.rep, ui.plan.reps),
                     color = if (i.fast) FirstLight else TextSoft,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                 )
             }
-            if (ui.paused) Text(if (ui.autoPaused) "Auto-paused: start moving to resume" else "Paused", color = FirstLight)
+            if (ui.paused) Text(if (ui.autoPaused) str(R.string.auto_paused_start_moving_to_resume) else str(R.string.paused), color = FirstLight)
             Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     onClick = { RunService.togglePause(context) },
                     shape = CircleShape,
                     color = FirstLight,
-                    modifier = Modifier.size(84.dp).semantics { contentDescription = if (ui.paused && !ui.autoPaused) "Resume" else "Pause" },
+                    modifier = Modifier.size(84.dp).semantics { contentDescription = if (ui.paused && !ui.autoPaused) str(R.string.resume) else str(R.string.pause) },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(if (ui.paused && !ui.autoPaused) "▶" else "❚❚", color = NightTop, fontSize = 30.sp, fontWeight = FontWeight.Bold)
@@ -512,17 +514,17 @@ private fun LiveRun(ui: RunUi) {
                         .size(84.dp)
                         .background(com.sulaymoniy.soalarm.ui.theme.RaisedNavy, CircleShape)
                         .combinedClickable(
-                            onClickLabel = "Hold to stop",
-                            onClick = { android.widget.Toast.makeText(context, "Hold to stop", android.widget.Toast.LENGTH_SHORT).show() },
-                            onLongClickLabel = "Stop the run",
+                            onClickLabel = str(R.string.hold_to_stop),
+                            onClick = { android.widget.Toast.makeText(context, str(R.string.hold_to_stop), android.widget.Toast.LENGTH_SHORT).show() },
+                            onLongClickLabel = str(R.string.stop_the_run),
                             onLongClick = { haptics.success(); RunService.stop(context) },
                         )
-                        .semantics { contentDescription = "Stop. Press and hold to finish the run" },
+                        .semantics { contentDescription = str(R.string.stop_press_and_hold_to_finish) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("■", color = TextMain, fontSize = 26.sp)
-                        Text("Hold", color = TextSoft, fontSize = 11.sp)
+                        Text(str(R.string.hold), color = TextSoft, fontSize = 11.sp)
                     }
                 }
             }

@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -103,7 +105,7 @@ object WaterLevel {
 class WaterStages(private val minGapMs: Long = 5_000, private val stableFrames: Int = 6) {
     var done = 0
         private set
-    var hint: String = "Show a glass more than half full"
+    var hint: String = str(R.string.show_a_glass_more_than_half)
         private set
     val fills = FloatArray(3)
 
@@ -118,7 +120,7 @@ class WaterStages(private val minGapMs: Long = 5_000, private val stableFrames: 
         val ref = reference
         val ok = when (done) {
             0 -> {
-                hint = "Show a glass more than half full"
+                hint = str(R.string.show_a_glass_more_than_half)
                 fill > FULL
             }
             else -> {
@@ -128,10 +130,10 @@ class WaterStages(private val minGapMs: Long = 5_000, private val stableFrames: 
                 val same = ref != null && WaterLevel.sameGlass(ref, signature)
                 val waited = timeMs - lastStageAt >= minGapMs
                 hint = when {
-                    !same -> "Use the same glass as before"
-                    !inRange || !lower -> if (wantEmpty) "Drink it all" else "Drink some water"
-                    !waited -> "Hold on a moment…"
-                    else -> "Hold the glass still"
+                    !same -> str(R.string.use_the_same_glass_as_before)
+                    !inRange || !lower -> if (wantEmpty) str(R.string.drink_it_all) else str(R.string.drink_some_water)
+                    !waited -> str(R.string.hold_on_a_moment)
+                    else -> str(R.string.hold_the_glass_still)
                 }
                 same && inRange && lower && waited
             }
@@ -144,9 +146,9 @@ class WaterStages(private val minGapMs: Long = 5_000, private val stableFrames: 
             lastStageAt = timeMs
             streak = 0
             hint = when (done) {
-                1 -> "Now drink some"
-                2 -> "Now drink it all"
-                else -> "Done!"
+                1 -> str(R.string.now_drink_some)
+                2 -> str(R.string.now_drink_it_all)
+                else -> str(R.string.done_2)
             }
         }
     }

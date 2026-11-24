@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -131,25 +133,25 @@ fun ActivityPage(
         item {
             Column {
                 BigNumber("%.2f".format(s.totalKm / unitDiv), fontSize = 72.sp)
-                Text(if (miles) "Miles" else "Kilometres", color = TextSoft, fontSize = 18.sp)
+                Text(if (miles) str(R.string.miles) else str(R.string.kilometres), color = TextSoft, fontSize = 18.sp)
             }
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Stat("Runs", "${s.runs}")
-                Stat("Avg. pace", ActivityStats.paceQuote(s.avgPaceSec?.let { it * unitDiv }))
-                Stat("Time", ActivityStats.hms(s.movingMs))
+                Stat(str(R.string.runs), "${s.runs}")
+                Stat(str(R.string.avg_pace_2), ActivityStats.paceQuote(s.avgPaceSec?.let { it * unitDiv }))
+                Stat(str(R.string.time), ActivityStats.hms(s.movingMs))
             }
         }
         item { DistanceBars(s.bars.map { it.copy(km = it.km / unitDiv) }, if (miles) "mi" else "km") }
         item { header() }
-        item { Text("Recent activity", style = MaterialTheme.typography.titleLarge) }
-        if (runs.isEmpty()) item { Text("No runs yet. Tap ROGER THAT on the Run page.", color = TextSoft) }
+        item { Text(str(R.string.recent_activity), style = MaterialTheme.typography.titleLarge) }
+        if (runs.isEmpty()) item { Text(str(R.string.no_runs_yet_tap_roger_that), color = TextSoft) }
         items(runs.take(30), key = { it.id }) { run ->
             FrostedPanel(Modifier.fillMaxWidth()) {
                 Row(
                     Modifier
-                        .combinedClickable(onClick = { onOpenRun(run.id) }, onLongClick = { renaming = run }, onLongClickLabel = "Rename")
+                        .combinedClickable(onClick = { onOpenRun(run.id) }, onLongClick = { renaming = run }, onLongClickLabel = str(R.string.rename))
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -164,30 +166,30 @@ fun ActivityPage(
                         val badges = runBadges(run, runs)
                         if (badges.isNotEmpty()) Row(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(top = 4.dp).semantics { contentDescription = "Earned: " + badges.joinToString { it.title } },
+                            modifier = Modifier.padding(top = 4.dp).semantics { contentDescription = str(R.string.earned_2) + badges.joinToString { it.title } },
                         ) { badges.forEach { AchievementBadge(it, true, 30.dp) } }
                     }
-                    Text("✎", color = TextSoft, modifier = Modifier.clickable(onClickLabel = "Rename") { renaming = run }.padding(8.dp))
+                    Text("✎", color = TextSoft, modifier = Modifier.clickable(onClickLabel = str(R.string.rename)) { renaming = run }.padding(8.dp))
                 }
             }
         }
-        item { TextButton(onClick = onShoes) { Text("Shoes") } }
+        item { TextButton(onClick = onShoes) { Text(str(R.string.shoes)) } }
     }
 
     renaming?.let { run ->
         var name by remember(run.id) { mutableStateOf(ActivityStats.displayName(run)) }
         AlertDialog(
             onDismissRequest = { renaming = null },
-            title = { Text("Rename run") },
+            title = { Text(str(R.string.rename_run)) },
             text = { OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, singleLine = true) },
             confirmButton = {
                 TextButton(onClick = {
                     val n = name.trim().takeIf { it != ActivityStats.generatedName(run.startedAt) }.orEmpty()
                     scope.launch(Dispatchers.IO) { dao.rename(run.id, n) }
                     renaming = null
-                }) { Text("Save") }
+                }) { Text(str(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { renaming = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { renaming = null }) { Text(str(R.string.cancel)) } },
         )
     }
 }
@@ -207,7 +209,7 @@ private fun DistanceBars(bars: List<ActivityStats.Bar>, unit: String) {
     val axis = TextStyle(color = TextSoft, fontSize = 11.sp)
     Column {
         Text(
-            if (picked in bars.indices) "${bars[picked].detail}: %.2f %s".format(bars[picked].km, unit) else "Average %.2f %s on running days".format(avg, unit),
+            if (picked in bars.indices) "${bars[picked].detail}: %.2f %s".format(bars[picked].km, unit) else str(R.string.average_pct_2f_pct_s_on).format(avg, unit),
             color = if (picked >= 0) FirstLight else TextSoft,
         )
         Canvas(
@@ -215,7 +217,7 @@ private fun DistanceBars(bars: List<ActivityStats.Bar>, unit: String) {
                 .fillMaxWidth()
                 .height(170.dp)
                 .padding(top = 8.dp)
-                .semantics { contentDescription = "Distance chart, average %.1f %s".format(avg, unit) }
+                .semantics { contentDescription = str(R.string.distance_chart_average_pct_1f_pct).format(avg, unit) }
                 .pointerInput(bars) {
                     detectTapGestures { p ->
                         val chartW = size.width - 40.dp.toPx()
@@ -250,7 +252,7 @@ private fun DistanceBars(bars: List<ActivityStats.Bar>, unit: String) {
             }
             if (avg > 0) {
                 drawLine(TextMain.copy(alpha = 0.7f), Offset(0f, y(avg)), Offset(chartW, y(avg)), strokeWidth = 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
-                drawText(measurer, "avg %.1f".format(avg), Offset(chartW + 2.dp.toPx(), y(avg) + 2.dp.toPx()), axis.copy(color = TextMain))
+                drawText(measurer, str(R.string.avg_pct_1f).format(avg), Offset(chartW + 2.dp.toPx(), y(avg) + 2.dp.toPx()), axis.copy(color = TextMain))
             }
         }
     }

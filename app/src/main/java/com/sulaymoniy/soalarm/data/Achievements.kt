@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.data
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -59,7 +62,7 @@ object Achievements {
     const val SILVER = 0xFFB9C3D6
     const val GOLD_TIER = 0xFFE8B54A
     const val PLATINUM = 0xFFDDE6F2
-    private val TIERS = listOf("Copper" to COPPER, "Silver" to SILVER, "Gold" to GOLD_TIER, "Platinum" to PLATINUM)
+    private val TIERS = listOf(str(R.string.copper) to COPPER, str(R.string.silver) to SILVER, str(R.string.gold) to GOLD_TIER, str(R.string.platinum) to PLATINUM)
 
     const val S_MORNINGS = "Mornings"
     const val S_MONTHLY_MORNINGS = "Monthly mornings"
@@ -78,24 +81,24 @@ object Achievements {
     val MONTHLY_MORNINGS = listOf(10, 20, 25, 0) // 0 = every morning of the month
 
     val WAKE: List<AchievementDef> = listOf(
-        w("first_morning", "First Morning", "Finish your first alarm without a snooze", "1", PEACH),
+        w("first_morning", str(R.string.first_morning), str(R.string.finish_your_first_alarm_without_a), "1", PEACH),
     ) + STREAKS.map { n ->
-        w("streak_$n", "$n-Morning Streak", "Wake up clean $n mornings in a row", "$n×", if (n >= 100) GOLD else DAWN, bubble = true)
+        w("streak_$n", plural(R.plurals.pl_morning_streak, n, n), plural(R.plurals.pl_clean_mornings_row, n, n), "$n×", if (n >= 100) GOLD else DAWN, bubble = true)
     } + listOf(
-        w("snooze_free_week", "Snooze-Free Week", "7 days in a row with an alarm and no snooze", "7d", SOAP),
-        w("clean_hands", "Clean Hands ×50", "Do the hand-washing challenge 50 times", "50", SOAP, bubble = true),
-        w("iron_will", "Iron Will", "Solve a Holy moly math challenge", "HM", LILAC),
-        w("dawn_patrol", "Dawn Patrol", "Finish 10 alarms that ring before 6:00", "<6", DAWN, bubble = true),
-        w("promise_keeper", "Promise Keeper", "Say your promise 30 times", "30", PEACH),
-        w("weekend_warrior", "Weekend Warrior", "Finish an alarm 4 weekends in a row", "4W", GOLD),
-        w("fresh_air", "Fresh Air", "Step outside 10 times", "10", SKY, bubble = true),
-        w("full_glass", "Full Glass", "Drink your water 30 times", "30", WATER),
-        w("stair_climber", "Stair Climber", "Finish the stairs challenge 20 times", "20", LILAC, bubble = true),
+        w("snooze_free_week", str(R.string.snooze_free_week), str(R.string.t_7_days_in_a_row_with), "7d", SOAP),
+        w("clean_hands", str(R.string.clean_hands_50), str(R.string.do_the_hand_washing_challenge_50), "50", SOAP, bubble = true),
+        w("iron_will", str(R.string.iron_will), str(R.string.solve_a_holy_moly_math_challenge), "HM", LILAC),
+        w("dawn_patrol", str(R.string.dawn_patrol), str(R.string.finish_10_alarms_that_ring_before), "<6", DAWN, bubble = true),
+        w("promise_keeper", str(R.string.promise_keeper), str(R.string.say_your_promise_30_times), "30", PEACH),
+        w("weekend_warrior", str(R.string.weekend_warrior), str(R.string.finish_an_alarm_4_weekends_in), "4W", GOLD),
+        w("fresh_air", str(R.string.fresh_air), str(R.string.step_outside_10_times), "10", SKY, bubble = true),
+        w("full_glass", str(R.string.full_glass), str(R.string.drink_your_water_30_times), "30", WATER),
+        w("stair_climber", str(R.string.stair_climber), str(R.string.finish_the_stairs_challenge_20_times), "20", LILAC, bubble = true),
     ) + MONTHLY_MORNINGS.mapIndexed { i, n ->
         val (tier, color) = TIERS[i]
         w(
-            "month_mornings_$n", "$tier Month",
-            if (n == 0) "Every morning with an alarm in a month snooze-free (at least 20)" else "$n snooze-free mornings in one month",
+            "month_mornings_$n", str(R.string.x_month, tier),
+            if (n == 0) str(R.string.every_morning_with_an_alarm_in) else str(R.string.x_snooze_free_mornings_in_one, n),
             if (n == 0) "ALL" else "$n", color, section = S_MONTHLY_MORNINGS, repeatable = true,
         )
     }
@@ -106,26 +109,26 @@ object Achievements {
     val RUN_TOTALS = listOf(50, 100, 500)
 
     val RUN: List<AchievementDef> = listOf(
-        r("first_run", "First Run", "Finish your first run", "1", SKY, S_FIRST),
-        r("first_1k", "First 1K", "Run 1 km in one go", "1K", SKY, S_FIRST),
-        r("run_5k", "First 5K", "Run 5 km in one go", "5K", WATER, S_FIRST),
-        r("run_10k", "First 10K", "Run 10 km in one go", "10K", WATER, S_FIRST),
+        r("first_run", str(R.string.first_run), str(R.string.finish_your_first_run), "1", SKY, S_FIRST),
+        r("first_1k", str(R.string.first_1k), str(R.string.run_1_km_in_one_go), "1K", SKY, S_FIRST),
+        r("run_5k", str(R.string.first_5k), str(R.string.run_5_km_in_one_go), "5K", WATER, S_FIRST),
+        r("run_10k", str(R.string.first_10k), str(R.string.run_10_km_in_one_go), "10K", WATER, S_FIRST),
     ) + MONTH_KM.mapIndexed { i, km ->
         val (tier, color) = TIERS[i]
-        r("month_$km", "$tier Month", "Run $km km in one calendar month", "$km", color, S_MONTHLY_KM, repeatable = true)
+        r("month_$km", str(R.string.x_month, tier), str(R.string.run_x_km_in_one_calendar, km), "$km", color, S_MONTHLY_KM, repeatable = true)
     } + WEEK_STREAKS.map { n ->
-        r("wstreak_$n", "$n Weeks", "Meet your weekly goal $n weeks in a row", "$n×", if (n >= 26) DEEP else WATER, S_WEEKS, repeatable = true)
+        r("wstreak_$n", str(R.string.x_weeks, n), str(R.string.meet_your_weekly_goal_x_weeks, n), "$n×", if (n >= 26) DEEP else WATER, S_WEEKS, repeatable = true)
     } + WEEKEND_KM.map { km ->
-        r("weekend_$km", "Weekend ${km}K", "Run $km km on a Saturday or Sunday", "${km}K", if (km >= 10) GOLD else PEACH, S_WEEKEND, repeatable = true)
+        r("weekend_$km", str(R.string.weekend_x_k, km), str(R.string.run_x_km_on_a_saturday, km), "${km}K", if (km >= 10) GOLD else PEACH, S_WEEKEND, repeatable = true)
     } + listOf(
-        r("run_half", "Half", "Run 21.1 km in one go", "21K", DEEP, S_MORE),
-        r("early_run", "Early Bird Run", "Start a run before 7:00", "<7", PEACH, S_MORE),
-        r("night_run", "Night Owl Run", "Start a run after 21:00", ">21", LILAC, S_MORE),
+        r("run_half", str(R.string.half), str(R.string.run_21_1_km_in_one), "21K", DEEP, S_MORE),
+        r("early_run", str(R.string.early_bird_run), str(R.string.start_a_run_before_7_00), "<7", PEACH, S_MORE),
+        r("night_run", str(R.string.night_owl_run), str(R.string.start_a_run_after_21_00), ">21", LILAC, S_MORE),
     ) + RUN_TOTALS.map { n ->
-        r("total_$n", "$n km Total", "Run $n km in total", "$n", if (n >= 500) DEEP else WATER, S_MORE)
+        r("total_$n", str(R.string.x_km_total, n), str(R.string.run_x_km_in_total, n), "$n", if (n >= 500) DEEP else WATER, S_MORE)
     } + listOf(
-        r("wake_and_run", "Wake & Run", "Start a run within 30 minutes of finishing an alarm", "W+R", DAWN, S_MORE),
-        r("negative_split", "Negative Split", "Run the second half faster than the first (2 km or more)", "NEG", SOAP, S_MORE),
+        r("wake_and_run", str(R.string.wake_and_run), str(R.string.start_a_run_within_30_minutes), "W+R", DAWN, S_MORE),
+        r("negative_split", str(R.string.negative_split), str(R.string.run_the_second_half_faster_than), "NEG", SOAP, S_MORE),
     )
 
     private fun dateOf(ms: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
@@ -289,7 +292,7 @@ object Achievements {
                 def.id.startsWith("month_") -> return@map repeat(def, monthHits.getValue(def.id.removePrefix("month_").toInt()))
                 def.id.startsWith("wstreak_") -> return@map repeat(
                     def, weekHits.getValue(def.id.removePrefix("wstreak_").toInt()),
-                    if (best > 0) "Best: $best ${if (best == 1) "week" else "weeks"}" else null,
+                    if (best > 0) plural(R.plurals.pl_best_weeks, best, best) else null,
                 )
                 def.id.startsWith("weekend_") -> return@map repeat(def, weekendHits.getValue(def.id.removePrefix("weekend_").toInt()))
             }
@@ -341,8 +344,8 @@ object Achievements {
     fun mileMs(run: Run): Long? = timeAt(run, MILE_M)
 
     /** Every run record in order; not reached yet = missing from [runRecords]. */
-    val RUN_RECORD_TITLES = listOf("Farthest run", "Longest run", "Fastest 1K", "Fastest mile", "Fastest 5K", "Fastest 10K", "Fastest half marathon", "Fastest marathon")
-    val WAKE_RECORD_TITLES = listOf("Earliest wake-up", "Fastest challenge", "Longest streak")
+    val RUN_RECORD_TITLES = listOf(str(R.string.farthest_run), str(R.string.longest_run), str(R.string.fastest_1k), str(R.string.fastest_mile), str(R.string.fastest_5k), str(R.string.fastest_10k), str(R.string.fastest_half_marathon), str(R.string.fastest_marathon))
+    val WAKE_RECORD_TITLES = listOf(str(R.string.earliest_wake_up), str(R.string.fastest_challenge), str(R.string.longest_streak))
 
     fun runRecords(runs: List<Run>, zone: ZoneId = ZoneId.systemDefault()): List<PersonalRecord> {
         fun rec(title: String, unit: RecordUnit, best: Pair<Run, Double>?) =

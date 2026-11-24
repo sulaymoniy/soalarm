@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +44,7 @@ fun SoapBar(total: Int, tint: Color, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .semantics {
                 role = Role.Button
-                contentDescription = "Soap: ${soap.name}, $used of ${SoapStore.USES_PER_SOAP} washes used. Opens your soap collection."
+                contentDescription = str(R.string.soap_x_x_of_x_washes, soap.name, used, SoapStore.USES_PER_SOAP)
             },
     ) {
         drawSoap(soap, scale = 1f - 0.65f * SoapStore.wear(total), outline = tint)
@@ -56,11 +58,11 @@ fun SoapCollectionDialog(total: Int, onDismiss: () -> Unit) {
     val unlocked = SoapStore.unlockedCount(total)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Soap collection") },
+        title = { Text(str(R.string.soap_collection)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "$total alarms finished in total. Every ${SoapStore.USES_PER_SOAP} wear a bar down and unlock a new soap.",
+                    str(R.string.x_alarms_finished_in_total_every, total, SoapStore.USES_PER_SOAP),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -70,7 +72,7 @@ fun SoapCollectionDialog(total: Int, onDismiss: () -> Unit) {
                             Modifier
                                 .width(76.dp)
                                 .semantics(mergeDescendants = true) {
-                                    contentDescription = if (open) "${soap.name}, unlocked" else "Locked soap"
+                                    contentDescription = if (open) str(R.string.x_unlocked, soap.name) else str(R.string.locked_soap)
                                 },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
@@ -91,7 +93,7 @@ fun SoapCollectionDialog(total: Int, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(str(R.string.close)) } },
     )
 }
 

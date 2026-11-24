@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import kotlin.random.Random
 
 /** One problem: what to show, and the integer answer. Serializable so it survives rotation. */
@@ -7,11 +9,11 @@ data class MathProblem(val question: String, val answer: Int) : java.io.Serializ
 
 /** Difficulty levels for the math challenge. Stored in the database by [ordinal]. */
 enum class MathLevel(val title: String, val hint: String) {
-    EASY("Easy", "1–2 digit + and −"),
-    MEDIUM("Medium", "2-digit × 1-digit, exact ÷, 3-digit ±"),
-    HARD("Hard", "2-digit × 2-digit, 3-step mixed"),
-    VERY_HARD("Very hard", "3-digit × 2-digit, long ÷, squares up to 50"),
-    HOLY_MOLY("Holy moly", "3-digit × 3-digit, (a×b)−(c×d), equations");
+    EASY(str(R.string.easy), str(R.string.t_1_2_digit_and)),
+    MEDIUM(str(R.string.medium), str(R.string.t_2_digit_1_digit_exact_3)),
+    HARD(str(R.string.hard), str(R.string.t_2_digit_2_digit_3_step)),
+    VERY_HARD(str(R.string.very_hard), str(R.string.t_3_digit_2_digit_long_squares)),
+    HOLY_MOLY(str(R.string.holy_moly), str(R.string.t_3_digit_3_digit_a_b));
 
     companion object {
         fun of(ordinal: Int): MathLevel = entries.getOrElse(ordinal) { MEDIUM }

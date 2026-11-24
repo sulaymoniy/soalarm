@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
@@ -104,6 +106,10 @@ import java.util.Locale
  * plus an "Exit preview" bar that works at any moment.
  */
 class AlarmRingActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.sulaymoniy.soalarm.i18n.L.wrap(newBase))
+    }
+
 
     private var passed = false
     private var ringId = -1L
@@ -157,11 +163,11 @@ class AlarmRingActivity : ComponentActivity() {
 
     private fun onSnooze() {
         if (extras.preview) {
-            Toast.makeText(this, "Preview: snooze isn't used", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, str(R.string.preview_snooze_isn_t_used), Toast.LENGTH_SHORT).show()
             return
         }
         if (RingSession.snooze(this)) {
-            Toast.makeText(this, "Snoozed for ${extras.snoozeMinutes} min", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, str(R.string.snoozed_for_x_min, extras.snoozeMinutes), Toast.LENGTH_SHORT).show()
             passed = true
             finish()
         }
@@ -245,11 +251,11 @@ private fun RingScreen(
         if (kind != null) {
             // Permissions were asked for in the editor; if they're missing now, go straight to math.
             val problem = kind.unavailableReason(activity)
-                ?: if (kind.missingPermissions(activity).isNotEmpty()) "Permission for ${kind.title} is off." else null
+                ?: if (kind.missingPermissions(activity).isNotEmpty()) str(R.string.permission_for_x_is_off, kind.title) else null
             if (problem == null) {
                 mode = RingMode.Kind
             } else {
-                mathReason = "$problem Solve math instead."
+                mathReason = str(R.string.x_solve_math_instead, problem)
                 mode = RingMode.CantDoMath
             }
             return
@@ -259,7 +265,7 @@ private fun RingScreen(
             extras.challenge == Challenge.SCAN -> RingMode.Scan
             cameraAllowed -> RingMode.Camera
             else -> {
-                mathReason = "Camera access is off, so solve 3 quick problems instead."
+                mathReason = str(R.string.camera_access_is_off_so_solve)
                 RingMode.Math
             }
         }
@@ -302,7 +308,7 @@ private fun RingScreen(
                 )
                 RingMode.Math -> MathChallengeScreen(reason = mathReason, onSolved = pass)
                 RingMode.HardMath -> MathChallengeScreen(
-                    reason = "No sink nearby? Solve ${WashConfig.MANUAL_FALLBACK_PROBLEMS} harder problems instead.",
+                    reason = str(R.string.no_sink_nearby_solve_x_harder, WashConfig.MANUAL_FALLBACK_PROBLEMS),
                     onSolved = pass,
                     problems = WashConfig.MANUAL_FALLBACK_PROBLEMS,
                     hard = true,
@@ -320,7 +326,7 @@ private fun RingScreen(
                     onFallback = { mode = RingMode.ScanFallback },
                 )
                 RingMode.ScanFallback -> MathChallengeScreen(
-                    reason = "Couldn't find the code? Solve hard math instead.",
+                    reason = str(R.string.couldn_t_find_the_code_solve),
                     onSolved = pass,
                     problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
                     level = MathLevel.HARD,
@@ -330,7 +336,7 @@ private fun RingScreen(
                     testMode = false,
                     onPassed = pass,
                     onCantDo = {
-                        mathReason = "Can't do it right now? Solve math instead."
+                        mathReason = str(R.string.can_t_do_it_right_now)
                         mode = RingMode.CantDoMath
                     },
                 )
@@ -440,7 +446,7 @@ private fun RingIntro(
                     modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Today's promise", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
+                        Text(str(R.string.today_s_promise), color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp)
                         Text(promise, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium)
                     }
                 }
@@ -452,7 +458,7 @@ private fun RingIntro(
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxWidth().height(68.dp),
             ) {
-                Text("Roger that!", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(str(R.string.roger_that), fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
             if (snoozesLeft > 0) {
                 OutlinedButton(
@@ -462,7 +468,7 @@ private fun RingIntro(
                     shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(54.dp),
                 ) {
-                    Text("${circled(snoozesLeft)}  Snooze", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text(str(R.string.x_snooze, circled(snoozesLeft)), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -531,13 +537,13 @@ private fun KeepGoing(onStartRun: () -> Unit, onDone: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        Text("Alarm off. Keep going?", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Button(onClick = onStartRun, modifier = Modifier.fillMaxWidth().height(60.dp)) { Text("Start run", fontSize = 20.sp) }
+        Text(str(R.string.alarm_off_keep_going), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Button(onClick = onStartRun, modifier = Modifier.fillMaxWidth().height(60.dp)) { Text(str(R.string.start_run), fontSize = 20.sp) }
         OutlinedButton(
             onClick = onDone,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().height(56.dp),
-        ) { Text("Done", fontSize = 18.sp) }
+        ) { Text(str(R.string.done), fontSize = 18.sp) }
     }
 }
 
@@ -550,7 +556,7 @@ private fun PreviewBar(onExit: () -> Unit) {
     Surface(color = Color(0xFF1C1C1E), contentColor = Color.White) {
         Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp), contentAlignment = Alignment.Center) {
             TextButton(onClick = onExit, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-                Text("✕  Exit preview", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(str(R.string.exit_preview), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -592,7 +598,7 @@ private fun GoodMorning(
                 Text("☀️", fontSize = 72.sp)
             }
             Text(
-                "Good morning!",
+                str(R.string.good_morning),
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
                 color = fg,
@@ -600,7 +606,7 @@ private fun GoodMorning(
             )
             if (promise != null) {
                 Text(
-                    "Today you promised: $promise",
+                    str(R.string.today_you_promised_x, promise),
                     style = MaterialTheme.typography.titleMedium,
                     color = fg,
                     textAlign = TextAlign.Center,

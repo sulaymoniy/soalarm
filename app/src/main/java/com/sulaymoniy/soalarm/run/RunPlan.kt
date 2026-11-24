@@ -1,8 +1,11 @@
 package com.sulaymoniy.soalarm.run
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
+
 
 /** What kind of run: free, a distance, a time, a pace to hold, or intervals. */
-enum class RunMode(val title: String) { FREE("Free run"), DISTANCE("Distance"), TIME("Time"), PACE("Pace goal"), INTERVALS("Intervals") }
+enum class RunMode(val title: String) { FREE(str(R.string.free_run)), DISTANCE(str(R.string.distance)), TIME(str(R.string.time)), PACE(str(R.string.pace_goal)), INTERVALS(str(R.string.intervals)) }
 
 /**
  * The plan chosen before a run. Pure Kotlin, unit tested.
@@ -42,10 +45,10 @@ data class RunPlan(
     }
 
     fun describe(): String = when (mode) {
-        RunMode.FREE -> "Free run"
-        RunMode.DISTANCE -> "%.1f km".format(distanceKm)
-        RunMode.TIME -> "$minutes min"
-        RunMode.PACE -> "Pace ${RunTracker.formatPace(paceSecPerKm.toDouble())} /km"
+        RunMode.FREE -> str(R.string.free_run)
+        RunMode.DISTANCE -> str(R.string.pct_1f_km).format(distanceKm)
+        RunMode.TIME -> str(R.string.x_min, minutes)
+        RunMode.PACE -> str(R.string.pace_x_km, RunTracker.formatPace(paceSecPerKm.toDouble()))
         RunMode.INTERVALS -> "${fastSec / 60.0}".removeSuffix(".0") + " min fast, " + "${easySec / 60.0}".removeSuffix(".0") + " min easy × $reps"
     }
 }
@@ -75,11 +78,11 @@ object RunUnits {
     const val M_PER_MILE = 1609.344
 
     fun distance(m: Double, miles: Boolean): String =
-        if (miles) "%.2f mi".format(m / M_PER_MILE) else "%.2f km".format(m / 1000)
+        if (miles) str(R.string.pct_2f_mi).format(m / M_PER_MILE) else str(R.string.pct_2f_km).format(m / 1000)
 
     /** Pace per km or per mile. */
     fun pace(secPerKm: Double?, miles: Boolean): String =
-        RunTracker.formatPace(secPerKm?.let { if (miles) it * M_PER_MILE / 1000 else it }) + if (miles) " /mi" else " /km"
+        RunTracker.formatPace(secPerKm?.let { if (miles) it * M_PER_MILE / 1000 else it }) + if (miles) str(R.string.mi) else str(R.string.km)
 
     const val SHOE_REMINDER_KM = 600.0
 }

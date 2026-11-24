@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.sleep
 
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -113,11 +114,11 @@ class SleepService : Service() {
         )
         return NotificationCompat.Builder(this, SoAlarmApp.CHANNEL_RUN)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Good night 🌙")
-            .setContentText("Sleep tracking is on. It ends when your alarm is dismissed.")
+            .setContentTitle(str(R.string.good_night))
+            .setContentText(str(R.string.sleep_tracking_is_on_it_ends))
             .setOngoing(true)
             .setContentIntent(open)
-            .addAction(0, "I'm up", up)
+            .addAction(0, str(R.string.i_m_up), up)
             .build()
     }
 

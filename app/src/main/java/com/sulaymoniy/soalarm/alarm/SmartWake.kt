@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.alarm
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -122,7 +124,7 @@ object SmartWake {
 
     /** "With a 20-min window, SoAlarm may ring between 6:40 and 7:00, but never after 7:00." */
     fun explanation(minutes: Int, from: String, to: String): String =
-        "Waking from light sleep feels easier. With a $minutes-min window, SoAlarm may ring between $from and $to, but never after $to."
+        str(R.string.waking_from_light_sleep_feels_easier, minutes, from, to, to)
 }
 
 class SmartWakeReceiver : BroadcastReceiver() {

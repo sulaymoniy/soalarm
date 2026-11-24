@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.content.Context
 import android.media.AudioAttributes
@@ -54,18 +56,18 @@ import java.util.Locale
 /** Push-ups counted with on-device pose detection through the rear camera. */
 object PushupChallenge : ChallengeKind {
     override val type = Challenge.PUSHUPS
-    override val title = "Push-ups"
+    override val title = str(R.string.push_ups)
     override val permissions = listOf(Manifest.permission.CAMERA)
 
-    val LEVELS = listOf(5 to "Easy", 10 to "Medium", 15 to "Hard", 20 to "Very hard")
+    val LEVELS = listOf(5 to str(R.string.easy), 10 to str(R.string.medium), 15 to str(R.string.hard), 20 to str(R.string.very_hard))
 
     override fun unavailableReason(context: Context): String? = if (!hasRearCamera(context)) NEEDS_REAR_CAMERA else null
 
     override fun hiddenOn(context: Context) = !hasRearCamera(context)
 
-    const val SETUP = "Prop your phone up so the BACK camera faces you, 1–2 m away."
+    val SETUP: String get() = str(R.string.pushup_setup)
 
-    override fun note(context: Context) = "$SETUP You'll hear each push-up counted out loud."
+    override fun note(context: Context) = str(R.string.x_you_ll_hear_each_push, SETUP)
 
     /** Pose points in upright-image fractions (0..1), plus the image size for the overlay. */
     private class Skeleton(val points: Map<Int, Offset>, val imageW: Int, val imageH: Int)
@@ -140,7 +142,7 @@ object PushupChallenge : ChallengeKind {
         }
 
         ChallengeScaffold(
-            title = "$target push-ups",
+            title = str(R.string.x_push_ups, target),
             debug = debug,
             onCantDo = onCantDo,
             backdrop = {
@@ -175,7 +177,7 @@ object PushupChallenge : ChallengeKind {
                         SkeletonOverlay(skeleton)
                     } else {
                         Text(
-                            "${cameraError.orEmpty()} Use \"Can't do it right now?\" below when it unlocks.",
+                            str(R.string.x_use_can_t_do_it, cameraError.orEmpty()),
                             color = Color.White,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.align(Alignment.Center).padding(32.dp),
@@ -188,7 +190,7 @@ object PushupChallenge : ChallengeKind {
                 Text("$count", fontSize = 96.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
                 DropJar(count, target)
             }
-            Text("of $target", style = MaterialTheme.typography.titleMedium)
+            Text(str(R.string.of_x, target), style = MaterialTheme.typography.titleMedium)
             Text(SETUP, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
     }
@@ -233,7 +235,7 @@ private class RepVoice(context: Context) {
 
     fun rep(n: Int) = say(n.toString(), ToneGenerator.TONE_PROP_BEEP, 150)
 
-    fun done() = say("Done!", ToneGenerator.TONE_PROP_ACK, 600)
+    fun done() = say(str(R.string.done_2), ToneGenerator.TONE_PROP_ACK, 600)
 
     private fun say(text: String, beep: Int, beepMs: Int) {
         val spoken = ready && tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, text) == TextToSpeech.SUCCESS

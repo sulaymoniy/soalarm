@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.alarm
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.Context
 import androidx.core.content.edit
 
@@ -19,18 +21,18 @@ object SoapStore {
     private const val PREFS = "soap"
 
     val CATALOG = listOf(
-        Soap("Ocean Mint", 0xFF7FD6C8, SoapShape.BAR),
-        Soap("Lavender Discipline", 0xFFB8A3E3, SoapShape.OVAL),
-        Soap("Citrus Monk Mode", 0xFFFFC857, SoapShape.PEBBLE),
-        Soap("Rose Grit", 0xFFF7B2C1, SoapShape.ROUND),
-        Soap("Cedar Early Bird", 0xFFC89F7A, SoapShape.BAR),
-        Soap("Charcoal Focus", 0xFF6B7280, SoapShape.PEBBLE),
-        Soap("Honey Momentum", 0xFFF2B25C, SoapShape.OVAL),
-        Soap("Eucalyptus Clear Head", 0xFF9ED3B0, SoapShape.ROUND),
-        Soap("Sea Salt Resolve", 0xFFCFE3F0, SoapShape.BAR),
-        Soap("Matcha Calm Fire", 0xFFA3C46B, SoapShape.PEBBLE),
-        Soap("Coconut Comeback", 0xFFF3EDE2, SoapShape.OVAL),
-        Soap("Peppermint Pace", 0xFFA8E6E2, SoapShape.ROUND),
+        Soap(str(R.string.ocean_mint), 0xFF7FD6C8, SoapShape.BAR),
+        Soap(str(R.string.lavender_discipline), 0xFFB8A3E3, SoapShape.OVAL),
+        Soap(str(R.string.citrus_monk_mode), 0xFFFFC857, SoapShape.PEBBLE),
+        Soap(str(R.string.rose_grit), 0xFFF7B2C1, SoapShape.ROUND),
+        Soap(str(R.string.cedar_early_bird), 0xFFC89F7A, SoapShape.BAR),
+        Soap(str(R.string.charcoal_focus), 0xFF6B7280, SoapShape.PEBBLE),
+        Soap(str(R.string.honey_momentum), 0xFFF2B25C, SoapShape.OVAL),
+        Soap(str(R.string.eucalyptus_clear_head), 0xFF9ED3B0, SoapShape.ROUND),
+        Soap(str(R.string.sea_salt_resolve), 0xFFCFE3F0, SoapShape.BAR),
+        Soap(str(R.string.matcha_calm_fire), 0xFFA3C46B, SoapShape.PEBBLE),
+        Soap(str(R.string.coconut_comeback), 0xFFF3EDE2, SoapShape.OVAL),
+        Soap(str(R.string.peppermint_pace), 0xFFA8E6E2, SoapShape.ROUND),
     )
 
     fun total(context: Context): Int = prefs(context).getInt("total", 0)

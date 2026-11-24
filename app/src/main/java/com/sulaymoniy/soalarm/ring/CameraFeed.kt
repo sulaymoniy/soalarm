@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.i18n.str
 import android.util.Log
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -62,7 +64,7 @@ fun CameraFeed(
             val provider = ProcessCameraProvider.awaitInstance(context)
             val wanted = CameraSelector.DEFAULT_BACK_CAMERA
             if (!provider.hasCamera(wanted)) {
-                currentOnError("No rear camera was found.")
+                currentOnError(str(R.string.no_rear_camera_was_found))
                 return@LaunchedEffect
             }
             val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
@@ -70,7 +72,7 @@ fun CameraFeed(
             provider.bindToLifecycle(lifecycleOwner, wanted, preview, analysis)
         } catch (e: Exception) {
             Log.e("CameraFeed", "Camera failed", e)
-            currentOnError("The camera could not start.")
+            currentOnError(str(R.string.the_camera_could_not_start))
         }
     }
 

@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.i18n.plural
+import com.sulaymoniy.soalarm.i18n.str
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.clickable
@@ -265,8 +267,8 @@ fun AlarmEditorScreen(
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                title = { Text(if (initial == null) "New alarm" else "Edit alarm") },
-                navigationIcon = { TextButton(onClick = onCancel) { Text("Cancel") } },
+                title = { Text(if (initial == null) str(R.string.new_alarm) else str(R.string.edit_alarm)) },
+                navigationIcon = { TextButton(onClick = onCancel) { Text(str(R.string.cancel)) } },
             )
         },
         bottomBar = {
@@ -303,7 +305,7 @@ fun AlarmEditorScreen(
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                         .height(56.dp),
                 ) {
-                    Text(if (needsCode) "Register a code to save" else "Save", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(if (needsCode) str(R.string.register_a_code_to_save) else str(R.string.save), fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
             }
         },
@@ -335,10 +337,10 @@ fun AlarmEditorScreen(
             )
 
             // 2. Repeat days
-            Section("Repeat") { RepeatDays(days) { days = it } }
+            Section(str(R.string.repeat)) { RepeatDays(days) { days = it } }
 
             // 3. Wake-up challenges
-            Section("Wake-up challenges") {
+            Section(str(R.string.wake_up_challenges)) {
                 ChallengeTiles(
                     steps = steps,
                     onChange = { stepsText = ChallengeSteps.encode(it) },
@@ -352,13 +354,13 @@ fun AlarmEditorScreen(
             }
 
             // 4. Wake-up check
-            Section("Wake-up check") { WakeCheckSettings(wakeCheck) { wakeCheck = it } }
+            Section(str(R.string.wake_up_check)) { WakeCheckSettings(wakeCheck) { wakeCheck = it } }
 
             // 5. Prevent power-off
             PowerOffSwitch(checked = powerOff, onChecked = { powerOff = it })
 
             // 6. Sound, gentle wake-up, snooze
-            Section("Sound") {
+            Section(str(R.string.sound)) {
                 Surface(
                     onClick = { showPicker = true },
                     shape = MaterialTheme.shapes.medium,
@@ -414,7 +416,7 @@ fun AlarmEditorScreen(
                         }
                     }
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                        Text("Wallpaper", style = MaterialTheme.typography.labelMedium)
+                        Text(str(R.string.wallpaper), style = MaterialTheme.typography.labelMedium)
                         Text(Wallpapers.name(wallpaperType, wallpaperId), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     }
                     Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -423,7 +425,7 @@ fun AlarmEditorScreen(
 
             // 8. More options
             TextButton(onClick = { moreOptions = !moreOptions }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (moreOptions) "Hide more options ▴" else "More options ▾", fontSize = 16.sp)
+                Text(if (moreOptions) str(R.string.hide_more_options) else str(R.string.more_options), fontSize = 16.sp)
             }
             if (moreOptions) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -439,7 +441,7 @@ fun AlarmEditorScreen(
                         value = label,
                         onValueChange = { label = it.take(40) },
                         label = { Text("Label") },
-                        placeholder = { Text("e.g. Work") },
+                        placeholder = { Text(str(R.string.e_g_work)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
@@ -453,7 +455,7 @@ fun AlarmEditorScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(painterResource(R.drawable.ic_delete), contentDescription = null)
-                        Text("Delete alarm", modifier = Modifier.padding(start = 8.dp))
+                        Text(str(R.string.delete_alarm), modifier = Modifier.padding(start = 8.dp))
                     }
                 }
             }
@@ -509,7 +511,7 @@ private fun WakeCheckSettings(minutes: Int, onMinutes: (Int) -> Unit) {
         }
     }
     Text(
-        "A few minutes after your alarm, SoAlarm asks if you're still awake. If you don't answer, it rings again.",
+        str(R.string.a_few_minutes_after_your_alarm),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -529,25 +531,25 @@ private fun PowerOffSwitch(checked: Boolean, onChecked: (Boolean) -> Unit) {
     if (explain) {
         AlertDialog(
             onDismissRequest = { explain = false },
-            title = { Text("Prevent power-off") },
+            title = { Text(str(R.string.prevent_power_off)) },
             text = {
-                Text("While this alarm rings, SoAlarm closes the power menu so you can't switch the phone off to escape. You need to allow it once in Accessibility settings.")
+                Text(str(R.string.while_this_alarm_rings_soalarm_closes))
             },
             confirmButton = {
                 TextButton(onClick = {
                     explain = false
                     onChecked(true)
                     runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                }) { Text("Open Accessibility settings") }
+                }) { Text(str(R.string.open_accessibility_settings)) }
             },
-            dismissButton = { TextButton(onClick = { explain = false }) { Text("Not now") } },
+            dismissButton = { TextButton(onClick = { explain = false }) { Text(str(R.string.not_now)) } },
         )
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Prevent power-off", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(str(R.string.prevent_power_off), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
-                if (checked && !serviceOn) "Not active yet: allow SoAlarm in Accessibility settings." else "Closes the power menu while this alarm rings.",
+                if (checked && !serviceOn) str(R.string.not_active_yet_allow_soalarm_in) else str(R.string.closes_the_power_menu_while_this),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (checked && !serviceOn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -596,7 +598,7 @@ private fun ChallengeTiles(
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 modifier = Modifier.size(width = 112.dp, height = 104.dp).semantics {
-                    contentDescription = "Challenge ${i + 1}: ${ChallengeSteps.label(step)}. Tap to change."
+                    contentDescription = str(R.string.challenge_x_x_tap_to_change, i + 1, ChallengeSteps.label(step))
                 },
             ) {
                 Box {
@@ -610,7 +612,7 @@ private fun ChallengeTiles(
                             fontSize = 20.sp,
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .clickable(onClickLabel = "Remove") { onChange(steps.filterIndexed { j, _ -> j != i }) }
+                                .clickable(onClickLabel = str(R.string.remove)) { onChange(steps.filterIndexed { j, _ -> j != i }) }
                                 .padding(horizontal = 8.dp),
                         )
                     }
@@ -623,20 +625,20 @@ private fun ChallengeTiles(
                 shape = MaterialTheme.shapes.medium,
                 color = Color.Transparent,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                modifier = Modifier.size(width = 80.dp, height = 104.dp).semantics { contentDescription = "Add a challenge" },
+                modifier = Modifier.size(width = 80.dp, height = 104.dp).semantics { contentDescription = str(R.string.add_a_challenge) },
             ) {
                 Box(contentAlignment = Alignment.Center) { Text("+", fontSize = 34.sp, color = MaterialTheme.colorScheme.primary) }
             }
         }
     }
     Text(
-        if (steps.size > 1) "They run in this order. The alarm stops after the last one." else "Add more to do them one after another.",
+        if (steps.size > 1) str(R.string.they_run_in_this_order_the) else str(R.string.add_more_to_do_them_one),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (steps.any { it.type == Challenge.SCAN }) {
         OutlinedButton(onClick = onRegisterScan) {
-            Text(if (scanCode.isNullOrEmpty()) "Register the code to scan" else "Code registered ✓ · change")
+            Text(if (scanCode.isNullOrEmpty()) str(R.string.register_the_code_to_scan) else str(R.string.code_registered_change))
         }
     }
     if (steps.any { it.type == Challenge.PROMISE }) {
@@ -644,7 +646,7 @@ private fun ChallengeTiles(
             value = promise,
             onValueChange = { onPromise(it.replace("\n", " ").take(PromiseStore.MAX_LENGTH)) },
             label = { Text("Tomorrow's promise") },
-            supportingText = { Text("You'll say it out loud. ${promise.length}/${PromiseStore.MAX_LENGTH}") },
+            supportingText = { Text(str(R.string.you_ll_say_it_out_loud, promise.length, PromiseStore.MAX_LENGTH)) },
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -652,7 +654,7 @@ private fun ChallengeTiles(
     if (adding) {
         AlertDialog(
             onDismissRequest = { adding = false },
-            title = { Text("Add a challenge") },
+            title = { Text(str(R.string.add_a_challenge)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     val rear = hasRearCamera(context)
@@ -667,11 +669,11 @@ private fun ChallengeTiles(
                             Text("${ChallengeSteps.icon(type)}  ${ChallengeSteps.title(type)}" + (reason?.let { " — $it" } ?: ""), modifier = Modifier.fillMaxWidth())
                         }
                     }
-                    if (!rear) Text("Camera challenges need a rear camera.", style = MaterialTheme.typography.bodySmall)
+                    if (!rear) Text(str(R.string.camera_challenges_need_a_rear_camera), style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { adding = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { adding = false }) { Text(str(R.string.cancel)) } },
         )
     }
     editing?.let { i ->
@@ -685,7 +687,7 @@ private fun ChallengeTiles(
                     when (step.type) {
                         Challenge.MATH -> {
                             AmountChips(MathLevel.entries.map { it.ordinal to it.title }, step.amount, ::set) { "" }
-                            Text("${mathCount} problems", style = MaterialTheme.typography.labelLarge)
+                            Text(plural(R.plurals.pl_problems, mathCount, mathCount), style = MaterialTheme.typography.labelLarge)
                             Slider(
                                 value = mathCount.toFloat(),
                                 onValueChange = { onMathCount(it.roundToInt()) },
@@ -693,18 +695,18 @@ private fun ChallengeTiles(
                                 steps = MathGenerator.MAX_COUNT - MathGenerator.MIN_COUNT - 1,
                             )
                         }
-                        Challenge.STAIRS -> AmountChips(StairsChallenge.LEVELS, step.amount, ::set) { "$it steps" }
+                        Challenge.STAIRS -> AmountChips(StairsChallenge.LEVELS, step.amount, ::set) { plural(R.plurals.pl_steps, it, it) }
                         Challenge.PUSHUPS -> AmountChips(PushupChallenge.LEVELS, step.amount, ::set) { "$it" }
-                        else -> Text(Challenges.byType(step.type)?.note(context) ?: "No settings for this one.")
+                        else -> Text(Challenges.byType(step.type)?.note(context) ?: str(R.string.no_settings_for_this_one))
                     }
                     Text(
-                        "Can't do it when the alarm rings? After 3 minutes you can switch to math.",
+                        str(R.string.can_t_do_it_when_the),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             },
-            confirmButton = { TextButton(onClick = { editing = null }) { Text("Done") } },
+            confirmButton = { TextButton(onClick = { editing = null }) { Text(str(R.string.done)) } },
         )
     }
 }
@@ -767,7 +769,7 @@ private fun SoundSettings(
     onGentle: (Int) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Volume: $volume%", style = MaterialTheme.typography.labelLarge)
+        Text(str(R.string.volume_x_pct_pct, volume), style = MaterialTheme.typography.labelLarge)
         Slider(
             value = volume.toFloat(),
             onValueChange = { onVolume(it.roundToInt()) },
@@ -775,9 +777,9 @@ private fun SoundSettings(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = vibrate, onCheckedChange = onVibrate)
-            Text("Vibrate", style = MaterialTheme.typography.bodyLarge)
+            Text(str(R.string.vibrate), style = MaterialTheme.typography.bodyLarge)
         }
-        Text("Gentle wake-up", style = MaterialTheme.typography.labelLarge)
+        Text(str(R.string.gentle_wake_up), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(0, 15, 30, 60).forEach { seconds ->
                 FilterChip(
@@ -795,7 +797,7 @@ private fun SoundSettings(
 @Composable
 private fun SnoozeSettings(minutes: Int, onMinutes: (Int) -> Unit, maxCount: Int, onMaxCount: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Snooze", style = MaterialTheme.typography.labelLarge)
+        Text(str(R.string.snooze), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (0..5).forEach { n ->
                 FilterChip(
@@ -842,7 +844,7 @@ private val CAMERA_CHALLENGES = setOf(Challenge.WASH, Challenge.SCAN, Challenge.
 private fun SmartWakeSettings(minutes: Int, onMinutes: (Int) -> Unit, hour: Int, minute: Int) {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Smart wake: ring up to this many minutes early if you're sleeping lightly", style = MaterialTheme.typography.labelLarge)
+        Text(str(R.string.smart_wake_ring_up_to_this), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             com.sulaymoniy.soalarm.alarm.SmartWake.OPTIONS.forEach { m ->
                 FilterChip(selected = minutes == m, onClick = { onMinutes(m) }, label = { Text(if (m == 0) "Off" else "$m min") })
@@ -856,7 +858,7 @@ private fun SmartWakeSettings(minutes: Int, onMinutes: (Int) -> Unit, hour: Int,
                 window,
                 AlarmTime.formatTime(context, from.hour, from.minute),
                 AlarmTime.formatTime(context, to.hour, to.minute),
-            ) + " It only works while a sleep session (Good night) is on.",
+            ) + str(R.string.it_only_works_while_a_sleep),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
