@@ -84,4 +84,5 @@ object Challenge {
     const val PUSHUPS = "PUSHUPS"
     const val WATER = "WATER"
     const val PROMISE = "PROMISE"
+    const val RUN_START = "RUN_START"
 }

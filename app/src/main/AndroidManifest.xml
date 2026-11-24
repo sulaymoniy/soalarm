@@ -20,6 +20,9 @@
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <!-- "Say your promise" challenge. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- "Step outside" challenge and run tracking. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <!-- Android 11+: lets SpeechRecognizer find the phone's speech service. -->
     <queries>

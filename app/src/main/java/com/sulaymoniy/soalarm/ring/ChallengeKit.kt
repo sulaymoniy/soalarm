@@ -73,7 +73,7 @@ const val NEEDS_REAR_CAMERA = "Needs a rear camera"
 
 /** Registry of the new challenges, in editor order. */
 object Challenges {
-    val NEW: List<ChallengeKind> = listOf(StairsChallenge, PushupChallenge, WaterChallenge, PromiseChallenge)
+    val NEW: List<ChallengeKind> = listOf(StairsChallenge, PushupChallenge, WaterChallenge, PromiseChallenge, RunStartChallenge)
 
     fun byType(type: String): ChallengeKind? = NEW.firstOrNull { it.type == type }
 }

@@ -35,7 +35,7 @@ data class RingExtras(
         get() = when (challengeType) {
             Challenge.MATH -> Challenge.MATH
             Challenge.SCAN -> if (scanCodeValue.isNullOrEmpty()) Challenge.WASH else Challenge.SCAN
-            Challenge.STAIRS, Challenge.PUSHUPS, Challenge.WATER, Challenge.PROMISE -> challengeType
+            Challenge.STAIRS, Challenge.PUSHUPS, Challenge.WATER, Challenge.PROMISE, Challenge.RUN_START -> challengeType
             else -> Challenge.WASH
         }
 
