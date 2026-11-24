@@ -46,7 +46,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import com.sulaymoniy.soalarm.ring.WashConfig
 import com.sulaymoniy.soalarm.ring.WashTestActivity
-import androidx.compose.material3.CardDefaults
+import com.sulaymoniy.soalarm.ui.theme.FrostedPanel
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
@@ -437,7 +437,7 @@ private fun AlarmCard(
     val dim = if (alarm.enabled) 1f else 0.5f
     var cardMenu by remember { mutableStateOf(false) }
     val skipping = alarm.enabled && AlarmTime.isSkipping(alarm, now)
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    FrostedPanel(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -525,8 +525,8 @@ private object NextAlarmHeader {
 
 @Composable
 private fun PermissionsCard(missing: List<Need>, onAllow: (Need) -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    FrostedPanel(
+        tint = MaterialTheme.colorScheme.secondaryContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

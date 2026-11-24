@@ -69,6 +69,7 @@ import com.sulaymoniy.soalarm.alarm.RingSession
 import com.sulaymoniy.soalarm.alarm.RingState
 import com.sulaymoniy.soalarm.alarm.StreakResult
 import com.sulaymoniy.soalarm.data.Challenge
+import com.sulaymoniy.soalarm.ui.theme.FrostedPanel
 import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
@@ -410,9 +411,8 @@ private fun RingIntro(
                 )
             }
             if (promise != null) {
-                Surface(
-                    color = Color.White.copy(alpha = 0.14f),
-                    shape = MaterialTheme.shapes.large,
+                FrostedPanel(
+                    tint = Color(0xFF0E1116),
                     modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                 ) {
                     Column(Modifier.padding(16.dp)) {
