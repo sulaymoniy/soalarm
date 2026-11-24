@@ -55,9 +55,12 @@ object RingSession {
     }
 
     /** Snoozes still allowed for the ringing alarm (the full count during a preview). */
-    fun snoozesLeft(context: Context, alarmId: Long, extras: RingExtras): Int =
-        if (extras.preview) extras.snoozeMaxCount
-        else (extras.snoozeMaxCount - snoozesUsed(context, alarmId)).coerceAtLeast(0)
+    fun snoozesLeft(context: Context, alarmId: Long, extras: RingExtras): Int = when {
+        extras.preview -> extras.snoozeMaxCount
+        // Rung again by an unanswered wake-up check: no extra snooze.
+        WakeCheck.isReRing(context, alarmId) -> 0
+        else -> (extras.snoozeMaxCount - snoozesUsed(context, alarmId)).coerceAtLeast(0)
+    }
 
     fun markChallengeStarted(context: Context) {
         val p = prefs(context)
@@ -116,6 +119,14 @@ object RingSession {
 
     fun finish(context: Context, alarmId: Long): StreakResult {
         val p = prefs(context)
+        // The re-ring after an unanswered wake-up check only finishes the same wake-up:
+        // no second log, no streak or soap change, and no further check.
+        if (WakeCheck.isReRing(context, alarmId)) {
+            WakeCheck.clearReRing(context)
+            p.edit { clear() }
+            return StreakStore.peek(context)
+        }
+        val sound = p.getString("sound", null)
         val now = System.currentTimeMillis()
         val ringAt = if (p.getLong("id", -1L) == alarmId) p.getLong("ring_at", now) else now
         val challengeAt = p.getLong("challenge_at", 0L).takeIf { it > 0 } ?: now
@@ -137,6 +148,9 @@ object RingSession {
             ),
         )
         p.edit { clear() }
+        // A few minutes from now: "Still awake?"
+        val extras = RingExtras.load(context, alarmId)
+        WakeCheck.schedule(context, alarmId, extras.wakeCheckMinutes, sound, extras.label)
         // Dismissing the alarm ends the night's sleep session.
         com.sulaymoniy.soalarm.sleep.SleepService.stop(context)
         // The soap wears down with every completed alarm, snoozed or not.
@@ -281,6 +295,14 @@ object StreakStore {
     private const val PREFS = "streak"
 
     fun current(context: Context): Int = DirectBoot.prefs(context, PREFS).getInt("current", 0)
+
+    /** The streak as it is, without recording anything. */
+    fun peek(context: Context): StreakResult {
+        val p = DirectBoot.prefs(context, PREFS)
+        val current = p.getInt("current", 0)
+        val done = p.getString("done_days", "").orEmpty().split(",").filter { it.isNotEmpty() }.toSet()
+        return StreakResult(current, current, counted = false, week = week(LocalDate.now(), done))
+    }
 
     fun record(context: Context, day: LocalDate, clean: Boolean): StreakResult {
         val p = DirectBoot.prefs(context, PREFS)

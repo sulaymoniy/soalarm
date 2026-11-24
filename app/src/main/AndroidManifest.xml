@@ -107,6 +107,22 @@
             android:directBootAware="true"
             android:exported="false" />
 
+        <!-- Wake-up check: "Still awake?" a few minutes after an alarm, over the lock screen. -->
+        <activity
+            android:name=".ring.WakeCheckActivity"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="com.sulaymoniy.soalarm.wakecheck"
+            android:turnScreenOn="true" />
+
+        <receiver
+            android:name=".alarm.WakeCheckReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+
         <!-- Hidden test mode for the sensor/camera challenges (long-press the app title). -->
         <activity
             android:name=".ring.ChallengeLabActivity"
