@@ -110,6 +110,11 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getInt("wake_level_seen", 0)
         set(value) = sp.edit { putInt("wake_level_seen", value) }
 
+    /** The "allow background" screen was shown before the first run. */
+    var runBatteryAsked: Boolean
+        get() = sp.getBoolean("run_battery_asked", false)
+        set(value) = sp.edit { putBoolean("run_battery_asked", value) }
+
     /** 3-2-1 before a run starts. */
     var runCountdown: Boolean
         get() = sp.getBoolean("run_countdown", true)

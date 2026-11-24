@@ -3,12 +3,31 @@ package com.sulaymoniy.soalarm.run
 /**
  * Distance, moving time, pace, auto-pause and km splits for one run. Pure Kotlin, unit tested.
  *
- * Outdoor: GPS fixes worse than [MAX_ACCURACY_M] or implying more than [MAX_SPEED_MPS]
- * (an impossible running speed) are ignored. Indoor (treadmill): distance = steps × [strideM].
- * Auto-pause after [AUTO_PAUSE_MS] below [MIN_MOVING_MPS]; resumes on movement.
+ * Outdoor: fixes worse than [MAX_ACCURACY_M] are ignored; one implying more than
+ * [MAX_SPEED_MPS] is a GPS jump (after [MAX_REJECTS] in a row the tracker re-anchors there).
+ * Positions go through a small Kalman filter, and distance only counts once the smoothed
+ * position has moved at least the fix accuracy from the last counted point (unless the phone
+ * reports real movement), so standing-still jitter adds nothing.
+ *
+ * Auto-pause comes only from real low speed over consecutive fixes, never from missing fixes:
+ * a gap (screen off, tunnel) is bridged with the straight line across it when plausible.
+ * Indoor (treadmill): distance = steps x [strideM].
  */
 class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
     data class Point(val lat: Double, val lon: Double, val speedMps: Double, val timeMs: Long)
+
+    /** Everything needed to continue a run after the service restarts. */
+    data class Snapshot(
+        val distanceM: Double,
+        val movingMs: Long,
+        val splitsMs: List<Long>,
+        val route: List<Point>,
+        val autoPaused: Boolean,
+        val manualPaused: Boolean,
+        /** The last counted position (distance from it to the route's end isn't counted yet). */
+        val anchorLat: Double = Double.NaN,
+        val anchorLon: Double = Double.NaN,
+    )
 
     val route = mutableListOf<Point>()
     var distanceM = 0.0
@@ -21,6 +40,10 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
 
     /** Auto-pause can be turned off in Settings. */
     var autoPauseEnabled = true
+        set(value) {
+            field = value
+            if (!value) autoPaused = false
+        }
 
     /** Moving time (ms) at which each full kilometre was reached. */
     val splitsMs = mutableListOf<Long>()
@@ -30,7 +53,18 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
 
     val paused: Boolean get() = autoPaused || manualPaused
 
-    private var last: Point? = null
+    // Kalman state (degrees) and its variance (m²); < 0 = no estimate yet.
+    private var kLat = 0.0
+    private var kLon = 0.0
+    private var kVar = -1.0
+    private var vLat = 0.0
+    private var vLon = 0.0
+    private var anchorLat = 0.0
+    private var anchorLon = 0.0
+    private var lastFixMs = -1L
+    private var rejects = 0
+    private val history = ArrayDeque<Point>()
+
     private var lastTickMs = -1L
     private var slowSince = -1L
     private var lastStepMs = -1L
@@ -38,26 +72,144 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
     // (moving ms, distance) samples for the current pace.
     private val paceWindow = ArrayDeque<Pair<Long, Double>>()
 
-    /** Returns true if the fix was used. */
-    fun onFix(lat: Double, lon: Double, accuracyM: Float, timeMs: Long): Boolean {
+    /**
+     * A location fix. [speedMps] is the phone's own (Doppler) speed when it has one.
+     * Returns true if the fix was used (then exactly one route point was added).
+     */
+    fun onFix(lat: Double, lon: Double, accuracyM: Float, timeMs: Long, speedMps: Double? = null): Boolean {
         if (indoor || accuracyM > MAX_ACCURACY_M) return false
-        val prev = last
-        if (prev == null) {
-            last = Point(lat, lon, 0.0, timeMs)
-            route += last!!
+        val acc = maxOf(accuracyM.toDouble(), 1.0)
+        if (kVar < 0) {
+            reset(lat, lon, acc, timeMs)
             return true
         }
-        val dt = (timeMs - prev.timeMs) / 1000.0
+        val dt = (timeMs - lastFixMs) / 1000.0
         if (dt <= 0) return false
-        val d = Geo.distanceM(prev.lat, prev.lon, lat, lon)
-        val speed = d / dt
-        if (speed > MAX_SPEED_MPS) return false // a GPS jump, not a runner
-        updateMoving(speed >= MIN_MOVING_MPS, timeMs)
-        if (!manualPaused && !autoPaused) addDistance(d)
-        val p = Point(lat, lon, speed, timeMs)
-        last = p
-        route += p
+        val fromLast = Geo.distanceM(kLat, kLon, lat, lon)
+        if (fromLast / dt > MAX_SPEED_MPS && fromLast > acc) {
+            // A jump. If it keeps happening, the old position was the wrong one.
+            if (++rejects < MAX_REJECTS) return false
+            reset(lat, lon, acc, timeMs)
+            return true
+        }
+        rejects = 0
+
+        if (timeMs - lastFixMs > GAP_MS) {
+            // No fixes for a while is not a pause: bridge the gap with a straight line.
+            val d = Geo.distanceM(anchorLat, anchorLon, lat, lon)
+            if (!paused && d >= acc) addDistance(d)
+            val fromLat = kLat
+            val fromLon = kLon
+            reset(lat, lon, acc, timeMs, speedMps ?: (d / dt))
+            vLat = (lat - fromLat) / dt
+            vLon = (lon - fromLon) / dt
+            return true
+        }
+
+        // Kalman gain (uncertainty grows with time, each fix pulls by its accuracy), used in
+        // an alpha-beta step with a velocity term so a steady runner isn't trailed by lag.
+        kVar += dt * PROCESS_MPS * PROCESS_MPS
+        val k = kVar / (kVar + acc * acc)
+        kVar *= 1 - k
+        val predLat = kLat + vLat * dt
+        val predLon = kLon + vLon * dt
+        val rLat = lat - predLat
+        val rLon = lon - predLon
+        val beta = k * k / (2 - k) / 2
+        kLat = predLat + k * rLat
+        kLon = predLon + k * rLon
+        vLat += beta * rLat / dt
+        vLon += beta * rLon / dt
+        lastFixMs = timeMs
+
+        history.addLast(Point(kLat, kLon, 0.0, timeMs))
+        while (history.size > 2 && timeMs - history[1].timeMs >= SPEED_WINDOW_MS) history.removeFirst()
+        val speed = speedMps ?: windowSpeed()
+        if (!speed.isNaN()) updateMoving(speed >= MIN_MOVING_MPS, timeMs)
+        if (!speed.isNaN() && speed < MIN_MOVING_MPS) {
+            // Standing: don't let jitter build up a velocity.
+            vLat = 0.0
+            vLon = 0.0
+        }
+
+        val reallyMoving = speedMps != null && speedMps >= MIN_MOVING_MPS
+        val threshold = if (reallyMoving) MIN_STEP_M else maxOf(acc * STILL_FACTOR, MIN_STEP_M)
+        val d = Geo.distanceM(anchorLat, anchorLon, kLat, kLon)
+        if (paused) {
+            anchorLat = kLat
+            anchorLon = kLon
+        } else if (d >= threshold) {
+            addDistance(d)
+            anchorLat = kLat
+            anchorLon = kLon
+        }
+        route += Point(kLat, kLon, if (speed.isNaN()) 0.0 else speed, timeMs)
         return true
+    }
+
+    private fun reset(lat: Double, lon: Double, acc: Double, timeMs: Long, speed: Double = 0.0) {
+        kLat = lat
+        kLon = lon
+        kVar = acc * acc
+        vLat = 0.0
+        vLon = 0.0
+        anchorLat = lat
+        anchorLon = lon
+        lastFixMs = timeMs
+        rejects = 0
+        history.clear()
+        history.addLast(Point(lat, lon, 0.0, timeMs))
+        route += Point(lat, lon, speed, timeMs)
+    }
+
+    /** Speed of the smoothed position over the last few seconds, NaN until there's enough. */
+    private fun windowSpeed(): Double {
+        val a = history.first()
+        val b = history.last()
+        val dt = (b.timeMs - a.timeMs) / 1000.0
+        return if (dt < 3) Double.NaN else Geo.distanceM(a.lat, a.lon, b.lat, b.lon) / dt
+    }
+
+    /** At the end of a run: count the last bit still below the step threshold. */
+    fun flush() {
+        if (indoor || kVar < 0 || paused) return
+        val d = Geo.distanceM(anchorLat, anchorLon, kLat, kLon)
+        if (d >= MIN_STEP_M) addDistance(d)
+        anchorLat = kLat
+        anchorLon = kLon
+    }
+
+    fun snapshot() = Snapshot(distanceM, movingMs, splitsMs.toList(), route.toList(), autoPaused, manualPaused, anchorLat, anchorLon)
+
+    /** Continue from [s]; [awayMs] of untracked time counts as moving unless paused. */
+    fun restore(s: Snapshot, awayMs: Long = 0) {
+        distanceM = s.distanceM
+        movingMs = s.movingMs + if (!s.autoPaused && !s.manualPaused) awayMs.coerceIn(0, MAX_AWAY_MS) else 0
+        splitsMs.clear()
+        splitsMs += s.splitsMs
+        route.clear()
+        route += s.route
+        autoPaused = s.autoPaused && autoPauseEnabled
+        manualPaused = s.manualPaused
+        s.route.lastOrNull()?.let { p ->
+            kLat = p.lat
+            kLon = p.lon
+            kVar = 25.0
+            vLat = 0.0
+            vLon = 0.0
+            anchorLat = if (s.anchorLat.isNaN()) p.lat else s.anchorLat
+            anchorLon = if (s.anchorLon.isNaN()) p.lon else s.anchorLon
+            lastFixMs = p.timeMs
+            history.clear()
+            history.addLast(p)
+            s.route.getOrNull(s.route.size - 2)?.let { q ->
+                val dt = (p.timeMs - q.timeMs) / 1000.0
+                if (dt > 0) {
+                    vLat = (p.lat - q.lat) / dt
+                    vLon = (p.lon - q.lon) / dt
+                }
+            }
+        }
     }
 
     fun onStep(timeMs: Long) {
@@ -72,7 +224,6 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
     /** Call about once a second: advances moving time and checks auto-pause. */
     fun tick(timeMs: Long) {
         if (autoPauseEnabled && indoor && lastStepMs >= 0 && timeMs - lastStepMs > AUTO_PAUSE_MS) autoPaused = true
-        if (!indoor) updateMoving(currentSpeedIsMoving(timeMs), timeMs, fromTick = true)
         if (lastTickMs >= 0 && !paused) movingMs += timeMs - lastTickMs
         lastTickMs = timeMs
         paceWindow.addLast(movingMs to distanceM)
@@ -92,13 +243,7 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
     fun averagePaceSecPerKm(): Double? =
         if (distanceM < 50) null else movingMs / 1000.0 / (distanceM / 1000.0)
 
-    private fun currentSpeedIsMoving(timeMs: Long): Boolean {
-        val p = last ?: return false
-        // No fix for a while counts as standing still.
-        return timeMs - p.timeMs < 5_000 && p.speedMps >= MIN_MOVING_MPS
-    }
-
-    private fun updateMoving(moving: Boolean, timeMs: Long, fromTick: Boolean = false) {
+    private fun updateMoving(moving: Boolean, timeMs: Long) {
         if (!autoPauseEnabled) {
             autoPaused = false
             return
@@ -110,7 +255,6 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
             if (slowSince < 0) slowSince = timeMs
             if (timeMs - slowSince >= AUTO_PAUSE_MS) autoPaused = true
         }
-        if (fromTick) Unit
     }
 
     private fun addDistance(d: Double) {
@@ -127,7 +271,14 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
     companion object {
         const val MAX_ACCURACY_M = 25f
         const val MAX_SPEED_MPS = 25.0 / 3.6
-        const val MIN_MOVING_MPS = 1.0 / 3.6
+        const val MIN_MOVING_MPS = 0.5
+        const val MIN_STEP_M = 2.0
+        const val STILL_FACTOR = 1.5
+        const val PROCESS_MPS = 4.0
+        const val SPEED_WINDOW_MS = 5_000L
+        const val GAP_MS = 5_000L
+        const val MAX_REJECTS = 4
+        const val MAX_AWAY_MS = 30 * 60_000L
         const val AUTO_PAUSE_MS = 10_000L
         const val PACE_WINDOW_MS = 30_000L
         const val DEFAULT_STRIDE_M = 0.75

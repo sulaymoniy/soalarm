@@ -55,7 +55,7 @@
     <string name="rel_notifications">Notifications allowed</string>
     <string name="rel_exact">Exact alarms allowed</string>
     <string name="rel_fullscreen">Full-screen alarm allowed</string>
-    <string name="rel_battery">Battery not restricted</string>
+    <string name="rel_battery">Battery not restricted (alarms, and runs with the screen off)</string>
     <string name="rel_samsung_title">Add SoAlarm to \"Never sleeping apps\"</string>
     <string name="rel_samsung_steps">Settings → Battery → Background usage limits → Never sleeping apps → + → SoAlarm. Apps can\'t add themselves, so please do this once.</string>
     <string name="rel_samsung_button">Open battery settings</string>

@@ -26,6 +26,7 @@ class RunTrackerTest {
     fun measuresDistanceAndTime() {
         val r = RunTracker(indoor = false)
         r.runNorth(0.0, 3.0, 100, 0)
+        r.flush()
         assertEquals(300.0, r.distanceM, 3.0)
         assertEquals(100_000L, r.movingMs)
         assertEquals(333.3, r.averagePaceSecPerKm()!!, 5.0)
@@ -54,11 +55,11 @@ class RunTrackerTest {
         val r = RunTracker(indoor = false)
         var t = r.runNorth(0.0, 3.0, 20, 0)
         val moving = r.movingMs
-        t = r.runNorth(60.0, 0.0, 15, t) // standing still
+        t = r.runNorth(60.0, 0.0, 25, t) // standing still
         assertTrue(r.autoPaused)
-        // Only the first ~10 s of standing count as moving time.
-        assertTrue(r.movingMs - moving <= 11_000)
-        r.runNorth(60.0, 3.0, 5, t)
+        // Only the first seconds of standing (speed window + 10 s) count as moving time.
+        assertTrue(r.movingMs - moving <= 20_000)
+        r.runNorth(60.0, 3.0, 10, t)
         assertFalse(r.autoPaused)
     }
 
@@ -96,5 +97,56 @@ class RunTrackerTest {
             RunTracker.announcement(2, 700_000, 350.0),
         )
         assertEquals(0.75, RunTracker.strideFromHeightCm(181), 0.01)
+    }
+
+    @Test
+    fun gapWithoutFixesIsNotAPause() {
+        val r = RunTracker(indoor = false)
+        var t = r.runNorth(0.0, 3.0, 60, 0)
+        // Screen off: 30 s of ticks, no fixes, still running.
+        repeat(30) { t += 1000; r.tick(t); assertFalse(r.autoPaused) }
+        r.runNorth(3.0 * 91, 3.0, 30, t)
+        assertFalse(r.autoPaused)
+        assertEquals(3.0 * 121, r.distanceM, 3.0 * 121 * 0.03)
+    }
+
+    @Test
+    fun standingStillJitterAddsLittle() {
+        val rnd = java.util.Random(7)
+        val r = RunTracker(indoor = false)
+        for (i in 0..120) {
+            val dn = (rnd.nextDouble() * 2 - 1) * 10
+            val de = (rnd.nextDouble() * 2 - 1) * 10
+            r.onFix(lat0 + dn / mPerDegLat, lon0 + de / (mPerDegLat * kotlin.math.cos(Math.toRadians(lat0))), 10f, i * 1000L)
+            r.tick(i * 1000L)
+        }
+        assertTrue("added ${r.distanceM} m", r.distanceM < 20)
+    }
+
+    @Test
+    fun straightKilometreWithNoise() {
+        val rnd = java.util.Random(3)
+        val r = RunTracker(indoor = false)
+        val n = (1000 / 3.0).toInt() + 1
+        for (i in 0..n) {
+            val north = minOf(i * 3.0, 1000.0) + (rnd.nextDouble() * 2 - 1) * 3
+            val east = (rnd.nextDouble() * 2 - 1) * 3
+            r.onFix(lat0 + north / mPerDegLat, lon0 + east / (mPerDegLat * kotlin.math.cos(Math.toRadians(lat0))), 5f, i * 1000L)
+            r.tick(i * 1000L)
+        }
+        assertEquals(1000.0, r.distanceM, 20.0)
+    }
+
+    @Test
+    fun restoreContinuesTheRun() {
+        val r = RunTracker(indoor = false)
+        val t = r.runNorth(0.0, 3.0, 30, 0)
+        val copy = RunTracker(indoor = false).apply { restore(r.snapshot(), awayMs = 5_000) }
+        assertEquals(r.distanceM, copy.distanceM, 0.0)
+        assertEquals(r.movingMs + 5_000, copy.movingMs)
+        // Restarted 10 s later, still running: the gap is bridged.
+        copy.runNorth(3.0 * 40, 3.0, 10, t + 9_000)
+        copy.flush()
+        assertEquals(3.0 * 50, copy.distanceM, 4.0)
     }
 }

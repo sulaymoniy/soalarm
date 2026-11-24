@@ -108,6 +108,8 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
     var openRun by rememberSaveable { mutableLongStateOf(0L) }
     var celebrated by rememberSaveable { mutableLongStateOf(0L) }
     var nightTip by remember { mutableStateOf(false) }
+    var batteryAsk by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { RunService.resumeIfSaved(context) }
     var message by remember { mutableStateOf<String?>(null) }
     // Warmed-up GPS that never became a run is switched off when leaving this screen.
     DisposableEffect(Unit) {
@@ -125,6 +127,11 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
         if (ok) go() else message = "Activity permission is off, so indoor runs can't count steps."
     }
     fun start() {
+        // Before the first run: screen-off tracking needs the battery exemption.
+        if (!prefs.runBatteryAsked && !context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)) {
+            batteryAsk = true
+            return
+        }
         // A short safety tip, once, the first time a run starts at night.
         val night = LocalTime.now().let { it.hour >= 20 || it.hour < 6 }
         if (night && !prefs.nightRunTipShown) {
@@ -145,6 +152,31 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
             title = { Text("Running in the dark") },
             text = { Text("Dark outside? Wear something bright and stay where people can see you.") },
             confirmButton = { TextButton(onClick = { nightTip = false; prefs.nightRunTipShown = true; start() }) { Text("Got it") } },
+        )
+    }
+    if (batteryAsk) {
+        val samsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+        AlertDialog(
+            onDismissRequest = { batteryAsk = false; prefs.runBatteryAsked = true },
+            title = { Text("Track with the screen off") },
+            text = {
+                Text(
+                    "To track runs with the screen off, allow SoAlarm to run in the background." +
+                        if (samsung) "\n\nOn Samsung, also add SoAlarm to \"Never sleeping apps\" (Settings → Battery → Background usage limits)." else "",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    batteryAsk = false
+                    prefs.runBatteryAsked = true
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + context.packageName)),
+                        )
+                    }
+                }) { Text("Allow") }
+            },
+            dismissButton = { TextButton(onClick = { batteryAsk = false; prefs.runBatteryAsked = true; start() }) { Text("Not now") } },
         )
     }
     message?.let { m ->

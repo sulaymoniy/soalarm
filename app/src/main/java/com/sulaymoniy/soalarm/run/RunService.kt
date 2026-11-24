@@ -19,6 +19,7 @@ import android.media.AudioAttributes
 import android.os.Build
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import androidx.core.app.NotificationCompat
@@ -29,6 +30,13 @@ import com.sulaymoniy.soalarm.MainActivity
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.SoAlarmApp
 import com.sulaymoniy.soalarm.settings.Prefs
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -74,6 +82,10 @@ class RunService : Service() {
     private var tracker: RunTracker? = null
     private var plan = RunPlan()
     private var locationListener: LocationListener? = null
+    private var fusedCallback: LocationCallback? = null
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var indoor = false
+    private var stride = RunTracker.DEFAULT_STRIDE_M
     private var stepListener: SensorEventListener? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -82,6 +94,9 @@ class RunService : Service() {
     private var nextVoiceAtM = 0.0
     private var lastIntervalFast: Boolean? = null
     private val elevation = ElevationGain()
+    /** Climb from before a restart (ElevationGain starts again at 0). */
+    private var elevationBase = 0.0
+    private val elevationM get() = elevationBase + elevation.gainM
     private val altitudes = mutableListOf<Double>()
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -111,9 +126,35 @@ class RunService : Service() {
             )
             ACTION_TOGGLE_PAUSE -> tracker?.let { it.manualPaused = !it.manualPaused; publish(); updateNotification() }
             ACTION_STOP -> finish()
-            else -> if (tracker == null && _state.value.status != RunUi.Status.WARMING) stopSelf()
+            // A restart (sticky, intent = null) or the app asking: continue a saved run.
+            else -> if (tracker == null && !restore() && _state.value.status != RunUi.Status.WARMING) stopSelf()
         }
-        return START_NOT_STICKY
+        return START_STICKY
+    }
+
+    /** Continues the run saved on the phone, if there is one. */
+    private fun restore(): Boolean {
+        val saved = ActiveRunStore.load(this) ?: return false
+        if (saved.awayMs > STALE_MS) {
+            // Gone for hours: keep what was recorded as a finished run instead of continuing.
+            val t = RunTracker(saved.indoor, saved.strideM).apply { restore(saved.snapshot) }
+            scope.launch {
+                RunRepository.save(applicationContext, t, saved.startedAtWall, saved.plan, saved.elevationGainM, saved.altitudes, null)
+                ActiveRunStore.clear(applicationContext)
+                if (tracker == null) stopSelf()
+            }
+            return true
+        }
+        if (!goForeground(saved.indoor)) return false
+        val t = RunTracker(saved.indoor, saved.strideM).apply {
+            autoPauseEnabled = Prefs.get(this@RunService).runAutoPause
+            restore(saved.snapshot, saved.awayMs)
+        }
+        altitudes.clear()
+        altitudes += saved.altitudes
+        elevationBase = saved.elevationGainM
+        begin(t, saved.indoor, saved.strideM, saved.plan, saved.startedAtWall, fresh = false)
+        return true
     }
 
     private fun warmUp() {
@@ -124,23 +165,33 @@ class RunService : Service() {
 
     private fun start(indoor: Boolean, stride: Double, plan: RunPlan) {
         if (!goForeground(indoor)) return
+        val t = RunTracker(indoor, stride).apply { autoPauseEnabled = Prefs.get(this@RunService).runAutoPause }
+        altitudes.clear()
+        elevationBase = 0.0
+        begin(t, indoor, stride, plan, System.currentTimeMillis(), fresh = true)
+    }
+
+    private fun begin(t: RunTracker, indoor: Boolean, stride: Double, plan: RunPlan, startedAt: Long, fresh: Boolean) {
         val prefs = Prefs.get(this)
-        val t = RunTracker(indoor, stride).apply { autoPauseEnabled = prefs.runAutoPause }
         tracker = t
         this.plan = plan
-        goalAnnounced = false
+        this.indoor = indoor
+        this.stride = stride
+        goalAnnounced = !fresh && plan.goalReached(t.distanceM, t.movingMs)
         lastIntervalFast = null
-        nextVoiceAtM = prefs.runVoiceEveryM.toDouble()
-        altitudes.clear()
-        startedAtWall = System.currentTimeMillis()
+        val every = prefs.runVoiceEveryM.toDouble()
+        nextVoiceAtM = if (every > 0) (Math.floor(t.distanceM / every) + 1) * every else 0.0
+        startedAtWall = startedAt
+        holdWakeLock()
         _state.value = RunUi(status = RunUi.Status.RUNNING, indoor = indoor, plan = plan)
+        publish()
         if (indoor) {
             stopGps()
             listenSteps()
         } else {
             listenGps()
         }
-        if (plan.mode == RunMode.INTERVALS) speak("Intervals. Fast first.")
+        if (fresh && plan.mode == RunMode.INTERVALS) speak("Intervals. Fast first.")
         scope.launch {
             while (isActive && tracker === t) {
                 t.tick(SystemClock.elapsedRealtime())
@@ -152,9 +203,36 @@ class RunService : Service() {
         scope.launch {
             while (isActive && tracker === t) {
                 updateNotification()
-                delay(5000)
+                delay(3000)
             }
         }
+        scope.launch {
+            while (isActive && tracker === t) {
+                saveActive(t)
+                delay(10_000)
+            }
+        }
+    }
+
+    private fun saveActive(t: RunTracker) {
+        val snap = t.snapshot()
+        val alts = altitudes.toList()
+        val gain = elevationM
+        scope.launch(Dispatchers.IO) { ActiveRunStore.save(applicationContext, indoor, stride, plan, startedAtWall, gain, alts, snap) }
+    }
+
+    /** Keeps the CPU awake (screen may be off) from start to finish, at most 6 hours. */
+    private fun holdWakeLock() {
+        if (wakeLock?.isHeld == true) return
+        wakeLock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SoAlarm:run").apply {
+            setReferenceCounted(false)
+            acquire(6 * 60 * 60 * 1000L)
+        }
+    }
+
+    private fun releaseWakeLock() {
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = null
     }
 
     /** Spoken updates every 0.5/1 km (or off), plus goal and interval cues. */
@@ -200,10 +278,13 @@ class RunService : Service() {
         tracker = null
         stopGps()
         stopSteps()
+        t.flush()
+        publishFrom(t)
         val ui = _state.value
         val shoe = Prefs.get(this).activeShoeId.takeIf { it > 0 }
         scope.launch {
-            val id = RunRepository.save(applicationContext, t, startedAtWall, plan, elevation.gainM, altitudes.toList(), shoe)
+            val id = RunRepository.save(applicationContext, t, startedAtWall, plan, elevationM, altitudes.toList(), shoe)
+            ActiveRunStore.clear(applicationContext)
             _state.value = ui.copy(status = RunUi.Status.FINISHED, savedRunId = id)
             stopEverything()
         }
@@ -212,13 +293,17 @@ class RunService : Service() {
     private fun stopEverything() {
         stopGps()
         stopSteps()
+        releaseWakeLock()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
     private fun publish() {
-        val t = tracker
-        _state.value = if (t == null) _state.value else _state.value.copy(
+        tracker?.let(::publishFrom)
+    }
+
+    private fun publishFrom(t: RunTracker) {
+        _state.value = _state.value.copy(
             distanceM = t.distanceM,
             movingMs = t.movingMs,
             currentPace = t.currentPaceSecPerKm(),
@@ -228,24 +313,50 @@ class RunService : Service() {
             route = t.route.toList(),
             splitsMs = t.splitsMs.toList(),
             interval = if (plan.mode == RunMode.INTERVALS) plan.intervalAt(t.movingMs) else null,
-            elevationGainM = elevation.gainM,
+            elevationGainM = elevationM,
         )
     }
 
+    private fun onLocation(loc: android.location.Location) {
+        _state.value = _state.value.copy(gpsAccuracyM = loc.accuracy)
+        // The fix's own time, so late deliveries don't distort speed.
+        val time = loc.elapsedRealtimeNanos / 1_000_000
+        val speed = if (loc.hasSpeed()) loc.speed.toDouble() else null
+        val used = tracker?.onFix(loc.latitude, loc.longitude, loc.accuracy, time, speed) == true
+        if (used) {
+            val alt = if (loc.hasAltitude()) loc.altitude else Double.NaN
+            altitudes += alt
+            if (!alt.isNaN()) elevation.onAltitude(alt)
+        }
+    }
+
+    /** Fused location (high accuracy, 1 s, no batching); plain GPS when Play services are missing. */
     @SuppressLint("MissingPermission")
     private fun listenGps() {
-        if (locationListener != null) return
+        if (locationListener != null || fusedCallback != null) return
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
-        val lm = getSystemService(LocationManager::class.java)
-        val l = LocationListener { loc ->
-            _state.value = _state.value.copy(gpsAccuracyM = loc.accuracy)
-            val used = tracker?.onFix(loc.latitude, loc.longitude, loc.accuracy, SystemClock.elapsedRealtime()) == true
-            if (used) {
-                val alt = if (loc.hasAltitude()) loc.altitude else Double.NaN
-                altitudes += alt
-                if (!alt.isNaN()) elevation.onAltitude(alt)
+        val play = runCatching { GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(this) == ConnectionResult.SUCCESS }.getOrDefault(false)
+        if (play) {
+            val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L)
+                .setMinUpdateIntervalMillis(1000L)
+                .setWaitForAccurateLocation(true)
+                .setMaxUpdateDelayMillis(0L)
+                .build()
+            val cb = object : LocationCallback() {
+                override fun onLocationResult(result: LocationResult) {
+                    result.locations.forEach(::onLocation)
+                }
+            }
+            val ok = runCatching {
+                LocationServices.getFusedLocationProviderClient(this).requestLocationUpdates(request, cb, Looper.getMainLooper())
+            }.isSuccess
+            if (ok) {
+                fusedCallback = cb
+                return
             }
         }
+        val lm = getSystemService(LocationManager::class.java)
+        val l = LocationListener { onLocation(it) }
         runCatching { lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, l, Looper.getMainLooper()) }
         locationListener = l
     }
@@ -253,6 +364,8 @@ class RunService : Service() {
     private fun stopGps() {
         locationListener?.let { getSystemService(LocationManager::class.java).removeUpdates(it) }
         locationListener = null
+        fusedCallback?.let { cb -> runCatching { LocationServices.getFusedLocationProviderClient(this).removeLocationUpdates(cb) } }
+        fusedCallback = null
     }
 
     private fun listenSteps() {
@@ -311,7 +424,10 @@ class RunService : Service() {
             .setContentIntent(open)
         if (ui.status == RunUi.Status.RUNNING) {
             val miles = runCatching { Prefs.get(this).runMiles }.getOrDefault(false)
-            builder.setContentText(RunUnits.distance(ui.distanceM, miles) + " · " + RunTracker.formatDuration(ui.movingMs) + if (ui.paused) " · paused" else "")
+            val pace = ui.averagePace?.let { RunUnits.pace(it, miles) } ?: "–:––"
+            builder.setContentTitle(RunUnits.distance(ui.distanceM, miles) + " · " + RunTracker.formatDuration(ui.movingMs) + " · " + pace)
+            builder.setContentText(if (ui.paused) "Paused" else "Running")
+            builder.setShowWhen(false)
             builder.addAction(0, if (ui.paused) "Resume" else "Pause", action(ACTION_TOGGLE_PAUSE, 10))
             builder.addAction(0, "Stop", action(ACTION_STOP, 11))
         } else {
@@ -330,9 +446,12 @@ class RunService : Service() {
     }
 
     override fun onDestroy() {
+        // Save one last time: if the system killed us, the restart continues from here.
+        tracker?.let { t -> ActiveRunStore.save(applicationContext, indoor, stride, plan, startedAtWall, elevationM, altitudes.toList(), t.snapshot()) }
         scope.cancel()
         stopGps()
         stopSteps()
+        releaseWakeLock()
         tts?.shutdown()
         if (_state.value.status != RunUi.Status.FINISHED) _state.value = RunUi()
         super.onDestroy()
@@ -340,6 +459,7 @@ class RunService : Service() {
 
     companion object {
         private const val NOTIFICATION_ID = 3001
+        private const val STALE_MS = 6 * 60 * 60 * 1000L
         private const val ACTION_WARMUP = "run.warmup"
         private const val ACTION_START = "run.start"
         private const val ACTION_TOGGLE_PAUSE = "run.pause"
@@ -369,6 +489,13 @@ class RunService : Service() {
                 .putExtra(EXTRA_PACE, plan.paceSecPerKm).putExtra(EXTRA_FAST, plan.fastSec).putExtra(EXTRA_EASY, plan.easySec)
                 .putExtra(EXTRA_REPS, plan.reps),
         )
+
+        /** Continue a run that was saved but whose service is gone (e.g. killed). */
+        fun resumeIfSaved(context: Context) {
+            if (_state.value.status == RunUi.Status.IDLE && ActiveRunStore.exists(context)) {
+                send(context, Intent(context, RunService::class.java))
+            }
+        }
 
         fun togglePause(context: Context) = context.startService(Intent(context, RunService::class.java).setAction(ACTION_TOGGLE_PAUSE))
 
