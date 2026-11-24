@@ -30,6 +30,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.Switch
+import androidx.compose.ui.Alignment
+import android.media.MediaPlayer
+import com.sulaymoniy.soalarm.data.SoundEvent
+import com.sulaymoniy.soalarm.sleep.NightSounds
+import kotlinx.coroutines.launch
+import java.io.File
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -146,7 +156,11 @@ fun SleepScreen(onBack: () -> Unit, onBreathe: () -> Unit) {
                 Button(onClick = goodNight, modifier = Modifier.fillMaxWidth().height(60.dp)) { Text("🌙  Good night", fontSize = 20.sp) }
                 OutlinedButton(onClick = onBreathe, modifier = Modifier.fillMaxWidth()) { Text("🫧  Breathe first") }
             }
-            if (night != null && !active) MorningCard(night, onDetails = { details = true })
+            if (night != null && !active) {
+                MorningCard(night, onDetails = { details = true })
+                NightSoundsList(night.id)
+            }
+            NightSoundsToggle()
             Text(SleepSummary.EXPLANATION, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -244,3 +258,87 @@ private fun SleepDetails(night: SleepSession, onBack: () -> Unit) {
 
 fun timeOf(epochMs: Long): String =
     Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
+
+/** "3 sounds last night": time, label and ▶ play, plus "Delete all". */
+@Composable
+private fun NightSoundsList(sessionId: Long) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var refresh by remember { mutableIntStateOf(0) }
+    val sounds by produceState(emptyList<SoundEvent>(), sessionId, refresh) {
+        value = withContext(Dispatchers.IO) { AlarmDatabase.get(context).sleepDao().soundsFor(sessionId) }
+    }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+    var playing by remember { mutableStateOf<Long?>(null) }
+    DisposableEffect(Unit) { onDispose { player?.release() } }
+    if (sounds.isEmpty()) return
+    FrostedPanel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("${sounds.size} ${if (sounds.size == 1) "sound" else "sounds"} last night", style = MaterialTheme.typography.titleMedium)
+            sounds.forEach { e ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${timeOf(e.at)}  ·  ${e.label}", Modifier.weight(1f))
+                    TextButton(onClick = {
+                        player?.release()
+                        player = null
+                        if (playing == e.id) {
+                            playing = null
+                        } else {
+                            val f = File(NightSounds.dir(context), e.file)
+                            player = runCatching {
+                                MediaPlayer().apply {
+                                    setDataSource(f.path)
+                                    setOnCompletionListener { playing = null }
+                                    prepare()
+                                    start()
+                                }
+                            }.getOrNull()
+                            playing = if (player != null) e.id else null
+                        }
+                    }) { Text(if (playing == e.id) "■ Stop" else "▶ Play") }
+                }
+            }
+            OutlinedButton(onClick = {
+                player?.release()
+                player = null
+                scope.launch {
+                    withContext(Dispatchers.IO) { NightSounds.deleteAll(context) }
+                    refresh++
+                }
+            }) { Text("Delete all") }
+        }
+    }
+}
+
+/** Off by default. Turning it on asks for the microphone; refusing leaves it off. */
+@Composable
+private fun NightSoundsToggle() {
+    val context = LocalContext.current
+    val prefs = remember { Prefs.get(context) }
+    var on by remember { mutableStateOf(NightSounds.enabled(context)) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        prefs.nightSounds = ok
+        on = ok
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Night sounds diary", style = MaterialTheme.typography.titleMedium)
+            Text(NightSounds.EXPLANATION, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Starts with your next Good night.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(
+            checked = on,
+            onCheckedChange = { want ->
+                if (!want) {
+                    prefs.nightSounds = false
+                    on = false
+                } else if (Permissions.granted(context, Manifest.permission.RECORD_AUDIO)) {
+                    prefs.nightSounds = true
+                    on = true
+                } else {
+                    ask.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            },
+        )
+    }
+}

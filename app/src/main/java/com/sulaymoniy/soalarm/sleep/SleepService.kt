@@ -73,8 +73,11 @@ class SleepService : Service() {
 
     /** Hook for later features (sounds, smart wake) to start with the session. */
     private fun onStartExtras(intent: Intent?) {
-        extraStarters.forEach { it(this, intent) }
+        if (!micBlocked) extraStarters.forEach { it(this, intent) }
     }
+
+    /** True when the microphone couldn't be used for this run of the service. */
+    private var micBlocked = false
 
     private fun goForeground(): Boolean {
         var type = 0
@@ -84,8 +87,17 @@ class SleepService : Service() {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), type)
             true
         } catch (e: Exception) {
-            stopSelf()
-            false
+            // Restarted from the background (Android 14+ forbids the microphone type then):
+            // keep tracking sleep without the night sounds diary.
+            micBlocked = true
+            try {
+                val noMic = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH else 0
+                ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), noMic)
+                true
+            } catch (e2: Exception) {
+                stopSelf()
+                false
+            }
         }
     }
 

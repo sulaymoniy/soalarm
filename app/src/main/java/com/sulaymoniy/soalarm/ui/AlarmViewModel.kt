@@ -29,6 +29,8 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             runCatching { WakeLogQueue.flush(app) }
             runCatching { com.sulaymoniy.soalarm.sleep.SleepStore.flush(app) }
+            // Night sound clips are kept for 7 days only.
+            runCatching { com.sulaymoniy.soalarm.sleep.NightSounds.prune(app) }
         }
         com.sulaymoniy.soalarm.sleep.SleepService.refresh(app)
     }

@@ -17,6 +17,7 @@ class SoAlarmApp : Application() {
             },
         )
         PromiseReminder.schedule(this)
+        com.sulaymoniy.soalarm.sleep.NightSounds.install()
     }
 
     private fun createReminderChannel() {

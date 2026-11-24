@@ -58,7 +58,13 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getBoolean(KEY_SLEEP_EXPLAINED, false)
         set(value) = sp.edit { putBoolean(KEY_SLEEP_EXPLAINED, value) }
 
+    /** Optional night sounds diary (off by default; needs the microphone). */
+    var nightSounds: Boolean
+        get() = sp.getBoolean(KEY_NIGHT_SOUNDS, false)
+        set(value) = sp.edit { putBoolean(KEY_NIGHT_SOUNDS, value) }
+
     companion object {
+        private const val KEY_NIGHT_SOUNDS = "night_sounds"
         private const val KEY_SLEEP_EXPLAINED = "sleep_explained"
         private const val KEY_RUNS_PER_WEEK = "runs_per_week"
         private const val KEY_STRIDE = "stride_m"
