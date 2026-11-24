@@ -23,6 +23,11 @@
     <!-- "Step outside" challenge and run tracking. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <!-- Map tiles for runs (OpenStreetMap). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Android 11+: lets SpeechRecognizer find the phone's speech service. -->
     <queries>
@@ -77,6 +82,12 @@
         <activity
             android:name=".ring.WashTestActivity"
             android:exported="false" />
+
+        <!-- Run tracking: GPS (outdoor) or steps (treadmill), only during a run. -->
+        <service
+            android:name=".run.RunService"
+            android:exported="false"
+            android:foregroundServiceType="location|health" />
 
         <!-- Hidden test mode for the sensor/camera challenges (long-press the app title). -->
         <activity

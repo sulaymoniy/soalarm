@@ -43,7 +43,13 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getBoolean(KEY_WATER_CLOCK, false)
         set(value) = sp.edit { putBoolean(KEY_WATER_CLOCK, value) }
 
+    /** Treadmill stride length in metres. */
+    var strideM: Double
+        get() = sp.getFloat(KEY_STRIDE, 0.75f).toDouble()
+        set(value) = sp.edit { putFloat(KEY_STRIDE, value.toFloat()) }
+
     companion object {
+        private const val KEY_STRIDE = "stride_m"
         private const val KEY_WATER_CLOCK = "water_clock"
         private const val KEY_FOG_PREVIEW = "fog_in_preview"
         private const val KEY_SIMPLE_LIST = "simple_list"

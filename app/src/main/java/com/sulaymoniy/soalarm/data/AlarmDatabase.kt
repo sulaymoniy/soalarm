@@ -7,11 +7,17 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Alarm::class, WakeLog::class, Promise::class], version = 5, exportSchema = false)
+@Database(
+    entities = [Alarm::class, WakeLog::class, Promise::class, Run::class, SleepSession::class, SoundEvent::class],
+    version = 6,
+    exportSchema = false,
+)
 abstract class AlarmDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun wakeLogDao(): WakeLogDao
     abstract fun promiseDao(): PromiseDao
+    abstract fun runDao(): RunDao
+    abstract fun sleepDao(): SleepDao
 
     companion object {
         /**
@@ -124,6 +130,31 @@ abstract class AlarmDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v5 -> v6: runs, sleep sessions and night sounds (new tables), the smart-wake window on
+         * alarms, and a link from the wake log to the night's sleep session. Only CREATE TABLE
+         * and ADD COLUMN: existing rows are untouched.
+         */
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "startedAt INTEGER NOT NULL, endedAt INTEGER NOT NULL, distanceM REAL NOT NULL, movingMs INTEGER NOT NULL, " +
+                        "indoor INTEGER NOT NULL, goalKm REAL NOT NULL, calories INTEGER NOT NULL, splits TEXT NOT NULL, route TEXT NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS sleep_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "startedAt INTEGER NOT NULL, endedAt INTEGER NOT NULL, slots TEXT NOT NULL, sleepMinutes INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS sound_events (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "sessionId INTEGER NOT NULL, at INTEGER NOT NULL, label TEXT NOT NULL, file TEXT NOT NULL, peakDb REAL NOT NULL)",
+                )
+                db.execSQL("ALTER TABLE alarms ADD COLUMN smartWakeMinutes INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE wake_log ADD COLUMN sleepSessionId INTEGER")
+            }
+        }
+
         @Volatile
         private var instance: AlarmDatabase? = null
 
@@ -133,7 +164,7 @@ abstract class AlarmDatabase : RoomDatabase() {
                     context.applicationContext,
                     AlarmDatabase::class.java,
                     "soalarm.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build().also { instance = it }
             }
     }
 }

@@ -11,6 +11,11 @@ class SoAlarmApp : Application() {
         super.onCreate()
         createNotificationChannel()
         createReminderChannel()
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL_RUN, "Run and sleep tracking", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Shown while a run or a sleep session is active"
+            },
+        )
         PromiseReminder.schedule(this)
     }
 
@@ -42,5 +47,6 @@ class SoAlarmApp : Application() {
     companion object {
         const val CHANNEL_ALARM = "ringing_alarms"
         const val CHANNEL_REMINDER = "promise_reminder"
+        const val CHANNEL_RUN = "tracking"
     }
 }

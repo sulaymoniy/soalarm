@@ -27,6 +27,8 @@ data class WakeLog(
     @ColumnInfo(defaultValue = "WASH_HANDS") val challengeType: String = Challenge.WASH,
     /** False when the ring ended without the challenge being done (e.g. phone died mid-snooze). */
     @ColumnInfo(defaultValue = "1") val completed: Boolean = true,
+    /** The night's sleep session, if "Good night" was used. */
+    val sleepSessionId: Long? = null,
 )
 
 @Dao

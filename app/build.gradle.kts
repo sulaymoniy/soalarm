@@ -101,6 +101,8 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.mlkit.barcode.scanning)
     implementation(libs.mlkit.pose.detection)
+    implementation(libs.osmdroid.android)
+    implementation(libs.play.services.location)
 
     implementation(libs.mediapipe.tasks.vision)
 

@@ -1,0 +1,116 @@
+package com.sulaymoniy.soalarm.data
+
+import androidx.room.Dao
+import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * One finished run. Routes stay on the phone only. [route] is "lat,lon,speed;…" and
+ * [splits] the moving time (ms) at each full kilometre, "ms,ms,…".
+ */
+@Entity(tableName = "runs")
+data class Run(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val startedAt: Long,
+    val endedAt: Long,
+    val distanceM: Double,
+    val movingMs: Long,
+    val indoor: Boolean,
+    val goalKm: Double,
+    /** Rough estimate only (shown as "estimate"). */
+    val calories: Int,
+    val splits: String,
+    val route: String,
+) {
+    fun splitList(): List<Long> = splits.split(",").mapNotNull { it.toLongOrNull() }
+
+    /** Time for each km (difference between consecutive splits). */
+    fun kmTimes(): List<Long> = splitList().let { s -> s.mapIndexed { i, v -> v - (if (i == 0) 0 else s[i - 1]) } }
+
+    fun routePoints(): List<Triple<Double, Double, Double>> = route.split(";").mapNotNull { p ->
+        val f = p.split(",")
+        if (f.size < 3) null else Triple(f[0].toDoubleOrNull() ?: return@mapNotNull null, f[1].toDoubleOrNull() ?: return@mapNotNull null, f[2].toDoubleOrNull() ?: 0.0)
+    }
+
+    val averagePaceSecPerKm: Double? get() = if (distanceM < 50) null else movingMs / 1000.0 / (distanceM / 1000.0)
+}
+
+@Dao
+interface RunDao {
+    @Insert
+    suspend fun insert(run: Run): Long
+
+    @Query("SELECT * FROM runs ORDER BY startedAt DESC")
+    fun observeAll(): Flow<List<Run>>
+
+    @Query("SELECT * FROM runs ORDER BY startedAt DESC")
+    suspend fun getAll(): List<Run>
+
+    @Query("SELECT * FROM runs WHERE id = :id")
+    suspend fun get(id: Long): Run?
+
+    @Query("DELETE FROM runs WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+/**
+ * One night. [slots] holds a restlessness value 0..100 for every 5 minutes, comma separated
+ * (-1 = no data). [sleepMinutes] is the time asleep (from the Sleep API when available,
+ * otherwise the session length minus the first restless stretch).
+ */
+@Entity(tableName = "sleep_sessions")
+data class SleepSession(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val startedAt: Long,
+    val endedAt: Long,
+    val slots: String,
+    val sleepMinutes: Int,
+) {
+    fun slotValues(): List<Int> = slots.split(",").mapNotNull { it.trim().toIntOrNull() }
+}
+
+/** A loud moment during a night, with a short clip kept on the phone for 7 days. */
+@Entity(tableName = "sound_events")
+data class SoundEvent(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sessionId: Long,
+    val at: Long,
+    /** "loud", "ongoing" or "short". */
+    val label: String,
+    /** File name in the app's private clips folder. */
+    val file: String,
+    val peakDb: Double,
+)
+
+@Dao
+interface SleepDao {
+    @Insert
+    suspend fun insert(session: SleepSession): Long
+
+    @Query("SELECT * FROM sleep_sessions ORDER BY startedAt DESC LIMIT 1")
+    suspend fun latest(): SleepSession?
+
+    @Query("SELECT * FROM sleep_sessions WHERE id = :id")
+    suspend fun get(id: Long): SleepSession?
+
+    @Query("SELECT * FROM sleep_sessions ORDER BY startedAt DESC")
+    suspend fun getAll(): List<SleepSession>
+
+    @Insert
+    suspend fun insertSound(event: SoundEvent): Long
+
+    @Query("SELECT * FROM sound_events WHERE sessionId = :sessionId ORDER BY at")
+    suspend fun soundsFor(sessionId: Long): List<SoundEvent>
+
+    @Query("SELECT * FROM sound_events WHERE at < :before")
+    suspend fun soundsBefore(before: Long): List<SoundEvent>
+
+    @Query("SELECT * FROM sound_events")
+    suspend fun allSounds(): List<SoundEvent>
+
+    @Query("DELETE FROM sound_events WHERE id = :id")
+    suspend fun deleteSound(id: Long)
+}

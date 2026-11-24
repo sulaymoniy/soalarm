@@ -57,6 +57,8 @@ data class Alarm(
     @ColumnInfo(defaultValue = "15") val stairsSteps: Int = 15,
     /** Push-up challenge: number of push-ups, 5..20. */
     @ColumnInfo(defaultValue = "10") val pushupCount: Int = 10,
+    /** Smart wake: may ring up to this many minutes early during light sleep (0 = off). */
+    @ColumnInfo(defaultValue = "0") val smartWakeMinutes: Int = 0,
 ) {
     val repeats: Boolean get() = days != 0
 }

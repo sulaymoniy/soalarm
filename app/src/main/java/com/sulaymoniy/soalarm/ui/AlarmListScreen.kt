@@ -108,6 +108,8 @@ fun SoAlarmRoot(
     vm: AlarmViewModel = viewModel(),
     openPromise: Boolean = false,
     onPromiseOpened: () -> Unit = {},
+    openRun: Boolean = false,
+    onRunOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val alarms by vm.alarms.collectAsStateWithLifecycle()
@@ -118,6 +120,14 @@ fun SoAlarmRoot(
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showStreak by rememberSaveable { mutableStateOf(false) }
+    var showRun by rememberSaveable { mutableStateOf(false) }
+    var showRunHistory by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(openRun) {
+        if (openRun) {
+            showRun = true
+            onRunOpened()
+        }
+    }
     var showPromise by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(openPromise) {
         if (openPromise) {
@@ -183,7 +193,13 @@ fun SoAlarmRoot(
     }
 
     val editing = editingId
-    if (showStreak) {
+    if (showRunHistory) {
+        BackHandler { showRunHistory = false }
+        RunHistoryScreen(onBack = { showRunHistory = false })
+    } else if (showRun) {
+        BackHandler { showRun = false }
+        RunScreen(onBack = { showRun = false }, onOpenHistory = { showRunHistory = true })
+    } else if (showStreak) {
         BackHandler { showStreak = false }
         StreakScreen(onBack = { showStreak = false })
     } else if (showReliability) {
@@ -239,6 +255,7 @@ fun SoAlarmRoot(
             onTestWash = { context.startActivity(Intent(context, WashTestActivity::class.java)) },
             onOpenSettings = { showSettings = true },
             onOpenStreak = { showStreak = true },
+            onOpenRun = { showRun = true },
             onOpenPromise = { showPromise = true },
         )
     }
@@ -268,6 +285,7 @@ private fun AlarmListScreen(
     onTestWash: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenStreak: () -> Unit,
+    onOpenRun: () -> Unit,
     onOpenPromise: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -362,6 +380,11 @@ private fun AlarmListScreen(
                         Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Menu")
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Run") },
+                            leadingIcon = { Text("🏃") },
+                            onClick = { menuOpen = false; onOpenRun() },
+                        )
                         DropdownMenuItem(
                             text = { Text("Streak") },
                             leadingIcon = { Text("🔥") },

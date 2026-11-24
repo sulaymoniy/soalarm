@@ -61,7 +61,9 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.sulaymoniy.soalarm.MainActivity
 import com.sulaymoniy.soalarm.alarm.AlarmService
+import com.sulaymoniy.soalarm.run.RunService
 import com.sulaymoniy.soalarm.alarm.ChallengeAudio
 import com.sulaymoniy.soalarm.alarm.PromiseStore
 import com.sulaymoniy.soalarm.alarm.RingExtras
@@ -214,6 +216,7 @@ private fun RingScreen(
     var mode by rememberSaveable { mutableStateOf(RingMode.Intro) }
     var mathReason by rememberSaveable { mutableStateOf<String?>(null) }
     var streak by remember { mutableStateOf<StreakResult?>(null) }
+    var keepGoingAsk by rememberSaveable { mutableStateOf(true) }
 
     // No way back out of the alarm screen.
     BackHandler(enabled = true) {}
@@ -310,7 +313,21 @@ private fun RingScreen(
                     problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
                     level = MathLevel.HARD,
                 )
-                RingMode.Done -> streak?.let { result ->
+                RingMode.Done -> if (keepGoingAsk && extras.challenge == Challenge.RUN_START && !extras.preview) {
+                    KeepGoing(
+                        onStartRun = {
+                            // GPS is already warm from the 50 m check: start the run service now.
+                            RunService.warmUp(activity)
+                            activity.startActivity(
+                                Intent(activity, MainActivity::class.java)
+                                    .putExtra(RunService.EXTRA_OPEN_RUN, true)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                            activity.finishAfterSuccess()
+                        },
+                        onDone = { keepGoingAsk = false },
+                    )
+                } else streak?.let { result ->
                     // Real alarms celebrate the streak; previews keep the plain good-morning screen.
                     StreakCelebration(result = result, promise = promise, onClose = { activity.finishAfterSuccess() })
                 } ?: GoodMorning(
@@ -452,6 +469,24 @@ private fun RingIntro(
                 }
             }
         }
+    }
+}
+
+/** After "Step outside": offer to keep going as a run. */
+@Composable
+private fun KeepGoing(onStartRun: () -> Unit, onDone: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().background(Color(0xFF0E1116)).safeDrawingPadding().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    ) {
+        Text("Alarm off. Keep going?", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Button(onClick = onStartRun, modifier = Modifier.fillMaxWidth().height(60.dp)) { Text("Start run", fontSize = 20.sp) }
+        OutlinedButton(
+            onClick = onDone,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+        ) { Text("Done", fontSize = 18.sp) }
     }
 }
 
