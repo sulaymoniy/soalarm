@@ -465,16 +465,17 @@ private fun AlarmListScreen(
                     val ordered = alarms.sortedWith(
                         compareBy<Alarm>({ !it.enabled }, { if (it.enabled) AlarmTime.nextTrigger(it, now) else null }, { it.hour * 60 + it.minute }),
                     )
-                    itemsIndexed(ordered, key = { _, a -> a.id }) { index, alarm ->
+                    items(ordered, key = { it.id }) { alarm ->
                         AlarmBubble(
                             alarm = alarm,
-                            index = index,
                             sizeFactor = sizes[alarm.id] ?: 0f,
                             now = now,
                             tilt = tilt,
                             onEdit = { onEdit(alarm) },
                             onToggle = { onToggle(alarm, it) },
                             onAction = { onCardAction(alarm, it) },
+                            // Inserts, deletes and reorders glide instead of jumping.
+                            modifier = Modifier.animateItem(),
                         )
                     }
                 }

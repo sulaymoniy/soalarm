@@ -1,5 +1,14 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.ui.BiasAlignment
+import kotlinx.coroutines.delay
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -88,21 +97,25 @@ private val MinBubble = 176.dp
 private val MaxBubble = 284.dp
 
 /**
- * One alarm as a soap bubble: iridescent rim, large time, label and switch. Tap = edit;
- * long-press = the options menu (also exposed to TalkBack as custom actions). Off alarms are
- * matte and slightly deflated. "Delete" pops the bubble with a splash first.
+ * One alarm as a soap bubble: glassy rim, large time, label and switch. Tap = edit;
+ * long-press or "⋮" = the options menu (also TalkBack custom actions). Off alarms are matte
+ * and slightly deflated. "Delete" pops the bubble with a splash first.
+ *
+ * Motion never recomposes the bubble: the float, shimmer, tilt and pop are read only inside
+ * graphicsLayer { } / draw lambdas. The loops use whole-number frequencies of one base cycle,
+ * so the end of a loop equals its start (no snap).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AlarmBubble(
     alarm: Alarm,
-    index: Int,
     sizeFactor: Float,
     now: ZonedDateTime,
-    tilt: Offset,
+    tilt: State<Offset>,
     onEdit: () -> Unit,
     onToggle: (Boolean) -> Unit,
     onAction: (CardAction) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val reduce = rememberReduceMotion()
@@ -111,19 +124,37 @@ fun AlarmBubble(
     var menu by remember { mutableStateOf(false) }
     val pop = remember { Animatable(0f) }
     val on = alarm.enabled
+    val next = on && sizeFactor >= 1f
     val skipping = on && AlarmTime.isSkipping(alarm, now)
+    // A stable phase per alarm (not per position), so a delete doesn't change anyone's rhythm.
+    val phase = remember(alarm.id) { ((alarm.id * 2654435761L) and 0xFFFF).toFloat() / 0xFFFF * (2 * PI).toFloat() }
 
-    // Slow float, each bubble on its own rhythm; amplitude stays inside the cell padding.
-    val drift = if (reduce) 0f else {
-        val t = rememberInfiniteTransition(label = "float$index")
-        val v by t.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(5200 + index % 4 * 900, easing = LinearEasing)), label = "d")
-        v
-    }
-    val shimmer = if (reduce || !on) 0f else {
-        val t = rememberInfiniteTransition(label = "shimmer$index")
-        val v by t.animateFloat(0f, 360f, infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Restart), label = "s")
-        v
-    }
+    // Always created; their effect is scaled to 0 for "Remove animations" or an off alarm.
+    val transition = rememberInfiniteTransition(label = "bubble")
+    val drift = transition.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(DRIFT_MS, easing = LinearEasing)), label = "drift")
+    val shimmer = transition.animateFloat(0f, 360f, infiniteRepeatable(tween(SHIMMER_MS, easing = LinearEasing), RepeatMode.Restart), label = "shimmer")
+    val motion = animateFloatAsState(if (reduce) 0f else 1f, snap(), label = "motion")
+    val shimmerStrength = animateFloatAsState(if (reduce || !on) 0f else 1f, tween(500), label = "shimmerStrength")
+
+    // Smooth size changes (no bounce) when the order or on/off changes.
+    val glide: AnimationSpec<Float> = if (reduce) snap() else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow)
+    val factor by animateFloatAsState(if (on) sizeFactor else -1f, glide, label = "size")
+    val timeSize by animateFloatAsState(if (next) 46f else 36f, glide, label = "font")
+    val squash by animateFloatAsState(if (on) 1f else 0f, glide, label = "squash")
+
+    // Left / right / centre from the alarm's id (stable), gliding when it changes.
+    val bias by animateFloatAsState(
+        when ((alarm.id % 3).toInt()) {
+            0 -> -1f
+            1 -> 1f
+            else -> 0f
+        },
+        glide,
+        label = "side",
+    )
+
+    // A popped bubble whose delete didn't go through (undo, error) comes back whole.
+    LaunchedEffect(alarm.id, alarm.enabled) { if (pop.value > 0f) pop.snapTo(0f) }
 
     fun doAction(action: CardAction) {
         menu = false
@@ -131,6 +162,9 @@ fun AlarmBubble(
             scope.launch {
                 pop.animateTo(1f, tween(320))
                 onAction(CardAction.Delete)
+                // Still here after a moment? The delete was cancelled: reset.
+                delay(800)
+                pop.snapTo(0f)
             }
         } else {
             onAction(action)
@@ -147,25 +181,23 @@ fun AlarmBubble(
         if (skipping) append(", skipping next")
     }
 
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-        val diameter: Dp = (if (on) MinBubble + (MaxBubble - MinBubble) * sizeFactor else MinBubble - 16.dp)
-            .coerceAtMost(maxWidth - 24.dp)
-        // Zig-zag left / centre / right so the column feels like floating bubbles.
-        val align = when (index % 3) {
-            0 -> Alignment.CenterStart
-            1 -> Alignment.CenterEnd
-            else -> Alignment.Center
-        }
-        Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp), contentAlignment = align) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(vertical = CELL_PADDING_V)) {
+        val target = if (factor < 0f) MinBubble - 16.dp else MinBubble + (MaxBubble - MinBubble) * factor.coerceIn(0f, 1f)
+        val diameter = target.coerceAtMost(maxWidth - CELL_PADDING_H * 2)
+        Box(Modifier.fillMaxWidth().padding(horizontal = CELL_PADDING_H), contentAlignment = BiasAlignment(bias, 0f)) {
             Box(
                 Modifier
                     .size(diameter)
                     .graphicsLayer {
-                        translationX = (sin(drift) * 4.dp.toPx()) + tilt.x * 10.dp.toPx()
-                        translationY = (cos(drift * 0.8f) * 6.dp.toPx()) + tilt.y * 8.dp.toPx()
+                        // Deferred reads: only this layer updates each frame.
+                        val m = motion.value
+                        val d = drift.value
+                        val t = tilt.value
+                        translationX = (sin(d + phase) * DRIFT_X.toPx() + t.x * TILT_X.toPx()) * m
+                        translationY = (sin(2 * d + phase) * DRIFT_Y.toPx() + t.y * TILT_Y.toPx()) * m
                         val p = pop.value
-                        scaleX = (if (on) 1f else 1.03f) * (1f + 0.25f * p)
-                        scaleY = (if (on) 1f else 0.93f) * (1f + 0.25f * p)
+                        scaleX = (1f + 0.03f * (1f - squash)) * (1f + 0.25f * p)
+                        scaleY = (1f - 0.07f * (1f - squash)) * (1f + 0.25f * p)
                         alpha = 1f - p
                     }
                     .clip(CircleShape)
@@ -186,19 +218,13 @@ fun AlarmBubble(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                BubbleFilm(on = on, shimmerDeg = shimmer, next = on && sizeFactor >= 1f)
+                BubbleFilm(on = on, next = next, shimmer = shimmer, strength = shimmerStrength)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier.padding(diameter * 0.14f).semantics { this.contentDescription = description },
                 ) {
-                    Text(
-                        timeText,
-                        fontSize = if (sizeFactor >= 1f && on) 46.sp else 36.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                    )
+                    Text(timeText, fontSize = timeSize.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                     if (label.isNotEmpty()) {
                         Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
                     }
@@ -230,20 +256,32 @@ fun AlarmBubble(
                     DropdownMenuItem(text = { Text("Delete", color = MaterialTheme.colorScheme.error) }, onClick = { doAction(CardAction.Delete) })
                 }
             }
-            if (pop.value > 0f) Splash(diameter, pop.value)
+            Splash(diameter, pop)
         }
     }
 }
 
+// The float loop: x uses 1×, y 2× the base frequency, so both return exactly to the start.
+private const val DRIFT_MS = 7000
+private const val SHIMMER_MS = 14000
+
+// Drift + tilt stay inside the cell padding, so bubbles never touch each other or the edge.
+private val DRIFT_X = 4.dp
+private val DRIFT_Y = 4.dp
+private val TILT_X = 8.dp
+private val TILT_Y = 4.dp
+private val CELL_PADDING_V = 12.dp
+private val CELL_PADDING_H = 16.dp
+
 /** Subtle glass: navy body, a gentle navy-to-silver sheen, a faint peach rim on the next alarm. */
 @Composable
-private fun BubbleFilm(on: Boolean, shimmerDeg: Float, next: Boolean) {
+private fun BubbleFilm(on: Boolean, next: Boolean, shimmer: State<Float>, strength: State<Float>) {
     val surface = MaterialTheme.colorScheme.surface
     val matte = MaterialTheme.colorScheme.surfaceVariant
     Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
         val r = size.minDimension / 2
         val c = center
-        // Body: opaque enough that the time keeps ≥ 4.5:1 contrast over any sky.
+        // Body: opaque enough that the time keeps ≥ 4.5:1 contrast.
         drawCircle(
             Brush.radialGradient(
                 if (on) listOf(surface.copy(alpha = 0.84f), surface.copy(alpha = 0.92f)) else listOf(matte.copy(alpha = 0.9f), matte.copy(alpha = 0.95f)),
@@ -253,8 +291,10 @@ private fun BubbleFilm(on: Boolean, shimmerDeg: Float, next: Boolean) {
             radius = r,
             center = c,
         )
-        if (on) {
-            rotate(shimmerDeg, c) {
+        val s = strength.value
+        if (on || s > 0f) {
+            // Deferred read: the sheen turns in the draw phase only; its strength fades in/out.
+            rotate(shimmer.value * s, c) {
                 drawCircle(
                     Brush.sweepGradient(
                         listOf(Color(0xFF2A3A6A), Color(0xFFC9D2EA), Color(0xFF2A3A6A), Color(0xFF8C9BC4), Color(0xFF2A3A6A)),
@@ -262,9 +302,12 @@ private fun BubbleFilm(on: Boolean, shimmerDeg: Float, next: Boolean) {
                     ),
                     radius = r - 4.dp.toPx(),
                     center = c,
+                    alpha = if (on) 1f else s,
                     style = Stroke(4.dp.toPx()),
                 )
             }
+        }
+        if (on) {
             if (next) drawCircle(FirstLight.copy(alpha = 0.75f), radius = r - 1.5.dp.toPx(), center = c, style = Stroke(2.dp.toPx()))
             drawOval(Color.White.copy(alpha = 0.18f), topLeft = Offset(c.x - r * 0.55f, c.y - r * 0.78f), size = Size(r * 0.5f, r * 0.22f))
         } else {
@@ -273,10 +316,12 @@ private fun BubbleFilm(on: Boolean, shimmerDeg: Float, next: Boolean) {
     }
 }
 
-/** Droplets flying out when a bubble pops. */
+/** Droplets flying out when a bubble pops (reads the pop progress while drawing). */
 @Composable
-private fun Splash(diameter: Dp, progress: Float) {
+private fun Splash(diameter: Dp, pop: Animatable<Float, *>) {
     Canvas(Modifier.size(diameter).clearAndSetSemantics { }) {
+        val progress = pop.value
+        if (progress <= 0f) return@Canvas
         val r = size.minDimension / 2
         for (k in 0 until 12) {
             val a = 2 * PI * k / 12
