@@ -3,6 +3,7 @@ package com.sulaymoniy.soalarm.ring
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.SystemClock
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,12 +25,14 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.sulaymoniy.soalarm.alarm.RingExtras
+import com.sulaymoniy.soalarm.ui.theme.SoAlarmTheme
 import kotlinx.coroutines.delay
 
 /**
@@ -75,6 +78,25 @@ object Challenges {
     fun byType(type: String): ChallengeKind? = NEW.firstOrNull { it.type == type }
 }
 
+/** Plain dark background behind every challenge. */
+val ChallengeBackground = Color(0xFF0E1116)
+
+/** The app's dark colours with the challenge background, so every challenge looks the same. */
+@Composable
+fun ChallengeTheme(content: @Composable () -> Unit) {
+    SoAlarmTheme(darkTheme = true) {
+        MaterialTheme(
+            colorScheme = MaterialTheme.colorScheme.copy(
+                background = ChallengeBackground,
+                surface = ChallengeBackground,
+                onBackground = Color.White,
+                onSurface = Color.White,
+            ),
+            content = content,
+        )
+    }
+}
+
 /** Like wash hands: after this long, "Can't do it right now?" switches to math. */
 const val CANT_DO_AFTER_MS = 3 * 60 * 1000L
 
@@ -88,6 +110,8 @@ fun ChallengeScaffold(
     debug: String?,
     onCantDo: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Drawn edge to edge behind everything (the camera preview for camera challenges). */
+    backdrop: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val startedAt by rememberSaveable { mutableLongStateOf(SystemClock.elapsedRealtime()) }
@@ -97,15 +121,33 @@ fun ChallengeScaffold(
             delay(1000)
         }
     }
+    // Over a camera, text sits on dark translucent panels so it stays readable.
+    val panel = if (backdrop != null) {
+        Modifier.background(Color.Black.copy(alpha = 0.55f), MaterialTheme.shapes.large).padding(14.dp)
+    } else {
+        Modifier
+    }
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+      Box(Modifier.fillMaxSize()) {
+        backdrop?.invoke()
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Text(
+                title,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = panel,
+            )
+            Box(
+                Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = if (backdrop != null) Alignment.BottomCenter else Alignment.Center,
+            ) {
                 Column(
+                    modifier = panel,
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                     content = content,
@@ -121,6 +163,7 @@ fun ChallengeScaffold(
             }
             CantDoButton(elapsed, onCantDo)
         }
+      }
     }
 }
 

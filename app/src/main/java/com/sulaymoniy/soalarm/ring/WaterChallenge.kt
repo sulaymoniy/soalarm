@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.camera.core.ImageProxy
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -57,10 +58,10 @@ object WaterChallenge : ChallengeKind {
     override fun note(context: Context) = "Use a clear glass, so the water line is visible. Keep it by your bed or in the kitchen."
 
     /** The on-screen frame, as fractions of the preview. */
-    private const val FRAME_LEFT = 0.22f
-    private const val FRAME_RIGHT = 0.78f
-    private const val FRAME_TOP = 0.10f
-    private const val FRAME_BOTTOM = 0.90f
+    private const val FRAME_LEFT = 0.25f
+    private const val FRAME_RIGHT = 0.75f
+    private const val FRAME_TOP = 0.17f
+    private const val FRAME_BOTTOM = 0.60f
     private const val GRID_W = 48
     private const val GRID_H = 96
 
@@ -84,25 +85,12 @@ object WaterChallenge : ChallengeKind {
             null
         }
 
-        ChallengeScaffold(title = "Drink a glass of water", debug = debug, onCantDo = onCantDo) {
-            if (done == 0) {
-                Text("Use a clear glass. Fit it inside the frame: rim at the top, base at the bottom.", textAlign = TextAlign.Center)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                listOf("Full", "Half", "Empty").forEachIndexed { i, label ->
-                    Text(
-                        (if (done > i) "✅ " else "${i + 1}. ") + label,
-                        fontWeight = if (done == i) FontWeight.Bold else FontWeight.Normal,
-                    )
-                }
-            }
-            Text(hint, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = Color.Black,
-                modifier = Modifier.fillMaxWidth().height(360.dp).clip(MaterialTheme.shapes.large),
-            ) {
-                Box(Modifier.onSizeChanged { viewSize.set(it) }) {
+        ChallengeScaffold(
+            title = "Drink a glass of water",
+            debug = debug,
+            onCantDo = onCantDo,
+            backdrop = {
+                Box(Modifier.fillMaxSize().background(Color.Black).onSizeChanged { viewSize.set(it) }) {
                     if (cameraError == null) {
                         CameraFeed(
                             analyze = { proxy ->
@@ -129,11 +117,24 @@ object WaterChallenge : ChallengeKind {
                             "${cameraError.orEmpty()} Use \"Can't do it right now?\" below when it unlocks.",
                             color = Color.White,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                            modifier = Modifier.align(Alignment.Center).padding(32.dp),
                         )
                     }
                 }
+            },
+        ) {
+            if (done == 0) {
+                Text("Use a clear glass. Fit it inside the frame: rim at the top, base at the bottom.", textAlign = TextAlign.Center)
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf("Full", "Half", "Empty").forEachIndexed { i, label ->
+                    Text(
+                        (if (done > i) "✅ " else "${i + 1}. ") + label,
+                        fontWeight = if (done == i) FontWeight.Bold else FontWeight.Normal,
+                    )
+                }
+            }
+            Text(hint, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             LinearProgressIndicator(progress = { fill }, modifier = Modifier.fillMaxWidth())
         }
     }

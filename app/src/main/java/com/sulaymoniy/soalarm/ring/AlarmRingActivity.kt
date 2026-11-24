@@ -14,6 +14,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +55,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -240,22 +245,10 @@ private fun RingScreen(
         }
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            // Any touch counts as activity: the alarm stays quieter while the user is busy.
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        awaitPointerEvent(PointerEventPass.Initial)
-                        ChallengeAudio.input()
-                    }
-                }
-            },
-    ) {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (mode) {
+    @Composable
+    fun RingContent(m: RingMode) {
+        when (m) {
+
                 RingMode.Intro -> RingIntro(
                     extras = extras,
                     promise = promise,
@@ -271,21 +264,19 @@ private fun RingScreen(
                     },
                     onCantWash = { mode = RingMode.HardMath },
                 )
-                RingMode.Math -> MathChallengeScreen(reason = mathReason, onSolved = pass, background = wallpaper)
+                RingMode.Math -> MathChallengeScreen(reason = mathReason, onSolved = pass)
                 RingMode.HardMath -> MathChallengeScreen(
                     reason = "No sink nearby? Solve ${WashConfig.MANUAL_FALLBACK_PROBLEMS} harder problems instead.",
                     onSolved = pass,
                     problems = WashConfig.MANUAL_FALLBACK_PROBLEMS,
                     hard = true,
                     onBack = { mode = RingMode.Camera },
-                    background = wallpaper,
                 )
                 RingMode.AlarmMath -> MathChallengeScreen(
                     reason = null,
                     onSolved = pass,
                     problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
                     level = MathLevel.of(extras.mathLevel),
-                    background = wallpaper,
                 )
                 RingMode.Scan -> ScanChallengeScreen(
                     expected = extras.scanCodeValue.orEmpty(),
@@ -297,7 +288,6 @@ private fun RingScreen(
                     onSolved = pass,
                     problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
                     level = MathLevel.HARD,
-                    background = wallpaper,
                 )
                 RingMode.Kind -> Challenges.byType(extras.challenge)?.Screen(
                     extras = extras,
@@ -313,7 +303,6 @@ private fun RingScreen(
                     onSolved = pass,
                     problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
                     level = MathLevel.HARD,
-                    background = wallpaper,
                 )
                 RingMode.Done -> streak?.let { result ->
                     // Real alarms celebrate the streak; previews keep the plain good-morning screen.
@@ -324,11 +313,48 @@ private fun RingScreen(
                     onFinished = { activity.finishAfterSuccess() },
                     background = wallpaper,
                 )
-            }
+        }
+    }
+
+    // During a challenge the system bars stay hidden (immersive); they come back afterwards.
+    val inChallenge = mode != RingMode.Intro && mode != RingMode.Done
+    LaunchedEffect(inChallenge) {
+        val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+        if (inChallenge) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(ChallengeBackground)
+            // Any touch counts as activity: the alarm stays quieter while the user is busy.
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial)
+                        ChallengeAudio.input()
+                    }
+                }
+            },
+    ) {
+        // "Roger that!" fades the wallpaper, clock and snooze out (~200 ms); the challenge then
+        // owns the whole screen on a plain dark background.
+        Crossfade(targetState = mode, animationSpec = tween(200), modifier = Modifier.weight(1f).fillMaxWidth(), label = "ring") { shown ->
+          if (shown == RingMode.Intro || shown == RingMode.Done) {
+            RingContent(shown)
+          } else {
+            ChallengeTheme { RingContent(shown) }
+          }
         }
         if (extras.preview) PreviewBar(onExit = onExitPreview)
     }
 }
+
 
 /** Date, big clock, label, promise, "Roger that!" and snooze, over the wallpaper. */
 @Composable

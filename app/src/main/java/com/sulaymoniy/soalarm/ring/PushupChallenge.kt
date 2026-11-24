@@ -10,6 +10,7 @@ import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.camera.core.ExperimentalGetImage
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -136,20 +137,12 @@ object PushupChallenge : ChallengeKind {
             null
         }
 
-        ChallengeScaffold(title = "$target push-ups", debug = debug, onCantDo = onCantDo) {
-            Text("$count", fontSize = 96.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
-            Text("of $target", style = MaterialTheme.typography.titleMedium)
-            Text(
-                SETUP,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = Color.Black,
-                modifier = Modifier.fillMaxWidth().height(300.dp).clip(MaterialTheme.shapes.large),
-            ) {
-                Box {
+        ChallengeScaffold(
+            title = "$target push-ups",
+            debug = debug,
+            onCantDo = onCantDo,
+            backdrop = {
+                Box(Modifier.fillMaxSize().background(Color.Black)) {
                     if (cameraError == null) {
                         CameraFeed(
                             analyze = { proxy ->
@@ -183,11 +176,15 @@ object PushupChallenge : ChallengeKind {
                             "${cameraError.orEmpty()} Use \"Can't do it right now?\" below when it unlocks.",
                             color = Color.White,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                            modifier = Modifier.align(Alignment.Center).padding(32.dp),
                         )
                     }
                 }
-            }
+            },
+        ) {
+            Text("$count", fontSize = 96.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+            Text("of $target", style = MaterialTheme.typography.titleMedium)
+            Text(SETUP, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
     }
 
