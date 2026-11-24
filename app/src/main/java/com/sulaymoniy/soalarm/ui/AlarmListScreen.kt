@@ -110,6 +110,8 @@ fun SoAlarmRoot(
     onPromiseOpened: () -> Unit = {},
     openRun: Boolean = false,
     onRunOpened: () -> Unit = {},
+    openSleep: Boolean = false,
+    onSleepOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val alarms by vm.alarms.collectAsStateWithLifecycle()
@@ -121,6 +123,14 @@ fun SoAlarmRoot(
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showStreak by rememberSaveable { mutableStateOf(false) }
     var showRun by rememberSaveable { mutableStateOf(false) }
+    var showSleep by rememberSaveable { mutableStateOf(false) }
+    var showBreathe by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(openSleep) {
+        if (openSleep) {
+            showSleep = true
+            onSleepOpened()
+        }
+    }
     var showRunHistory by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(openRun) {
         if (openRun) {
@@ -193,7 +203,13 @@ fun SoAlarmRoot(
     }
 
     val editing = editingId
-    if (showRunHistory) {
+    if (showBreathe) {
+        BackHandler { showBreathe = false }
+        BreathingScreen(onDone = { showBreathe = false })
+    } else if (showSleep) {
+        BackHandler { showSleep = false }
+        SleepScreen(onBack = { showSleep = false }, onBreathe = { showBreathe = true })
+    } else if (showRunHistory) {
         BackHandler { showRunHistory = false }
         RunHistoryScreen(onBack = { showRunHistory = false })
     } else if (showRun) {
@@ -256,6 +272,7 @@ fun SoAlarmRoot(
             onOpenSettings = { showSettings = true },
             onOpenStreak = { showStreak = true },
             onOpenRun = { showRun = true },
+            onOpenSleep = { showSleep = true },
             onOpenPromise = { showPromise = true },
         )
     }
@@ -286,6 +303,7 @@ private fun AlarmListScreen(
     onOpenSettings: () -> Unit,
     onOpenStreak: () -> Unit,
     onOpenRun: () -> Unit,
+    onOpenSleep: () -> Unit,
     onOpenPromise: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -381,6 +399,11 @@ private fun AlarmListScreen(
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
+                            text = { Text("Sleep") },
+                            leadingIcon = { Text("🌙") },
+                            onClick = { menuOpen = false; onOpenSleep() },
+                        )
+                        DropdownMenuItem(
                             text = { Text("Run") },
                             leadingIcon = { Text("🏃") },
                             onClick = { menuOpen = false; onOpenRun() },
@@ -464,6 +487,7 @@ private fun AlarmListScreen(
                     }
                 }
             }
+            item(key = "goodnight") { GoodNightRow(onOpenSleep) }
             if (missing.isNotEmpty()) {
                 item(key = "permissions") { PermissionsCard(missing, onAllow) }
             }
@@ -687,4 +711,31 @@ private fun QuickAlarmDialog(onStart: (Int) -> Unit, onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+/** "Good night" on the alarm list: starts a sleep session, or shows it's running. */
+@Composable
+private fun GoodNightRow(onOpenSleep: () -> Unit) {
+    val active by com.sulaymoniy.soalarm.sleep.SleepService.active.collectAsStateWithLifecycle()
+    val goodNight = rememberGoodNight()
+    val context = LocalContext.current
+    // This morning: one sentence and one picture, for ~10 hours after waking.
+    val lastNight by produceState<com.sulaymoniy.soalarm.data.SleepSession?>(null, active) {
+        value = withContext(Dispatchers.IO) {
+            com.sulaymoniy.soalarm.sleep.SleepStore.flush(context)
+            com.sulaymoniy.soalarm.data.AlarmDatabase.get(context).sleepDao().latest()
+        }?.takeIf { System.currentTimeMillis() - it.endedAt < 10 * 60 * 60 * 1000L }
+    }
+    if (!active) lastNight?.let { MorningCard(it, onDetails = onOpenSleep) }
+    FrostedPanel(Modifier.fillMaxWidth().padding(top = if (!active && lastNight != null) 12.dp else 0.dp), onClick = if (active) onOpenSleep else goodNight) {
+        Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                if (active) "🌙  Sleeping… tap for \"I'm up\"" else "🌙  Good night",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Text("›", style = MaterialTheme.typography.titleLarge)
+        }
+    }
 }

@@ -134,6 +134,8 @@ object RingSession {
             ),
         )
         p.edit { clear() }
+        // Dismissing the alarm ends the night's sleep session.
+        com.sulaymoniy.soalarm.sleep.SleepService.stop(context)
         // The soap wears down with every completed alarm, snoozed or not.
         val newSoap = SoapStore.record(context)
         return StreakStore.record(context, date, clean = snoozes == 0).copy(newSoap = newSoap?.name)

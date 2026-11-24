@@ -139,6 +139,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenReliability: (() -> Unit)? = null) 
                 onCheckedChange = ::onUninstallToggle,
             )
             LookAndFeel(prefs)
+            SleepExplanation()
             if (onOpenReliability != null) {
                 HorizontalDivider()
                 NavRow(
@@ -218,6 +219,23 @@ private fun LookAndFeel(prefs: Prefs) {
         checked = waterClock,
         enabled = true,
         onCheckedChange = { waterClock = it; prefs.waterClock = it },
+    )
+}
+
+/** The honest sleep-tracking explanation, always readable here. */
+@Composable
+private fun SleepExplanation() {
+    HorizontalDivider()
+    Text(
+        "About sleep tracking",
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
+    Text(
+        com.sulaymoniy.soalarm.sleep.SleepSummary.EXPLANATION,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
 }
 

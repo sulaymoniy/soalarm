@@ -26,7 +26,11 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         // Wake-ups dismissed before the first unlock wait in device-protected storage.
-        viewModelScope.launch(Dispatchers.IO) { runCatching { WakeLogQueue.flush(app) } }
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { WakeLogQueue.flush(app) }
+            runCatching { com.sulaymoniy.soalarm.sleep.SleepStore.flush(app) }
+        }
+        com.sulaymoniy.soalarm.sleep.SleepService.refresh(app)
     }
 
     /** Saves the alarm and calls [onScheduled] with the next ring time. */

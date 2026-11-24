@@ -89,6 +89,16 @@
             android:exported="false"
             android:foregroundServiceType="location|health" />
 
+        <!-- Sleep tracking: Sleep API + movement while charging, only during a session. -->
+        <service
+            android:name=".sleep.SleepService"
+            android:exported="false"
+            android:foregroundServiceType="health" />
+
+        <receiver
+            android:name=".sleep.SleepApiReceiver"
+            android:exported="false" />
+
         <!-- Hidden test mode for the sensor/camera challenges (long-press the app title). -->
         <activity
             android:name=".ring.ChallengeLabActivity"

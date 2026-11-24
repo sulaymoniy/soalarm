@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.sulaymoniy.soalarm.alarm.PromiseReminder
 import com.sulaymoniy.soalarm.run.RunService
+import com.sulaymoniy.soalarm.sleep.SleepService
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,12 +20,14 @@ class MainActivity : ComponentActivity() {
     /** Set when opened from the evening promise notification. */
     private var openPromise by mutableStateOf(false)
     private var openRun by mutableStateOf(false)
+    private var openSleep by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         openPromise = intent?.getBooleanExtra(PromiseReminder.EXTRA_OPEN_PROMISE, false) == true
         openRun = intent?.getBooleanExtra(RunService.EXTRA_OPEN_RUN, false) == true
+        openSleep = intent?.getBooleanExtra(SleepService.EXTRA_OPEN_SLEEP, false) == true
         setContent {
             SoAlarmTheme {
                 SoAlarmRoot(
@@ -32,6 +35,8 @@ class MainActivity : ComponentActivity() {
                     onPromiseOpened = { openPromise = false },
                     openRun = openRun,
                     onRunOpened = { openRun = false },
+                    openSleep = openSleep,
+                    onSleepOpened = { openSleep = false },
                 )
             }
         }
@@ -41,6 +46,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra(PromiseReminder.EXTRA_OPEN_PROMISE, false)) openPromise = true
         if (intent.getBooleanExtra(RunService.EXTRA_OPEN_RUN, false)) openRun = true
+        if (intent.getBooleanExtra(SleepService.EXTRA_OPEN_SLEEP, false)) openSleep = true
     }
 
     override fun onResume() {
