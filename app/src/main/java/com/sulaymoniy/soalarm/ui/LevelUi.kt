@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -179,12 +180,67 @@ fun ShapeBadge(
     }
 }
 
-/** A level's badge with its own rim and glow. */
+/** A level's badge with its own rim and glow; locked levels keep their colour under a veil. */
 @Composable
-fun LevelBadge(kind: LevelKind, l: Level, locked: Boolean, size: Dp) = ShapeBadge(
-    kind.shape, Color(l.color), locked, size, label = "${l.index}",
-    rim = l.rim?.let { Color(it) }, glow = l.glow,
-)
+fun LevelBadge(kind: LevelKind, l: Level, locked: Boolean, size: Dp) {
+    if (locked) {
+        VeiledBadge(kind.shape, Color(l.color), l.rim?.let { Color(it) }, size, l.name)
+    } else {
+        ShapeBadge(kind.shape, Color(l.color), false, size, label = "${l.index}", rim = l.rim?.let { Color(it) }, glow = l.glow)
+    }
+}
+
+/** [c] with ~70% of its colour taken out (towards its own grey). */
+fun desaturate(c: Color, amount: Float = 0.7f): Color {
+    val g = 0.299f * c.red + 0.587f * c.green + 0.114f * c.blue
+    return lerp(c, Color(g, g, g, c.alpha), amount)
+}
+
+/** The outline of a badge shape, for veils. */
+fun DrawScope.badgePath(shape: BadgeShape): Path = when (shape) {
+    BadgeShape.DROP -> dropPath()
+    BadgeShape.HEX -> roundHexPath()
+    BadgeShape.SOAP -> Path().apply {
+        val inset = size.minDimension * 0.08f
+        val top = size.height * 0.2f
+        val bar = Size(size.width - 2 * inset, size.height * 0.62f)
+        addRoundRect(androidx.compose.ui.geometry.RoundRect(inset, top, inset + bar.width, top + bar.height, CornerRadius(bar.height * 0.4f)))
+    }
+    BadgeShape.BUBBLE -> Path().apply {
+        val r = size.minDimension / 2 - size.minDimension * 0.08f
+        addOval(androidx.compose.ui.geometry.Rect(center, r))
+    }
+}
+
+/**
+ * "Not opened yet": the real level colour, desaturated and frosted (blurred on Android 12+,
+ * a navy veil below), with a small lock. Levels stay clearly different while locked.
+ */
+@Composable
+fun VeiledBadge(shape: BadgeShape, color: Color, rim: Color?, size: Dp, name: String) {
+    Box(Modifier.size(size).semantics { contentDescription = "$name, locked" }, contentAlignment = Alignment.Center) {
+        val blur = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+        ShapeBadge(
+            shape, desaturate(color), locked = false, size = size, rim = rim?.let { desaturate(it) },
+            modifier = if (blur) Modifier.blur(6.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded) else Modifier,
+        )
+        Canvas(Modifier.fillMaxSize()) {
+            if (!blur) drawPath(badgePath(shape), Color(Levels.LOCKED).copy(alpha = 0.65f))
+            // Small lock: a rounded body and a shackle.
+            val w = this.size.minDimension * 0.22f
+            val cx = center.x
+            val cy = center.y + if (shape == BadgeShape.DROP) this.size.height * 0.12f else 0f
+            val ink = Color.White.copy(alpha = 0.92f)
+            drawArc(
+                ink, 180f, 180f, false,
+                topLeft = Offset(cx - w * 0.32f, cy - w * 0.78f), size = Size(w * 0.64f, w * 0.7f),
+                style = Stroke(w * 0.14f),
+            )
+            drawRoundRect(ink, Offset(cx - w / 2, cy - w * 0.42f), Size(w, w * 0.8f), CornerRadius(w * 0.16f))
+            drawCircle(Color(Levels.LOCKED), w * 0.1f, Offset(cx, cy - w * 0.05f))
+        }
+    }
+}
 
 enum class LevelKind(val unit: String, val single: String, val shape: BadgeShape) {
     RUN("Total kilometres", "km", BadgeShape.DROP),
