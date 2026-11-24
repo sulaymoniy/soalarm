@@ -27,14 +27,19 @@ import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.alarm.AlarmTime
 import com.sulaymoniy.soalarm.i18n.str
 import com.sulaymoniy.soalarm.settings.Prefs
-import com.sulaymoniy.soalarm.ui.SettingItem
-import com.sulaymoniy.soalarm.ui.SettingsGroup
+import com.sulaymoniy.soalarm.ui.CardDivider
+import com.sulaymoniy.soalarm.ui.ChoiceSheet
+import com.sulaymoniy.soalarm.ui.SectionHeader
+import com.sulaymoniy.soalarm.ui.SettingsCard
+import com.sulaymoniy.soalarm.ui.SwitchRow
+import com.sulaymoniy.soalarm.ui.ValueRow
+import androidx.compose.ui.unit.sp
 import com.sulaymoniy.soalarm.ui.theme.TextSoft
 
 /** Settings → Wake-up buddy: who, how, and the optional prompts. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BuddyGroup(prefs: Prefs) {
+fun BuddyPage(prefs: Prefs) {
     val context = LocalContext.current
     var name by remember { mutableStateOf(prefs.buddyName) }
     var channel by remember { mutableStateOf(prefs.buddyChannel) }
@@ -63,40 +68,37 @@ fun BuddyGroup(prefs: Prefs) {
         }
     }
 
-    SettingsGroup(str(R.string.buddy_title))
-    SettingItem(
-        str(R.string.buddy_contact),
-        name.ifBlank { str(R.string.buddy_pick) },
-        onClick = { runCatching { pick.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)) } },
-    ) { Text("›") }
-    if (name.isNotBlank()) {
-        Text(str(R.string.buddy_send_with), color = TextSoft, modifier = Modifier.padding(start = 16.dp))
-        FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                Buddy.Channel.TELEGRAM to "Telegram",
-                Buddy.Channel.WHATSAPP to "WhatsApp",
-                Buddy.Channel.SMS to "SMS",
-                Buddy.Channel.ANY to str(R.string.buddy_any_app),
-            ).forEach { (c, label) ->
-                FilterChip(selected = channel == c.name, onClick = { channel = c.name; prefs.buddyChannel = c.name }, label = { Text(label) })
+    var sheet by remember { mutableStateOf(false) }
+    val channels = listOf(
+        Buddy.Channel.TELEGRAM.name to "Telegram",
+        Buddy.Channel.WHATSAPP.name to "WhatsApp",
+        Buddy.Channel.SMS.name to "SMS",
+        Buddy.Channel.ANY.name to str(R.string.buddy_any_app),
+    )
+    SectionHeader(str(R.string.buddy_title))
+    SettingsCard {
+        ValueRow(str(R.string.buddy_contact), name.ifBlank { str(R.string.buddy_pick) }, onClick = {
+            runCatching { pick.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)) }
+        })
+        if (name.isNotBlank()) {
+            CardDivider()
+            ValueRow(str(R.string.buddy_send_with), channels.first { it.first == channel }.second, onClick = { sheet = true })
+            CardDivider()
+            SwitchRow(str(R.string.buddy_auto), auto, { auto = it; prefs.buddyAutoPrompt = it }, str(R.string.buddy_auto_desc))
+            CardDivider()
+            SwitchRow(str(R.string.buddy_honesty), honesty, { honesty = it; prefs.buddyHonesty = it; Buddy.scheduleHonesty(context) }, str(R.string.buddy_honesty_short))
+            if (honesty) {
+                CardDivider()
+                ValueRow(str(R.string.time), AlarmTime.formatTime(context, honestyAt / 60, honestyAt % 60), onClick = {
+                    TimePickerDialog(context, { _, h, m ->
+                        honestyAt = h * 60 + m
+                        prefs.buddyHonestyMinute = honestyAt
+                        Buddy.scheduleHonesty(context)
+                    }, honestyAt / 60, honestyAt % 60, DateFormat.is24HourFormat(context)).show()
+                })
             }
         }
-        SettingItem(str(R.string.buddy_auto), str(R.string.buddy_auto_desc)) {
-            Switch(checked = auto, onCheckedChange = { auto = it; prefs.buddyAutoPrompt = it })
-        }
-        SettingItem(
-            str(R.string.buddy_honesty),
-            str(R.string.buddy_honesty_desc, AlarmTime.formatTime(context, honestyAt / 60, honestyAt % 60)),
-            onClick = {
-                TimePickerDialog(context, { _, h, m ->
-                    honestyAt = h * 60 + m
-                    prefs.buddyHonestyMinute = honestyAt
-                    Buddy.scheduleHonesty(context)
-                }, honestyAt / 60, honestyAt % 60, DateFormat.is24HourFormat(context)).show()
-            },
-        ) {
-            Switch(checked = honesty, onCheckedChange = { honesty = it; prefs.buddyHonesty = it; Buddy.scheduleHonesty(context) })
-        }
-        Text(str(R.string.buddy_never_sends), color = TextSoft, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
     }
+    Text(str(R.string.buddy_never_sends), color = TextSoft, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
+    if (sheet) ChoiceSheet(str(R.string.buddy_send_with), null, channels, channel, { channel = it; prefs.buddyChannel = it }, { sheet = false })
 }

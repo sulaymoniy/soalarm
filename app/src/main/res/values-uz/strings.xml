@@ -18,13 +18,9 @@
     <string name="menu_settings">Sozlamalar</string>
     <string name="settings_title">Sozlamalar</string>
     <string name="settings_protection_header">Budilnikni aldashdan himoya</string>
-    <string name="settings_protection_note">Har biri siz yoqmaguningizcha oʻchiq turadi va uni shu yerda yana oʻchirishingiz mumkin. Hech narsa telefoningizdan chiqmaydi.</string>
     <string name="settings_power_title">Oʻchirishni taqiqlash</string>
-    <string name="settings_power_subtitle">Budilnik chalinayotganda quvvat menyusi yopiladi, shunda uygʻonish oʻrniga telefonni oʻchirib qoʻya olmaysiz.</string>
     <string name="settings_uninstall_title">Oʻchirib tashlashni taqiqlash</string>
-    <string name="settings_uninstall_subtitle">Buni shu yerda oʻchirmaguningizcha SoAlarm ni oʻchirib boʻlmaydi.</string>
     <string name="settings_reliability_title">Budilnik ishonchliligi</string>
-    <string name="settings_reliability_subtitle">Android budilniklaringizni oʻz vaqtida chalishiga ishonch hosil qiling.</string>
     <string name="power_disclosure_title">Oʻchirishni taqiqlash</string>
     <string name="power_disclosure_body">SoAlarm Maxsus imkoniyatlar xizmatidan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Boshqa paytda hech narsani oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.\n\nBuni istalgan payt shu yerda yoki Android sozlamalarida oʻchirishingiz mumkin. Quvvat + Ovozni pasaytirish tugmalarini bosib majburiy qayta yoqishni toʻsib boʻlmaydi — telefon qayta yonganda budilnik yana chalinadi.</string>
     <string name="power_off_step">Keyingi ekranda SoAlarm ni toping va yoqing.</string>
@@ -968,4 +964,19 @@
         <item quantity="one">Jami %1$s ta budilnik bajarildi. Har %2$s tasi sovunni tugatadi va yangisini ochadi.</item>
         <item quantity="other">Jami %1$s ta budilnik bajarildi. Har %2$s tasi sovunni tugatadi va yangisini ochadi.</item>
     </plurals>
+    <string name="sec_account_backup">Hisob va zaxira</string>
+    <string name="sec_language_region">Til va hudud</string>
+    <string name="unit_s">%1$s s</string>
+    <string name="unit_m">%1$s m</string>
+    <string name="on_short">Yoqilgan</string>
+    <string name="set_for_new_alarms">Yangi budilniklar uchun.</string>
+    <string name="night_sounds_short">Baland tovushlarning qisqa yozuvlarini 7 kun saqlaydi.</string>
+    <string name="wind_down_goal_desc">Uxlash vaqti = keyingi budilnik minus shu vaqt.</string>
+    <string name="voice_says">Nimani aytish</string>
+    <string name="language_desc">Ilova yangi tilda qayta ochiladi.</string>
+    <string name="buddy_honesty_short">Uxlab qolsangiz, doʻstingizga aytishni taklif qiladi.</string>
+    <string name="settings_uninstall_subtitle">Buni oʻchirmaguningizcha ilovani oʻchirib boʻlmaydi.</string>
+    <string name="settings_power_subtitle">Budilnik chalinayotganda quvvat menyusi yopiladi va telefonni oʻchira olmaysiz.</string>
+    <string name="settings_protection_note">Siz yoqmaguningizcha oʻchiq. Hech narsa telefondan chiqmaydi.</string>
+    <string name="settings_reliability_subtitle">Budilniklar oʻz vaqtida chalinishini tekshiring.</string>
 </resources>

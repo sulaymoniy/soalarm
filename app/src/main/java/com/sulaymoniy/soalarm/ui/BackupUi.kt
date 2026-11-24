@@ -46,7 +46,7 @@ object SharedFiles {
 
 /** Settings → Backup: export to a file, share it, or import one (merge or replace). */
 @Composable
-fun BackupGroup() {
+fun BackupSection() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var found by remember { mutableStateOf<JSONObject?>(null) }
@@ -65,9 +65,11 @@ fun BackupGroup() {
         }
     }
 
-    SettingsGroup(str(R.string.backup))
-    SettingItem(str(R.string.backup_export), str(R.string.backup_export_desc), onClick = { exportTo.launch(LocalBackup.fileName()) }) { Text("›") }
-    SettingItem(str(R.string.backup_share), str(R.string.backup_share_desc), onClick = {
+    SectionHeader(str(R.string.sec_account_backup))
+    SettingsCard {
+    ValueRow(str(R.string.backup_export), null, str(R.string.backup_export_desc), onClick = { exportTo.launch(LocalBackup.fileName()) })
+    CardDivider()
+    ValueRow(str(R.string.backup_share), null, str(R.string.backup_share_desc), onClick = {
         scope.launch {
             runCatching {
                 val file = withContext(Dispatchers.IO) {
@@ -76,10 +78,12 @@ fun BackupGroup() {
                 SharedFiles.share(context, file, "application/json", str(R.string.backup_share))
             }.onFailure { toast(R.string.backup_failed) }
         }
-    }) { Text("›") }
-    SettingItem(str(R.string.backup_import), str(R.string.backup_import_desc), onClick = {
+    })
+    CardDivider()
+    ValueRow(str(R.string.backup_import), null, str(R.string.backup_import_desc), onClick = {
         importFrom.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
-    }) { Text("›") }
+    })
+    }
 
     fun restore(json: JSONObject, replace: Boolean) {
         found = null
@@ -108,7 +112,7 @@ fun BackupGroup() {
                 confirmButton = { TextButton(onClick = { restore(json, replace = false) }) { Text(str(R.string.backup_merge)) } },
                 dismissButton = {
                     Column {
-                        TextButton(onClick = { confirmReplace = true }) { Text(str(R.string.backup_replace)) }
+                        TextButton(onClick = { confirmReplace = true }) { Text(str(R.string.backup_replace), color = Danger) }
                         TextButton(onClick = { found = null }) { Text(str(R.string.cancel)) }
                     }
                 },
@@ -118,7 +122,7 @@ fun BackupGroup() {
                 onDismissRequest = { confirmReplace = false },
                 title = { Text(str(R.string.backup_replace_confirm_title)) },
                 text = { Text(str(R.string.backup_replace_confirm)) },
-                confirmButton = { TextButton(onClick = { restore(json, replace = true) }) { Text(str(R.string.backup_replace)) } },
+                confirmButton = { TextButton(onClick = { restore(json, replace = true) }) { Text(str(R.string.backup_replace), color = Danger) } },
                 dismissButton = { TextButton(onClick = { confirmReplace = false }) { Text(str(R.string.cancel)) } },
             )
         }

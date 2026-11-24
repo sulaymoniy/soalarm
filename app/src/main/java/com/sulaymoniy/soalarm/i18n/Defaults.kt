@@ -67,13 +67,9 @@ internal object Defaults {
         m[R.string.menu_settings] = "Settings"
         m[R.string.settings_title] = "Settings"
         m[R.string.settings_protection_header] = "Alarm cheat prevention"
-        m[R.string.settings_protection_note] = "Each is off until you turn it on, and you can turn it off again here. Nothing leaves your phone."
         m[R.string.settings_power_title] = "Prevent power-off"
-        m[R.string.settings_power_subtitle] = "While an alarm rings, close the power menu so you can't switch the phone off instead of waking up."
         m[R.string.settings_uninstall_title] = "Prevent app uninstall"
-        m[R.string.settings_uninstall_subtitle] = "Keep SoAlarm from being uninstalled until you turn this off here."
         m[R.string.settings_reliability_title] = "Alarm reliability"
-        m[R.string.settings_reliability_subtitle] = "Make sure Android lets your alarms ring on time."
         m[R.string.power_disclosure_title] = "Prevent power-off"
         m[R.string.power_disclosure_body] = "SoAlarm uses the Accessibility service only while an alarm is ringing, to close the power menu so you can't switch the phone off instead of waking up. It does not read or collect anything otherwise, and nothing leaves your phone.\n\nYou can turn it off any time, here or in Android Settings. Holding Power + Volume Down to force a restart can't be blocked — the alarm rings again after the phone turns back on."
         m[R.string.power_off_step] = "On the next screen, find SoAlarm and turn it on."
@@ -248,13 +244,13 @@ internal object Defaults {
         m[R.string.each_day_your_first_alarm_counts] = "Each day, your first alarm counts: finish its challenge without snoozing to keep the streak. Days with no alarm don't break it."
         m[R.string.each_dot_is_when_you_finished] = "Each dot is when you finished your first alarm that day. The line is your average."
         m[R.string.earliest_wake_up] = "Earliest wake-up"
-    }
-
-    private fun part1(m: HashMap<Int, String>) {
         m[R.string.early_bird] = "Early Bird"
         m[R.string.early_bird_run] = "Early Bird Run"
         m[R.string.earned] = "Earned"
         m[R.string.earned_2] = "Earned: "
+    }
+
+    private fun part1(m: HashMap<Int, String>) {
         m[R.string.earned_x] = ", earned %1\$s"
         m[R.string.earned_x_2] = "Earned %1\$s"
         m[R.string.easy] = "Easy"
@@ -451,13 +447,13 @@ internal object Defaults {
         m[R.string.night_owl] = "Night Owl"
         m[R.string.night_owl_run] = "Night Owl Run"
         m[R.string.night_shift] = "Night Shift"
-    }
-
-    private fun part2(m: HashMap<Int, String>) {
         m[R.string.night_sounds] = "Night sounds"
         m[R.string.night_sounds_diary] = "Night sounds diary"
         m[R.string.no_alarm] = "No alarm"
         m[R.string.no_alarm_set] = "No alarm set"
+    }
+
+    private fun part2(m: HashMap<Int, String>) {
         m[R.string.no_alarms_yet] = "No alarms yet"
         m[R.string.no_good_gps_signal_so_walk] = "No good GPS signal, so walk %1\$s steps instead."
         m[R.string.no_music_app_found] = "No music app found"
@@ -654,13 +650,13 @@ internal object Defaults {
         m[R.string.speech_recognition_couldn_t_start] = "Speech recognition couldn't start."
         m[R.string.speech_recognition_isn_t_available_on] = "Speech recognition isn't available on this phone."
         m[R.string.splits] = "Splits"
-    }
-
-    private fun part3(m: HashMap<Int, String>) {
         m[R.string.spoken_during_a_run] = "Spoken during a run."
         m[R.string.stair_climber] = "Stair Climber"
         m[R.string.stairs] = "Stairs"
         m[R.string.stairs_x] = "Stairs · %1\$s"
+    }
+
+    private fun part3(m: HashMap<Int, String>) {
         m[R.string.stairs_x_up_x_down] = "Stairs: %1\$s up, %2\$s down"
         m[R.string.start] = "Start"
         m[R.string.start_a_run_after_21_00] = "Start a run after 21:00"
@@ -857,13 +853,13 @@ internal object Defaults {
         m[R.string.night_sounds_explanation] = "SoAlarm listens for loud sounds while you sleep and keeps short clips on your phone for 7 days. Nothing leaves your phone."
         m[R.string.sec_mornings] = "Mornings"
         m[R.string.sec_monthly_mornings] = "Monthly mornings"
-    }
-
-    private fun part4(m: HashMap<Int, String>) {
         m[R.string.sec_first_steps] = "First steps"
         m[R.string.sec_monthly_distance] = "Monthly distance"
         m[R.string.sec_week_streaks] = "Week streaks"
         m[R.string.sec_weekend_runs] = "Weekend runs"
+    }
+
+    private fun part4(m: HashMap<Int, String>) {
         m[R.string.sec_more] = "More"
         m[R.string.of_x_km_this_month_tap] = "of %1\$s km this month · tap to change"
         m[R.string.of_x_km_this_week_tap] = "of %1\$s km this week · tap to change"
@@ -937,5 +933,20 @@ internal object Defaults {
         m[R.string.buddy_prompt_up] = "Tell %1\$s you're up?"
         m[R.string.buddy_prompt_overslept] = "Tell %1\$s you overslept?"
         m[R.string.soap_in_use] = "In use"
+        m[R.string.sec_account_backup] = "Account & backup"
+        m[R.string.sec_language_region] = "Language & region"
+        m[R.string.unit_s] = "%1\$s s"
+        m[R.string.unit_m] = "%1\$s m"
+        m[R.string.on_short] = "On"
+        m[R.string.set_for_new_alarms] = "Used for new alarms."
+        m[R.string.night_sounds_short] = "Keeps short clips of loud sounds for 7 days."
+        m[R.string.wind_down_goal_desc] = "Bedtime is your next alarm minus this."
+        m[R.string.voice_says] = "What to say"
+        m[R.string.language_desc] = "The app restarts in the new language."
+        m[R.string.buddy_honesty_short] = "If you overslept, offer to tell your buddy."
+        m[R.string.settings_uninstall_subtitle] = "The app can't be uninstalled until you turn this off."
+        m[R.string.settings_power_subtitle] = "While an alarm rings, the power menu closes so you can't turn the phone off."
+        m[R.string.settings_protection_note] = "Off until you turn them on. Nothing leaves your phone."
+        m[R.string.settings_reliability_subtitle] = "Check that alarms can ring on time."
     }
 }

@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,6 +83,25 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
         return
     }
     var showUninstallExplain by remember { mutableStateOf(false) }
+    var sub by rememberSaveable { mutableStateOf<String?>(null) }
+    if (sub != null) {
+        BackHandler { sub = null }
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                    title = { Text(if (sub == "buddy") str(R.string.buddy_title) else str(R.string.wind_down_title)) },
+                    navigationIcon = { TextButton(onClick = { sub = null }) { Text(stringResource(R.string.common_back)) } },
+                )
+            },
+        ) { padding ->
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+                if (sub == "buddy") com.sulaymoniy.soalarm.buddy.BuddyPage(prefs) else WindDownPage(prefs)
+            }
+        }
+        return
+    }
 
     fun onPowerToggle(want: Boolean) {
         if (want && !Protection.isPowerGuardServiceEnabled(context)) {
@@ -119,53 +139,47 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 32.dp),
         ) {
-            LanguageGroup()
-            AlarmSettingsGroup(prefs, onPickSound = { pickDefaultSound = true })
-            SettingsGroup(str(R.string.anti_cheat))
+            AlarmsSection(prefs, onPickSound = { pickDefaultSound = true })
+            ChallengesSection(prefs, onBuddy = { sub = "buddy" })
+            SectionHeader(str(R.string.anti_cheat))
+            SettingsCard {
+                SwitchRow(
+                    stringResource(R.string.settings_power_title),
+                    powerOn,
+                    ::onPowerToggle,
+                    stringResource(R.string.settings_power_subtitle),
+                )
+                CardDivider()
+                SwitchRow(
+                    stringResource(R.string.settings_uninstall_title),
+                    adminOn,
+                    ::onUninstallToggle,
+                    stringResource(R.string.settings_uninstall_subtitle),
+                    // While an alarm rings, uninstall protection can't be switched off.
+                    enabled = !(adminOn && ringing),
+                    note = if (adminOn && ringing) stringResource(R.string.uninstall_off_while_ringing) else null,
+                )
+            }
             Text(
                 stringResource(R.string.settings_protection_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
-            Spacer(Modifier.size(8.dp))
-
-            SwitchRow(
-                icon = R.drawable.ic_power,
-                title = stringResource(R.string.settings_power_title),
-                subtitle = stringResource(R.string.settings_power_subtitle),
-                checked = powerOn,
-                enabled = true,
-                onCheckedChange = ::onPowerToggle,
-            )
-            HorizontalDivider()
-            SwitchRow(
-                icon = R.drawable.ic_shield,
-                title = stringResource(R.string.settings_uninstall_title),
-                subtitle = stringResource(R.string.settings_uninstall_subtitle),
-                // While an alarm rings, uninstall protection can't be switched off.
-                note = if (adminOn && ringing) stringResource(R.string.uninstall_off_while_ringing) else null,
-                checked = adminOn,
-                enabled = !(adminOn && ringing),
-                onCheckedChange = ::onUninstallToggle,
-            )
+            SleepSection(prefs, onWindDown = { sub = "winddown" })
+            RunSection(prefs)
+            BackupSection()
+            LanguageSection()
             if (onOpenReliability != null) {
-                SettingsGroup(str(R.string.reliability))
-                NavRow(
-                    icon = R.drawable.ic_tune,
-                    title = stringResource(R.string.settings_reliability_title),
-                    subtitle = stringResource(R.string.settings_reliability_subtitle),
-                    onClick = onOpenReliability,
-                )
+                SectionHeader(str(R.string.reliability))
+                SettingsCard {
+                    ValueRow(stringResource(R.string.settings_reliability_title), null, stringResource(R.string.settings_reliability_subtitle), onClick = onOpenReliability)
+                }
             }
-            SleepSettingsGroup(prefs)
-            com.sulaymoniy.soalarm.buddy.BuddyGroup(prefs)
-            RunSettingsGroup(prefs)
-            BackupGroup()
-            ChallengeSettingsGroup()
-            AboutGroup()
+            AboutSection()
             Spacer(Modifier.size(24.dp))
         }
     }
@@ -202,54 +216,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
     }
 }
 
-@Composable
-private fun SwitchRow(
-    icon: Int,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    enabled: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    note: String? = null,
-) {
-    Row(
-        Modifier.fillMaxWidth().padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(if (checked) R.string.status_on else R.string.status_off),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (note != null) {
-                Text(note, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
-            }
-        }
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
-    }
-}
 
-@Composable
-private fun NavRow(icon: Int, title: String, subtitle: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
 
 @Composable
 private fun DisclosureDialog(

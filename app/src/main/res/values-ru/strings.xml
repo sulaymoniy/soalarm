@@ -18,13 +18,9 @@
     <string name="menu_settings">Настройки</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_protection_header">Защита от обхода будильника</string>
-    <string name="settings_protection_note">Всё выключено, пока вы сами не включите, и здесь же можно выключить снова. Ничего не покидает ваш телефон.</string>
     <string name="settings_power_title">Запрет выключения</string>
-    <string name="settings_power_subtitle">Пока звонит будильник, меню питания закрывается — нельзя просто выключить телефон вместо того, чтобы проснуться.</string>
     <string name="settings_uninstall_title">Запрет удаления</string>
-    <string name="settings_uninstall_subtitle">SoAlarm нельзя удалить, пока вы не отключите это здесь.</string>
     <string name="settings_reliability_title">Надёжность будильника</string>
-    <string name="settings_reliability_subtitle">Убедитесь, что Android даёт будильникам звонить вовремя.</string>
     <string name="power_disclosure_title">Запрет выключения</string>
     <string name="power_disclosure_body">SoAlarm использует службу специальных возможностей только пока звонит будильник: закрывает меню питания, чтобы вы не выключили телефон вместо того, чтобы проснуться. В остальное время приложение ничего не читает и не собирает, и ничего не покидает ваш телефон.\n\nОтключить можно в любой момент здесь или в настройках Android. Принудительный перезапуск (Питание + Громкость вниз) заблокировать нельзя — после включения телефона будильник зазвонит снова.</string>
     <string name="power_off_step">На следующем экране найдите SoAlarm и включите его.</string>
@@ -1014,4 +1010,19 @@
         <item quantity="many">Выполнено %1$s будильников. Каждые %2$s смыливают кусок и открывают новое мыло.</item>
         <item quantity="other">Выполнено %1$s будильника. Каждые %2$s смыливают кусок и открывают новое мыло.</item>
     </plurals>
+    <string name="sec_account_backup">Аккаунт и резервная копия</string>
+    <string name="sec_language_region">Язык и регион</string>
+    <string name="unit_s">%1$s с</string>
+    <string name="unit_m">%1$s м</string>
+    <string name="on_short">Вкл.</string>
+    <string name="set_for_new_alarms">Для новых будильников.</string>
+    <string name="night_sounds_short">Хранит короткие записи громких звуков 7 дней.</string>
+    <string name="wind_down_goal_desc">Отбой = следующий будильник минус это время.</string>
+    <string name="voice_says">Что озвучивать</string>
+    <string name="language_desc">Приложение перезапустится на новом языке.</string>
+    <string name="buddy_honesty_short">Если проспали, предложит сказать напарнику.</string>
+    <string name="settings_uninstall_subtitle">Приложение нельзя удалить, пока вы это не выключите.</string>
+    <string name="settings_power_subtitle">Пока звонит будильник, меню питания закрывается и телефон не выключить.</string>
+    <string name="settings_protection_note">Выключено, пока вы не включите. Ничего не покидает телефон.</string>
+    <string name="settings_reliability_subtitle">Проверьте, что будильники звонят вовремя.</string>
 </resources>
