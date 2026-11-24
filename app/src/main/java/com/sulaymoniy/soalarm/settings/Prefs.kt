@@ -38,7 +38,13 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getBoolean(KEY_SIMPLE_LIST, false)
         set(value) = sp.edit { putBoolean(KEY_SIMPLE_LIST, value) }
 
+    /** The optional water-glass time picker in the alarm editor (off by default). */
+    var waterClock: Boolean
+        get() = sp.getBoolean(KEY_WATER_CLOCK, false)
+        set(value) = sp.edit { putBoolean(KEY_WATER_CLOCK, value) }
+
     companion object {
+        private const val KEY_WATER_CLOCK = "water_clock"
         private const val KEY_FOG_PREVIEW = "fog_in_preview"
         private const val KEY_SIMPLE_LIST = "simple_list"
         private const val KEY_POWER_OFF = "prevent_power_off"

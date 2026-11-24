@@ -73,6 +73,7 @@ import com.sulaymoniy.soalarm.data.Days
 import com.sulaymoniy.soalarm.ring.MathGenerator
 import com.sulaymoniy.soalarm.ring.MathLevel
 import com.sulaymoniy.soalarm.ring.Challenges
+import com.sulaymoniy.soalarm.settings.Prefs
 import com.sulaymoniy.soalarm.ui.theme.rememberHaptics
 import com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion
 import androidx.compose.animation.core.Animatable
@@ -279,7 +280,16 @@ fun AlarmEditorScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            TimePicker(state = timeState)
+            // Optional water clock (Settings → Look & feel); the standard picker otherwise.
+            val waterClock = remember { Prefs.get(context).waterClock }
+            if (waterClock) {
+                WaterClockPicker(timeState.hour, timeState.minute) { h, m ->
+                    timeState.hour = h
+                    timeState.minute = m
+                }
+            } else {
+                TimePicker(state = timeState)
+            }
 
             Text(
                 AlarmTime.ringsInText(AlarmTime.nextTrigger(draft)),

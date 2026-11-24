@@ -187,6 +187,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenReliability: (() -> Unit)? = null) 
 private fun LookAndFeel(prefs: Prefs) {
     var fogInPreview by remember { mutableStateOf(prefs.fogInPreview) }
     var simpleList by remember { mutableStateOf(prefs.simpleList) }
+    var waterClock by remember { mutableStateOf(prefs.waterClock) }
     HorizontalDivider()
     Text(
         "Look & feel",
@@ -209,6 +210,14 @@ private fun LookAndFeel(prefs: Prefs) {
         checked = simpleList,
         enabled = true,
         onCheckedChange = { simpleList = it; prefs.simpleList = it },
+    )
+    SwitchRow(
+        icon = R.drawable.ic_tune,
+        title = "Water clock time picker",
+        subtitle = "Fill a glass to set the hour, make ripples for minutes. Tap the time to type it.",
+        checked = waterClock,
+        enabled = true,
+        onCheckedChange = { waterClock = it; prefs.waterClock = it },
     )
 }
 
