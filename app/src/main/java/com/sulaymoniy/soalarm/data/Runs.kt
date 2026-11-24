@@ -46,6 +46,9 @@ data class Run(
         if (f.size < 3) null else Triple(f[0].toDoubleOrNull() ?: return@mapNotNull null, f[1].toDoubleOrNull() ?: return@mapNotNull null, f[2].toDoubleOrNull() ?: 0.0)
     }
 
+    /** GPS altitude per route point, where known. */
+    fun altitudes(): List<Double> = route.split(";").mapNotNull { it.split(",").getOrNull(3)?.toDoubleOrNull() }
+
     val averagePaceSecPerKm: Double? get() = if (distanceM < 50) null else movingMs / 1000.0 / (distanceM / 1000.0)
 }
 

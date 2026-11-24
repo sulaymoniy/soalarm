@@ -19,6 +19,9 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
         private set
     var manualPaused = false
 
+    /** Auto-pause can be turned off in Settings. */
+    var autoPauseEnabled = true
+
     /** Moving time (ms) at which each full kilometre was reached. */
     val splitsMs = mutableListOf<Long>()
 
@@ -68,7 +71,7 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
 
     /** Call about once a second: advances moving time and checks auto-pause. */
     fun tick(timeMs: Long) {
-        if (indoor && lastStepMs >= 0 && timeMs - lastStepMs > AUTO_PAUSE_MS) autoPaused = true
+        if (autoPauseEnabled && indoor && lastStepMs >= 0 && timeMs - lastStepMs > AUTO_PAUSE_MS) autoPaused = true
         if (!indoor) updateMoving(currentSpeedIsMoving(timeMs), timeMs, fromTick = true)
         if (lastTickMs >= 0 && !paused) movingMs += timeMs - lastTickMs
         lastTickMs = timeMs
@@ -96,6 +99,10 @@ class RunTracker(val indoor: Boolean, val strideM: Double = DEFAULT_STRIDE_M) {
     }
 
     private fun updateMoving(moving: Boolean, timeMs: Long, fromTick: Boolean = false) {
+        if (!autoPauseEnabled) {
+            autoPaused = false
+            return
+        }
         if (moving) {
             slowSince = -1L
             autoPaused = false

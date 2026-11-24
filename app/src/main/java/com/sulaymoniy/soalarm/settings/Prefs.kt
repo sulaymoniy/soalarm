@@ -58,6 +58,49 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getBoolean(KEY_NIGHT_SOUNDS, false)
         set(value) = sp.edit { putBoolean(KEY_NIGHT_SOUNDS, value) }
 
+    // ---- Run ----
+    var runMiles: Boolean
+        get() = sp.getBoolean("run_miles", false)
+        set(value) = sp.edit { putBoolean("run_miles", value) }
+
+    /** Voice updates every this many metres (0 = off). */
+    var runVoiceEveryM: Int
+        get() = sp.getInt("run_voice_every", 1000)
+        set(value) = sp.edit { putInt("run_voice_every", value) }
+
+    var runVoiceDistance: Boolean
+        get() = sp.getBoolean("run_voice_distance", true)
+        set(value) = sp.edit { putBoolean("run_voice_distance", value) }
+
+    var runVoiceTime: Boolean
+        get() = sp.getBoolean("run_voice_time", true)
+        set(value) = sp.edit { putBoolean("run_voice_time", value) }
+
+    var runVoicePace: Boolean
+        get() = sp.getBoolean("run_voice_pace", true)
+        set(value) = sp.edit { putBoolean("run_voice_pace", value) }
+
+    var runAutoPause: Boolean
+        get() = sp.getBoolean("run_auto_pause", true)
+        set(value) = sp.edit { putBoolean("run_auto_pause", value) }
+
+    /** Distance goal in km (0 = none), per week or per month. */
+    var runGoalKm: Int
+        get() = sp.getInt("run_goal_km", 0)
+        set(value) = sp.edit { putInt("run_goal_km", value) }
+
+    var runGoalMonthly: Boolean
+        get() = sp.getBoolean("run_goal_monthly", false)
+        set(value) = sp.edit { putBoolean("run_goal_monthly", value) }
+
+    var activeShoeId: Long
+        get() = sp.getLong("active_shoe", 0L)
+        set(value) = sp.edit { putLong("active_shoe", value) }
+
+    var nightRunTipShown: Boolean
+        get() = sp.getBoolean("night_run_tip", false)
+        set(value) = sp.edit { putBoolean("night_run_tip", value) }
+
     companion object {
         private const val KEY_NIGHT_SOUNDS = "night_sounds"
         private const val KEY_SLEEP_EXPLAINED = "sleep_explained"

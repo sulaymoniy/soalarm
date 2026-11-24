@@ -15,9 +15,21 @@ object RunRepository {
     /** Running costs roughly 1 kcal per kg per km; shown as an estimate only. */
     fun estimateCalories(distanceM: Double): Int = (ESTIMATE_WEIGHT_KG * distanceM / 1000.0 * 1.036).toInt()
 
-    suspend fun save(context: Context, t: RunTracker, startedAt: Long, goalKm: Double): Long = withContext(Dispatchers.IO) {
+    /** Route points are "lat,lon,speed[,altitude]" separated by ";". */
+    suspend fun save(
+        context: Context,
+        t: RunTracker,
+        startedAt: Long,
+        plan: RunPlan,
+        elevationGainM: Double,
+        altitudes: List<Double>,
+        shoeId: Long?,
+    ): Long = withContext(Dispatchers.IO) {
         if (t.distanceM < 10 && t.movingMs < 30_000) return@withContext 0L // nothing worth keeping
-        val route = t.route.joinToString(";") { String.format(Locale.US, "%.6f,%.6f,%.2f", it.lat, it.lon, it.speedMps) }
+        val route = t.route.mapIndexed { i, p ->
+            val alt = altitudes.getOrNull(i)?.takeIf { !it.isNaN() }
+            String.format(Locale.US, "%.6f,%.6f,%.2f", p.lat, p.lon, p.speedMps) + (alt?.let { String.format(Locale.US, ",%.1f", it) } ?: "")
+        }.joinToString(";")
         AlarmDatabase.get(context).runDao().insert(
             Run(
                 startedAt = startedAt,
@@ -25,10 +37,13 @@ object RunRepository {
                 distanceM = t.distanceM,
                 movingMs = t.movingMs,
                 indoor = t.indoor,
-                goalKm = goalKm,
+                goalKm = if (plan.mode == RunMode.DISTANCE) plan.distanceKm else 0.0,
                 calories = estimateCalories(t.distanceM),
                 splits = t.splitsMs.joinToString(","),
                 route = route,
+                shoeId = shoeId,
+                elevationGainM = elevationGainM,
+                mode = plan.mode.name,
             ),
         )
     }
