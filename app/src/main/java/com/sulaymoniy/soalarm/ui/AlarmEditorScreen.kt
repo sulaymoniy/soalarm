@@ -73,6 +73,8 @@ import com.sulaymoniy.soalarm.data.Days
 import com.sulaymoniy.soalarm.ring.MathGenerator
 import com.sulaymoniy.soalarm.ring.MathLevel
 import com.sulaymoniy.soalarm.ring.Challenges
+import com.sulaymoniy.soalarm.ring.NEEDS_REAR_CAMERA
+import com.sulaymoniy.soalarm.ring.hasRearCamera
 import com.sulaymoniy.soalarm.ring.StairsChallenge
 import com.sulaymoniy.soalarm.ring.PushupChallenge
 import com.sulaymoniy.soalarm.alarm.PromiseReminder
@@ -106,7 +108,12 @@ fun AlarmEditorScreen(
     var days by rememberSaveable { mutableIntStateOf(start.days) }
     var label by rememberSaveable { mutableStateOf(start.label) }
     var soundUri by rememberSaveable { mutableStateOf(start.soundUri) }
-    var challengeType by rememberSaveable { mutableStateOf(start.challengeType) }
+    var challengeType by rememberSaveable {
+        mutableStateOf(
+            // No rear camera: camera challenges aren't offered, so start from math instead.
+            if (!hasRearCamera(context) && start.challengeType in CAMERA_CHALLENGES) Challenge.MATH else start.challengeType,
+        )
+    }
     var mathLevel by rememberSaveable { mutableIntStateOf(start.mathLevel) }
     var mathCount by rememberSaveable { mutableIntStateOf(start.mathCount) }
     var showPicker by rememberSaveable { mutableStateOf(false) }
@@ -441,24 +448,30 @@ private fun ChallengeSection(
     val askPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         permissionTick++
     }
+    // Camera challenges use only the rear camera; a phone without one doesn't get them.
+    val rearCamera = remember { hasRearCamera(context) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("To stop the alarm", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = challengeType == Challenge.WASH,
-                onClick = { onType(Challenge.WASH) },
-                label = { Text("Wash hands") },
-            )
+            if (rearCamera) {
+                FilterChip(
+                    selected = challengeType == Challenge.WASH,
+                    onClick = { onType(Challenge.WASH) },
+                    label = { Text("Wash hands") },
+                )
+            }
             FilterChip(
                 selected = challengeType == Challenge.MATH,
                 onClick = { onType(Challenge.MATH) },
                 label = { Text("Math") },
             )
-            FilterChip(
-                selected = challengeType == Challenge.SCAN,
-                onClick = { onType(Challenge.SCAN) },
-                label = { Text("Scan code") },
-            )
+            if (rearCamera) {
+                FilterChip(
+                    selected = challengeType == Challenge.SCAN,
+                    onClick = { onType(Challenge.SCAN) },
+                    label = { Text("Scan code") },
+                )
+            }
             Challenges.NEW.filterNot { it.hiddenOn(context) }.forEach { kind ->
                 val unavailable = remember(kind) { kind.unavailableReason(context) }
                 FilterChip(
@@ -472,6 +485,13 @@ private fun ChallengeSection(
                     label = { Text(kind.title) },
                 )
             }
+        }
+        if (!rearCamera) {
+            Text(
+                "Wash hands, Scan code, Push-ups, Drink water: $NEEDS_REAR_CAMERA.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         // Short explanation for challenges this phone can't do.
         Challenges.NEW.filterNot { it.hiddenOn(context) }.forEach { kind ->
@@ -636,3 +656,5 @@ private fun AmountChips(levels: List<Pair<Int, String>>, value: Int, onValue: (I
         }
     }
 }
+
+private val CAMERA_CHALLENGES = setOf(Challenge.WASH, Challenge.SCAN, Challenge.PUSHUPS, Challenge.WATER)

@@ -25,7 +25,7 @@ import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
 
 /**
- * Back-camera preview that reports every barcode/QR value it reads (ML Kit, on-device).
+ * Rear-camera preview that reports every barcode/QR value it reads (ML Kit, on-device).
  * [onCode] runs on the main thread, possibly many times for the same code.
  * [onError] is called once if the camera can't start.
  */
@@ -71,13 +71,11 @@ fun CodeScannerView(onCode: (String) -> Unit, onError: (String) -> Unit, modifie
     LaunchedEffect(Unit) {
         try {
             val provider = ProcessCameraProvider.awaitInstance(context)
-            val selector = when {
-                provider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA) -> CameraSelector.DEFAULT_BACK_CAMERA
-                provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) -> CameraSelector.DEFAULT_FRONT_CAMERA
-                else -> {
-                    currentOnError("No camera was found.")
-                    return@LaunchedEffect
-                }
+            // Rear camera only. Never fall back to the selfie camera.
+            val selector = CameraSelector.DEFAULT_BACK_CAMERA
+            if (!provider.hasCamera(selector)) {
+                currentOnError("No rear camera was found.")
+                return@LaunchedEffect
             }
             val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
             provider.unbindAll()

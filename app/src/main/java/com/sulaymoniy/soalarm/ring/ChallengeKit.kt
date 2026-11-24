@@ -62,6 +62,12 @@ interface ChallengeKind {
     }
 }
 
+/** Camera challenges use only the rear camera; without one they're hidden and alarms use math. */
+fun hasRearCamera(context: Context): Boolean =
+    context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA)
+
+const val NEEDS_REAR_CAMERA = "Needs a rear camera"
+
 /** Registry of the new challenges, in editor order. */
 object Challenges {
     val NEW: List<ChallengeKind> = listOf(StairsChallenge, PushupChallenge, WaterChallenge, PromiseChallenge)

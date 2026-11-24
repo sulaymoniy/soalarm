@@ -21,12 +21,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.concurrent.Executors
 
 /**
- * Camera preview plus a frame analyzer (same CameraX setup as the wash and scan screens).
+ * Rear-camera preview plus a frame analyzer (same CameraX setup as the wash and scan screens).
+ * There is no front-camera option: challenges never show the selfie camera.
  * [analyze] runs on a background thread and must close the [ImageProxy].
  */
 @Composable
 fun CameraFeed(
-    front: Boolean,
     analyze: (ImageProxy) -> Unit,
     onError: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -57,12 +57,12 @@ fun CameraFeed(
         }
     }
 
-    LaunchedEffect(front) {
+    LaunchedEffect(Unit) {
         try {
             val provider = ProcessCameraProvider.awaitInstance(context)
-            val wanted = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+            val wanted = CameraSelector.DEFAULT_BACK_CAMERA
             if (!provider.hasCamera(wanted)) {
-                currentOnError(if (front) "No front camera was found." else "No back camera was found.")
+                currentOnError("No rear camera was found.")
                 return@LaunchedEffect
             }
             val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }

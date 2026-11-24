@@ -2,7 +2,6 @@ package com.sulaymoniy.soalarm.ring
 
 import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.SystemClock
 import androidx.camera.core.ImageProxy
 import androidx.compose.foundation.Canvas
@@ -51,8 +50,9 @@ object WaterChallenge : ChallengeKind {
     override val title = "Drink water"
     override val permissions = listOf(Manifest.permission.CAMERA)
 
-    override fun unavailableReason(context: Context): String? =
-        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) "This phone has no camera." else null
+    override fun unavailableReason(context: Context): String? = if (!hasRearCamera(context)) NEEDS_REAR_CAMERA else null
+
+    override fun hiddenOn(context: Context) = !hasRearCamera(context)
 
     override fun note(context: Context) = "Use a clear glass, so the water line is visible. Keep it by your bed or in the kitchen."
 
@@ -105,7 +105,6 @@ object WaterChallenge : ChallengeKind {
                 Box(Modifier.onSizeChanged { viewSize.set(it) }) {
                     if (cameraError == null) {
                         CameraFeed(
-                            front = false,
                             analyze = { proxy ->
                                 val grid = lumaGrid(proxy, viewSize.get())
                                 proxy.close()

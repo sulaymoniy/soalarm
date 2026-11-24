@@ -107,8 +107,6 @@ fun HandWashScreen(
         }
     }
 
-    var useFrontCamera by rememberSaveable { mutableStateOf(true) }
-    var boundToFront by remember { mutableStateOf(true) }
     val stateFlow = remember { MutableStateFlow(WashState()) }
     val state by stateFlow.collectAsStateWithLifecycle()
     val debugFlow = remember { MutableStateFlow<DebugFrame?>(null) }
@@ -174,20 +172,15 @@ fun HandWashScreen(
         }
     }
 
-    LaunchedEffect(useFrontCamera) {
+    LaunchedEffect(Unit) {
         try {
             val provider = ProcessCameraProvider.awaitInstance(context)
-            val preferred = if (useFrontCamera) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
-            val other = if (useFrontCamera) CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
-            val selector = when {
-                provider.hasCamera(preferred) -> preferred
-                provider.hasCamera(other) -> other
-                else -> {
-                    currentOnFailed("No camera was found, so solve 3 quick problems instead.")
-                    return@LaunchedEffect
-                }
+            // Rear camera only. Never fall back to the selfie camera.
+            val selector = CameraSelector.DEFAULT_BACK_CAMERA
+            if (!provider.hasCamera(selector)) {
+                currentOnFailed("No rear camera was found, so solve 3 quick problems instead.")
+                return@LaunchedEffect
             }
-            boundToFront = selector == CameraSelector.DEFAULT_FRONT_CAMERA
             val preview = Preview.Builder()
                 .setResolutionSelector(
                     ResolutionSelector.Builder()
@@ -220,7 +213,7 @@ fun HandWashScreen(
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
 
-        if (testMode) DebugOverlay(debugFrame, mirrored = boundToFront)
+        if (testMode) DebugOverlay(debugFrame)
 
         Column(
             Modifier
@@ -247,10 +240,6 @@ fun HandWashScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.85f),
                     )
-                }
-                Spacer(Modifier.width(12.dp))
-                FilledTonalIconButton(onClick = { useFrontCamera = !useFrontCamera }) {
-                    Icon(painterResource(R.drawable.ic_switch_camera), contentDescription = "Switch camera")
                 }
             }
 
@@ -392,16 +381,16 @@ private fun DebugValues(state: WashState) {
 
 /**
  * Draws the hand mask, foam pixels and landmarks on top of the preview.
- * The preview fills the screen (FILL_CENTER) and is mirrored for the front camera.
+ * The preview fills the screen (FILL_CENTER); the rear camera isn't mirrored.
  */
 @Composable
-private fun DebugOverlay(frame: DebugFrame?, mirrored: Boolean) {
+private fun DebugOverlay(frame: DebugFrame?) {
     Canvas(Modifier.fillMaxSize()) {
         val f = frame ?: return@Canvas
         val s = max(size.width / f.imageW, size.height / f.imageH)
         val ox = (size.width - f.imageW * s) / 2f
         val oy = (size.height - f.imageH * s) / 2f
-        scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f, pivot = center) {
+        run {
             f.overlay?.let { bmp ->
                 drawImage(
                     image = bmp.asImageBitmap(),

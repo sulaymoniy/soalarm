@@ -2,7 +2,10 @@ package com.sulaymoniy.soalarm.ring
 
 import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.speech.tts.TextToSpeech
 import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.camera.core.ExperimentalGetImage
@@ -42,9 +45,10 @@ import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
 import com.sulaymoniy.soalarm.alarm.RingExtras
 import com.sulaymoniy.soalarm.data.Challenge
+import kotlinx.coroutines.delay
 import java.util.Locale
 
-/** Push-ups counted with on-device pose detection through the front camera. */
+/** Push-ups counted with on-device pose detection through the rear camera. */
 object PushupChallenge : ChallengeKind {
     override val type = Challenge.PUSHUPS
     override val title = "Push-ups"
@@ -52,10 +56,13 @@ object PushupChallenge : ChallengeKind {
 
     val LEVELS = listOf(5 to "Easy", 10 to "Medium", 15 to "Hard", 20 to "Very hard")
 
-    override fun unavailableReason(context: Context): String? =
-        if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FRONT)) "This phone has no front camera." else null
+    override fun unavailableReason(context: Context): String? = if (!hasRearCamera(context)) NEEDS_REAR_CAMERA else null
 
-    override fun note(context: Context) = "Put the phone on the floor 1–2 m away, so it sees you from the side or front."
+    override fun hiddenOn(context: Context) = !hasRearCamera(context)
+
+    const val SETUP = "Prop your phone up so the BACK camera faces you, 1–2 m away."
+
+    override fun note(context: Context) = "$SETUP You'll hear each push-up counted out loud."
 
     /** Pose points in upright-image fractions (0..1), plus the image size for the overlay. */
     private class Skeleton(val points: Map<Int, Offset>, val imageW: Int, val imageH: Int)
@@ -102,8 +109,23 @@ object PushupChallenge : ChallengeKind {
         }
         val mainExecutor = remember { ContextCompat.getMainExecutor(context) }
         val currentOnPassed by rememberUpdatedState(onPassed)
-        DisposableEffect(Unit) { onDispose { detector.close() } }
-        LaunchedEffect(count) { if (count >= target) currentOnPassed() }
+        // The screen faces away from the user, so every rep and the finish are heard, not seen.
+        val voice = remember { RepVoice(context) }
+        DisposableEffect(Unit) {
+            onDispose {
+                detector.close()
+                voice.release()
+            }
+        }
+        LaunchedEffect(count) {
+            if (count >= target) {
+                voice.done()
+                delay(1_500) // let "Done!" play before the screen changes
+                currentOnPassed()
+            } else if (count > 0) {
+                voice.rep(count)
+            }
+        }
 
         val debug = if (testMode) {
             String.format(
@@ -118,7 +140,7 @@ object PushupChallenge : ChallengeKind {
             Text("$count", fontSize = 96.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
             Text("of $target", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Put your phone on the floor, 1–2 m away, so it sees your whole body from the side or front.",
+                SETUP,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
@@ -130,7 +152,6 @@ object PushupChallenge : ChallengeKind {
                 Box {
                     if (cameraError == null) {
                         CameraFeed(
-                            front = true,
                             analyze = { proxy ->
                                 val media = proxy.image
                                 if (media == null) {
@@ -170,7 +191,7 @@ object PushupChallenge : ChallengeKind {
         }
     }
 
-    /** Lines between pose points, mapped like the preview (fill + crop, mirrored for the front camera). */
+    /** Lines between pose points, mapped like the preview (fill + crop; the rear camera isn't mirrored). */
     @Composable
     private fun SkeletonOverlay(skeleton: Skeleton?) {
         Canvas(Modifier.fillMaxSize()) {
@@ -178,7 +199,7 @@ object PushupChallenge : ChallengeKind {
             val scale = maxOf(size.width / s.imageW, size.height / s.imageH)
             val dx = (size.width - s.imageW * scale) / 2
             val dy = (size.height - s.imageH * scale) / 2
-            fun map(p: Offset) = Offset(size.width - (p.x * s.imageW * scale + dx), p.y * s.imageH * scale + dy)
+            fun map(p: Offset) = Offset(p.x * s.imageW * scale + dx, p.y * s.imageH * scale + dy)
             BONES.forEach { (a, b) ->
                 val pa = s.points[a] ?: return@forEach
                 val pb = s.points[b] ?: return@forEach
@@ -186,5 +207,39 @@ object PushupChallenge : ChallengeKind {
             }
             s.points.values.forEach { drawCircle(Color.White, 7f, map(it)) }
         }
+    }
+}
+
+/**
+ * Says each push-up count out loud (TextToSpeech on the alarm stream, so it's heard even if
+ * media is muted). Falls back to a short beep when speech isn't ready, e.g. before the first
+ * unlock after a reboot.
+ */
+private class RepVoice(context: Context) {
+    private var ready = false
+    private val tts: TextToSpeech? = runCatching {
+        TextToSpeech(context.applicationContext) { status -> ready = status == TextToSpeech.SUCCESS }
+    }.getOrNull()?.apply {
+        setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build(),
+        )
+    }
+    private val tone = runCatching { ToneGenerator(AudioManager.STREAM_ALARM, 90) }.getOrNull()
+
+    fun rep(n: Int) = say(n.toString(), ToneGenerator.TONE_PROP_BEEP, 150)
+
+    fun done() = say("Done!", ToneGenerator.TONE_PROP_ACK, 600)
+
+    private fun say(text: String, beep: Int, beepMs: Int) {
+        val spoken = ready && tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, text) == TextToSpeech.SUCCESS
+        if (!spoken) runCatching { tone?.startTone(beep, beepMs) }
+    }
+
+    fun release() {
+        runCatching { tts?.shutdown() }
+        runCatching { tone?.release() }
     }
 }
