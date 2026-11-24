@@ -162,6 +162,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
             }
             SleepSettingsGroup(prefs)
             RunSettingsGroup(prefs)
+            BackupGroup()
             ChallengeSettingsGroup()
             AboutGroup()
             Spacer(Modifier.size(24.dp))

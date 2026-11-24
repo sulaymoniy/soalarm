@@ -900,4 +900,24 @@
         <item quantity="one">%1$s qadam yuqoriga chiqing</item>
         <item quantity="other">%1$s qadam yuqoriga chiqing</item>
     </plurals>
+    <string name="backup">Zaxira nusxa</string>
+    <string name="backup_export">Faylga eksport</string>
+    <string name="backup_export_desc">Hammasini bitta faylga saqlang: telefonga, Google Drive ga yoki istalgan joyga.</string>
+    <string name="backup_share">Zaxira nusxani ulashish</string>
+    <string name="backup_share_desc">Faylni Telegram, Drive yoki boshqa ilovaga yuboring.</string>
+    <string name="backup_import">Fayldan import</string>
+    <string name="backup_import_desc">SoAlarm zaxira faylidan tiklash.</string>
+    <string name="backup_saved">Zaxira nusxa saqlandi</string>
+    <string name="backup_failed">Zaxira nusxani saqlab boʻlmadi</string>
+    <string name="backup_not_valid">Bu SoAlarm zaxira fayli emas.</string>
+    <string name="backup_found">Zaxira nusxa topildi</string>
+    <string name="backup_summary">Budilniklar: %1$s, Yugurishlar: %2$s, Uygʻonishlar: %3$s, Seriya: %4$s kun\nYaratilgan: %5$s</string>
+    <string name="backup_newer">Bu fayl SoAlarm ning yangiroq versiyasida yaratilgan. Baʼzi narsalar tiklanmasligi mumkin; iloji boʻlsa, avval ilovani yangilang.</string>
+    <string name="backup_how">Birlashtirish yetishmaganlarini qoʻshadi va bu yerdagilarni saqlaydi. Almashtirish telefondagi hamma narsani fayldagisiga almashtiradi.</string>
+    <string name="backup_merge">Birlashtirish</string>
+    <string name="backup_replace">Almashtirish</string>
+    <string name="backup_replace_confirm_title">Hammasi almashtirilsinmi?</string>
+    <string name="backup_replace_confirm">Telefoningizdagi budilniklar, yugurishlar, uygʻonishlar tarixi va sozlamalar fayldagisi bilan almashtiriladi. Buni qaytarib boʻlmaydi.</string>
+    <string name="backup_restored">Tiklandi</string>
+    <string name="backup_restore_failed">Bu faylni tiklab boʻlmadi</string>
 </resources>

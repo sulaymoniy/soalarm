@@ -917,4 +917,24 @@
     </plurals>
     <string name="language">Language</string>
     <string name="language_system">System</string>
+    <string name="backup">Backup</string>
+    <string name="backup_export">Export to file</string>
+    <string name="backup_export_desc">Save everything to one file: on the phone, Google Drive or anywhere you choose.</string>
+    <string name="backup_share">Share backup</string>
+    <string name="backup_share_desc">Send the file to Telegram, Drive or another app.</string>
+    <string name="backup_import">Import from file</string>
+    <string name="backup_import_desc">Restore from a SoAlarm backup file.</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_failed">Couldn\'t save the backup</string>
+    <string name="backup_not_valid">That isn\'t a SoAlarm backup file.</string>
+    <string name="backup_found">Backup found</string>
+    <string name="backup_summary">Alarms: %1$s, Runs: %2$s, Wake-ups: %3$s, Streak: %4$s days\nMade on %5$s</string>
+    <string name="backup_newer">This file was made by a newer SoAlarm. Some things may not come back; update the app first if you can.</string>
+    <string name="backup_how">Merge adds what\'s missing and keeps everything here. Replace swaps everything on this phone for the file.</string>
+    <string name="backup_merge">Merge</string>
+    <string name="backup_replace">Replace</string>
+    <string name="backup_replace_confirm_title">Replace everything?</string>
+    <string name="backup_replace_confirm">Your alarms, runs, wake-up history and settings on this phone will be replaced by the file. This can\'t be undone.</string>
+    <string name="backup_restored">Restored</string>
+    <string name="backup_restore_failed">Couldn\'t restore that file</string>
 </resources>
