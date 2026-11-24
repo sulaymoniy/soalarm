@@ -90,7 +90,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.TemporalAdjusters
 
-private enum class RunPage { Home, Countdown, Achievements, Shoes, Run }
+private enum class RunPage { Home, Countdown, Achievements, Shoes, Run, Levels }
 
 /**
  * The Run tab: top tabs Run | Activity. Run = map start screen → (3-2-1) → live → a short
@@ -167,6 +167,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
         openRun != 0L -> RunPageScaffold("Run", onBack = { openRun = 0L }) { RunSummaryScreen(runId = openRun, onDone = { openRun = 0L }) }
         page == RunPage.Achievements -> RunPageScaffold("Achievements", onBack = { page = RunPage.Home }) { AchievementsList() }
         page == RunPage.Shoes -> RunPageScaffold("Shoes", onBack = { page = RunPage.Home }) { ShoesList() }
+        page == RunPage.Levels -> LevelListScreen(LevelKind.RUN, onBack = { page = RunPage.Home })
         else -> Column(Modifier.fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
                 listOf("Run", "Activity").forEachIndexed { i, t ->
@@ -179,7 +180,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
                 ActivityPage(
                     onOpenRun = { openRun = it },
                     onShoes = { page = RunPage.Shoes },
-                    header = { RunActivityHeader(onAchievements = { page = RunPage.Achievements }) },
+                    header = { RunActivityHeader(onAchievements = { page = RunPage.Achievements }, onLevels = { page = RunPage.Levels }) },
                 )
             }
         }
@@ -188,8 +189,11 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
 
 /** Shown above "Recent activity": the weekly/monthly goal ring (later: level card, achievements). */
 @Composable
-fun RunActivityHeader(onAchievements: () -> Unit) {
-    WeeklyGoalCard()
+fun RunActivityHeader(onAchievements: () -> Unit, onLevels: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LevelSection(LevelKind.RUN, onViewLevels = onLevels)
+        WeeklyGoalCard()
+    }
 }
 
 /** A short water-ripple moment with the wordmark after a run, then the summary. */

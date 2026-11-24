@@ -284,6 +284,13 @@ private fun RunReport(weekDays: List<LocalDate>) {
 @Composable
 private fun HabitReport(weekDays: List<LocalDate>) {
     val context = LocalContext.current
+    var levels by remember { mutableStateOf(false) }
+    if (levels) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { levels = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+            Box(Modifier.fillMaxSize().background(com.sulaymoniy.soalarm.ui.theme.NightGradient)) { LevelListScreen(LevelKind.WAKE, onBack = { levels = false }) }
+        }
+    }
+    LevelSection(LevelKind.WAKE, onViewLevels = { levels = true })
     val logs by remember { AlarmDatabase.get(context).wakeLogDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
     val summary = remember(logs) { Streaks.summarize(logs, LocalDate.now()) }
     val current = StreakStore.current(context)

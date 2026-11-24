@@ -101,6 +101,15 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getBoolean("run_voice_pace", true)
         set(value) = sp.edit { putBoolean("run_voice_pace", value) }
 
+    /** Last level shown, to celebrate a new one once (0 = not yet seen). */
+    var runLevelSeen: Int
+        get() = sp.getInt("run_level_seen", 0)
+        set(value) = sp.edit { putInt("run_level_seen", value) }
+
+    var wakeLevelSeen: Int
+        get() = sp.getInt("wake_level_seen", 0)
+        set(value) = sp.edit { putInt("wake_level_seen", value) }
+
     /** 3-2-1 before a run starts. */
     var runCountdown: Boolean
         get() = sp.getBoolean("run_countdown", true)
