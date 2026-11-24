@@ -62,6 +62,7 @@
         <activity
             android:name=".ring.AlarmRingActivity"
             android:exported="false"
+            android:directBootAware="true"
             android:launchMode="singleTask"
             android:taskAffinity="com.sulaymoniy.soalarm.ring"
             android:showWhenLocked="true"
@@ -82,6 +83,7 @@
         <service
             android:name=".alarm.AlarmService"
             android:exported="false"
+            android:directBootAware="true"
             android:foregroundServiceType="mediaPlayback|systemExempted" />
 
         <!-- Opt-in "Prevent power-off": closes the power menu only while an alarm rings. -->
@@ -100,7 +102,8 @@
 
         <receiver
             android:name=".alarm.AlarmReceiver"
-            android:exported="false" />
+            android:exported="false"
+            android:directBootAware="true" />
 
         <!-- Opt-in "Prevent app uninstall": an active device admin can't be uninstalled. -->
         <receiver
@@ -118,9 +121,13 @@
 
         <receiver
             android:name=".alarm.RescheduleReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:directBootAware="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />

@@ -23,9 +23,15 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getBoolean(KEY_UNINSTALL, false)
         set(value) = sp.edit { putBoolean(KEY_UNINSTALL, value) }
 
+    /** The user ticked the manual "Never sleeping apps" step (Samsung only). */
+    var samsungNeverSleepDone: Boolean
+        get() = sp.getBoolean(KEY_SAMSUNG_SLEEP, false)
+        set(value) = sp.edit { putBoolean(KEY_SAMSUNG_SLEEP, value) }
+
     companion object {
         private const val KEY_POWER_OFF = "prevent_power_off"
         private const val KEY_UNINSTALL = "prevent_uninstall"
+        private const val KEY_SAMSUNG_SLEEP = "samsung_never_sleep_done"
 
         fun get(context: Context): Prefs =
             Prefs(context.applicationContext.getSharedPreferences("soalarm_settings", Context.MODE_PRIVATE))

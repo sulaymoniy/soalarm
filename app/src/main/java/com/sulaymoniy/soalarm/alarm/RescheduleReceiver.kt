@@ -3,27 +3,52 @@ package com.sulaymoniy.soalarm.alarm
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.UserManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Android forgets all alarms on reboot, and clock/time-zone changes move them.
- * This receiver puts every alarm back in place.
+ * After a reboot (or a time/timezone change, or an app update) alarms must be put back.
+ * On boot it also makes an interrupted alarm ring again, and rings an alarm that was due
+ * while the phone was off — both work before the first unlock via device-protected storage.
  */
 class RescheduleReceiver : BroadcastReceiver() {
+
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            // A ring that was interrupted by a reboot is over.
-            RingState.clear(context)
-        }
+        val isBoot = intent.action in BOOT_ACTIONS
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                AlarmScheduler.rescheduleAll(context)
+                if (isBoot) ringInterruptedOrMissed(context)
+                // Rescheduling reads the database, which is locked until the first unlock.
+                if (isUserUnlocked(context)) AlarmScheduler.rescheduleAll(context)
             } finally {
                 pending.finish()
             }
         }
+    }
+
+    private fun ringInterruptedOrMissed(context: Context) {
+        // A ring that the reboot interrupted keeps ringing.
+        if (RingState.resumeIfInterrupted(context)) return
+        // Otherwise, an alarm that was due while the phone was off (within the window) rings now.
+        val missed = AlarmScheduler.mostRecentMissed(context, MISSED_WINDOW_MS) ?: return
+        AlarmService.start(context, missed.id, missed.soundUri, missed.label)
+    }
+
+    private fun isUserUnlocked(context: Context): Boolean =
+        context.getSystemService(UserManager::class.java)?.isUserUnlocked != false
+
+    private companion object {
+        val BOOT_ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_LOCKED_BOOT_COMPLETED,
+            "android.intent.action.QUICKBOOT_POWERON",
+            "com.htc.intent.action.QUICKBOOT_POWERON",
+        )
+
+        /** Ring an alarm missed during power-off only if it was due at most this long ago. */
+        const val MISSED_WINDOW_MS = 2 * 60 * 60 * 1000L
     }
 }

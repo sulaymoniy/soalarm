@@ -46,4 +46,17 @@
 
     <!-- Accessibility service (shown in Android\'s Accessibility settings) -->
     <string name="power_guard_description">SoAlarm uses this only while an alarm is ringing, to close the power menu so you can\'t switch the phone off instead of waking up. It never reads or collects your screen content, and nothing leaves your phone.</string>
+
+    <!-- Alarm reliability checklist -->
+    <string name="reliability_title">Alarm reliability</string>
+    <string name="reliability_intro">If an alarm ever doesn\'t go off, one of these is usually why.</string>
+    <string name="reliability_fix">Fix</string>
+    <string name="reliability_mark_done">Mark done</string>
+    <string name="rel_notifications">Notifications allowed</string>
+    <string name="rel_exact">Exact alarms allowed</string>
+    <string name="rel_fullscreen">Full-screen alarm allowed</string>
+    <string name="rel_battery">Battery not restricted</string>
+    <string name="rel_samsung_title">Add SoAlarm to \"Never sleeping apps\"</string>
+    <string name="rel_samsung_steps">Settings → Battery → Background usage limits → Never sleeping apps → + → SoAlarm. Apps can\'t add themselves, so please do this once.</string>
+    <string name="rel_samsung_button">Open battery settings</string>
 </resources>

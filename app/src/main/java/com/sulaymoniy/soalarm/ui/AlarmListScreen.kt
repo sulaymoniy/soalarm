@@ -118,6 +118,7 @@ fun SoAlarmRoot(
         }
     }
     if (showPromise) PromiseDialog(onDismiss = { showPromise = false })
+    var showReliability by rememberSaveable { mutableStateOf(false) }
 
     // --- Permissions: re-checked every time the app comes back to the front. ---
     var refresh by remember { mutableIntStateOf(0) }
@@ -177,9 +178,15 @@ fun SoAlarmRoot(
     if (showStreak) {
         BackHandler { showStreak = false }
         StreakScreen(onBack = { showStreak = false })
+    } else if (showReliability) {
+        BackHandler { showReliability = false }
+        ReliabilityScreen(onBack = { showReliability = false })
     } else if (showSettings) {
         BackHandler { showSettings = false }
-        SettingsScreen(onBack = { showSettings = false })
+        SettingsScreen(
+            onBack = { showSettings = false },
+            onOpenReliability = { showReliability = true },
+        )
     } else if (editing != null) {
         BackHandler { editingId = null }
         AlarmEditorScreen(

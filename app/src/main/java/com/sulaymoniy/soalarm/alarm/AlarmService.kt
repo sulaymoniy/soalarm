@@ -30,7 +30,6 @@ import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.SoAlarmApp
 import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.Challenge
-import com.sulaymoniy.soalarm.data.AlarmDatabase
 import com.sulaymoniy.soalarm.ring.AlarmRingActivity
 import com.sulaymoniy.soalarm.ring.WashConfig
 import kotlinx.coroutines.CoroutineScope
@@ -41,7 +40,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Foreground service that plays the alarm song (looping, fading in) and vibrates
@@ -68,15 +66,20 @@ class AlarmService : Service() {
             return START_NOT_STICKY
         }
 
-        if (!goForeground(alarmId, label = "")) {
+        // Sound and label come with the intent, or from the saved ring state after a
+        // process restart or reboot. No database read, so this works before the first unlock.
+        val soundUri = intent?.getStringExtra(EXTRA_SOUND_URI) ?: RingState.soundUri(this)
+        val label = intent?.getStringExtra(EXTRA_LABEL) ?: RingState.label(this)
+
+        if (!goForeground(alarmId, label)) {
             stopSelf()
             return START_NOT_STICKY
         }
 
         if (ringingId == null) {
             ringingId = alarmId
-            RingState.set(this, alarmId)
-            RingSession.onRingStart(this, alarmId, intent?.getStringExtra(EXTRA_SOUND_URI))
+            RingState.set(this, alarmId, soundUri, label)
+            RingSession.onRingStart(this, alarmId, soundUri)
             ChallengeAudio.reset()
             val extras = RingExtras.load(this, alarmId)
             if (extras.quick) {
@@ -85,15 +88,9 @@ class AlarmService : Service() {
                 scope.launch(Dispatchers.IO) { runCatching { QuickAlarm.cleanUp(this@AlarmService) } }
             }
             acquireWakeLock()
-            startSound(intent?.getStringExtra(EXTRA_SOUND_URI), extras)
+            startSound(soundUri, extras)
             if (extras.vibrate) startVibration()
             openRingScreen()
-            scope.launch {
-                val label = withContext(Dispatchers.IO) {
-                    AlarmDatabase.get(this@AlarmService).alarmDao().get(alarmId)?.label.orEmpty()
-                }
-                if (label.isNotBlank()) goForeground(alarmId, label)
-            }
         }
         return START_STICKY
     }
@@ -314,6 +311,7 @@ class AlarmService : Service() {
         private const val TAG = "AlarmService"
         private const val EXTRA_ALARM_ID = "alarm_id"
         private const val EXTRA_SOUND_URI = "sound_uri"
+        private const val EXTRA_LABEL = "label"
         private const val NOTIFICATION_ID = 1001
 
         /** Volume starts at 5 % and rises to 100 % over 60 seconds. */
@@ -337,10 +335,11 @@ class AlarmService : Service() {
             RingState.clear(context)
         }
 
-        fun start(context: Context, alarmId: Long, soundUri: String? = null) {
+        fun start(context: Context, alarmId: Long, soundUri: String? = null, label: String? = null) {
             val intent = Intent(context, AlarmService::class.java)
                 .putExtra(EXTRA_ALARM_ID, alarmId)
                 .putExtra(EXTRA_SOUND_URI, soundUri)
+                .putExtra(EXTRA_LABEL, label)
             ContextCompat.startForegroundService(context, intent)
         }
 

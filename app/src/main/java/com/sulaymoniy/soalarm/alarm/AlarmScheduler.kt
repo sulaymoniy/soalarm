@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
+import androidx.core.content.edit
 import com.sulaymoniy.soalarm.MainActivity
 import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.AlarmDatabase
@@ -29,12 +30,66 @@ object AlarmScheduler {
             return null
         }
         val trigger = AlarmTime.nextTrigger(alarm, from)
-        scheduleAt(context, alarm.id, trigger.toInstant().toEpochMilli())
+        val triggerMillis = trigger.toInstant().toEpochMilli()
+        scheduleAt(context, alarm.id, triggerMillis)
+        rememberTrigger(context, alarm, triggerMillis)
         return trigger
     }
 
     fun cancel(context: Context, alarmId: Long) {
         alarmManager(context).cancel(firePendingIntent(context, alarmId))
+        forgetTrigger(context, alarmId)
+    }
+
+    // ---- Next-trigger store (device-protected, so missed alarms can ring before unlock) ----
+
+    data class Stored(val id: Long, val soundUri: String?, val label: String)
+
+    private const val SCHEDULE_PREFS = "schedule"
+
+    private fun schedulePrefs(context: Context) = DirectBoot.prefs(context, SCHEDULE_PREFS)
+
+    private fun rememberTrigger(context: Context, alarm: Alarm, triggerMillis: Long) {
+        schedulePrefs(context).edit {
+            putLong("trigger_${alarm.id}", triggerMillis)
+            putString("sound_${alarm.id}", alarm.soundUri)
+            putString("label_${alarm.id}", alarm.label)
+        }
+    }
+
+    private fun forgetTrigger(context: Context, alarmId: Long) {
+        schedulePrefs(context).edit {
+            remove("trigger_$alarmId")
+            remove("sound_$alarmId")
+            remove("label_$alarmId")
+        }
+    }
+
+    /** The stored sound/label for [alarmId], for ringing before the database can be read. */
+    fun storedFor(context: Context, alarmId: Long): Stored? {
+        val p = schedulePrefs(context)
+        if (!p.contains("trigger_$alarmId")) return null
+        return Stored(alarmId, p.getString("sound_$alarmId", null), p.getString("label_$alarmId", "").orEmpty())
+    }
+
+    /**
+     * The most recent alarm whose time passed while the phone was off (within [maxAgeMs]),
+     * so it can ring right after boot. Older misses are ignored.
+     */
+    fun mostRecentMissed(context: Context, maxAgeMs: Long, nowWall: Long = System.currentTimeMillis()): Stored? {
+        val p = schedulePrefs(context)
+        var best: Stored? = null
+        var bestTrigger = Long.MIN_VALUE
+        for ((key, value) in p.all) {
+            if (!key.startsWith("trigger_")) continue
+            val trigger = value as? Long ?: continue
+            if (trigger in (nowWall - maxAgeMs)..nowWall && trigger > bestTrigger) {
+                val id = key.removePrefix("trigger_").toLongOrNull() ?: continue
+                bestTrigger = trigger
+                best = Stored(id, p.getString("sound_$id", null), p.getString("label_$id", "").orEmpty())
+            }
+        }
+        return best
     }
 
     /** Re-creates every enabled alarm. Used after reboot, app update and clock changes. */
