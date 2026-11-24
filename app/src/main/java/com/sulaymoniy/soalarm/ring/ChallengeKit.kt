@@ -1,0 +1,130 @@
+package com.sulaymoniy.soalarm.ring
+
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.SystemClock
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.sulaymoniy.soalarm.alarm.RingExtras
+import kotlinx.coroutines.delay
+
+/**
+ * The shared shape of the sensor/camera challenges (stairs, push-ups, water, promise).
+ * Wash hands, math and scan predate this and keep their own screens.
+ */
+interface ChallengeKind {
+    /** Challenge.* value stored on the alarm. */
+    val type: String
+    val title: String
+
+    /** Runtime permissions, asked for when the challenge is picked in the editor. */
+    val permissions: List<String>
+
+    /** Null when the challenge works on this phone, else a short reason it doesn't. */
+    fun unavailableReason(context: Context): String?
+
+    /** Optional note for the editor, e.g. "Less precise on this phone." */
+    fun note(context: Context): String? = null
+
+    /** The challenge itself. [testMode] shows raw readings and never touches an alarm. */
+    @Composable
+    fun Screen(extras: RingExtras, testMode: Boolean, onPassed: () -> Unit, onCantDo: () -> Unit)
+
+    fun missingPermissions(context: Context): List<String> = permissions.filter {
+        ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
+    }
+}
+
+/** Registry of the new challenges, in editor order. */
+object Challenges {
+    val NEW: List<ChallengeKind> = listOf(StairsChallenge)
+
+    fun byType(type: String): ChallengeKind? = NEW.firstOrNull { it.type == type }
+}
+
+/** Like wash hands: after this long, "Can't do it right now?" switches to math. */
+const val CANT_DO_AFTER_MS = 3 * 60 * 1000L
+
+/**
+ * Common layout: title, the challenge's content, optional test-mode readings, and the
+ * "Can't do it right now?" button that unlocks after [CANT_DO_AFTER_MS] so nobody is trapped.
+ */
+@Composable
+fun ChallengeScaffold(
+    title: String,
+    debug: String?,
+    onCantDo: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val startedAt by rememberSaveable { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    val elapsed by produceState(0L) {
+        while (true) {
+            value = SystemClock.elapsedRealtime() - startedAt
+            delay(1000)
+        }
+    }
+    Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                    content = content,
+                )
+            }
+            if (debug != null) {
+                Text(
+                    debug,
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            CantDoButton(elapsed, onCantDo)
+        }
+    }
+}
+
+@Composable
+private fun CantDoButton(elapsed: Long, onCantDo: () -> Unit) {
+    if (elapsed >= CANT_DO_AFTER_MS) {
+        Button(onClick = onCantDo, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text("Can't do it right now? Solve math instead")
+        }
+    } else {
+        val left = (CANT_DO_AFTER_MS - elapsed).coerceAtLeast(0) / 1000
+        OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+            Text("Can't do it right now? Available in %d:%02d".format(left / 60, left % 60))
+        }
+    }
+}

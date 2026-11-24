@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Open the alarm screen over the lock screen. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Stairs challenge: the step detector needs this on Android 10+. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <!-- Put alarms back after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Foreground service that plays the alarm. systemExempted is the type for alarm
@@ -61,6 +63,11 @@
         <!-- "Test wash check" from the menu: the camera check without an alarm. -->
         <activity
             android:name=".ring.WashTestActivity"
+            android:exported="false" />
+
+        <!-- Hidden test mode for the sensor/camera challenges (long-press the app title). -->
+        <activity
+            android:name=".ring.ChallengeLabActivity"
             android:exported="false" />
 
         <service

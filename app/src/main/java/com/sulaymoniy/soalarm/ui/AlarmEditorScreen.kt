@@ -72,6 +72,10 @@ import com.sulaymoniy.soalarm.data.Challenge
 import com.sulaymoniy.soalarm.data.Days
 import com.sulaymoniy.soalarm.ring.MathGenerator
 import com.sulaymoniy.soalarm.ring.MathLevel
+import com.sulaymoniy.soalarm.ring.Challenges
+import com.sulaymoniy.soalarm.ring.StairsChallenge
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import com.sulaymoniy.soalarm.ring.Wallpapers
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -120,6 +124,8 @@ fun AlarmEditorScreen(
     var snoozeMinutes by rememberSaveable { mutableIntStateOf(start.snoozeMinutes) }
     var snoozeMax by rememberSaveable { mutableIntStateOf(start.snoozeMaxCount) }
     var scanCode by rememberSaveable { mutableStateOf(start.scanCodeValue) }
+    var stairsSteps by rememberSaveable { mutableIntStateOf(start.stairsSteps) }
+    var pushupCount by rememberSaveable { mutableIntStateOf(start.pushupCount) }
     var showScanRegister by rememberSaveable { mutableStateOf(false) }
 
     if (showScanRegister) {
@@ -177,6 +183,8 @@ fun AlarmEditorScreen(
         snoozeMinutes = snoozeMinutes,
         snoozeMaxCount = snoozeMax,
         scanCodeValue = scanCode,
+        stairsSteps = stairsSteps,
+        pushupCount = pushupCount,
     ).let { a ->
         // A changed time or repeat pattern makes an old "Skip once" meaningless.
         val sameSchedule = initial != null && a.hour == initial.hour && a.minute == initial.minute && a.days == initial.days
@@ -351,6 +359,10 @@ fun AlarmEditorScreen(
                 onCount = { mathCount = it },
                 scanCode = scanCode,
                 onRegisterScan = { showScanRegister = true },
+                stairsSteps = stairsSteps,
+                onStairsSteps = { stairsSteps = it },
+                pushupCount = pushupCount,
+                onPushupCount = { pushupCount = it },
             )
 
             if (initial != null) {
@@ -398,10 +410,20 @@ private fun ChallengeSection(
     onCount: (Int) -> Unit,
     scanCode: String?,
     onRegisterScan: () -> Unit,
+    stairsSteps: Int,
+    onStairsSteps: (Int) -> Unit,
+    pushupCount: Int,
+    onPushupCount: (Int) -> Unit,
 ) {
+    val context = LocalContext.current
+    // Permissions are asked for here, when the challenge is picked, never while ringing.
+    var permissionTick by remember { mutableIntStateOf(0) }
+    val askPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        permissionTick++
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("To stop the alarm", style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = challengeType == Challenge.WASH,
                 onClick = { onType(Challenge.WASH) },
@@ -417,6 +439,47 @@ private fun ChallengeSection(
                 onClick = { onType(Challenge.SCAN) },
                 label = { Text("Scan code") },
             )
+            Challenges.NEW.forEach { kind ->
+                val unavailable = remember(kind) { kind.unavailableReason(context) }
+                FilterChip(
+                    selected = challengeType == kind.type,
+                    enabled = unavailable == null,
+                    onClick = {
+                        onType(kind.type)
+                        val missing = kind.missingPermissions(context)
+                        if (missing.isNotEmpty()) askPermissions.launch(missing.toTypedArray())
+                    },
+                    label = { Text(kind.title) },
+                )
+            }
+        }
+        // Short explanation for challenges this phone can't do.
+        Challenges.NEW.forEach { kind ->
+            kind.unavailableReason(context)?.let {
+                Text("${kind.title}: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Challenges.byType(challengeType)?.let { kind ->
+            kind.note(context)?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+            }
+            val missing = remember(kind, permissionTick) { kind.missingPermissions(context) }
+            if (missing.isNotEmpty()) {
+                Text(
+                    "Permission needed, otherwise the alarm will switch to math.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                OutlinedButton(onClick = { askPermissions.launch(missing.toTypedArray()) }) { Text("Allow") }
+            }
+            Text(
+                "Can't do it when the alarm rings? After 3 minutes you can switch to math.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (challengeType == Challenge.STAIRS) {
+            AmountChips(StairsChallenge.LEVELS, stairsSteps, onStairsSteps) { "$it steps" }
         }
         if (challengeType == Challenge.SCAN) {
             Text(
@@ -522,6 +585,21 @@ private fun SnoozeSettings(minutes: Int, onMinutes: (Int) -> Unit, maxCount: Int
                     )
                 }
             }
+        }
+    }
+}
+
+/** Level chips for a challenge amount: "Easy · 10 steps" and so on. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AmountChips(levels: List<Pair<Int, String>>, value: Int, onValue: (Int) -> Unit, unit: (Int) -> String) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        levels.forEach { (amount, name) ->
+            FilterChip(
+                selected = value == amount,
+                onClick = { onValue(amount) },
+                label = { Text("$name · ${unit(amount)}") },
+            )
         }
     }
 }

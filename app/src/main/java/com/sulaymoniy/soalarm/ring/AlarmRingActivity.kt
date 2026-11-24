@@ -176,7 +176,7 @@ class AlarmRingActivity : ComponentActivity() {
     }
 }
 
-private enum class RingMode { Intro, Camera, Math, HardMath, AlarmMath, Scan, ScanFallback, Done }
+private enum class RingMode { Intro, Camera, Math, HardMath, AlarmMath, Scan, ScanFallback, Kind, CantDoMath, Done }
 
 /** The navy of the "Roger that!" button. */
 private val Navy = Color(0xFF0B1F4B)
@@ -214,6 +214,19 @@ private fun RingScreen(
 
     fun startChallenge() {
         onChallengeStart()
+        val kind = Challenges.byType(extras.challenge)
+        if (kind != null) {
+            // Permissions were asked for in the editor; if they're missing now, go straight to math.
+            val problem = kind.unavailableReason(activity)
+                ?: if (kind.missingPermissions(activity).isNotEmpty()) "Permission for ${kind.title} is off." else null
+            if (problem == null) {
+                mode = RingMode.Kind
+            } else {
+                mathReason = "$problem Solve math instead."
+                mode = RingMode.CantDoMath
+            }
+            return
+        }
         mode = when {
             extras.challenge == Challenge.MATH -> RingMode.AlarmMath
             extras.challenge == Challenge.SCAN -> RingMode.Scan
@@ -279,6 +292,22 @@ private fun RingScreen(
                 )
                 RingMode.ScanFallback -> MathChallengeScreen(
                     reason = "Couldn't find the code? Solve hard math instead.",
+                    onSolved = pass,
+                    problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
+                    level = MathLevel.HARD,
+                    background = wallpaper,
+                )
+                RingMode.Kind -> Challenges.byType(extras.challenge)?.Screen(
+                    extras = extras,
+                    testMode = false,
+                    onPassed = pass,
+                    onCantDo = {
+                        mathReason = "Can't do it right now? Solve math instead."
+                        mode = RingMode.CantDoMath
+                    },
+                )
+                RingMode.CantDoMath -> MathChallengeScreen(
+                    reason = mathReason,
                     onSolved = pass,
                     problems = extras.mathCount.coerceIn(MathGenerator.MIN_COUNT, MathGenerator.MAX_COUNT),
                     level = MathLevel.HARD,

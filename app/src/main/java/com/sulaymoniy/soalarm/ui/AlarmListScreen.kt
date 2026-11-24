@@ -9,7 +9,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import com.sulaymoniy.soalarm.ring.ChallengeLabActivity
+import com.sulaymoniy.soalarm.ring.Challenges
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -231,7 +235,7 @@ private fun openSettings(context: Context, need: Need) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun AlarmListScreen(
     alarms: List<Alarm>?,
@@ -250,6 +254,26 @@ private fun AlarmListScreen(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var fabMenuOpen by remember { mutableStateOf(false) }
+    var showLab by remember { mutableStateOf(false) }
+    val labContext = LocalContext.current
+    if (showLab) {
+        AlertDialog(
+            onDismissRequest = { showLab = false },
+            title = { Text("Challenge test mode") },
+            text = {
+                Column {
+                    Challenges.NEW.forEach { kind ->
+                        TextButton(onClick = {
+                            showLab = false
+                            labContext.startActivity(ChallengeLabActivity.intent(labContext, kind.type))
+                        }) { Text(kind.title) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { showLab = false }) { Text("Close") } },
+        )
+    }
     var showQuick by rememberSaveable { mutableStateOf(false) }
 
     if (showQuick) {
@@ -269,7 +293,14 @@ private fun AlarmListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("SoAlarm", fontWeight = FontWeight.Bold) },
+                title = {
+                    // Long-press the title: hidden test mode for the sensor/camera challenges.
+                    Text(
+                        "SoAlarm",
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { showLab = true }),
+                    )
+                },
                 actions = {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Menu")
