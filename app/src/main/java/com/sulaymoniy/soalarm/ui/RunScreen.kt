@@ -1,5 +1,12 @@
 package com.sulaymoniy.soalarm.ui
 
+import com.sulaymoniy.soalarm.ui.theme.TextMain
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.combinedClickable
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.graphicsLayer
+import com.sulaymoniy.soalarm.ui.theme.NightTop
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.runtime.mutableLongStateOf
@@ -117,6 +124,8 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
     }
 
     fun go() {
+        // GPS warms up during the 3-2-1 so the run starts with a fix.
+        if (prefs.runCountdown && !indoor) RunService.warmUp(context)
         page = if (prefs.runCountdown) RunPage.Countdown else RunPage.Home
         if (!prefs.runCountdown) RunService.start(context, indoor, prefs.strideM, plan)
     }
@@ -357,56 +366,103 @@ private fun GoalRing(progress: Float) {
 }
 
 /** 3-2-1 before the run starts. */
+/** Peach full screen: a huge 3 → 2 → 1 → GO!, each scaling in and fading out, tap to skip. */
 @Composable
 private fun Countdown(onDone: () -> Unit) {
     val haptics = rememberHaptics()
-    var n by remember { mutableIntStateOf(3) }
-    LaunchedEffect(Unit) {
-        while (n > 0) {
-            haptics.bloop()
-            delay(1000)
-            n--
+    val reduce = com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion()
+    var step by remember { mutableIntStateOf(0) } // 0..2 = 3,2,1; 3 = GO!
+    var done by remember { mutableStateOf(false) }
+    val scale = remember { androidx.compose.animation.core.Animatable(1f) }
+    val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
+    val tone = remember { runCatching { android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 70) }.getOrNull() }
+    DisposableEffect(Unit) { onDispose { tone?.release() } }
+    fun finish() {
+        if (!done) {
+            done = true
+            onDone()
         }
-        onDone()
     }
-    Box(Modifier.fillMaxSize().background(NightGradient), contentAlignment = Alignment.Center) {
+    LaunchedEffect(Unit) {
+        for (i in 0..3) {
+            step = i
+            haptics.bloop()
+            tone?.startTone(if (i == 3) android.media.ToneGenerator.TONE_PROP_ACK else android.media.ToneGenerator.TONE_PROP_BEEP, if (i == 3) 300 else 120)
+            if (reduce) {
+                delay(1000)
+            } else {
+                scale.snapTo(0.4f)
+                alpha.snapTo(1f)
+                launch { scale.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 300f)) }
+                delay(650)
+                alpha.animateTo(0f, androidx.compose.animation.core.tween(350))
+            }
+        }
+        finish()
+    }
+    Box(
+        Modifier.fillMaxSize().background(FirstLight).clickable(onClickLabel = "Skip the countdown") { finish() },
+        contentAlignment = Alignment.Center,
+    ) {
         Text(
-            if (n > 0) "$n" else "Go!",
-            fontSize = 140.sp,
-            fontWeight = FontWeight.Black,
-            color = FirstLight,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+            if (step < 3) "${3 - step}" else "GO!",
+            style = NumberStyle.copy(fontSize = if (step < 3) 260.sp else 150.sp),
+            color = NightTop,
+            modifier = Modifier
+                .graphicsLayer { scaleX = scale.value; scaleY = scale.value; this.alpha = alpha.value }
+                .semantics { liveRegion = LiveRegionMode.Assertive },
         )
+        Text("Tap to skip", color = NightTop.copy(alpha = 0.75f), fontSize = 16.sp, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp))
     }
 }
 
+/** A number whose digits roll up when they change (plain text with "Remove animations"). */
+@Composable
+fun RollingNumber(text: String, fontSize: androidx.compose.ui.unit.TextUnit, color: Color = TextMain) {
+    val reduce = com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion()
+    if (reduce) {
+        Text(text, style = NumberStyle.copy(fontSize = fontSize), color = color)
+        return
+    }
+    Row(Modifier.semantics(mergeDescendants = true) { contentDescription = text }) {
+        text.forEachIndexed { i, ch ->
+            // Keyed by position from the right, so the decimals stay put as the number grows.
+            androidx.compose.runtime.key(text.length - i) {
+                androidx.compose.animation.AnimatedContent(
+                    targetState = ch,
+                    transitionSpec = {
+                        (androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(350)) { it } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(350)))
+                            .togetherWith(androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(350)) { -it } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(350)))
+                    },
+                    label = "digit",
+                ) { c -> Text("$c", style = NumberStyle.copy(fontSize = fontSize), color = color) }
+            }
+        }
+    }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun LiveRun(ui: RunUi) {
     val context = LocalContext.current
+    val haptics = rememberHaptics()
     val miles = remember { Prefs.get(context).runMiles }
-    var confirmStop by remember { mutableStateOf(false) }
-    if (confirmStop) {
-        AlertDialog(
-            onDismissRequest = { confirmStop = false },
-            title = { Text("Finish this run?") },
-            confirmButton = { TextButton(onClick = { confirmStop = false; RunService.stop(context) }) { Text("Finish") } },
-            dismissButton = { TextButton(onClick = { confirmStop = false }) { Text("Keep running") } },
-        )
-    }
+    val value = if (miles) ui.distanceM / RunUnits.M_PER_MILE else ui.distanceM / 1000
     Column(Modifier.fillMaxSize()) {
         if (!ui.indoor) {
             RouteMap(points = ui.route.map { Triple(it.lat, it.lon, it.speedMps) }, follow = true, modifier = Modifier.fillMaxWidth().weight(1f))
         }
         Column(
             Modifier.fillMaxWidth().padding(16.dp).then(if (ui.indoor) Modifier.weight(1f) else Modifier),
-            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BigNumber(RunUnits.distance(ui.distanceM, miles), fontSize = 72.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            RollingNumber("%.2f".format(value), fontSize = 96.sp)
+            Text(if (miles) "Miles" else "Kilometres", color = TextSoft, fontSize = 18.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp), modifier = Modifier.padding(top = 6.dp)) {
                 Stat("Time", RunTracker.formatDuration(ui.movingMs))
                 Stat("Pace", RunUnits.pace(ui.currentPace, miles))
-                Stat("Average", RunUnits.pace(ui.averagePace, miles))
+                Stat("Avg. pace", RunUnits.pace(ui.averagePace, miles))
             }
             if (ui.plan.mode != RunMode.FREE) Text("Goal: " + ui.plan.describe(), color = TextSoft)
             ui.interval?.let { i ->
@@ -418,11 +474,36 @@ private fun LiveRun(ui: RunUi) {
                 )
             }
             if (ui.paused) Text(if (ui.autoPaused) "Auto-paused: start moving to resume" else "Paused", color = FirstLight)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilledTonalButton(onClick = { RunService.togglePause(context) }, modifier = Modifier.height(60.dp)) {
-                    Text(if (ui.paused && !ui.autoPaused) "▶  Resume" else "❚❚  Pause", fontSize = 18.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    onClick = { RunService.togglePause(context) },
+                    shape = CircleShape,
+                    color = FirstLight,
+                    modifier = Modifier.size(84.dp).semantics { contentDescription = if (ui.paused && !ui.autoPaused) "Resume" else "Pause" },
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(if (ui.paused && !ui.autoPaused) "▶" else "❚❚", color = NightTop, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
-                OutlinedButton(onClick = { confirmStop = true }, modifier = Modifier.height(60.dp)) { Text("■  Stop", fontSize = 18.sp) }
+                // Stop needs a long press, so a bump in a pocket can't end the run.
+                Box(
+                    Modifier
+                        .size(84.dp)
+                        .background(com.sulaymoniy.soalarm.ui.theme.RaisedNavy, CircleShape)
+                        .combinedClickable(
+                            onClickLabel = "Hold to stop",
+                            onClick = { android.widget.Toast.makeText(context, "Hold to stop", android.widget.Toast.LENGTH_SHORT).show() },
+                            onLongClickLabel = "Stop the run",
+                            onLongClick = { haptics.success(); RunService.stop(context) },
+                        )
+                        .semantics { contentDescription = "Stop. Press and hold to finish the run" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("■", color = TextMain, fontSize = 26.sp)
+                        Text("Hold", color = TextSoft, fontSize = 11.sp)
+                    }
+                }
             }
         }
     }
