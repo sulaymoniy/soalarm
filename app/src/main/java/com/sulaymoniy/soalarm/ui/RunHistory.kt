@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -221,7 +222,7 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
                         date = RunStats.dateOf(run).format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
                     )
                 })
-                OutlinedButton(onClick = { confirmDelete = true }) { Text(str(R.string.delete_run)) }
+                OutlinedButton(onClick = { confirmDelete = true }, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(str(R.string.delete_run)) }
             }
         }
         item { Text(str(R.string.routes_are_stored_only_on_this), style = MaterialTheme.typography.bodySmall, color = TextSoft) }

@@ -25,7 +25,7 @@ val RaisedNavy = Color(0xFF18223F)
 val BorderNavy = Color(0xFF26314F)
 val TextMain = Color(0xFFE8ECF7) // 14:1 on the surface
 val TextSoft = Color(0xFF9AA6C4) // 6.8:1 on the surface
-val FirstLight = Color(0xFFF4B183) // peach accent: highlights, selection, main buttons
+val FirstLight = Color(0xFFF4B183) // peach: only the main button, switches on, the picked choice, the active tab
 val RogerNavy = Color(0xFF1D3A8A) // "Roger that!": brighter than the background
 
 /** The app background: night at the top fading to a faint horizon glow. */
@@ -57,8 +57,9 @@ private val Colors = darkColorScheme(
     surfaceContainerHighest = Color(0xFF1F2A4A),
     outline = BorderNavy,
     outlineVariant = BorderNavy,
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
+    // Destructive actions (Delete): a soft red.
+    error = Color(0xFFE5676B),
+    onError = Color(0xFF2A0A0B),
 )
 
 /** Rounded and soft. */

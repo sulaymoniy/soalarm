@@ -55,15 +55,7 @@ import java.time.LocalTime
 
 /** A group heading in Settings. */
 @Composable
-fun SettingsGroup(title: String) {
-    HorizontalDivider(Modifier.padding(top = 8.dp))
-    Text(
-        title,
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
-    )
-}
+fun SettingsGroup(title: String) = SectionHeader(title)
 
 /** One plain setting: a title, a one-line description, and its control on the right. */
 @Composable

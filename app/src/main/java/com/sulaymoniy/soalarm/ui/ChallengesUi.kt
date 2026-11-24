@@ -264,7 +264,7 @@ private fun ChallengeRow(p: ChallengeProgress, today: LocalDate, hidden: Boolean
             TextButton(onClick = { menu = true }) { Text("⋯", color = TextSoft, fontSize = 20.sp) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(if (hidden) str(R.string.show) else str(R.string.hide)) }, onClick = { menu = false; onHide(!hidden) })
-                if (onDelete != null) DropdownMenuItem(text = { Text(str(R.string.delete)) }, onClick = { menu = false; onDelete() })
+                if (onDelete != null) DropdownMenuItem(text = { Text(str(R.string.delete), color = androidx.compose.material3.MaterialTheme.colorScheme.error) }, onClick = { menu = false; onDelete() })
             }
         }
     }

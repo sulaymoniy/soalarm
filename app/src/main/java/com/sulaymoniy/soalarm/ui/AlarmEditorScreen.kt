@@ -333,7 +333,7 @@ fun AlarmEditorScreen(
             Text(
                 AlarmTime.ringsInText(AlarmTime.nextTrigger(draft)),
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             // 2. Repeat days
@@ -774,6 +774,7 @@ private fun SoundSettings(
             value = volume.toFloat(),
             onValueChange = { onVolume(it.roundToInt()) },
             valueRange = 10f..100f,
+            colors = quietSlider(),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = vibrate, onCheckedChange = onVibrate)
