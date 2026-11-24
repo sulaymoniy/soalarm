@@ -211,11 +211,13 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
         page == RunPage.Levels -> LevelListScreen(LevelKind.RUN, onBack = { page = RunPage.Home })
         else -> Column(Modifier.fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-                listOf("Run", "Activity").forEachIndexed { i, t ->
+                listOf("Run", "Activity", "Challenges").forEachIndexed { i, t ->
                     Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t, fontSize = 17.sp) })
                 }
             }
-            if (tab == 0) {
+            if (tab == 2) {
+                ChallengesPage()
+            } else if (tab == 0) {
                 RunStartPage(plan = plan, indoor = indoor, onPlan = { plan = it }, onIndoor = { indoor = it }, onStart = ::start)
             } else {
                 ActivityPage(

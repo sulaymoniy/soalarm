@@ -110,6 +110,16 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getInt("wake_level_seen", 0)
         set(value) = sp.edit { putInt("wake_level_seen", value) }
 
+    /** Challenge templates the user hid ("month_50", "theme", "custom_3"). */
+    var hiddenChallenges: Set<String>
+        get() = sp.getStringSet("hidden_challenges", emptySet())!!.toSet()
+        set(value) = sp.edit { putStringSet("hidden_challenges", value) }
+
+    /** Completed challenges already celebrated (keys); null = never looked yet. */
+    var celebratedChallenges: Set<String>?
+        get() = if (sp.contains("celebrated_challenges")) sp.getStringSet("celebrated_challenges", emptySet())!!.toSet() else null
+        set(value) = sp.edit { putStringSet("celebrated_challenges", value ?: emptySet()) }
+
     /** The "allow background" screen was shown before the first run. */
     var runBatteryAsked: Boolean
         get() = sp.getBoolean("run_battery_asked", false)

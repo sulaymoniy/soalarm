@@ -8,8 +8,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [Alarm::class, WakeLog::class, Promise::class, Run::class, SleepSession::class, SoundEvent::class, Shoe::class],
-    version = 8,
+    entities = [Alarm::class, WakeLog::class, Promise::class, Run::class, SleepSession::class, SoundEvent::class, Shoe::class, CustomChallenge::class],
+    version = 9,
     exportSchema = false,
 )
 abstract class AlarmDatabase : RoomDatabase() {
@@ -188,6 +188,17 @@ abstract class AlarmDatabase : RoomDatabase() {
             }
         }
 
+        /** v8 -> v9: the user's own run challenges (a new table only: nothing is lost). */
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `custom_challenges` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, `metric` TEXT NOT NULL, `target` REAL NOT NULL, `startDate` TEXT NOT NULL, " +
+                        "`endDate` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)",
+                )
+            }
+        }
+
         @Volatile
         private var instance: AlarmDatabase? = null
 
@@ -197,7 +208,7 @@ abstract class AlarmDatabase : RoomDatabase() {
                     context.applicationContext,
                     AlarmDatabase::class.java,
                     "soalarm.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build().also { instance = it }
             }
     }
 }

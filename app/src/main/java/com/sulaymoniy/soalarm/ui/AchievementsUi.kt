@@ -99,12 +99,24 @@ fun rememberAchievementData(): AchievementData? {
     val prefs = remember { Prefs.get(context) }
     val runs by remember { db.runDao().observeAll() }.collectAsStateWithLifecycle(null)
     val logs by remember { db.wakeLogDao().observeAll() }.collectAsStateWithLifecycle(null)
+    val customs by remember { db.runDao().observeCustomChallenges() }.collectAsStateWithLifecycle(emptyList())
     val r = runs ?: return null
     val l = logs ?: return null
     val weekly = prefs.runGoalKm.toDouble().let { if (prefs.runGoalMonthly) it / 4 else it }
-    return remember(r, l, weekly) {
-        AchievementData(Achievements.wake(l), Achievements.run(r, l, weekly), Achievements.wakeRecords(l), Achievements.runRecords(r), prefs.runMiles)
+    return remember(r, l, customs, weekly) {
+        AchievementData(Achievements.wake(l), Achievements.run(r, l, weekly), Achievements.wakeRecords(l), Achievements.runRecords(r), prefs.runMiles, trophies(r, l, customs))
     }
+}
+
+/** A trophy for every completed monthly (and own) challenge, newest first. */
+private fun trophies(runs: List<com.sulaymoniy.soalarm.data.Run>, logs: List<com.sulaymoniy.soalarm.data.WakeLog>, customs: List<com.sulaymoniy.soalarm.data.CustomChallenge>): List<Trophy> {
+    val today = LocalDate.now()
+    val first = runs.minOfOrNull { it.startedAt }?.let { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate() } ?: return emptyList()
+    val all = com.sulaymoniy.soalarm.data.RunChallenges.current(today, customs) + com.sulaymoniy.soalarm.data.RunChallenges.past(today, first, customs)
+    return all.filter { it.period != com.sulaymoniy.soalarm.data.ChallengePeriod.WEEK }
+        .map { com.sulaymoniy.soalarm.data.RunChallenges.progress(it, runs, logs) }
+        .mapNotNull { p -> p.completedOn?.let { Trophy(p.challenge.title, java.time.YearMonth.from(p.challenge.start), p.challenge.color, it) } }
+        .sortedByDescending { it.date }
 }
 
 fun AchievementDef.shape(): BadgeShape = when {

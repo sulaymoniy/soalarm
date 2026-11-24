@@ -83,6 +83,15 @@ interface RunDao {
     @Query("SELECT * FROM shoes ORDER BY retired, addedAt DESC")
     fun observeShoes(): Flow<List<Shoe>>
 
+    @Query("SELECT * FROM custom_challenges ORDER BY createdAt DESC")
+    fun observeCustomChallenges(): Flow<List<CustomChallenge>>
+
+    @Insert
+    suspend fun insertChallenge(c: CustomChallenge): Long
+
+    @Query("DELETE FROM custom_challenges WHERE id = :id")
+    suspend fun deleteChallenge(id: Long)
+
     @Query("SELECT * FROM shoes ORDER BY retired, addedAt DESC")
     suspend fun shoes(): List<Shoe>
 
