@@ -207,7 +207,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
         )
     }
     message?.let { m ->
-        AlertDialog(onDismissRequest = { message = null }, text = { Text(m) }, confirmButton = { TextButton(onClick = { message = null }) { Text("OK") } })
+        AlertDialog(onDismissRequest = { message = null }, text = { Text(m) }, confirmButton = { TextButton(onClick = { message = null }) { Text(androidx.compose.ui.res.stringResource(android.R.string.ok)) } })
     }
     if (page != RunPage.Home && ui.status != RunUi.Status.RUNNING) BackHandler { page = RunPage.Home }
     if (openRun != 0L) BackHandler { openRun = 0L }

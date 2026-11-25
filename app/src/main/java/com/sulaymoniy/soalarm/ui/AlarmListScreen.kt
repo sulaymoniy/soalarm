@@ -672,7 +672,7 @@ private fun QuickAlarmDialog(onStart: (Int) -> Unit, onDismiss: () -> Unit) {
                 Text(str(R.string.rings_once_then_deletes_itself), style = MaterialTheme.typography.bodyMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QuickAlarm.PRESETS_MINUTES.forEach { minutes ->
-                        AssistChip(onClick = { onStart(minutes) }, label = { Text("+$minutes min", maxLines = 1) })
+                        AssistChip(onClick = { onStart(minutes) }, label = { Text("+" + str(R.string.x_min, minutes), maxLines = 1) })
                     }
                 }
                 OutlinedTextField(

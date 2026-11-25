@@ -41,6 +41,8 @@ internal object Defaults {
             R.plurals.pl_of_steps to ("of %1\$s step" to "of %1\$s steps"),
             R.plurals.pl_walk_up_steps to ("Walk up %1\$s step" to "Walk up %1\$s steps"),
             R.plurals.pl_alarms_finished_soap to ("%1\$s alarm finished in total. Every %2\$s wear a bar down and unlock a new soap." to "%1\$s alarms finished in total. Every %2\$s wear a bar down and unlock a new soap."),
+            R.plurals.pl_day_word to ("day" to "days"),
+            R.plurals.pl_step_word to ("step" to "steps"),
         )
     }
 

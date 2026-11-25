@@ -151,7 +151,7 @@ object RunStartChallenge : ChallengeKind {
                         if (!hasStart) {
                             Text(str(R.string.finding_gps), style = MaterialTheme.typography.titleLarge)
                         } else {
-                            Text("${distance.toInt()} m", fontSize = 56.sp, fontWeight = FontWeight.Black)
+                            Text(com.sulaymoniy.soalarm.i18n.str(R.string.unit_m, distance.toInt()), fontSize = 56.sp, fontWeight = FontWeight.Black)
                             Text(str(R.string.of_x_m, RunStartChecker.TARGET_M.toInt()), style = MaterialTheme.typography.titleMedium)
                         }
                     }

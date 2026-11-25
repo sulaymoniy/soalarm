@@ -119,7 +119,7 @@ fun rememberGoodNight(onStarted: () -> Unit = {}): () -> Unit {
             onDismissRequest = { refused = false },
             title = { Text(str(R.string.sleep_tracking_is_off)) },
             text = { Text(str(R.string.without_the_physical_activity_permission_soalarm)) },
-            confirmButton = { TextButton(onClick = { refused = false }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { refused = false }) { Text(androidx.compose.ui.res.stringResource(android.R.string.ok)) } },
         )
     }
     return { if (!prefs.sleepExplained) explain = true else go() }

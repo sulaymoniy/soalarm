@@ -1146,4 +1146,12 @@
     <string name="acc_sign_in_profile">Sign in to your account</string>
     <string name="acc_backed_up_ago">Backed up %1$s</string>
     <string name="sec_backup">Backup</string>
+    <plurals name="pl_day_word">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="pl_step_word">
+        <item quantity="one">step</item>
+        <item quantity="other">steps</item>
+    </plurals>
 </resources>

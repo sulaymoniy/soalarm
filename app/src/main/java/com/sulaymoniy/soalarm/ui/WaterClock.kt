@@ -85,7 +85,7 @@ fun WaterClockPicker(hour: Int, minute: Int, onChange: (hour: Int, minute: Int) 
             onDismissRequest = { typing = false },
             title = { Text(str(R.string.type_a_time)) },
             text = { TimeInput(state = state) },
-            confirmButton = { TextButton(onClick = { onChange(state.hour, state.minute); typing = false }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { onChange(state.hour, state.minute); typing = false }) { Text(androidx.compose.ui.res.stringResource(android.R.string.ok)) } },
             dismissButton = { TextButton(onClick = { typing = false }) { Text(str(R.string.cancel)) } },
         )
     }

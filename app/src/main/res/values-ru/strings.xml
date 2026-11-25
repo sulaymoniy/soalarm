@@ -1175,4 +1175,16 @@
     <string name="acc_sign_in_profile">Войдите в аккаунт</string>
     <string name="acc_backed_up_ago">Сохранено %1$s</string>
     <string name="sec_backup">Резервная копия</string>
+    <plurals name="pl_day_word">
+        <item quantity="one">день</item>
+        <item quantity="few">дня</item>
+        <item quantity="many">дней</item>
+        <item quantity="other">дня</item>
+    </plurals>
+    <plurals name="pl_step_word">
+        <item quantity="one">шаг</item>
+        <item quantity="few">шага</item>
+        <item quantity="many">шагов</item>
+        <item quantity="other">шага</item>
+    </plurals>
 </resources>

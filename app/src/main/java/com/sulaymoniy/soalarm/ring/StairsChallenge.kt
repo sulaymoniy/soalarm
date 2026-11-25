@@ -128,7 +128,7 @@ object StairsChallenge : ChallengeKind {
                 textAlign = TextAlign.Center,
             )
             Text("${tracker.steps} / ${tracker.stepsNeeded}", fontSize = 56.sp, fontWeight = FontWeight.Bold)
-            Text("steps", style = MaterialTheme.typography.labelLarge)
+            Text(plural(R.plurals.pl_step_word, tracker.stepsNeeded), style = MaterialTheme.typography.labelLarge)
             LinearProgressIndicator(
                 progress = { (tracker.steps.toFloat() / tracker.stepsNeeded).coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth(),

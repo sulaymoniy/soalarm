@@ -368,7 +368,7 @@ private fun CreateChallengeDialog(onDismiss: () -> Unit, onCreate: (CustomChalle
                         custom = Instant.ofEpochMilli(s).atZone(ZoneOffset.UTC).toLocalDate() to Instant.ofEpochMilli(e).atZone(ZoneOffset.UTC).toLocalDate()
                     }
                     pickDates = false
-                }) { Text("OK") }
+                }) { Text(androidx.compose.ui.res.stringResource(android.R.string.ok)) }
             },
             dismissButton = { TextButton(onClick = { pickDates = false }) { Text(str(R.string.cancel)) } },
         ) {

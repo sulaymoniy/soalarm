@@ -115,7 +115,7 @@ private fun StatCard(title: String, value: String, modifier: Modifier) {
         Column(Modifier.padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.labelLarge)
             Text(value, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-            Text("days", style = MaterialTheme.typography.bodySmall)
+            Text(com.sulaymoniy.soalarm.i18n.plural(R.plurals.pl_day_word, value.filter(Char::isDigit).toIntOrNull() ?: 0), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

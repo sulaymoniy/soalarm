@@ -1129,4 +1129,12 @@
     <string name="acc_sign_in_profile">Hisobingizga kiring</string>
     <string name="acc_backed_up_ago">Saqlangan: %1$s</string>
     <string name="sec_backup">Zaxira nusxa</string>
+    <plurals name="pl_day_word">
+        <item quantity="one">kun</item>
+        <item quantity="other">kun</item>
+    </plurals>
+    <plurals name="pl_step_word">
+        <item quantity="one">qadam</item>
+        <item quantity="other">qadam</item>
+    </plurals>
 </resources>
