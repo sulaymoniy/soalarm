@@ -1187,4 +1187,5 @@
         <item quantity="many">шагов</item>
         <item quantity="other">шага</item>
     </plurals>
+    <string name="acc_just_now">только что</string>
 </resources>

@@ -262,7 +262,7 @@ private fun backupStatus(prefixed: Boolean): String {
     val running by CloudBackup.running.collectAsState()
     val last by CloudBackup.lastBackup.collectAsState()
     val failed by CloudBackup.lastError.collectAsState()
-    val ago = if (last > 0) android.text.format.DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString() else ""
+    val ago = if (last > 0 && System.currentTimeMillis() - last < 60_000) str(R.string.acc_just_now) else if (last > 0) android.text.format.DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString() else ""
     return when {
         running -> str(R.string.acc_backing_up)
         failed != null -> str(R.string.acc_backup_failed, failed)

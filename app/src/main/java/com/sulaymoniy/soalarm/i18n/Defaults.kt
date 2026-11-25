@@ -1104,5 +1104,6 @@ internal object Defaults {
         m[R.string.acc_sign_in_profile] = "Sign in to your account"
         m[R.string.acc_backed_up_ago] = "Backed up %1\$s"
         m[R.string.sec_backup] = "Backup"
+        m[R.string.acc_just_now] = "just now"
     }
 }

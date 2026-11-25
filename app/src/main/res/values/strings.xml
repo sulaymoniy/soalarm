@@ -1154,4 +1154,5 @@
         <item quantity="one">step</item>
         <item quantity="other">steps</item>
     </plurals>
+    <string name="acc_just_now">just now</string>
 </resources>
