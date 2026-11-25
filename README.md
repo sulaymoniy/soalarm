@@ -101,6 +101,22 @@ Good light helps. If you can, show your hand to the camera dry first, then lathe
 
 **App icon:** the source art is `design/app_icon_source.webp`. The launcher icon layers live in `app/src/main/res/mipmap-*`, and `design/play_store_icon_512.png` is the 512×512 icon for the Play Store listing.
 
+## Firebase (optional account, cloud backup, crash reports)
+
+The app works fully without Firebase; it only powers the optional account, cloud backup and crash reports.
+
+- `app/google-services.json` comes from the Firebase console (Project settings → Your apps). Add each signing key's SHA-1 there for Google sign-in.
+- The Firestore security rules live in `firestore.rules` (each user can only read and write `/users/{uid}/**`). After changing them, deploy with the Firebase CLI:
+
+  ```
+  npm install -g firebase-tools
+  firebase login
+  firebase use --add            # pick the project once
+  firebase deploy --only firestore:rules
+  ```
+
+  Without deployed rules, Firestore rejects every request (PERMISSION_DENIED) and the app shows "Backup isn't set up on the server yet".
+
 ## 4. Publish on Google Play (signed App Bundle)
 
 Google Play needs an **Android App Bundle (`.aab`)** signed with your own key.

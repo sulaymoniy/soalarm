@@ -44,13 +44,16 @@ object CloudBackup {
     val running: StateFlow<Boolean> = _running
     private val _lastBackup = MutableStateFlow(0L)
     val lastBackup: StateFlow<Long> = _lastBackup
+    /** Why the last backup failed (null = it didn't), for "Backup failed: …". */
+    private val _lastError = MutableStateFlow<String?>(null)
+    val lastError: StateFlow<String?> = _lastError
 
     private fun db() = FirebaseFirestore.getInstance()
     private fun user(uid: String) = db().collection("users").document(uid)
 
     // ---- what was synced last (per account, on this phone only) ----
 
-    private class State(val uid: String, val synced: MutableMap<String, Synced>, var lastBackupAt: Long, var decided: Boolean)
+    private class State(val uid: String, val synced: MutableMap<String, Synced>, var lastBackupAt: Long, var decided: Boolean, var lastError: String? = null)
 
     private fun stateFile(context: Context) = File(context.filesDir, "cloud_sync.json")
 
@@ -59,13 +62,13 @@ object CloudBackup {
         if (o == null || o.optString("uid") != uid) return State(uid, mutableMapOf(), 0L, false)
         val m = mutableMapOf<String, Synced>()
         o.optJSONObject("synced")?.let { s -> for (k in s.keys()) s.getJSONArray(k).let { m[k] = Synced(it.getString(0), it.getLong(1)) } }
-        return State(uid, m, o.optLong("lastBackupAt"), o.optBoolean("decided"))
+        return State(uid, m, o.optLong("lastBackupAt"), o.optBoolean("decided"), o.optString("lastError").takeIf { it.isNotEmpty() })
     }
 
     private fun save(context: Context, s: State) {
         val synced = JSONObject()
         s.synced.forEach { (k, v) -> synced.put(k, JSONArray().put(v.hash).put(v.updatedAt)) }
-        val o = JSONObject().put("uid", s.uid).put("lastBackupAt", s.lastBackupAt).put("decided", s.decided).put("synced", synced)
+        val o = JSONObject().put("uid", s.uid).put("lastBackupAt", s.lastBackupAt).put("decided", s.decided).put("lastError", s.lastError ?: "").put("synced", synced)
         val f = stateFile(context)
         File(f.parentFile, f.name + ".tmp").apply { writeText(o.toString()) }.renameTo(f)
     }
@@ -74,12 +77,15 @@ object CloudBackup {
     fun forget(context: Context) {
         stateFile(context).delete()
         _lastBackup.value = 0L
+        _lastError.value = null
     }
 
     /** Last successful backup for the signed-in account on this phone (0 = never). */
     fun refresh(context: Context) {
-        val uid = Account.current()?.uid ?: return run { _lastBackup.value = 0L }
-        _lastBackup.value = load(context, uid).lastBackupAt
+        val uid = Account.current()?.uid ?: return run { _lastBackup.value = 0L; _lastError.value = null }
+        val s = load(context, uid)
+        _lastBackup.value = s.lastBackupAt
+        _lastError.value = s.lastError
     }
 
     /** The user has answered "Restore your data" (or there was nothing to restore): backups may start. */
@@ -130,6 +136,7 @@ object CloudBackup {
         val state = load(context, uid)
         if (!state.decided) return
         _running.value = true
+        _lastError.value = null
         try {
             val (rows, prefs) = withContext(Dispatchers.IO) { snapshot(context) }
             val now = System.currentTimeMillis()
@@ -158,8 +165,17 @@ object CloudBackup {
                 SetOptions.merge(),
             ).await()
             state.lastBackupAt = now
+            state.lastError = null
             save(context, state)
             _lastBackup.value = now
+        } catch (e: Throwable) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            // Keep the real reason for the status line ("Backup failed: …").
+            val why = AccountErrors.message(e) ?: e.javaClass.simpleName
+            state.lastError = why
+            save(context, state)
+            _lastError.value = why
+            throw e
         } finally {
             _running.value = false
         }

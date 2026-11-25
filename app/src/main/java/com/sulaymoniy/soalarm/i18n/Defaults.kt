@@ -1093,5 +1093,10 @@ internal object Defaults {
         m[R.string.acc_deleting] = "Deleting…"
         m[R.string.acc_deleted] = "Your account was deleted."
         m[R.string.acc_delete_failed] = "Couldn't delete the account. Check your connection and try again."
+        m[R.string.acc_err_server_setup] = "Backup isn't set up on the server yet. Please try again later."
+        m[R.string.acc_err_other_account] = "That's a different Google account. Choose %1\$s."
+        m[R.string.acc_err_confirm_again] = "For your safety, confirm it's you once more, then try again."
+        m[R.string.acc_err_generic] = "Something went wrong. Please try again."
+        m[R.string.acc_backup_failed] = "Backup failed: %1\$s"
     }
 }

@@ -76,15 +76,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.URL
 
-/** A friendly message for a failed sign-in (null = the user just closed the picker). */
-fun authError(e: Throwable): String? = when (e) {
-    is SignInCancelled -> null
-    is FirebaseAuthWeakPasswordException -> str(R.string.acc_err_weak_password)
-    is FirebaseAuthUserCollisionException -> str(R.string.acc_err_email_in_use)
-    is FirebaseAuthInvalidCredentialsException, is FirebaseAuthInvalidUserException -> str(R.string.acc_err_wrong_password)
-    is FirebaseNetworkException -> str(R.string.acc_err_no_network)
-    else -> if (e.cause is FirebaseNetworkException) str(R.string.acc_err_no_network) else str(R.string.acc_err_sign_in)
-}
+/** What went wrong, in plain words (null = the user just closed the picker). See AccountErrors. */
+fun authError(e: Throwable, emailFlow: Boolean = false, expectedEmail: String? = null): String? =
+    com.sulaymoniy.soalarm.account.AccountErrors.message(e, emailFlow, expectedEmail)
 
 /**
  * "Sign in to back up your progress": Google, or email + password (with "Forgot password?"),
@@ -100,14 +94,14 @@ fun SignInSheet(onDone: (Boolean) -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
-    fun run(block: suspend () -> Unit, after: () -> Unit = { onDone(true) }) {
+    fun run(block: suspend () -> Unit, email: Boolean = true, after: () -> Unit = { onDone(true) }) {
         if (busy) return
         busy = true
         message = null
         scope.launch {
             runCatching { block() }
                 .onSuccess { after() }
-                .onFailure { message = authError(it) }
+                .onFailure { message = authError(it, emailFlow = email) }
             busy = false
         }
     }
@@ -123,7 +117,7 @@ fun SignInSheet(onDone: (Boolean) -> Unit) {
                 if (!Account.available) {
                     Text(str(R.string.acc_unavailable), color = TextSoft)
                 } else {
-                    Button(onClick = { run({ Account.signInWithGoogle(context) }) }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                    Button(onClick = { run({ Account.signInWithGoogle(context) }, email = false) }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                         Text(str(R.string.acc_google), fontWeight = FontWeight.SemiBold)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -219,7 +213,12 @@ fun RestoreOffer(user: AccountInfo?, ask: Boolean = false, onAsked: () -> Unit =
         val uid = user?.uid ?: return@LaunchedEffect
         if (!ask && CloudBackup.isDecided(context, uid)) return@LaunchedEffect CloudSync.start(context)
         // Offline: ask again next time (and don't back up until then).
-        val s = runCatching { CloudBackup.summary(uid) }.getOrElse { if (ask) toast(R.string.acc_err_no_network); onAsked(); return@LaunchedEffect }
+        val s = runCatching { CloudBackup.summary(uid) }.getOrElse { e ->
+            val m = authError(e)
+            if (ask && m != null) android.widget.Toast.makeText(context, m, android.widget.Toast.LENGTH_LONG).show()
+            onAsked()
+            return@LaunchedEffect
+        }
         onAsked()
         if (s == null) {
             if (ask) toast(R.string.acc_no_backup)
@@ -237,7 +236,7 @@ fun RestoreOffer(user: AccountInfo?, ask: Boolean = false, onAsked: () -> Unit =
                 scope.launch {
                     runCatching { CloudBackup.restore(context) }
                         .onSuccess { toast(R.string.acc_restored); summary = null; startBackups(uid) }
-                        .onFailure { toast(R.string.acc_restore_failed) }
+                        .onFailure { e -> android.widget.Toast.makeText(context, authError(e) ?: str(R.string.acc_restore_failed), android.widget.Toast.LENGTH_LONG).show() }
                     busy = false
                 }
             },
@@ -256,6 +255,7 @@ fun AccountCard(onExport: () -> Unit) {
     val user by Account.user.collectAsState()
     val running by CloudBackup.running.collectAsState()
     val last by CloudBackup.lastBackup.collectAsState()
+    val failed by CloudBackup.lastError.collectAsState()
     var signIn by remember { mutableStateOf(false) }
     var askRestore by remember { mutableStateOf(false) }
     var routes by remember { mutableStateOf(prefs.backupRoutes) }
@@ -275,6 +275,7 @@ fun AccountCard(onExport: () -> Unit) {
             CardDivider()
             val status = when {
                 running -> str(R.string.acc_backing_up)
+                failed != null -> str(R.string.acc_backup_failed, failed)
                 last > 0 -> str(R.string.acc_last_backup, android.text.format.DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString())
                 else -> str(R.string.acc_never_backed_up)
             }
@@ -352,7 +353,7 @@ fun DeleteAccountDialog(info: AccountInfo, onDone: () -> Unit) {
                                     android.widget.Toast.makeText(context, str(R.string.acc_deleted), android.widget.Toast.LENGTH_LONG).show()
                                     onDone()
                                 }
-                                .onFailure { e -> error = if (e is com.sulaymoniy.soalarm.account.SignInCancelled) null else authError(e) ?: str(R.string.acc_delete_failed) }
+                                .onFailure { e -> error = authError(e, emailFlow = !info.google, expectedEmail = info.email) }
                             busy = false
                         }
                     },

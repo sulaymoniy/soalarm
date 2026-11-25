@@ -1166,4 +1166,9 @@
     <string name="acc_deleting">Удаляем…</string>
     <string name="acc_deleted">Аккаунт удалён.</string>
     <string name="acc_delete_failed">Не удалось удалить аккаунт. Проверьте интернет и попробуйте снова.</string>
+    <string name="acc_err_server_setup">Резервное копирование на сервере ещё не настроено. Попробуйте позже.</string>
+    <string name="acc_err_other_account">Это другой аккаунт Google. Выберите %1$s.</string>
+    <string name="acc_err_confirm_again">Для безопасности подтвердите, что это вы, ещё раз и повторите попытку.</string>
+    <string name="acc_err_generic">Что-то пошло не так. Попробуйте ещё раз.</string>
+    <string name="acc_backup_failed">Ошибка копирования: %1$s</string>
 </resources>
