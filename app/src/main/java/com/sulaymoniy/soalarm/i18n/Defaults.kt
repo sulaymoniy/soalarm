@@ -1083,5 +1083,15 @@ internal object Defaults {
         m[R.string.acc_restored] = "Your data is back."
         m[R.string.acc_restore_failed] = "Couldn't restore. Check your connection and try again."
         m[R.string.acc_no_backup] = "There's no backup in your account yet."
+        m[R.string.acc_delete] = "Delete account"
+        m[R.string.acc_delete_desc] = "Deletes the account and everything backed up in it."
+        m[R.string.acc_delete_title] = "Delete your account?"
+        m[R.string.acc_delete_body] = "Your account and everything backed up in it are deleted for good. This can't be undone. Alarms and progress on this phone stay unless you tick the box below."
+        m[R.string.acc_delete_wipe] = "Also erase all data on this phone"
+        m[R.string.acc_delete_password] = "Your password, to confirm"
+        m[R.string.acc_delete_confirm] = "Delete"
+        m[R.string.acc_deleting] = "Deleting…"
+        m[R.string.acc_deleted] = "Your account was deleted."
+        m[R.string.acc_delete_failed] = "Couldn't delete the account. Check your connection and try again."
     }
 }

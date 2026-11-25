@@ -16,7 +16,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
@@ -58,6 +60,7 @@ import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.account.Account
+import com.sulaymoniy.soalarm.account.AccountDeletion
 import com.sulaymoniy.soalarm.account.AccountInfo
 import com.sulaymoniy.soalarm.account.CloudBackup
 import com.sulaymoniy.soalarm.account.CloudSummary
@@ -256,6 +259,7 @@ fun AccountCard(onExport: () -> Unit) {
     var signIn by remember { mutableStateOf(false) }
     var askRestore by remember { mutableStateOf(false) }
     var routes by remember { mutableStateOf(prefs.backupRoutes) }
+    var deleting by remember { mutableStateOf(false) }
     SettingsCard {
         val u = user
         if (u == null) {
@@ -290,8 +294,71 @@ fun AccountCard(onExport: () -> Unit) {
             ValueRow(str(R.string.acc_export), null, str(R.string.acc_export_desc), onClick = onExport)
             CardDivider()
             ValueRow(str(R.string.acc_sign_out), null, chevron = false, onClick = { scope.launch { Account.signOut(context) } })
+            CardDivider()
+            ValueRow(str(R.string.acc_delete), null, str(R.string.acc_delete_desc), titleColor = Danger, onClick = { deleting = true })
         }
     }
+    user?.let { u -> if (deleting) DeleteAccountDialog(u) { deleting = false } }
     RestoreOffer(user, ask = askRestore, onAsked = { askRestore = false })
     if (signIn) SignInSheet { signIn = false }
+}
+
+/**
+ * "Delete account": what goes (the account and everything backed up), what stays (this
+ * phone's data, unless ticked), a password for email accounts (Google asks to pick the
+ * account again), then Delete.
+ */
+@Composable
+fun DeleteAccountDialog(info: AccountInfo, onDone: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var password by remember { mutableStateOf("") }
+    var wipe by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    NoSharedTransitions {
+        AlertDialog(
+            onDismissRequest = { if (!busy) onDone() },
+            title = { Text(str(R.string.acc_delete_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(str(R.string.acc_delete_body))
+                    Row(
+                        Modifier.fillMaxWidth().toggleable(wipe, role = androidx.compose.ui.semantics.Role.Checkbox) { wipe = it },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(wipe, onCheckedChange = null)
+                        Text(str(R.string.acc_delete_wipe), modifier = Modifier.padding(start = 8.dp))
+                    }
+                    if (!info.google) {
+                        OutlinedTextField(
+                            password, { password = it }, label = { Text(str(R.string.acc_delete_password)) }, singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    error?.let { Text(it, color = Danger) }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !busy && (info.google || password.isNotEmpty()),
+                    onClick = {
+                        busy = true
+                        error = null
+                        scope.launch {
+                            runCatching { AccountDeletion.delete(context, password.takeIf { !info.google }, wipe) }
+                                .onSuccess {
+                                    android.widget.Toast.makeText(context, str(R.string.acc_deleted), android.widget.Toast.LENGTH_LONG).show()
+                                    onDone()
+                                }
+                                .onFailure { e -> error = if (e is com.sulaymoniy.soalarm.account.SignInCancelled) null else authError(e) ?: str(R.string.acc_delete_failed) }
+                            busy = false
+                        }
+                    },
+                ) { Text(str(if (busy) R.string.acc_deleting else R.string.acc_delete_confirm), color = Danger) }
+            },
+            dismissButton = { TextButton(onClick = onDone, enabled = !busy) { Text(str(R.string.cancel)) } },
+        )
+    }
 }

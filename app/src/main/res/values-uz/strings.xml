@@ -1110,4 +1110,14 @@
     <string name="acc_restored">Maʼlumotlaringiz qaytdi.</string>
     <string name="acc_restore_failed">Tiklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring.</string>
     <string name="acc_no_backup">Hisobingizda hali zaxira nusxa yoʻq.</string>
+    <string name="acc_delete">Hisobni oʻchirish</string>
+    <string name="acc_delete_desc">Hisob va undagi barcha zaxira nusxalar oʻchiriladi.</string>
+    <string name="acc_delete_title">Hisobingiz oʻchirilsinmi?</string>
+    <string name="acc_delete_body">Hisobingiz va undagi barcha zaxira nusxalar butunlay oʻchiriladi. Buni qaytarib boʻlmaydi. Telefondagi budilniklar va natijalar, quyidagi belgini qoʻymasangiz, saqlanib qoladi.</string>
+    <string name="acc_delete_wipe">Telefondagi barcha maʼlumotlarni ham oʻchirish</string>
+    <string name="acc_delete_password">Tasdiqlash uchun parolingiz</string>
+    <string name="acc_delete_confirm">Oʻchirish</string>
+    <string name="acc_deleting">Oʻchirilmoqda…</string>
+    <string name="acc_deleted">Hisobingiz oʻchirildi.</string>
+    <string name="acc_delete_failed">Hisobni oʻchirib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.</string>
 </resources>

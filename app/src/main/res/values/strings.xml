@@ -1127,4 +1127,14 @@
     <string name="acc_restored">Your data is back.</string>
     <string name="acc_restore_failed">Couldn\'t restore. Check your connection and try again.</string>
     <string name="acc_no_backup">There\'s no backup in your account yet.</string>
+    <string name="acc_delete">Delete account</string>
+    <string name="acc_delete_desc">Deletes the account and everything backed up in it.</string>
+    <string name="acc_delete_title">Delete your account?</string>
+    <string name="acc_delete_body">Your account and everything backed up in it are deleted for good. This can\'t be undone. Alarms and progress on this phone stay unless you tick the box below.</string>
+    <string name="acc_delete_wipe">Also erase all data on this phone</string>
+    <string name="acc_delete_password">Your password, to confirm</string>
+    <string name="acc_delete_confirm">Delete</string>
+    <string name="acc_deleting">Deleting…</string>
+    <string name="acc_deleted">Your account was deleted.</string>
+    <string name="acc_delete_failed">Couldn\'t delete the account. Check your connection and try again.</string>
 </resources>

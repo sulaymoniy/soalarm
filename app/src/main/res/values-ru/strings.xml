@@ -1156,4 +1156,14 @@
     <string name="acc_restored">Данные восстановлены.</string>
     <string name="acc_restore_failed">Не удалось восстановить. Проверьте интернет и попробуйте снова.</string>
     <string name="acc_no_backup">В аккаунте пока нет копии.</string>
+    <string name="acc_delete">Удалить аккаунт</string>
+    <string name="acc_delete_desc">Удаляет аккаунт и всё, что в нём сохранено.</string>
+    <string name="acc_delete_title">Удалить аккаунт?</string>
+    <string name="acc_delete_body">Аккаунт и всё, что в нём сохранено, будут удалены навсегда. Это нельзя отменить. Будильники и прогресс на этом телефоне останутся, если не отметить пункт ниже.</string>
+    <string name="acc_delete_wipe">Также стереть все данные на этом телефоне</string>
+    <string name="acc_delete_password">Ваш пароль для подтверждения</string>
+    <string name="acc_delete_confirm">Удалить</string>
+    <string name="acc_deleting">Удаляем…</string>
+    <string name="acc_deleted">Аккаунт удалён.</string>
+    <string name="acc_delete_failed">Не удалось удалить аккаунт. Проверьте интернет и попробуйте снова.</string>
 </resources>
