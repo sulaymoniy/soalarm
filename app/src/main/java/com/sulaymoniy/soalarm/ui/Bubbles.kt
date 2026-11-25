@@ -226,7 +226,7 @@ fun AlarmBubble(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier.padding(diameter * 0.14f).semantics { this.contentDescription = description },
                 ) {
-                    Text(timeText, fontSize = timeSize.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                    Text(timeText, fontSize = timeSize.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, modifier = Modifier.shared("alarm-time-${alarm.id}"))
                     if (label.isNotEmpty()) {
                         Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
                     }

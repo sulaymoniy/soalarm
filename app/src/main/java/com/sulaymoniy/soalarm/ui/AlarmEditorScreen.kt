@@ -416,7 +416,7 @@ fun AlarmEditorScreen(
 
             // Time
             SectionHeader(str(R.string.time))
-            SettingsCard {
+            SettingsCard(Modifier.shared("alarm-time-${initial?.id ?: 0L}")) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     val waterClock = remember { Prefs.get(context).waterClock }
                     if (waterClock) {

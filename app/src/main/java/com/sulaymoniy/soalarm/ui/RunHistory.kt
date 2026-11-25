@@ -115,7 +115,7 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
     val fastest = kmTimes.minOrNull()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         val points = run.routePoints()
-        if (points.size >= 2) item { RouteMap(points, follow = false, modifier = Modifier.fillMaxWidth().height(240.dp)) }
+        if (points.size >= 2) item { RouteMap(points, follow = false, modifier = Modifier.fillMaxWidth().height(240.dp).shared("run-route-${run.id}")) }
         if (records.isNotEmpty()) {
             item {
                 FrostedPanel(Modifier.fillMaxWidth(), tint = MaterialTheme.colorScheme.primaryContainer) {

@@ -269,7 +269,7 @@ fun LevelCard(kind: LevelKind, p: LevelProgress, onViewLevels: () -> Unit) {
                 RogerWordmark(fontSize = 18.sp, color = fg.copy(alpha = 0.85f))
                 Text(p.level.name, color = fg, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             }
-            LevelBadge(kind, p.level, false, 64.dp)
+            androidx.compose.foundation.layout.Box(Modifier.shared("level-badge-$kind")) { LevelBadge(kind, p.level, false, 64.dp) }
         }
         BigNumber(fmtTotal(kind, p.total), fontSize = 56.sp, color = fg)
         Text(kind.unit, color = fg.copy(alpha = 0.85f))
@@ -305,7 +305,7 @@ fun LevelList(kind: LevelKind, p: LevelProgress) {
                     .semantics(mergeDescendants = true) { contentDescription = "${l.name}: ${range(kind, l, next)}" + if (current) str(R.string.your_level) else if (locked) str(R.string.locked_2) else "" },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LevelBadge(kind, l, locked, 56.dp)
+                androidx.compose.foundation.layout.Box(if (current) Modifier.shared("level-badge-$kind") else Modifier) { LevelBadge(kind, l, locked, 56.dp) }
                 Column(Modifier.padding(start = 14.dp).weight(1f)) {
                     Text(l.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = if (locked) TextSoft else TextMain)
                     Text(range(kind, l, next), color = TextSoft)

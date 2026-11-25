@@ -32,7 +32,7 @@ fun BottomTabs(selected: Tab, onSelect: (Tab) -> Unit) {
             NavigationBarItem(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
-                icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                icon = { AnimatedTabIcon(tab, tab == selected, androidx.compose.material3.LocalContentColor.current) },
                 label = { FitText(tab.label, maxSize = 12.sp, minSize = 10.sp) },
                 alwaysShowLabel = true,
                 colors = NavigationBarItemDefaults.colors(

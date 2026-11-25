@@ -156,7 +156,7 @@ fun ActivityPage(
                         .padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MiniRoute(run)
+                    androidx.compose.foundation.layout.Box(Modifier.shared("run-route-${run.id}")) { MiniRoute(run) }
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
                         Text(RunStats.dateOf(run).format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.getDefault())), color = TextSoft, style = MaterialTheme.typography.labelMedium)
                         Text(ActivityStats.displayName(run), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

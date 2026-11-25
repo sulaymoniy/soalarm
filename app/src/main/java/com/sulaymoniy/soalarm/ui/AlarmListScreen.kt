@@ -1,5 +1,9 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.animation.SharedTransitionLayout
+
+import androidx.compose.animation.AnimatedContent
+
 import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -240,6 +244,7 @@ fun SoAlarmRoot(
     }
 
     val editing = editingId
+    val reduceMotion = com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion()
     // Full-screen sub-pages hide the tabs; everything else lives in a tab.
     if (showBreathe) {
         BackHandler { showBreathe = false }
@@ -250,10 +255,14 @@ fun SoAlarmRoot(
     } else if (showReliability) {
         BackHandler { showReliability = false }
         ReliabilityScreen(onBack = { showReliability = false })
-    } else if (editing != null) {
+    } else {
+      SharedTransitionLayout {
+        AnimatedContent(targetState = editing, transitionSpec = { screenFade(reduceMotion) }, label = "editor") { target ->
+          ProvideShared(this@SharedTransitionLayout, this) {
+            if (target != null) {
         BackHandler { editingId = null }
         AlarmEditorScreen(
-            initial = if (editing == NEW_ALARM) null else alarms?.firstOrNull { it.id == editing },
+            initial = if (target == NEW_ALARM) null else alarms?.firstOrNull { it.id == target },
             onCancel = { editingId = null },
             onSave = { alarm ->
                 editingId = null
@@ -267,14 +276,15 @@ fun SoAlarmRoot(
                 deleteWithUndo(alarm)
             },
         )
-    } else {
+            } else {
       if (tab != Tab.Alarm) BackHandler { tab = Tab.Alarm }
       Scaffold(
         containerColor = Color.Transparent,
         bottomBar = { BottomTabs(tab) { tab = it } },
       ) { navPadding ->
        Box(Modifier.fillMaxSize().padding(navPadding).consumeWindowInsets(navPadding)) {
-        when (tab) {
+        AnimatedContent(targetState = tab, transitionSpec = { tabSlide(initialState.ordinal, targetState.ordinal, reduceMotion) }, label = "tabs") { shown ->
+        when (shown) {
         Tab.Sleep -> SleepScreen(onBack = null, onBreathe = { showBreathe = true })
         Tab.Run -> RunScreen(onBack = null, onOpenHistory = { showRunHistory = true })
         Tab.Report -> ReportScreen(onTrackSleep = { tab = Tab.Sleep })
@@ -305,7 +315,12 @@ fun SoAlarmRoot(
             onOpenSleep = { tab = Tab.Sleep },
         )
         }
+        }
        }
+      }
+            }
+          }
+        }
       }
     }
 }
@@ -533,6 +548,7 @@ private fun AlarmCard(
             Column(Modifier.weight(1f)) {
                 Text(
                     AlarmTime.formatTime(context, alarm.hour, alarm.minute),
+                    modifier = Modifier.shared("alarm-time-${alarm.id}"),
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = dim),

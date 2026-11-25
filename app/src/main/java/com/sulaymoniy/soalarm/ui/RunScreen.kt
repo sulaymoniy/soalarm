@@ -1,5 +1,9 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.animation.SharedTransitionLayout
+
+import androidx.compose.animation.AnimatedContent
+
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.i18n.str
 import com.sulaymoniy.soalarm.ui.theme.TextMain
@@ -207,21 +211,36 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
     if (page != RunPage.Home && ui.status != RunUi.Status.RUNNING) BackHandler { page = RunPage.Home }
     if (openRun != 0L) BackHandler { openRun = 0L }
 
+    val screen = when {
+        ui.status == RunUi.Status.RUNNING -> "live"
+        ui.status == RunUi.Status.FINISHED && celebrated != ui.savedRunId && ui.savedRunId > 0 -> "celebrate"
+        ui.status == RunUi.Status.FINISHED -> "finished"
+        page == RunPage.Countdown -> "countdown"
+        openRun != 0L -> "run:$openRun"
+        page == RunPage.Achievements -> "achievements"
+        page == RunPage.Shoes -> "shoes"
+        page == RunPage.Levels -> "levels"
+        else -> "home"
+    }
+    val reduceMotion = com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion()
+    SharedTransitionLayout {
+      AnimatedContent(targetState = screen, transitionSpec = { screenFade(reduceMotion) }, label = "run") { shown ->
+        ProvideShared(this@SharedTransitionLayout, this) {
     when {
-        ui.status == RunUi.Status.RUNNING -> LiveRun(ui)
-        ui.status == RunUi.Status.FINISHED && celebrated != ui.savedRunId && ui.savedRunId > 0 ->
+        shown == "live" -> LiveRun(ui)
+        shown == "celebrate" ->
             RunFinished(ui.distanceM, prefs.runMiles, onDone = { celebrated = ui.savedRunId })
-        ui.status == RunUi.Status.FINISHED -> RunPageScaffold(str(R.string.run_summary), onBack = null) {
+        shown == "finished" -> RunPageScaffold(str(R.string.run_summary), onBack = null) {
             RunSummaryScreen(runId = ui.savedRunId, onDone = { RunService.reset(); page = RunPage.Home })
         }
-        page == RunPage.Countdown -> Countdown(onDone = {
+        shown == "countdown" -> Countdown(onDone = {
             RunService.start(context, prefs.strideM, plan)
             page = RunPage.Home
         })
-        openRun != 0L -> RunPageScaffold(str(R.string.run), onBack = { openRun = 0L }) { RunSummaryScreen(runId = openRun, onDone = { openRun = 0L }) }
-        page == RunPage.Achievements -> AchievementsScreen(com.sulaymoniy.soalarm.data.AchievementKind.RUN, onBack = { page = RunPage.Home })
-        page == RunPage.Shoes -> RunPageScaffold(str(R.string.shoes), onBack = { page = RunPage.Home }) { ShoesList() }
-        page == RunPage.Levels -> LevelListScreen(LevelKind.RUN, onBack = { page = RunPage.Home })
+        shown.startsWith("run:") -> RunPageScaffold(str(R.string.run), onBack = { openRun = 0L }) { RunSummaryScreen(runId = shown.removePrefix("run:").toLong(), onDone = { openRun = 0L }) }
+        shown == "achievements" -> AchievementsScreen(com.sulaymoniy.soalarm.data.AchievementKind.RUN, onBack = { page = RunPage.Home })
+        shown == "shoes" -> RunPageScaffold(str(R.string.shoes), onBack = { page = RunPage.Home }) { ShoesList() }
+        shown == "levels" -> LevelListScreen(LevelKind.RUN, onBack = { page = RunPage.Home })
         else -> Column(Modifier.fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
                 listOf(str(R.string.run), str(R.string.activity), str(R.string.challenges)).forEachIndexed { i, t ->
@@ -242,6 +261,9 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
                 )
             }
         }
+    }
+        }
+      }
     }
 }
 
