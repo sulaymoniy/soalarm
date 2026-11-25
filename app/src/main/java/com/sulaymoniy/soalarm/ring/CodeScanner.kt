@@ -40,7 +40,7 @@ fun CodeScannerView(onCode: (String) -> Unit, onError: (String) -> Unit, modifie
     val currentOnError by rememberUpdatedState(onError)
     val previewView = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
     val executor = remember { Executors.newSingleThreadExecutor() }
-    val scanner = remember { BarcodeScanning.getClient() }
+    val scanner = remember { MlKitInit.ensure(context); BarcodeScanning.getClient() }
     val mainExecutor = remember { ContextCompat.getMainExecutor(context) }
     val analysis = remember {
         ImageAnalysis.Builder()

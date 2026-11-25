@@ -108,6 +108,7 @@ object WaterChallenge : ChallengeKind {
         var glassSeen by remember { mutableStateOf<Boolean?>(null) }
         var labels by remember { mutableStateOf("") }
         val labeler = remember {
+            MlKitInit.ensure(context)
             ImageLabeling.getClient(ImageLabelerOptions.Builder().setConfidenceThreshold(WaterPhotos.GLASS_CONFIDENCE).build())
         }
         DisposableEffect(Unit) { onDispose { labeler.close() } }

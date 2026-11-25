@@ -110,6 +110,7 @@ object PushupChallenge : ChallengeKind {
         var cameraError by remember { mutableStateOf<String?>(null) }
         var frames by remember { mutableIntStateOf(0) }
         val detector = remember {
+            MlKitInit.ensure(context)
             PoseDetection.getClient(PoseDetectorOptions.Builder().setDetectorMode(PoseDetectorOptions.STREAM_MODE).build())
         }
         val mainExecutor = remember { ContextCompat.getMainExecutor(context) }
