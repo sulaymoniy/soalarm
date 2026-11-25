@@ -422,11 +422,9 @@ private fun AlarmListScreen(
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { showLab = true }),
                         )
-                        if (streakNow > 0) {
-                            // Small steam badge with the streak (wisps + number).
-                            Spacer(Modifier.width(10.dp))
-                            SteamStreak(count = streakNow, size = 40.dp)
-                        }
+                        // Small steam badge with the streak (wisps + number); its own dim "0" look when there is none yet.
+                        Spacer(Modifier.width(10.dp))
+                        SteamStreak(count = streakNow, size = 40.dp)
                         // The soap sits next to the streak; it counts every finished alarm.
                         Spacer(Modifier.width(10.dp))
                         SoapBar(total = soapTotal, tint = onSky, onClick = { showSoaps = true })
