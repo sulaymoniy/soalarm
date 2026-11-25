@@ -1171,4 +1171,8 @@
     <string name="acc_backup_failed">Ошибка копирования: %1$s</string>
     <string name="acc_delete_failed_backup">Не удалось удалить копию: %1$s Аккаунт ещё существует, часть сохранённых данных уже могла удалиться. Попробуйте снова.</string>
     <string name="acc_delete_failed_account">Копия удалена, но сам аккаунт удалить не удалось: %1$s Попробуйте снова, чтобы завершить.</string>
+    <string name="acc_title">Аккаунт</string>
+    <string name="acc_sign_in_profile">Войдите в аккаунт</string>
+    <string name="acc_backed_up_ago">Сохранено %1$s</string>
+    <string name="sec_backup">Резервная копия</string>
 </resources>

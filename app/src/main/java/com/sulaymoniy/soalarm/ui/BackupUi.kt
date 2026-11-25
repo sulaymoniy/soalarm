@@ -69,22 +69,9 @@ fun BackupSection() {
         }
     }
 
-    SectionHeader(str(R.string.sec_account_backup))
-    AccountCard()
-    Spacer(Modifier.size(10.dp))
+    SectionHeader(str(R.string.sec_backup))
     SettingsCard {
     ValueRow(str(R.string.backup_export), null, str(R.string.backup_export_desc), onClick = { exportTo.launch(LocalBackup.fileName()) })
-    CardDivider()
-    ValueRow(str(R.string.backup_share), null, str(R.string.backup_share_desc), onClick = {
-        scope.launch {
-            runCatching {
-                val file = withContext(Dispatchers.IO) {
-                    File(SharedFiles.dir(context), LocalBackup.fileName()).apply { writeText(LocalBackup.build(context).toString()) }
-                }
-                SharedFiles.share(context, file, "application/json", str(R.string.backup_share))
-            }.onFailure { toast(R.string.backup_failed) }
-        }
-    })
     CardDivider()
     ValueRow(str(R.string.backup_import), null, str(R.string.backup_import_desc), onClick = {
         importFrom.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))

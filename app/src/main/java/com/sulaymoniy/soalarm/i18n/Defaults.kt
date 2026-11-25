@@ -1098,5 +1098,9 @@ internal object Defaults {
         m[R.string.acc_backup_failed] = "Backup failed: %1\$s"
         m[R.string.acc_delete_failed_backup] = "Couldn't delete your backup: %1\$s Your account still exists, and some backed-up data may already be gone. Please try again."
         m[R.string.acc_delete_failed_account] = "Your backup was deleted, but the account itself couldn't be: %1\$s Please try again to finish."
+        m[R.string.acc_title] = "Account"
+        m[R.string.acc_sign_in_profile] = "Sign in to your account"
+        m[R.string.acc_backed_up_ago] = "Backed up %1\$s"
+        m[R.string.sec_backup] = "Backup"
     }
 }

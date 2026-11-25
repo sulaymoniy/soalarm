@@ -1125,4 +1125,8 @@
     <string name="acc_backup_failed">Saqlab boʻlmadi: %1$s</string>
     <string name="acc_delete_failed_backup">Zaxirani oʻchirib boʻlmadi: %1$s Hisobingiz hali bor, zaxiradagi baʼzi maʼlumotlar allaqachon oʻchgan boʻlishi mumkin. Qayta urinib koʻring.</string>
     <string name="acc_delete_failed_account">Zaxira oʻchirildi, lekin hisobning oʻzini oʻchirib boʻlmadi: %1$s Yakunlash uchun qayta urinib koʻring.</string>
+    <string name="acc_title">Hisob</string>
+    <string name="acc_sign_in_profile">Hisobingizga kiring</string>
+    <string name="acc_backed_up_ago">Saqlangan: %1$s</string>
+    <string name="sec_backup">Zaxira nusxa</string>
 </resources>

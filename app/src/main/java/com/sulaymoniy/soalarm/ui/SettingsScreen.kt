@@ -91,13 +91,17 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
             topBar = {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                    title = { Text(if (sub == "buddy") str(R.string.buddy_title) else str(R.string.wind_down_title)) },
+                    title = { Text(when (sub) { "buddy" -> str(R.string.buddy_title); "account" -> str(R.string.acc_title); else -> str(R.string.wind_down_title) }) },
                     navigationIcon = { TextButton(onClick = { sub = null }) { Text(stringResource(R.string.common_back)) } },
                 )
             },
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-                if (sub == "buddy") com.sulaymoniy.soalarm.buddy.BuddyPage(prefs) else WindDownPage(prefs)
+                when (sub) {
+                    "buddy" -> com.sulaymoniy.soalarm.buddy.BuddyPage(prefs)
+                    "account" -> AccountPage(onClose = { sub = null })
+                    else -> WindDownPage(prefs)
+                }
             }
         }
         return
@@ -141,6 +145,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp),
         ) {
+            ProfileCard(onOpenAccount = { sub = "account" })
             AlarmsSection(prefs, onPickSound = { pickDefaultSound = true })
             ChallengesSection(prefs, onBuddy = { sub = "buddy" })
             SectionHeader(str(R.string.anti_cheat))

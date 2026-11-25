@@ -2,6 +2,8 @@ package com.sulaymoniy.soalarm.ui
 
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -245,40 +247,98 @@ fun RestoreOffer(user: AccountInfo?, ask: Boolean = false, onAsked: () -> Unit =
     }
 }
 
-/** Settings → Account & backup: sign in, or the profile with backup, sign out and delete. */
+/** "Backed up 5 min ago", "Backing up…", "Backup failed: …" or "Not backed up yet". */
 @Composable
-fun AccountCard() {
+private fun backupStatus(prefixed: Boolean): String {
+    val running by CloudBackup.running.collectAsState()
+    val last by CloudBackup.lastBackup.collectAsState()
+    val failed by CloudBackup.lastError.collectAsState()
+    val ago = if (last > 0) android.text.format.DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString() else ""
+    return when {
+        running -> str(R.string.acc_backing_up)
+        failed != null -> str(R.string.acc_backup_failed, failed)
+        last > 0 -> if (prefixed) str(R.string.acc_backed_up_ago, ago) else str(R.string.acc_last_backup, ago)
+        else -> str(R.string.acc_never_backed_up)
+    }
+}
+
+/** A plain person outline for the signed-out profile card. */
+@Composable
+private fun NoAvatar(size: Dp) {
+    androidx.compose.foundation.Canvas(Modifier.size(size).background(DividerNavy, CircleShape)) {
+        val c = androidx.compose.ui.geometry.Offset(this.size.width / 2, this.size.height / 2)
+        val r = this.size.minDimension / 2
+        drawCircle(TextSoft, r * 0.22f, c.copy(y = c.y - r * 0.18f))
+        drawArc(
+            TextSoft, 180f, 180f, useCenter = true,
+            topLeft = androidx.compose.ui.geometry.Offset(c.x - r * 0.42f, c.y + r * 0.18f),
+            size = androidx.compose.ui.geometry.Size(r * 0.84f, r * 0.8f),
+        )
+    }
+}
+
+/**
+ * The first thing in Settings: a profile card. Signed out: "Sign in to your account ›".
+ * Signed in: photo, name, email and when it last backed up; tap → the Account page.
+ */
+@Composable
+fun ProfileCard(onOpenAccount: () -> Unit) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { Account.listen(); CloudBackup.refresh(context) }
+    val user by Account.user.collectAsState()
+    var signIn by remember { mutableStateOf(false) }
+    val u = user
+    val status = backupStatus(prefixed = true)
+    Row(
+        Modifier
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .fillMaxWidth()
+            .background(CardNavy, androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+            .clickable(onClickLabel = str(R.string.open)) { if (u == null) signIn = true else onOpenAccount() }
+            .padding(16.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (u == null) NoAvatar(56.dp) else Avatar(u, 56.dp)
+        Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (u == null) {
+                Text(str(R.string.acc_sign_in_profile), color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(str(R.string.acc_pitch_short), color = TextSoft, fontSize = 13.sp)
+            } else {
+                Text(u.name ?: u.email.orEmpty(), color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                if (u.name != null && u.email != null) Text(u.email, color = TextSoft, fontSize = 13.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(status, color = TextSoft, fontSize = 13.sp, maxLines = 2)
+            }
+        }
+        Text("›", color = TextSoft, fontSize = 26.sp, modifier = Modifier.padding(start = 8.dp))
+    }
+    RestoreOffer(u)
+    if (signIn) SignInSheet { signIn = false }
+}
+
+/** Settings → Account: backup, restore, sign out and (at the bottom) delete. [onClose] when signed out. */
+@Composable
+fun AccountPage(onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { com.sulaymoniy.soalarm.settings.Prefs.get(context) }
     LaunchedEffect(Unit) { Account.listen(); CloudBackup.refresh(context) }
     val user by Account.user.collectAsState()
-    val running by CloudBackup.running.collectAsState()
-    val last by CloudBackup.lastBackup.collectAsState()
-    val failed by CloudBackup.lastError.collectAsState()
-    var signIn by remember { mutableStateOf(false) }
     var askRestore by remember { mutableStateOf(false) }
     var routes by remember { mutableStateOf(prefs.backupRoutes) }
     var deleting by remember { mutableStateOf(false) }
-    SettingsCard {
-        val u = user
-        if (u == null) {
-            ValueRow(str(R.string.acc_pitch_title), null, str(R.string.acc_pitch_short), onClick = { signIn = true })
-        } else {
-            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Avatar(u, 44.dp)
-                Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(u.name ?: u.email.orEmpty(), color = TextMain, fontWeight = FontWeight.SemiBold)
-                    if (u.name != null && u.email != null) Text(u.email, color = TextSoft, fontSize = 13.sp)
-                }
-            }
-            CardDivider()
-            val status = when {
-                running -> str(R.string.acc_backing_up)
-                failed != null -> str(R.string.acc_backup_failed, failed)
-                last > 0 -> str(R.string.acc_last_backup, android.text.format.DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString())
-                else -> str(R.string.acc_never_backed_up)
-            }
+    val u = user
+    LaunchedEffect(u, deleting) { if (u == null && !deleting) onClose() }
+    if (u == null) return
+    val status = backupStatus(prefixed = false)
+    Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Avatar(u, 80.dp)
+            Text(u.name ?: u.email.orEmpty(), color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            if (u.name != null && u.email != null) Text(u.email, color = TextSoft, textAlign = TextAlign.Center)
+        }
+        SectionHeader(str(R.string.sec_backup))
+        SettingsCard {
             ValueRow(str(R.string.acc_backup_now), null, status, chevron = false, onClick = {
                 if (CloudBackup.isDecided(context, u.uid)) {
                     CloudSync.now(context)
@@ -291,15 +351,18 @@ fun AccountCard() {
             SwitchRow(str(R.string.acc_backup_routes), routes, { routes = it; prefs.backupRoutes = it }, str(R.string.acc_backup_routes_desc))
             CardDivider()
             ValueRow(str(R.string.acc_restore), null, str(R.string.acc_restore_desc), onClick = { askRestore = true })
-            CardDivider()
+        }
+        Spacer(Modifier.height(16.dp))
+        SettingsCard {
             ValueRow(str(R.string.acc_sign_out), null, chevron = false, onClick = { scope.launch { Account.signOut(context) } })
-            CardDivider()
-            ValueRow(str(R.string.acc_delete), null, str(R.string.acc_delete_desc), titleColor = Danger, onClick = { deleting = true })
+        }
+        Spacer(Modifier.height(16.dp))
+        SettingsCard {
+            ValueRow(str(R.string.acc_delete), null, str(R.string.acc_delete_desc), titleColor = Danger, chevron = false, onClick = { deleting = true })
         }
     }
-    user?.let { u -> if (deleting) DeleteAccountDialog(u) { deleting = false } }
-    RestoreOffer(user, ask = askRestore, onAsked = { askRestore = false })
-    if (signIn) SignInSheet { signIn = false }
+    RestoreOffer(u, ask = askRestore, onAsked = { askRestore = false })
+    if (deleting) DeleteAccountDialog(u) { deleting = false }
 }
 
 /**
