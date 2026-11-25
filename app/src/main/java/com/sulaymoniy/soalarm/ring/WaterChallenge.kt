@@ -3,6 +3,18 @@ package com.sulaymoniy.soalarm.ring
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
+import com.sulaymoniy.soalarm.ui.theme.TextSoft
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.asImageBitmap
+import android.graphics.Bitmap
 import kotlin.math.abs
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.PathEffect
@@ -52,7 +64,7 @@ import com.sulaymoniy.soalarm.alarm.RingExtras
 import com.sulaymoniy.soalarm.data.Challenge
 import java.util.Locale
 
-/** Drink some water: show the glass (BEFORE), drink any amount, show it again (AFTER). */
+/** Drink some water: photo of the glass, drink any amount, another photo; the two are compared. */
 object WaterChallenge : ChallengeKind {
     override val type = Challenge.WATER
     override val title = str(R.string.drink_water)
@@ -64,35 +76,59 @@ object WaterChallenge : ChallengeKind {
 
     override fun note(context: Context) = str(R.string.ch_desc_water)
 
-    /** The analysed area of the preview (the user's frame moves inside it). */
+    /** The photographed area of the preview (the user's frame sits inside it). */
     private const val AREA_LEFT = 0.15f
     private const val AREA_RIGHT = 0.85f
     private const val AREA_TOP = 0.10f
     private const val AREA_BOTTOM = 0.66f
     private const val GRID_W = 48
     private const val GRID_H = 96
+    private const val PHOTO_W = 192
+    private const val PHOTO_H = 384
 
     @Composable
     override fun Screen(extras: RingExtras, testMode: Boolean, onPassed: () -> Unit, onCantDo: () -> Unit) {
         val context = LocalContext.current
-        val steps = remember { WaterSteps() }
+        val steps = remember { WaterPhotoSteps() }
         var stage by remember { mutableIntStateOf(0) }
-        var hint by remember { mutableStateOf(steps.hint) }
-        var fill by remember { mutableFloatStateOf(0f) }
-        var walls by remember { mutableStateOf(0.2f to 0.8f) }
         var frame by remember { mutableStateOf(GlassFrame.DEFAULT) }
+        var walls by remember { mutableStateOf(0.2f to 0.8f) }
         var cameraError by remember { mutableStateOf<String?>(null) }
-        // Shared with the analyzer thread.
+        // The frozen photo being marked (null = live preview).
+        var photo by remember { mutableStateOf<Bitmap?>(null) }
+        var photoGrid by remember { mutableStateOf<LumaGrid?>(null) }
+        var suggested by remember { mutableFloatStateOf(0f) }
+        var level by remember { mutableFloatStateOf(0.5f) }
+        var message by remember { mutableStateOf<String?>(null) }
         val viewSize = remember { java.util.concurrent.atomic.AtomicReference(IntSize.Zero) }
         val frameRef = remember { java.util.concurrent.atomic.AtomicReference(GlassFrame.DEFAULT) }
+        val capture = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
         val mainExecutor = remember { ContextCompat.getMainExecutor(context) }
         val currentOnPassed by rememberUpdatedState(onPassed)
         LaunchedEffect(stage) { if (stage >= 2) currentOnPassed() }
+        val now by produceState(SystemClock.elapsedRealtime()) {
+            while (true) {
+                value = SystemClock.elapsedRealtime()
+                delay(500)
+            }
+        }
+        val debuggable = remember { (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 }
 
         val debug = if (testMode) {
-            String.format(Locale.US, "fill %.2f  before %.2f  stage %d  frame %.2f–%.2f", fill, steps.before, stage, frame.top, frame.bottom)
+            val v = steps.last
+            String.format(
+                Locale.US, "stage %d  suggested %.2f  line %.2f  before %.2f\nabove %.1f  band %.1f  below %.1f  gain %.2f\n%s",
+                stage, suggested, level, steps.beforeLevel, v?.diffAbove ?: -1f, v?.diffBand ?: -1f, v?.diffBelow ?: -1f, v?.gain ?: 1f,
+                v?.let { if (it.pass) "PASS" else it.reasons.joinToString("; ") } ?: "",
+            )
         } else {
             null
+        }
+
+        fun retake() {
+            photo = null
+            photoGrid = null
+            message = null
         }
 
         ChallengeScaffold(
@@ -101,124 +137,211 @@ object WaterChallenge : ChallengeKind {
             onCantDo = onCantDo,
             backdrop = {
                 Box(Modifier.fillMaxSize().background(Color.Black).onSizeChanged { viewSize.set(it) }) {
-                    if (cameraError == null) {
-                        CameraFeed(
-                            analyze = { proxy ->
-                                val grid = lumaGrid(proxy, viewSize.get())
-                                proxy.close()
-                                if (grid != null) {
-                                    val fr = frameRef.get()
-                                    val sig = WaterLevel.signature(grid, fr)
-                                    val f = WaterLevel.fillRatio(grid, fr, sig)
-                                    val t = SystemClock.elapsedRealtime()
-                                    mainExecutor.execute {
-                                        steps.onFrame(f, sig, t)
-                                        fill = f
-                                        hint = steps.hint
-                                        stage = steps.stage
-                                        if (WaterLevel.glassInView(sig)) walls = sig.leftWall to sig.rightWall
-                                    }
-                                }
-                            },
-                            onError = { cameraError = it },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        FrameOverlay(
-                            frame = frame,
-                            walls = walls,
-                            fill = fill,
-                            before = steps.before,
-                            // The frame is set in step 1 and stays put afterwards.
-                            movable = stage == 0,
-                            onFrame = { frame = it; frameRef.set(it) },
-                        )
-                    } else {
+                    val shot = photo
+                    if (cameraError != null) {
                         Text(
                             str(R.string.x_use_can_t_do_it, cameraError.orEmpty()),
                             color = Color.White,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.align(Alignment.Center).padding(32.dp),
                         )
+                    } else if (shot == null) {
+                        CameraFeed(
+                            analyze = { proxy ->
+                                val view = viewSize.get()
+                                val big = capture.getAndSet(false)
+                                val grid = lumaGrid(proxy, view, if (big) PHOTO_W else GRID_W, if (big) PHOTO_H else GRID_H)
+                                proxy.close()
+                                if (grid != null) {
+                                    val fr = frameRef.get()
+                                    val small = if (big) WaterPhotos.downscale(grid, GRID_W, GRID_H) else grid
+                                    val sig = WaterLevel.signature(small, fr)
+                                    val f = WaterLevel.fillRatio(small, fr, sig)
+                                    val bmp = if (big) grayBitmap(grid) else null
+                                    mainExecutor.execute {
+                                        if (WaterLevel.glassInView(sig)) walls = sig.leftWall to sig.rightWall
+                                        if (bmp != null) {
+                                            photo = bmp
+                                            photoGrid = small
+                                            suggested = f
+                                            // Start the line at the suggestion (or mid-glass when nothing was found).
+                                            level = if (f > 0f) f else if (steps.stage == 0) 0.5f else 0f
+                                        }
+                                    }
+                                }
+                            },
+                            onError = { cameraError = it },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        LiveFrame(frame, walls, steps.beforeLevel, movable = stage == 0) { frame = it; frameRef.set(it) }
+                    } else {
+                        PhotoOverlay(shot, frame, walls, level, steps.beforeLevel, if (testMode) suggested else null) { level = it }
                     }
                 }
             },
         ) {
-            listOf(str(R.string.water_step_1), str(R.string.water_step_2)).forEachIndexed { i, label ->
-                Text(
-                    (if (stage > i) "✅ " else "${i + 1}. ") + label,
-                    fontWeight = if (stage == i) FontWeight.Bold else FontWeight.Normal,
-                    textAlign = TextAlign.Center,
-                )
+            val hint = when {
+                message != null -> message!!
+                photo != null -> str(R.string.water_drag_line)
+                stage == 0 -> str(R.string.water_fit_frame_photo)
+                else -> str(R.string.water_after_photo)
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(width = 28.dp, height = 44.dp)) { WaterColumn(fill) }
-                Text(hint, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(hint, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+            if (photo == null) {
+                val ready = stage == 0 || steps.canTakeAfter(now)
+                Button(
+                    onClick = { message = null; capture.set(true) },
+                    enabled = ready && cameraError == null,
+                    shape = CircleShape,
+                    modifier = Modifier.size(84.dp).semantics { contentDescription = str(R.string.water_take_photo) },
+                ) { Text("📸", fontSize = 30.sp) }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(onClick = ::retake) { Text(str(R.string.water_retake)) }
+                    val canGo = stage != 0 || level >= WaterPhotos.MIN_START
+                    Button(
+                        enabled = canGo,
+                        onClick = {
+                            val grid = photoGrid ?: return@Button
+                            val t = SystemClock.elapsedRealtime()
+                            if (stage == 0) {
+                                if (steps.setBefore(grid, frame, level, t)) {
+                                    if (debuggable) saveDebug(context, "before", photo)
+                                    stage = steps.stage
+                                    retake()
+                                }
+                            } else {
+                                val v = steps.checkAfter(grid, level, t)
+                                if (debuggable) saveDebug(context, "after", photo)
+                                stage = steps.stage
+                                if (!v.pass) {
+                                    message = if (v.reasons.all { it.startsWith("line drop") }) str(R.string.water_need_lower) else str(R.string.water_verify_failed)
+                                }
+                            }
+                        },
+                    ) { Text(str(if (stage == 0) R.string.wind_down_next else R.string.check)) }
+                }
+                if (stage == 0 && level < WaterPhotos.MIN_START) Text(str(R.string.water_need_water), color = TextSoft, textAlign = TextAlign.Center)
             }
         }
     }
 
-    /**
-     * The user's frame over the glass: side lines follow the detected walls; the rim (top) and
-     * base (bottom) lines can be dragged. Shows the locked BEFORE level and the live level.
-     */
+    private fun areaRect(w: Float, h: Float) = androidx.compose.ui.geometry.Rect(w * AREA_LEFT, h * AREA_TOP, w * AREA_RIGHT, h * AREA_BOTTOM)
+
+    /** Live preview: the frame with draggable rim and base handles (before the first photo). */
     @Composable
-    private fun FrameOverlay(frame: GlassFrame, walls: Pair<Float, Float>, fill: Float, before: Float, movable: Boolean, onFrame: (GlassFrame) -> Unit) {
+    private fun LiveFrame(frame: GlassFrame, walls: Pair<Float, Float>, before: Float, movable: Boolean, onFrame: (GlassFrame) -> Unit) {
         val current by rememberUpdatedState(frame)
         Canvas(
             Modifier.fillMaxSize().pointerInput(movable) {
                 if (!movable) return@pointerInput
-                var dragging = 0 // 1 = rim, 2 = base
+                var dragging = 0
                 detectDragGestures(
                     onDragStart = { p ->
-                        val areaTop = size.height * AREA_TOP
-                        val areaH = size.height * (AREA_BOTTOM - AREA_TOP)
-                        val rimY = areaTop + areaH * current.top
-                        val baseY = areaTop + areaH * current.bottom
+                        val a = areaRect(size.width.toFloat(), size.height.toFloat())
+                        val rimY = a.top + a.height * current.top
+                        val baseY = a.top + a.height * current.bottom
                         dragging = if (abs(p.y - rimY) < abs(p.y - baseY)) 1 else 2
                     },
-                    onDragEnd = { dragging = 0 },
                 ) { _, drag ->
-                    val areaH = size.height * (AREA_BOTTOM - AREA_TOP)
-                    val d = drag.y / areaH
+                    val a = areaRect(size.width.toFloat(), size.height.toFloat())
+                    val d = drag.y / a.height
                     val f = current
-                    val next = if (dragging == 1) {
-                        f.copy(top = (f.top + d).coerceIn(0f, f.bottom - 0.25f))
-                    } else {
-                        f.copy(bottom = (f.bottom + d).coerceIn(f.top + 0.25f, 1f))
-                    }
-                    onFrame(next)
+                    onFrame(
+                        if (dragging == 1) f.copy(top = (f.top + d).coerceIn(0f, f.bottom - 0.25f))
+                        else f.copy(bottom = (f.bottom + d).coerceIn(f.top + 0.25f, 1f)),
+                    )
                 }
             },
         ) {
-            val areaL = size.width * AREA_LEFT
-            val areaW = size.width * (AREA_RIGHT - AREA_LEFT)
-            val areaT = size.height * AREA_TOP
-            val areaH = size.height * (AREA_BOTTOM - AREA_TOP)
-            val l = areaL + areaW * walls.first
-            val r = areaL + areaW * walls.second
-            val top = areaT + areaH * frame.top
-            val bottom = areaT + areaH * frame.bottom
-            drawRoundRect(Color.White, Offset(l, top), Size(r - l, bottom - top), CornerRadius(20f), style = Stroke(width = 4f))
-            if (movable) {
-                // Handles on the rim and the base.
-                for (y in listOf(top, bottom)) {
-                    drawCircle(Color.White, 16.dp.toPx(), Offset((l + r) / 2, y))
-                    drawCircle(Color(0xFF0B1330), 7.dp.toPx(), Offset((l + r) / 2, y))
+            val a = areaRect(size.width, size.height)
+            drawGlassFrame(a, frame, walls, handles = movable)
+            if (!before.isNaN()) drawLevel(a, frame, walls, before, dashed = true)
+        }
+    }
+
+    /** The frozen photo with the peach water line to drag (and the BEFORE line, dashed). */
+    @Composable
+    private fun PhotoOverlay(photo: Bitmap, frame: GlassFrame, walls: Pair<Float, Float>, level: Float, before: Float, suggested: Float?, onLevel: (Float) -> Unit) {
+        val image = remember(photo) { photo.asImageBitmap() }
+        val current by rememberUpdatedState(level)
+        Canvas(
+            Modifier.fillMaxSize().pointerInput(frame) {
+                detectDragGestures { _, drag ->
+                    val a = areaRect(size.width.toFloat(), size.height.toFloat())
+                    onLevel((current - drag.y / (a.height * frame.height)).coerceIn(0f, 1f))
                 }
+            },
+        ) {
+            val a = areaRect(size.width, size.height)
+            drawImage(
+                image,
+                dstOffset = androidx.compose.ui.unit.IntOffset(a.left.toInt(), a.top.toInt()),
+                dstSize = IntSize(a.width.toInt(), a.height.toInt()),
+            )
+            drawGlassFrame(a, frame, walls, handles = false)
+            if (!before.isNaN()) drawLevel(a, frame, walls, before, dashed = true)
+            suggested?.let { drawLevel(a, frame, walls, it, dashed = true, color = Color(0x994FC3F7)) }
+            drawLevel(a, frame, walls, level, dashed = false, handle = true)
+        }
+    }
+
+    private fun DrawScope.drawGlassFrame(a: androidx.compose.ui.geometry.Rect, frame: GlassFrame, walls: Pair<Float, Float>, handles: Boolean) {
+        val l = a.left + a.width * walls.first
+        val r = a.left + a.width * walls.second
+        val top = a.top + a.height * frame.top
+        val bottom = a.top + a.height * frame.bottom
+        drawRoundRect(Color.White, Offset(l, top), Size(r - l, bottom - top), CornerRadius(20f), style = Stroke(width = 4f))
+        if (handles) {
+            for (y in listOf(top, bottom)) {
+                drawCircle(Color.White, 16.dp.toPx(), Offset((l + r) / 2, y))
+                drawCircle(Color(0xFF0B1330), 7.dp.toPx(), Offset((l + r) / 2, y))
             }
-            fun levelY(v: Float) = bottom - (bottom - top) * v
-            if (!before.isNaN()) {
-                drawLine(Color(0xFFF4B183), Offset(l - 12f, levelY(before)), Offset(r + 12f, levelY(before)), strokeWidth = 4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f)))
-            }
-            if (fill > 0f) drawLine(Color(0xFF4FC3F7), Offset(l, levelY(fill)), Offset(r, levelY(fill)), strokeWidth = 6f)
+        }
+    }
+
+    private fun DrawScope.drawLevel(
+        a: androidx.compose.ui.geometry.Rect,
+        frame: GlassFrame,
+        walls: Pair<Float, Float>,
+        level: Float,
+        dashed: Boolean,
+        handle: Boolean = false,
+        color: Color = Color(0xFFF4B183),
+    ) {
+        val l = a.left + a.width * walls.first
+        val r = a.left + a.width * walls.second
+        val y = a.top + a.height * (frame.bottom - frame.height * level)
+        drawLine(
+            color, Offset(l - 16f, y), Offset(r + 16f, y), strokeWidth = if (dashed) 4f else 6f,
+            pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(18f, 12f)) else null,
+        )
+        if (handle) {
+            drawCircle(color, 15.dp.toPx(), Offset(r + 16f, y))
+            drawCircle(Color(0xFF2A1708), 6.dp.toPx(), Offset(r + 16f, y))
+        }
+    }
+
+    /** The photo as a grey picture for showing (the comparison uses the same pixels). */
+    private fun grayBitmap(g: LumaGrid): Bitmap {
+        val px = IntArray(g.w * g.h) { i -> val v = g.values[i]; (0xFF shl 24) or (v shl 16) or (v shl 8) or v }
+        return Bitmap.createBitmap(px, g.w, g.h, Bitmap.Config.ARGB_8888)
+    }
+
+    /** Debug builds: keep the two photos in app-private storage (files/water_debug). */
+    private fun saveDebug(context: Context, name: String, photo: Bitmap?) {
+        photo ?: return
+        runCatching {
+            val dir = java.io.File(context.filesDir, "water_debug").apply { mkdirs() }
+            java.io.File(dir, "$name.png").outputStream().use { photo.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 
     /**
-     * Samples the Y (brightness) plane under the analysed area into a small upright grid.
-     * Maps it through the preview's fill-and-crop scaling and the sensor rotation.
+     * Samples the Y (brightness) plane under the photographed area into an upright grid of
+     * [gw] × [gh]. Maps it through the preview's fill-and-crop scaling and the sensor rotation.
      */
-    private fun lumaGrid(proxy: ImageProxy, view: IntSize): LumaGrid? {
+    private fun lumaGrid(proxy: ImageProxy, view: IntSize, gw: Int, gh: Int): LumaGrid? {
         if (view.width == 0 || view.height == 0) return null
         val plane = proxy.planes.firstOrNull() ?: return null
         val buffer = plane.buffer
@@ -227,7 +350,7 @@ object WaterChallenge : ChallengeKind {
         val rotation = proxy.imageInfo.rotationDegrees
         val sw = proxy.width
         val sh = proxy.height
-        val iw = if (rotation % 180 == 0) sw else sh // upright size
+        val iw = if (rotation % 180 == 0) sw else sh
         val ih = if (rotation % 180 == 0) sh else sw
         val scale = maxOf(view.width.toFloat() / iw, view.height.toFloat() / ih)
         val dx = (view.width - iw * scale) / 2
@@ -238,12 +361,11 @@ object WaterChallenge : ChallengeKind {
         val u1 = toImageU(AREA_RIGHT)
         val v0 = toImageV(AREA_TOP)
         val v1 = toImageV(AREA_BOTTOM)
-        val values = IntArray(GRID_W * GRID_H)
-        for (gy in 0 until GRID_H) {
-            val v = v0 + (v1 - v0) * (gy + 0.5f) / GRID_H
-            for (gx in 0 until GRID_W) {
-                val u = u0 + (u1 - u0) * (gx + 0.5f) / GRID_W
-                // Upright (u, v) → sensor pixel.
+        val values = IntArray(gw * gh)
+        for (gy in 0 until gh) {
+            val v = v0 + (v1 - v0) * (gy + 0.5f) / gh
+            for (gx in 0 until gw) {
+                val u = u0 + (u1 - u0) * (gx + 0.5f) / gw
                 val (sx, sy) = when (rotation) {
                     90 -> v * sw to (1 - u) * sh
                     180 -> (1 - u) * sw to (1 - v) * sh
@@ -252,9 +374,9 @@ object WaterChallenge : ChallengeKind {
                 }
                 val x = sx.toInt().coerceIn(0, sw - 1)
                 val y = sy.toInt().coerceIn(0, sh - 1)
-                values[gy * GRID_W + gx] = buffer.get(y * rowStride + x * pixelStride).toInt() and 0xFF
+                values[gy * gw + gx] = buffer.get(y * rowStride + x * pixelStride).toInt() and 0xFF
             }
         }
-        return LumaGrid(GRID_W, GRID_H, values)
+        return LumaGrid(gw, gh, values)
     }
 }

@@ -1023,7 +1023,6 @@
     <string name="ch_desc_scan">Scan a code that\'s away from your bed.</string>
     <string name="ch_desc_stairs">Walk up and down the stairs.</string>
     <string name="ch_desc_pushups">Do push-ups; the camera counts them.</string>
-    <string name="ch_desc_water">Drink some water — any glass, any amount you like.</string>
     <string name="ch_desc_promise">Say your promise out loud in a bright room.</string>
     <string name="ch_desc_run_start">Walk 50 m outside.</string>
     <string name="promise_hint">You\'ll say it out loud in a bright room to stop the alarm.</string>
@@ -1038,4 +1037,13 @@
     <string name="water_done">Done 👍</string>
     <string name="water_step_1">Show your glass</string>
     <string name="water_step_2">Drink as much as you like, then show it again</string>
+    <string name="water_fit_frame_photo">Fit the frame to your glass. Plain background and good light work best.</string>
+    <string name="water_take_photo">Take a photo</string>
+    <string name="water_drag_line">Drag the line to the water level</string>
+    <string name="water_retake">Retake</string>
+    <string name="water_after_photo">Drink as much as you like, then take another photo.</string>
+    <string name="water_need_water">Move the line up to the water: the glass needs some water to start.</string>
+    <string name="water_need_lower">The new line should be clearly lower than the first one (or at the bottom if it\'s empty).</string>
+    <string name="water_verify_failed">Hmm, it doesn\'t look like the water level changed. Try again in better light.</string>
+    <string name="ch_desc_water">Take a photo of your glass, drink as much as you like, take another one.</string>
 </resources>

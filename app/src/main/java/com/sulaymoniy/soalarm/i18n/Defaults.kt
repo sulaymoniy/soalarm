@@ -975,7 +975,6 @@ internal object Defaults {
         m[R.string.ch_desc_scan] = "Scan a code that's away from your bed."
         m[R.string.ch_desc_stairs] = "Walk up and down the stairs."
         m[R.string.ch_desc_pushups] = "Do push-ups; the camera counts them."
-        m[R.string.ch_desc_water] = "Drink some water — any glass, any amount you like."
         m[R.string.ch_desc_promise] = "Say your promise out loud in a bright room."
         m[R.string.ch_desc_run_start] = "Walk 50 m outside."
         m[R.string.promise_hint] = "You'll say it out loud in a bright room to stop the alarm."
@@ -990,5 +989,14 @@ internal object Defaults {
         m[R.string.water_done] = "Done 👍"
         m[R.string.water_step_1] = "Show your glass"
         m[R.string.water_step_2] = "Drink as much as you like, then show it again"
+        m[R.string.water_fit_frame_photo] = "Fit the frame to your glass. Plain background and good light work best."
+        m[R.string.water_take_photo] = "Take a photo"
+        m[R.string.water_drag_line] = "Drag the line to the water level"
+        m[R.string.water_retake] = "Retake"
+        m[R.string.water_after_photo] = "Drink as much as you like, then take another photo."
+        m[R.string.water_need_water] = "Move the line up to the water: the glass needs some water to start."
+        m[R.string.water_need_lower] = "The new line should be clearly lower than the first one (or at the bottom if it's empty)."
+        m[R.string.water_verify_failed] = "Hmm, it doesn't look like the water level changed. Try again in better light."
+        m[R.string.ch_desc_water] = "Take a photo of your glass, drink as much as you like, take another one."
     }
 }

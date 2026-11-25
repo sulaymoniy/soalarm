@@ -1006,7 +1006,6 @@
     <string name="ch_desc_scan">Karavotdan uzoqdagi kodni skanerlang.</string>
     <string name="ch_desc_stairs">Zinapoyadan chiqib-tushing.</string>
     <string name="ch_desc_pushups">Otjimaniya qiling, kamera sanaydi.</string>
-    <string name="ch_desc_water">Biroz suv iching — istalgan stakan, xohlagancha.</string>
     <string name="ch_desc_promise">Vaʼdangizni yorugʻ xonada ovoz chiqarib ayting.</string>
     <string name="ch_desc_run_start">Tashqarida 50 m yuring.</string>
     <string name="promise_hint">Budilnikni oʻchirish uchun uni yorugʻ xonada ovoz chiqarib aytasiz.</string>
@@ -1021,4 +1020,13 @@
     <string name="water_done">Tayyor 👍</string>
     <string name="water_step_1">Stakaningizni koʻrsating</string>
     <string name="water_step_2">Xohlaganingizcha iching, keyin yana koʻrsating</string>
+    <string name="water_fit_frame_photo">Ramkani stakaningizga moslang. Oddiy fon va yaxshi yorugʻlik eng maqbul.</string>
+    <string name="water_take_photo">Rasmga olish</string>
+    <string name="water_drag_line">Chiziqni suv sathiga suring</string>
+    <string name="water_retake">Qayta olish</string>
+    <string name="water_after_photo">Xohlaganingizcha iching, keyin yana rasmga oling.</string>
+    <string name="water_need_water">Chiziqni suvgacha koʻtaring: boshlash uchun stakanda suv boʻlishi kerak.</string>
+    <string name="water_need_lower">Yangi chiziq birinchisidan aniq pastroq boʻlishi kerak (boʻsh boʻlsa, eng pastda).</string>
+    <string name="water_verify_failed">Hmm, suv sathi oʻzgarmaganga oʻxshaydi. Yaxshiroq yorugʻda qayta urinib koʻring.</string>
+    <string name="ch_desc_water">Stakaningizni rasmga oling, xohlaganingizcha iching va yana rasmga oling.</string>
 </resources>
