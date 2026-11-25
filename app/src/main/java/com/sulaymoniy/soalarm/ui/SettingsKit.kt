@@ -1,6 +1,7 @@
 package com.sulaymoniy.soalarm.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -85,7 +86,7 @@ fun CardDivider() = HorizontalDivider(Modifier.padding(start = 16.dp), thickness
 
 /** Title (and an optional line under it) on the left, the current value in grey, then ›. */
 @Composable
-fun ValueRow(title: String, value: String?, description: String? = null, titleColor: Color = TextMain, chevron: Boolean = true, onClick: (() -> Unit)? = null) {
+fun ValueRow(title: String, value: String?, description: String? = null, titleColor: Color = TextMain, chevron: Boolean = true, leading: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -94,6 +95,7 @@ fun ValueRow(title: String, value: String?, description: String? = null, titleCo
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        leading?.let { it(); Spacer(Modifier.width(14.dp)) }
         Column(Modifier.weight(1f)) {
             Text(title, color = titleColor, fontSize = 16.sp)
             if (!description.isNullOrBlank()) Text(description, color = TextSoft, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -108,7 +110,7 @@ fun ValueRow(title: String, value: String?, description: String? = null, titleCo
 
 /** A row with a switch instead of a value. */
 @Composable
-fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, description: String? = null, enabled: Boolean = true, note: String? = null) {
+fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, description: String? = null, enabled: Boolean = true, note: String? = null, leading: (@Composable () -> Unit)? = null) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -117,6 +119,7 @@ fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, desc
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        leading?.let { it(); Spacer(Modifier.width(14.dp)) }
         Column(Modifier.weight(1f)) {
             Text(title, color = TextMain, fontSize = 16.sp)
             if (!description.isNullOrBlank()) Text(description, color = TextSoft, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -124,6 +127,17 @@ fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, desc
         }
         Spacer(Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = null, enabled = enabled, colors = peachSwitch())
+    }
+}
+
+/** A small icon on a soft tile of its colour, at the start of a settings row (decorative). */
+@Composable
+fun RowIcon(@androidx.annotation.DrawableRes icon: Int, color: Color) {
+    androidx.compose.foundation.layout.Box(
+        Modifier.size(32.dp).background(color.copy(alpha = 0.18f), androidx.compose.foundation.shape.RoundedCornerShape(9.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
     }
 }
 

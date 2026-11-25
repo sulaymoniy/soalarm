@@ -146,15 +146,13 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 .padding(bottom = 32.dp),
         ) {
             ProfileCard(onOpenAccount = { sub = "account" })
-            AlarmsSection(prefs, onPickSound = { pickDefaultSound = true })
-            ChallengesSection(prefs, onBuddy = { sub = "buddy" })
-            SectionHeader(str(R.string.anti_cheat))
             SettingsCard {
-                SwitchRow(
+                ValueRow(
                     stringResource(R.string.settings_power_title),
-                    powerOn,
-                    ::onPowerToggle,
+                    str(if (powerOn) R.string.on_short else R.string.off_2),
                     stringResource(R.string.settings_power_subtitle),
+                    leading = { RowIcon(R.drawable.ic_power, Color(0xFFF2A07A)) },
+                    onClick = { onPowerToggle(!powerOn) },
                 )
                 CardDivider()
                 SwitchRow(
@@ -165,6 +163,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                     // While an alarm rings, uninstall protection can't be switched off.
                     enabled = !(adminOn && ringing),
                     note = if (adminOn && ringing) stringResource(R.string.uninstall_off_while_ringing) else null,
+                    leading = { RowIcon(R.drawable.ic_shield, Color(0xFF7FD6C8)) },
                 )
             }
             Text(
@@ -173,6 +172,8 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
+            AlarmsSection(prefs, onPickSound = { pickDefaultSound = true })
+            ChallengesSection(prefs, onBuddy = { sub = "buddy" })
             SleepSection(prefs, onWindDown = { sub = "winddown" })
             RunSection(prefs)
             BackupSection()

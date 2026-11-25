@@ -180,8 +180,9 @@ fun Avatar(info: AccountInfo, size: Dp) {
 /** "Restore your data": what the backup holds, merged into this phone (newest version wins). */
 @Composable
 fun RestoreDialog(summary: CloudSummary, busy: Boolean, onRestore: () -> Unit, onLater: () -> Unit) {
+    val context = LocalContext.current
     val date = remember(summary.lastBackupAt) {
-        android.text.format.DateUtils.formatDateTime(null, summary.lastBackupAt, android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_TIME)
+        android.text.format.DateUtils.formatDateTime(context, summary.lastBackupAt, android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_TIME)
     }
     NoSharedTransitions {
         AlertDialog(
@@ -213,7 +214,11 @@ fun RestoreOffer(user: AccountInfo?, ask: Boolean = false, onAsked: () -> Unit =
     }
     LaunchedEffect(user?.uid, ask) {
         val uid = user?.uid ?: return@LaunchedEffect
-        if (!ask && CloudBackup.isDecided(context, uid)) return@LaunchedEffect CloudSync.start(context)
+        if (!ask) {
+            if (CloudBackup.isDecided(context, uid)) return@LaunchedEffect CloudSync.start(context)
+            // Offered once after sign-in; later only from "Restore your data" / "Back up now".
+            if (CloudBackup.wasOffered(context, uid)) return@LaunchedEffect
+        }
         // Offline: ask again next time (and don't back up until then).
         val s = runCatching { CloudBackup.summary(uid) }.getOrElse { e ->
             val m = authError(e)
@@ -225,7 +230,11 @@ fun RestoreOffer(user: AccountInfo?, ask: Boolean = false, onAsked: () -> Unit =
         if (s == null) {
             if (ask) toast(R.string.acc_no_backup)
             startBackups(uid)
+        } else if (!ask && !CloudBackup.cloudIsNewer(context, s)) {
+            // This phone already has newer data than the backup: nothing to offer.
+            startBackups(uid)
         } else {
+            if (!ask) CloudBackup.markOffered(context, uid)
             summary = s
         }
     }
