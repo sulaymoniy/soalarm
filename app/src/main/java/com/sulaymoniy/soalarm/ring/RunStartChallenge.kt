@@ -67,7 +67,8 @@ object RunStartChallenge : ChallengeKind {
         get() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION) +
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listOf(Manifest.permission.ACTIVITY_RECOGNITION) else emptyList()
 
-    val HOW_IT_WORKS: String get() = str(R.string.run_start_how_it_works)
+    /** One short line: where it works and what happens without GPS. */
+    val HOW_IT_WORKS: String get() = str(R.string.tip_gps)
 
     const val GPS_WAIT_MS = 3 * 60 * 1000L
     const val FALLBACK_STEPS = 60

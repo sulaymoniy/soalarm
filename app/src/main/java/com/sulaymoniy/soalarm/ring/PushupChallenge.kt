@@ -67,7 +67,7 @@ object PushupChallenge : ChallengeKind {
 
     val SETUP: String get() = str(R.string.pushup_setup)
 
-    override fun note(context: Context) = str(R.string.x_you_ll_hear_each_push, SETUP)
+    override fun note(context: Context) = str(R.string.tip_bright)
 
     /** Pose points in upright-image fractions (0..1), plus the image size for the overlay. */
     private class Skeleton(val points: Map<Int, Offset>, val imageW: Int, val imageH: Int)

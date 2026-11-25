@@ -704,7 +704,6 @@
     <string name="try_the_hand_washing_camera_check">Try the hand-washing camera check.</string>
     <string name="turn_on">Turn on</string>
     <string name="turn_on_the_light_or_open">Turn on the light or open the curtains</string>
-    <string name="turn_on_the_light_then_say">Turn on the light, then say tomorrow\'s promise out loud.</string>
     <string name="twilight">Twilight</string>
     <string name="type_a_time">Type a time</string>
     <string name="type_hours_and_minutes_e_g">Type hours and minutes, e.g. 045 = 0:45</string>
@@ -792,7 +791,6 @@
     <string name="x_x_s_round_x_x">%1$s · %2$s s · round %3$s/%4$s</string>
     <string name="x_x_to_x">%1$s %2$s to %3$s</string>
     <string name="x_you_can_switch_to_hard">%1$s You can switch to hard math instead.</string>
-    <string name="x_you_ll_hear_each_push">%1$s You\'ll hear each push-up counted out loud.</string>
     <string name="yearly">Yearly</string>
     <string name="you">You</string>
     <string name="you_ll_say_it_out_loud">You\'ll say it out loud. %1$s/%2$s</string>
@@ -806,7 +804,6 @@
     <string name="your_photo">Your photo</string>
     <string name="needs_rear_camera">Needs a rear camera</string>
     <string name="pushup_setup">Prop your phone up so the BACK camera faces you, 1–2 m away.</string>
-    <string name="run_start_how_it_works">How it works: Walk 50 m from where you are — about 70 steps. GPS checks the distance, so it works best outside or near a window. No signal? After 3 minutes you\'ll get a step challenge instead.</string>
     <string name="sleep_explanation">Your phone measures when you sleep, how long, and how restless you are, using movement and sound. It can\'t see sleep stages like deep sleep or REM — only medical devices can. Use it to spot patterns, not to diagnose anything.</string>
     <string name="night_sounds_explanation">SoAlarm listens for loud sounds while you sleep and keeps short clips on your phone for 7 days. Nothing leaves your phone.</string>
     <string name="sec_mornings">Mornings</string>
@@ -1018,13 +1015,6 @@
     <string name="needs_one_challenge">An alarm needs at least one challenge</string>
     <string name="choose_a_challenge">Choose a challenge</string>
     <string name="level">Level</string>
-    <string name="ch_desc_math">Solve problems at the level you choose.</string>
-    <string name="ch_desc_wash">Wash your hand with soap in front of the camera.</string>
-    <string name="ch_desc_scan">Scan a code that\'s away from your bed.</string>
-    <string name="ch_desc_stairs">Walk up and down the stairs.</string>
-    <string name="ch_desc_pushups">Do push-ups; the camera counts them.</string>
-    <string name="ch_desc_promise">Say your promise out loud in a bright room.</string>
-    <string name="ch_desc_run_start">Walk 50 m outside.</string>
     <string name="promise_hint">You\'ll say it out loud in a bright room to stop the alarm.</string>
     <string name="promise_light">The light needs to be on (or the curtains open): the phone checks the brightness before you speak.</string>
     <string name="discard_changes">Discard your changes?</string>
@@ -1045,7 +1035,6 @@
     <string name="water_need_water">Move the line up to the water: the glass needs some water to start.</string>
     <string name="water_need_lower">The new line should be clearly lower than the first one (or at the bottom if it\'s empty).</string>
     <string name="water_verify_failed">Hmm, it doesn\'t look like the water level changed. Try again in better light.</string>
-    <string name="ch_desc_water">Take a photo of your glass, drink as much as you like, take another one.</string>
     <string name="water_no_glass">I can\'t see a glass. Try better light.</string>
     <string name="empty_alarms">No alarms yet. Let\'s set your first one.</string>
     <string name="add_alarm">Add alarm</string>
@@ -1166,4 +1155,10 @@
     <string name="demo_tap_to_start">Tap to start</string>
     <string name="demo_how">How this challenge works</string>
     <string name="demo_back">Tap to go back</string>
+    <string name="tip_camera">📷 Uses the back camera</string>
+    <string name="tip_clear_glass">🥛 Use a clear glass</string>
+    <string name="tip_bright">💡 Wear something bright at night</string>
+    <string name="tip_mic">🎙 Needs the mic and a lit room</string>
+    <string name="tip_gps">📍 Best outside. No GPS? Steps after 3 min</string>
+    <string name="tip_code">🏷 Register the code below first</string>
 </resources>

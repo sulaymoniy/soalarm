@@ -687,7 +687,6 @@
     <string name="try_the_hand_washing_camera_check">Qoʻl yuvish kamera tekshiruvini sinab koʻring.</string>
     <string name="turn_on">Yoqish</string>
     <string name="turn_on_the_light_or_open">Chiroqni yoqing yoki pardalarni oching</string>
-    <string name="turn_on_the_light_then_say">Chiroqni yoqing, soʻng ertangi vaʼdangizni ovoz chiqarib ayting.</string>
     <string name="twilight">Gʻira-shira</string>
     <string name="type_a_time">Vaqtni kiritish</string>
     <string name="type_hours_and_minutes_e_g">Soat va daqiqani kiriting, masalan 045 = 0:45</string>
@@ -775,7 +774,6 @@
     <string name="x_x_s_round_x_x">%1$s · %2$s s · raund %3$s/%4$s</string>
     <string name="x_x_to_x">%3$s gacha %1$s %2$s</string>
     <string name="x_you_can_switch_to_hard">%1$s Oʻrniga qiyin misolga oʻtishingiz mumkin.</string>
-    <string name="x_you_ll_hear_each_push">%1$s Har bir otjimaniya ovoz chiqarib sanaladi.</string>
     <string name="yearly">Yillik</string>
     <string name="you">Siz</string>
     <string name="you_ll_say_it_out_loud">Uni ovoz chiqarib aytasiz. %1$s/%2$s</string>
@@ -789,7 +787,6 @@
     <string name="your_photo">Sizning rasmingiz</string>
     <string name="needs_rear_camera">Orqa kamera kerak</string>
     <string name="pushup_setup">Telefonni ORQA kamerasi sizga qaragan holda 1–2 m uzoqlikka tiklab qoʻying.</string>
-    <string name="run_start_how_it_works">Qanday ishlaydi: turgan joyingizdan 50 m — taxminan 70 qadam yuring. GPS masofani tekshiradi, shuning uchun tashqarida yoki deraza yonida yaxshi ishlaydi. Signal yoʻqmi? 3 daqiqadan soʻng oʻrniga qadam topshirigʻi beriladi.</string>
     <string name="sleep_explanation">Telefoningiz harakat va tovush orqali qachon, qancha va qanchalik bezovta uxlaganingizni oʻlchaydi. U chuqur uyqu yoki REM kabi bosqichlarni koʻra olmaydi — buni faqat tibbiy asboblar qila oladi. Undan tashxis qoʻyish uchun emas, qonuniyatlarni koʻrish uchun foydalaning.</string>
     <string name="night_sounds_explanation">SoAlarm uxlayotganingizda baland tovushlarni tinglaydi va qisqa yozuvlarni telefoningizda 7 kun saqlaydi. Hech narsa telefoningizdan chiqmaydi.</string>
     <string name="sec_mornings">Tonglar</string>
@@ -1001,13 +998,6 @@
     <string name="needs_one_challenge">Budilnikda kamida bitta topshiriq boʻlishi kerak</string>
     <string name="choose_a_challenge">Topshiriq tanlang</string>
     <string name="level">Daraja</string>
-    <string name="ch_desc_math">Oʻzingiz tanlagan darajadagi misollarni yeching.</string>
-    <string name="ch_desc_wash">Kamera oldida qoʻlingizni sovun bilan yuving.</string>
-    <string name="ch_desc_scan">Karavotdan uzoqdagi kodni skanerlang.</string>
-    <string name="ch_desc_stairs">Zinapoyadan chiqib-tushing.</string>
-    <string name="ch_desc_pushups">Otjimaniya qiling, kamera sanaydi.</string>
-    <string name="ch_desc_promise">Vaʼdangizni yorugʻ xonada ovoz chiqarib ayting.</string>
-    <string name="ch_desc_run_start">Tashqarida 50 m yuring.</string>
     <string name="promise_hint">Budilnikni oʻchirish uchun uni yorugʻ xonada ovoz chiqarib aytasiz.</string>
     <string name="promise_light">Chiroq yoqilgan (yoki pardalar ochiq) boʻlishi kerak: gapirishdan oldin telefon yorugʻlikni tekshiradi.</string>
     <string name="discard_changes">Oʻzgarishlar bekor qilinsinmi?</string>
@@ -1028,7 +1018,6 @@
     <string name="water_need_water">Chiziqni suvgacha koʻtaring: boshlash uchun stakanda suv boʻlishi kerak.</string>
     <string name="water_need_lower">Yangi chiziq birinchisidan aniq pastroq boʻlishi kerak (boʻsh boʻlsa, eng pastda).</string>
     <string name="water_verify_failed">Hmm, suv sathi oʻzgarmaganga oʻxshaydi. Yaxshiroq yorugʻda qayta urinib koʻring.</string>
-    <string name="ch_desc_water">Stakaningizni rasmga oling, xohlaganingizcha iching va yana rasmga oling.</string>
     <string name="water_no_glass">Stakan koʻrinmayapti. Yorugʻroq joyda urinib koʻring.</string>
     <string name="empty_alarms">Hali budilnik yoʻq. Birinchisini qoʻyamiz.</string>
     <string name="add_alarm">Budilnik qoʻshish</string>
@@ -1149,4 +1138,10 @@
     <string name="demo_tap_to_start">Boshlash uchun bosing</string>
     <string name="demo_how">Bu topshiriq qanday ishlaydi</string>
     <string name="demo_back">Qaytish uchun bosing</string>
+    <string name="tip_camera">📷 Orqa kamera ishlatiladi</string>
+    <string name="tip_clear_glass">🥛 Shaffof stakan ishlating</string>
+    <string name="tip_bright">💡 Kechasi ochroq rangli kiyim kiying</string>
+    <string name="tip_mic">🎙 Mikrofon va yorugʻ xona kerak</string>
+    <string name="tip_gps">📍 Tashqarida yaxshiroq. GPS yoʻqmi? 3 daqiqadan soʻng qadamlar</string>
+    <string name="tip_code">🏷 Avval quyida kodni roʻyxatdan oʻtkazing</string>
 </resources>

@@ -70,7 +70,7 @@ object PromiseChallenge : ChallengeKind {
         else -> null
     }
 
-    override fun note(context: Context) = str(R.string.turn_on_the_light_then_say)
+    override fun note(context: Context) = str(R.string.tip_mic)
 
     private enum class Step { LIGHT, SPEAK }
 

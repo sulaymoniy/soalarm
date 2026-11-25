@@ -78,7 +78,7 @@ object WaterChallenge : ChallengeKind {
 
     override fun hiddenOn(context: Context) = !hasRearCamera(context)
 
-    override fun note(context: Context) = str(R.string.ch_desc_water)
+    override fun note(context: Context) = str(R.string.tip_clear_glass)
 
     /** The photographed area of the preview (the user's frame sits inside it). */
     private const val AREA_LEFT = 0.15f

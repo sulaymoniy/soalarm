@@ -748,7 +748,6 @@ internal object Defaults {
         m[R.string.try_the_hand_washing_camera_check] = "Try the hand-washing camera check."
         m[R.string.turn_on] = "Turn on"
         m[R.string.turn_on_the_light_or_open] = "Turn on the light or open the curtains"
-        m[R.string.turn_on_the_light_then_say] = "Turn on the light, then say tomorrow's promise out loud."
         m[R.string.twilight] = "Twilight"
         m[R.string.type_a_time] = "Type a time"
         m[R.string.type_hours_and_minutes_e_g] = "Type hours and minutes, e.g. 045 = 0:45"
@@ -836,7 +835,6 @@ internal object Defaults {
         m[R.string.x_x_s_round_x_x] = "%1\$s · %2\$s s · round %3\$s/%4\$s"
         m[R.string.x_x_to_x] = "%1\$s %2\$s to %3\$s"
         m[R.string.x_you_can_switch_to_hard] = "%1\$s You can switch to hard math instead."
-        m[R.string.x_you_ll_hear_each_push] = "%1\$s You'll hear each push-up counted out loud."
         m[R.string.yearly] = "Yearly"
         m[R.string.you] = "You"
         m[R.string.you_ll_say_it_out_loud] = "You'll say it out loud. %1\$s/%2\$s"
@@ -850,7 +848,6 @@ internal object Defaults {
         m[R.string.your_photo] = "Your photo"
         m[R.string.needs_rear_camera] = "Needs a rear camera"
         m[R.string.pushup_setup] = "Prop your phone up so the BACK camera faces you, 1–2 m away."
-        m[R.string.run_start_how_it_works] = "How it works: Walk 50 m from where you are — about 70 steps. GPS checks the distance, so it works best outside or near a window. No signal? After 3 minutes you'll get a step challenge instead."
         m[R.string.sleep_explanation] = "Your phone measures when you sleep, how long, and how restless you are, using movement and sound. It can't see sleep stages like deep sleep or REM — only medical devices can. Use it to spot patterns, not to diagnose anything."
         m[R.string.night_sounds_explanation] = "SoAlarm listens for loud sounds while you sleep and keeps short clips on your phone for 7 days. Nothing leaves your phone."
         m[R.string.sec_mornings] = "Mornings"
@@ -860,12 +857,12 @@ internal object Defaults {
         m[R.string.sec_week_streaks] = "Week streaks"
         m[R.string.sec_weekend_runs] = "Weekend runs"
         m[R.string.sec_more] = "More"
-    }
-
-    private fun part4(m: HashMap<Int, String>) {
         m[R.string.of_x_km_this_month_tap] = "of %1\$s km this month · tap to change"
         m[R.string.of_x_km_this_week_tap] = "of %1\$s km this week · tap to change"
         m[R.string.unit_d] = "%1\$s d"
+    }
+
+    private fun part4(m: HashMap<Int, String>) {
         m[R.string.unit_h] = "%1\$s h"
         m[R.string.pace_x_minutes_x_per_mile] = "Pace %1\$s minutes %2\$s per mile."
         m[R.string.language] = "Language"
@@ -973,13 +970,6 @@ internal object Defaults {
         m[R.string.needs_one_challenge] = "An alarm needs at least one challenge"
         m[R.string.choose_a_challenge] = "Choose a challenge"
         m[R.string.level] = "Level"
-        m[R.string.ch_desc_math] = "Solve problems at the level you choose."
-        m[R.string.ch_desc_wash] = "Wash your hand with soap in front of the camera."
-        m[R.string.ch_desc_scan] = "Scan a code that's away from your bed."
-        m[R.string.ch_desc_stairs] = "Walk up and down the stairs."
-        m[R.string.ch_desc_pushups] = "Do push-ups; the camera counts them."
-        m[R.string.ch_desc_promise] = "Say your promise out loud in a bright room."
-        m[R.string.ch_desc_run_start] = "Walk 50 m outside."
         m[R.string.promise_hint] = "You'll say it out loud in a bright room to stop the alarm."
         m[R.string.promise_light] = "The light needs to be on (or the curtains open): the phone checks the brightness before you speak."
         m[R.string.discard_changes] = "Discard your changes?"
@@ -1000,7 +990,6 @@ internal object Defaults {
         m[R.string.water_need_water] = "Move the line up to the water: the glass needs some water to start."
         m[R.string.water_need_lower] = "The new line should be clearly lower than the first one (or at the bottom if it's empty)."
         m[R.string.water_verify_failed] = "Hmm, it doesn't look like the water level changed. Try again in better light."
-        m[R.string.ch_desc_water] = "Take a photo of your glass, drink as much as you like, take another one."
         m[R.string.water_no_glass] = "I can't see a glass. Try better light."
         m[R.string.empty_alarms] = "No alarms yet. Let's set your first one."
         m[R.string.add_alarm] = "Add alarm"
@@ -1063,9 +1052,6 @@ internal object Defaults {
         m[R.string.acc_err_sign_in] = "Couldn't sign in. Please try again."
         m[R.string.acc_unavailable] = "Accounts aren't available right now. Everything else works as usual."
         m[R.string.acc_sign_out] = "Sign out"
-    }
-
-    private fun part5(m: HashMap<Int, String>) {
         m[R.string.acc_signed_in_as] = "Signed in as %1\$s"
         m[R.string.acc_backup_now] = "Back up now"
         m[R.string.acc_last_backup] = "Last backup: %1\$s"
@@ -1077,6 +1063,9 @@ internal object Defaults {
         m[R.string.acc_restore] = "Restore your data"
         m[R.string.acc_restore_desc] = "Bring back what's in your account. Nothing on this phone is deleted."
         m[R.string.acc_restore_found] = "There's a backup from %1\$s (alarms: %2\$d, runs: %3\$d, wake-ups: %4\$d). It will be merged with what's on this phone: where both have the same item, the newer one wins."
+    }
+
+    private fun part5(m: HashMap<Int, String>) {
         m[R.string.acc_restore_action] = "Restore"
         m[R.string.acc_restoring] = "Restoring…"
         m[R.string.acc_not_now] = "Not now"
@@ -1116,5 +1105,11 @@ internal object Defaults {
         m[R.string.demo_tap_to_start] = "Tap to start"
         m[R.string.demo_how] = "How this challenge works"
         m[R.string.demo_back] = "Tap to go back"
+        m[R.string.tip_camera] = "📷 Uses the back camera"
+        m[R.string.tip_clear_glass] = "🥛 Use a clear glass"
+        m[R.string.tip_bright] = "💡 Wear something bright at night"
+        m[R.string.tip_mic] = "🎙 Needs the mic and a lit room"
+        m[R.string.tip_gps] = "📍 Best outside. No GPS? Steps after 3 min"
+        m[R.string.tip_code] = "🏷 Register the code below first"
     }
 }

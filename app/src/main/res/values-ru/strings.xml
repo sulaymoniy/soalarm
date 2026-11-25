@@ -687,7 +687,6 @@
     <string name="try_the_hand_washing_camera_check">Попробуйте проверку мытья рук камерой.</string>
     <string name="turn_on">Включить</string>
     <string name="turn_on_the_light_or_open">Включите свет или откройте шторы</string>
-    <string name="turn_on_the_light_then_say">Включите свет и скажите вслух обещание на завтра.</string>
     <string name="twilight">Сумерки</string>
     <string name="type_a_time">Ввести время</string>
     <string name="type_hours_and_minutes_e_g">Введите часы и минуты, например 045 = 0:45</string>
@@ -775,7 +774,6 @@
     <string name="x_x_s_round_x_x">%1$s · %2$s с · раунд %3$s/%4$s</string>
     <string name="x_x_to_x">%1$s %2$s до уровня «%3$s»</string>
     <string name="x_you_can_switch_to_hard">%1$s Можно переключиться на сложный пример.</string>
-    <string name="x_you_ll_hear_each_push">%1$s Каждое отжимание будет озвучено.</string>
     <string name="yearly">По годам</string>
     <string name="you">Вы</string>
     <string name="you_ll_say_it_out_loud">Вы скажете это вслух. %1$s/%2$s</string>
@@ -789,7 +787,6 @@
     <string name="your_photo">Ваше фото</string>
     <string name="needs_rear_camera">Нужна основная камера</string>
     <string name="pushup_setup">Поставьте телефон так, чтобы ОСНОВНАЯ камера смотрела на вас с 1–2 м.</string>
-    <string name="run_start_how_it_works">Как это работает: отойдите на 50 м — примерно 70 шагов. Дистанцию проверяет GPS, поэтому лучше всего работает на улице или у окна. Нет сигнала? Через 3 минуты вместо этого будет задание с шагами.</string>
     <string name="sleep_explanation">Телефон измеряет, когда, сколько и насколько беспокойно вы спите, по движениям и звукам. Он не видит фазы вроде глубокого сна или REM — это под силу только медицинским приборам. Используйте это, чтобы замечать закономерности, а не ставить диагнозы.</string>
     <string name="night_sounds_explanation">Пока вы спите, SoAlarm прислушивается к громким звукам и хранит короткие записи на телефоне 7 дней. Ничего не покидает ваш телефон.</string>
     <string name="sec_mornings">Утро</string>
@@ -1047,13 +1044,6 @@
     <string name="needs_one_challenge">У будильника должно быть хотя бы одно задание</string>
     <string name="choose_a_challenge">Выберите задание</string>
     <string name="level">Уровень</string>
-    <string name="ch_desc_math">Решите примеры выбранного уровня.</string>
-    <string name="ch_desc_wash">Помойте руку с мылом перед камерой.</string>
-    <string name="ch_desc_scan">Отсканируйте код подальше от кровати.</string>
-    <string name="ch_desc_stairs">Поднимитесь и спуститесь по лестнице.</string>
-    <string name="ch_desc_pushups">Сделайте отжимания — камера посчитает.</string>
-    <string name="ch_desc_promise">Произнесите обещание вслух в светлой комнате.</string>
-    <string name="ch_desc_run_start">Пройдите 50 м на улице.</string>
     <string name="promise_hint">Чтобы выключить будильник, вы скажете это вслух в светлой комнате.</string>
     <string name="promise_light">Свет должен быть включён (или шторы открыты): перед тем как вы заговорите, телефон проверит освещённость.</string>
     <string name="discard_changes">Отменить изменения?</string>
@@ -1074,7 +1064,6 @@
     <string name="water_need_water">Поднимите линию до воды: для начала в стакане должна быть вода.</string>
     <string name="water_need_lower">Новая линия должна быть заметно ниже первой (или внизу, если стакан пуст).</string>
     <string name="water_verify_failed">Хм, похоже, уровень воды не изменился. Попробуйте ещё раз при лучшем свете.</string>
-    <string name="ch_desc_water">Сфотографируйте стакан, выпейте сколько хотите и сфотографируйте снова.</string>
     <string name="water_no_glass">Не вижу стакан. Попробуйте при лучшем свете.</string>
     <string name="empty_alarms">Будильников пока нет. Давайте поставим первый.</string>
     <string name="add_alarm">Добавить будильник</string>
@@ -1199,4 +1188,10 @@
     <string name="demo_tap_to_start">Нажмите, чтобы начать</string>
     <string name="demo_how">Как работает это задание</string>
     <string name="demo_back">Нажмите, чтобы вернуться</string>
+    <string name="tip_camera">📷 Нужна задняя камера</string>
+    <string name="tip_clear_glass">🥛 Используйте прозрачный стакан</string>
+    <string name="tip_bright">💡 Ночью наденьте что-то светлое</string>
+    <string name="tip_mic">🎙 Нужны микрофон и свет в комнате</string>
+    <string name="tip_gps">📍 Лучше на улице. Нет GPS? Через 3 мин шаги</string>
+    <string name="tip_code">🏷 Сначала сохраните код ниже</string>
 </resources>

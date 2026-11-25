@@ -74,16 +74,16 @@ fun challengeSetting(step: ChallengeStep): String = when (step.type) {
 }
 
 /** One line about each challenge, for the picker. */
-fun challengeDescription(type: String): String = when (type) {
-    Challenge.MATH -> str(R.string.ch_desc_math)
-    Challenge.WASH -> str(R.string.ch_desc_wash)
-    Challenge.SCAN -> str(R.string.ch_desc_scan)
-    Challenge.STAIRS -> str(R.string.ch_desc_stairs)
-    Challenge.PUSHUPS -> str(R.string.ch_desc_pushups)
-    Challenge.WATER -> str(R.string.ch_desc_water)
-    Challenge.PROMISE -> str(R.string.ch_desc_promise)
-    Challenge.RUN_START -> str(R.string.ch_desc_run_start)
-    else -> ""
+/** One short line of what matters (camera, a clear glass, light…), shown under the demo. */
+fun challengeTip(context: android.content.Context, type: String): String? = when (DemoKind.of(type)) {
+    DemoKind.WASH -> str(R.string.tip_camera)
+    DemoKind.SCAN -> str(R.string.tip_code)
+    DemoKind.WATER -> str(R.string.tip_clear_glass)
+    DemoKind.PUSHUPS -> str(R.string.tip_bright)
+    DemoKind.PROMISE -> str(R.string.tip_mic)
+    DemoKind.RUN_START -> str(R.string.tip_gps)
+    DemoKind.STAIRS -> Challenges.byType(type)?.note(context)
+    DemoKind.MATH, null -> null
 }
 
 /**
@@ -244,6 +244,9 @@ fun ChallengeSettingsScreen(
                 amount = step.amount.takeIf { step.type in setOf(Challenge.MATH, Challenge.PUSHUPS, Challenge.STAIRS) && it >= 0 },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             )
+            challengeTip(context, step.type)?.let {
+                Text(it, color = TextMain, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp))
+            }
             fun set(amount: Int) = onStep(step.copy(amount = amount))
             when (step.type) {
                 Challenge.MATH -> {
@@ -267,9 +270,7 @@ fun ChallengeSettingsScreen(
                 }
                 Challenge.STAIRS -> LevelList(StairsChallenge.LEVELS, step.amount, ::set) { plural(R.plurals.pl_steps, it, it) }
                 Challenge.PUSHUPS -> LevelList(PushupChallenge.LEVELS, step.amount, ::set) { "$it" }
-                else -> Challenges.byType(step.type)?.note(context)?.let {
-                    SettingsCard(Modifier.padding(top = 12.dp)) { Text(it, color = TextMain, modifier = Modifier.padding(16.dp)) }
-                }
+                else -> Unit
             }
             extra()
             Spacer(Modifier.height(12.dp))
