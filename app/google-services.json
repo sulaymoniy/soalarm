@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "683323665104",
+    "project_id": "soalarm",
+    "storage_bucket": "soalarm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:683323665104:android:e84dc1b482bbfce9f40cd5",
+        "android_client_info": {
+          "package_name": "com.sulaymoniy.soalarm"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "683323665104-ppmkv4gra1csfp37ft1u0ji3jhfdjlt0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sulaymoniy.soalarm",
+            "certificate_hash": "510a01d784eece27bef185dcad2a4245394a236c"
+          }
+        },
+        {
+          "client_id": "683323665104-07tmoj5cb3ik6tmdb56jpop1sko3sapm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNcit3mXpP3JGXl9PNw466yHq5Wh9a1Pw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "683323665104-07tmoj5cb3ik6tmdb56jpop1sko3sapm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

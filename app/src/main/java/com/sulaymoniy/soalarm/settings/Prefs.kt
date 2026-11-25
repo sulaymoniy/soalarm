@@ -48,6 +48,16 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getInt(KEY_RUNS_PER_WEEK, 3)
         set(value) = sp.edit { putInt(KEY_RUNS_PER_WEEK, value) }
 
+    /** Send crash reports to Crashlytics (crashes only; on by default, Settings → Privacy). */
+    var sendCrashReports: Boolean
+        get() = sp.getBoolean("send_crash_reports", true)
+        set(value) = sp.edit { putBoolean("send_crash_reports", value) }
+
+    /** Include GPS routes of runs in the cloud backup (off by default). */
+    var backupRoutes: Boolean
+        get() = sp.getBoolean("backup_routes", false)
+        set(value) = sp.edit { putBoolean("backup_routes", value) }
+
     /** Achievements already seen (null = the screen was never opened). */
     var achievementsSeen: Set<String>?
         get() = if (sp.contains("achievements_seen")) sp.getStringSet("achievements_seen", emptySet())!!.toSet() else null

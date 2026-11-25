@@ -27,6 +27,8 @@ class SoAlarmApp : Application() {
         )
         PromiseReminder.schedule(this)
         com.sulaymoniy.soalarm.sleep.NightSounds.install()
+        // Optional account and crash reports; started after unlock, never needed by the alarm.
+        com.sulaymoniy.soalarm.account.FirebaseBoot.start(this)
     }
 
     private fun createReminderChannel() {
