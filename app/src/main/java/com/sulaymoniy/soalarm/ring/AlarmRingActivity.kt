@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ring
 
+import com.sulaymoniy.soalarm.ui.DemoKind
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.i18n.str
 import androidx.compose.animation.AnimatedVisibility
@@ -143,8 +144,9 @@ class AlarmRingActivity : ComponentActivity() {
                     promise = PromiseStore.today(this),
                     onChallengeStart = {
                         if (!extras.preview) RingSession.markChallengeStarted(this)
-                        ChallengeAudio.start()
                     },
+                    // The alarm gets quieter only once the challenge itself runs (after its demo).
+                    onChallengeRunning = { ChallengeAudio.start() },
                     onPassed = ::onPassed,
                     onSnooze = ::onSnooze,
                     onExitPreview = ::exitPreview,
@@ -209,7 +211,7 @@ class AlarmRingActivity : ComponentActivity() {
     }
 }
 
-private enum class RingMode { Intro, Camera, Math, HardMath, AlarmMath, Scan, ScanFallback, Kind, CantDoMath, Done }
+private enum class RingMode { Intro, Demo, Camera, Math, HardMath, AlarmMath, Scan, ScanFallback, Kind, CantDoMath, Done }
 
 /** The navy of the "Roger that!" button. */
 private val Navy = com.sulaymoniy.soalarm.ui.theme.RogerNavy
@@ -220,6 +222,7 @@ private fun RingScreen(
     snoozesLeft: Int,
     promise: String?,
     onChallengeStart: () -> Unit,
+    onChallengeRunning: () -> Unit,
     onPassed: () -> StreakResult?,
     onSnooze: () -> Unit,
     onExitPreview: () -> Unit,
@@ -241,11 +244,32 @@ private fun RingScreen(
     var mathReason by rememberSaveable { mutableStateOf<String?>(null) }
     var streak by remember { mutableStateOf<StreakResult?>(null) }
     var keepGoingAsk by rememberSaveable { mutableStateOf(true) }
+    // The challenge waiting behind its demo, whether the demo was shown this time, and the "?" overlay.
+    var pendingMode by rememberSaveable { mutableStateOf(RingMode.Intro) }
+    var demoShown by rememberSaveable { mutableStateOf(false) }
+    var helpOpen by remember { mutableStateOf(false) }
 
     // No way back out of the alarm screen.
     BackHandler(enabled = true) {}
 
     val haptics = rememberHaptics()
+
+    /** The challenge's own screen; first its demo (the first 3 times for each type). */
+    fun begin(target: RingMode, type: String) {
+        val primary = target == RingMode.Kind || target == RingMode.Camera || target == RingMode.Scan || target == RingMode.AlarmMath
+        if (primary && DemoSeen.autoShow(activity, type)) {
+            // Previews from the editor don't use up the first 3 times.
+            if (!extras.preview) DemoSeen.bump(activity, type)
+            demoShown = true
+            pendingMode = target
+            mode = RingMode.Demo
+        } else {
+            demoShown = false
+            onChallengeRunning()
+            mode = target
+        }
+    }
+
     fun startChallenge(extras: RingExtras) {
         val kind = Challenges.byType(extras.challenge)
         if (kind != null) {
@@ -253,22 +277,25 @@ private fun RingScreen(
             val problem = kind.unavailableReason(activity)
                 ?: if (kind.missingPermissions(activity).isNotEmpty()) str(R.string.permission_for_x_is_off, kind.title) else null
             if (problem == null) {
-                mode = RingMode.Kind
+                begin(RingMode.Kind, extras.challenge)
             } else {
                 mathReason = str(R.string.x_solve_math_instead, problem)
-                mode = RingMode.CantDoMath
+                begin(RingMode.CantDoMath, extras.challenge)
             }
             return
         }
-        mode = when {
-            extras.challenge == Challenge.MATH -> RingMode.AlarmMath
-            extras.challenge == Challenge.SCAN -> RingMode.Scan
-            cameraAllowed -> RingMode.Camera
-            else -> {
-                mathReason = str(R.string.camera_access_is_off_so_solve)
-                RingMode.Math
-            }
-        }
+        begin(
+            when {
+                extras.challenge == Challenge.MATH -> RingMode.AlarmMath
+                extras.challenge == Challenge.SCAN -> RingMode.Scan
+                cameraAllowed -> RingMode.Camera
+                else -> {
+                    mathReason = str(R.string.camera_access_is_off_so_solve)
+                    RingMode.Math
+                }
+            },
+            extras.challenge,
+        )
     }
 
     // One challenge done: the next one, or the alarm stops after the last.
@@ -298,6 +325,10 @@ private fun RingScreen(
                     },
                     onSnooze = onSnooze,
                 )
+                RingMode.Demo -> ChallengeDemoIntro(extras.challenge, steps[stepIndex.coerceIn(0, steps.size - 1)].amount) {
+                    onChallengeRunning()
+                    mode = pendingMode
+                }
                 RingMode.Camera -> HandWashScreen(
                     onPassed = pass,
                     onCameraFailed = { reason ->
@@ -405,7 +436,19 @@ private fun RingScreen(
             RingContent(shown)
           } else {
             // A fresh screen for every challenge in the list.
-            ChallengeTheme { key(stepIndex) { RingContent(shown) } }
+            ChallengeTheme {
+                Box(Modifier.fillMaxSize()) {
+                    key(stepIndex) { RingContent(shown) }
+                    // After the first 3 times the demo isn't shown before the challenge; "?" opens it.
+                    val primary = shown == RingMode.Kind || shown == RingMode.Camera || shown == RingMode.Scan || shown == RingMode.AlarmMath
+                    if (primary && !demoShown && DemoKind.of(extras.challenge) != null) {
+                        DemoHelpButton({ helpOpen = true }, Modifier.align(Alignment.TopStart))
+                    }
+                    if (helpOpen && shown != RingMode.Demo) {
+                        DemoHelpOverlay(extras.challenge, steps[stepIndex.coerceIn(0, steps.size - 1)].amount) { helpOpen = false }
+                    }
+                }
+            }
           }
         }
         if (extras.preview) PreviewBar(onExit = onExitPreview)

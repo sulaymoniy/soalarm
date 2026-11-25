@@ -1146,4 +1146,7 @@
     <string name="demo_water">Surat, xohlagancha iching, surat</string>
     <string name="demo_promise">Chiroqni yoqing, vaʼdangizni ayting</string>
     <string name="demo_run_start">Tashqarida 50 m yuring</string>
+    <string name="demo_tap_to_start">Boshlash uchun bosing</string>
+    <string name="demo_how">Bu topshiriq qanday ishlaydi</string>
+    <string name="demo_back">Qaytish uchun bosing</string>
 </resources>

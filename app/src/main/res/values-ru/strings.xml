@@ -1196,4 +1196,7 @@
     <string name="demo_water">Фото, выпейте сколько хотите, фото</string>
     <string name="demo_promise">Включите свет, скажите обещание</string>
     <string name="demo_run_start">Пройдите 50 м на улице</string>
+    <string name="demo_tap_to_start">Нажмите, чтобы начать</string>
+    <string name="demo_how">Как работает это задание</string>
+    <string name="demo_back">Нажмите, чтобы вернуться</string>
 </resources>

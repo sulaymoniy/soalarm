@@ -1163,4 +1163,7 @@
     <string name="demo_water">Photo, drink any amount, photo</string>
     <string name="demo_promise">Lights on, say your promise</string>
     <string name="demo_run_start">Walk 50 m outside</string>
+    <string name="demo_tap_to_start">Tap to start</string>
+    <string name="demo_how">How this challenge works</string>
+    <string name="demo_back">Tap to go back</string>
 </resources>

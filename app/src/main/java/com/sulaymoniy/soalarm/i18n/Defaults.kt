@@ -1113,5 +1113,8 @@ internal object Defaults {
         m[R.string.demo_water] = "Photo, drink any amount, photo"
         m[R.string.demo_promise] = "Lights on, say your promise"
         m[R.string.demo_run_start] = "Walk 50 m outside"
+        m[R.string.demo_tap_to_start] = "Tap to start"
+        m[R.string.demo_how] = "How this challenge works"
+        m[R.string.demo_back] = "Tap to go back"
     }
 }
