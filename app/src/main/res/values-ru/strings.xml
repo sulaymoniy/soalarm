@@ -1082,4 +1082,18 @@
     <string name="empty_sleep">Нажмите «Спокойной ночи» сегодня вечером, чтобы отслеживать сон.</string>
     <string name="empty_badges">До первого значка — всего одно утро.</string>
     <string name="empty_week">На этой неделе пока ничего.</string>
+    <string name="onb_skip">Пропустить</string>
+    <string name="onb_tagline">Будильник, который нельзя проигнорировать. Вы выключаете его настоящим делом.</string>
+    <string name="onb_pick_title">Выберите первое задание</string>
+    <string name="onb_pick_hint">Позже можно изменить или добавить ещё.</string>
+    <string name="onb_perm_title">Несколько разрешений</string>
+    <string name="onb_perm_notif">Чтобы будильник мог появиться.</string>
+    <string name="onb_perm_exact">Чтобы он звонил вовремя.</string>
+    <string name="onb_perm_full">Чтобы он появлялся поверх экрана блокировки.</string>
+    <string name="onb_perm_camera">Чтобы задание с камерой могло вас видеть.</string>
+    <string name="onb_perm_battery">Чтобы телефон его не остановил.</string>
+    <string name="onb_perm_warning">Без них будильники могут звонить ненадёжно. Разрешить можно позже в настройках.</string>
+    <string name="onb_alarm_title">Поставьте первый будильник</string>
+    <string name="onb_all_set">Всё готово!</string>
+    <string name="show_intro_again">Показать знакомство снова</string>
 </resources>

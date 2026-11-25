@@ -59,7 +59,7 @@ import com.sulaymoniy.soalarm.settings.Protection
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = null) {
+fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = null, onShowIntro: () -> Unit = {}) {
     val context = LocalContext.current
     val prefs = remember { Prefs.get(context) }
 
@@ -179,7 +179,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                     ValueRow(stringResource(R.string.settings_reliability_title), null, stringResource(R.string.settings_reliability_subtitle), onClick = onOpenReliability)
                 }
             }
-            AboutSection()
+            AboutSection(onShowIntro)
             Spacer(Modifier.size(24.dp))
         }
     }

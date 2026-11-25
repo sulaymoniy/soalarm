@@ -1036,4 +1036,18 @@
     <string name="empty_sleep">Uyqungizni kuzatish uchun bugun kechqurun Xayrli tun ni bosing.</string>
     <string name="empty_badges">Birinchi nishoningizgacha bir tong qoldi.</string>
     <string name="empty_week">Bu hafta hali hech narsa yoʻq.</string>
+    <string name="onb_skip">Oʻtkazib yuborish</string>
+    <string name="onb_tagline">Eʼtiborsiz qoldirib boʻlmaydigan budilnik. Uni haqiqiy ish qilib oʻchirasiz.</string>
+    <string name="onb_pick_title">Birinchi topshiriqni tanlang</string>
+    <string name="onb_pick_hint">Keyin oʻzgartirishingiz yoki yana qoʻshishingiz mumkin.</string>
+    <string name="onb_perm_title">Bir nechta ruxsat</string>
+    <string name="onb_perm_notif">Budilnik koʻrinishi uchun.</string>
+    <string name="onb_perm_exact">Oʻz vaqtida chalinishi uchun.</string>
+    <string name="onb_perm_full">Qulf ekrani ustida koʻrinishi uchun.</string>
+    <string name="onb_perm_camera">Kamera topshirigʻi sizni koʻrishi uchun.</string>
+    <string name="onb_perm_battery">Telefon uni toʻxtatib qoʻymasligi uchun.</string>
+    <string name="onb_perm_warning">Bularsiz budilniklar ishonchli chalinmasligi mumkin. Keyinroq Sozlamalarda ruxsat berishingiz mumkin.</string>
+    <string name="onb_alarm_title">Birinchi budilnikni qoʻying</string>
+    <string name="onb_all_set">Hammasi tayyor!</string>
+    <string name="show_intro_again">Tanishtiruvni qayta koʻrsatish</string>
 </resources>

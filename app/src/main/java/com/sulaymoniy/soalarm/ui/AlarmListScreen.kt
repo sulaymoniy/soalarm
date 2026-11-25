@@ -121,6 +121,28 @@ fun SoAlarmRoot(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
+    val prefs = remember { com.sulaymoniy.soalarm.settings.Prefs.get(context) }
+    var showIntro by rememberSaveable { mutableStateOf(false) }
+    var allSet by remember { mutableStateOf(false) }
+    LaunchedEffect(alarms) {
+        val list = alarms ?: return@LaunchedEffect
+        if (!prefs.onboardingDone) {
+            if (list.isNotEmpty()) prefs.onboardingDone = true else showIntro = true
+        }
+    }
+    if (showIntro) {
+        OnboardingScreen(onFinish = { alarm ->
+            prefs.onboardingDone = true
+            showIntro = false
+            if (alarm != null) {
+                vm.save(alarm) { }
+                allSet = true
+            }
+        })
+        return
+    }
+    if (allSet) AllSetCelebration(onDone = { allSet = false })
+
     // null = list, 0 = new alarm, otherwise the id being edited.
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     // A duplicated alarm opens in the editor as soon as it's in the list.
@@ -251,7 +273,7 @@ fun SoAlarmRoot(
         Tab.Sleep -> SleepScreen(onBack = null, onBreathe = { showBreathe = true })
         Tab.Run -> RunScreen(onBack = null, onOpenHistory = { showRunHistory = true })
         Tab.Report -> ReportScreen(onTrackSleep = { tab = Tab.Sleep })
-        Tab.Settings -> SettingsScreen(onBack = null, onOpenReliability = { showReliability = true })
+        Tab.Settings -> SettingsScreen(onBack = null, onOpenReliability = { showReliability = true }, onShowIntro = { showIntro = true })
         Tab.Alarm -> AlarmListScreen(
             alarms = alarms,
             missing = missing,

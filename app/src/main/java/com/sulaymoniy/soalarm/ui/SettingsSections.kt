@@ -258,13 +258,15 @@ fun LanguageSection() {
 
 /** About: version and credits. */
 @Composable
-fun AboutSection() {
+fun AboutSection(onShowIntro: () -> Unit = {}) {
     val context = LocalContext.current
     var credits by remember { mutableStateOf(false) }
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?" }
     SectionHeader(str(R.string.about))
     SettingsCard {
         ValueRow(str(R.string.version), version)
+        CardDivider()
+        ValueRow(str(R.string.show_intro_again), null, onClick = onShowIntro)
         CardDivider()
         ValueRow(str(R.string.credits), null, str(R.string.wallpaper_images_nasa_public_domain_and), onClick = { credits = true })
     }

@@ -48,6 +48,11 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getInt(KEY_RUNS_PER_WEEK, 3)
         set(value) = sp.edit { putInt(KEY_RUNS_PER_WEEK, value) }
 
+    /** The first-launch intro was shown (or skipped). */
+    var onboardingDone: Boolean
+        get() = sp.getBoolean("onboarding_done", false)
+        set(value) = sp.edit { putBoolean("onboarding_done", value) }
+
     /** The sleep-tracking explanation was shown once. */
     var sleepExplained: Boolean
         get() = sp.getBoolean(KEY_SLEEP_EXPLAINED, false)

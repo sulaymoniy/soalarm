@@ -1053,4 +1053,18 @@
     <string name="empty_sleep">Tap Good night tonight to track your sleep.</string>
     <string name="empty_badges">Your first badge is one morning away.</string>
     <string name="empty_week">Nothing this week yet.</string>
+    <string name="onb_skip">Skip</string>
+    <string name="onb_tagline">The alarm you can\'t ignore. You turn it off by doing something real.</string>
+    <string name="onb_pick_title">Pick your first challenge</string>
+    <string name="onb_pick_hint">You can change it or add more later.</string>
+    <string name="onb_perm_title">A few permissions</string>
+    <string name="onb_perm_notif">So the alarm can show.</string>
+    <string name="onb_perm_exact">So it rings on time.</string>
+    <string name="onb_perm_full">So it shows over the lock screen.</string>
+    <string name="onb_perm_camera">So the camera challenge can see you.</string>
+    <string name="onb_perm_battery">So the phone doesn\'t stop it.</string>
+    <string name="onb_perm_warning">Without these, alarms may not ring reliably. You can allow them later in Settings.</string>
+    <string name="onb_alarm_title">Set your first alarm</string>
+    <string name="onb_all_set">You\'re all set!</string>
+    <string name="show_intro_again">Show intro again</string>
 </resources>
