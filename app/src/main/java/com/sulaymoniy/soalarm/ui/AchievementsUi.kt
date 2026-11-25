@@ -184,6 +184,7 @@ fun AchievementsScreen(start: AchievementKind, onBack: () -> Unit) {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 item {
                     Text(str(R.string.x_of_x_earned, list.count { it.earned }, list.size), color = TextSoft)
+                    if (list.none { it.earned }) BuboEmptyState(BuboMood.THINKING, str(R.string.empty_badges))
                 }
                 if (newOnes.isNotEmpty()) {
                     item { SectionTitle(str(R.string.new_text)) }
@@ -377,7 +378,7 @@ fun AchievementsPreview(onViewAll: () -> Unit) {
             TextButton(onClick = onViewAll) { Text(str(R.string.view_all), color = FirstLight) }
         }
         if (latest.isEmpty()) {
-            Text(str(R.string.finish_a_run_to_earn_your), color = TextSoft)
+            BuboEmptyState(BuboMood.THINKING, str(R.string.empty_badges), size = 72.dp)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 latest.forEach { e ->

@@ -91,6 +91,7 @@ fun ActivityPage(
     onShoes: () -> Unit,
     header: @Composable () -> Unit = {},
     runBadges: (Run, List<Run>) -> List<com.sulaymoniy.soalarm.data.AchievementDef> = { _, _ -> emptyList() },
+    onStartRun: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -146,7 +147,7 @@ fun ActivityPage(
         item { DistanceBars(s.bars.map { it.copy(km = it.km / unitDiv) }, if (miles) "mi" else "km") }
         item { header() }
         item { Text(str(R.string.recent_activity), style = MaterialTheme.typography.titleLarge) }
-        if (runs.isEmpty()) item { Text(str(R.string.no_runs_yet_tap_roger_that), color = TextSoft) }
+        if (runs.isEmpty()) item { BuboEmptyState(BuboMood.HAPPY, str(R.string.empty_runs), str(R.string.start_run), onStartRun) }
         items(runs.take(30), key = { it.id }) { run ->
             FrostedPanel(Modifier.fillMaxWidth()) {
                 Row(

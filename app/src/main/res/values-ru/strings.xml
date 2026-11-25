@@ -1076,4 +1076,10 @@
     <string name="water_verify_failed">Хм, похоже, уровень воды не изменился. Попробуйте ещё раз при лучшем свете.</string>
     <string name="ch_desc_water">Сфотографируйте стакан, выпейте сколько хотите и сфотографируйте снова.</string>
     <string name="water_no_glass">Не вижу стакан. Попробуйте при лучшем свете.</string>
+    <string name="empty_alarms">Будильников пока нет. Давайте поставим первый.</string>
+    <string name="add_alarm">Добавить будильник</string>
+    <string name="empty_runs">Ваша первая пробежка ждёт.</string>
+    <string name="empty_sleep">Нажмите «Спокойной ночи» сегодня вечером, чтобы отслеживать сон.</string>
+    <string name="empty_badges">До первого значка — всего одно утро.</string>
+    <string name="empty_week">На этой неделе пока ничего.</string>
 </resources>

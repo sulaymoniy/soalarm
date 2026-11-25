@@ -238,6 +238,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
                     onShoes = { page = RunPage.Shoes },
                     header = { RunActivityHeader(onAchievements = { page = RunPage.Achievements }, onLevels = { page = RunPage.Levels }) },
                     runBadges = runBadges(),
+                    onStartRun = { tab = 0 },
                 )
             }
         }

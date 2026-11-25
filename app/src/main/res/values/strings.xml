@@ -1047,4 +1047,10 @@
     <string name="water_verify_failed">Hmm, it doesn\'t look like the water level changed. Try again in better light.</string>
     <string name="ch_desc_water">Take a photo of your glass, drink as much as you like, take another one.</string>
     <string name="water_no_glass">I can\'t see a glass. Try better light.</string>
+    <string name="empty_alarms">No alarms yet. Let\'s set your first one.</string>
+    <string name="add_alarm">Add alarm</string>
+    <string name="empty_runs">Your first run is waiting.</string>
+    <string name="empty_sleep">Tap Good night tonight to track your sleep.</string>
+    <string name="empty_badges">Your first badge is one morning away.</string>
+    <string name="empty_week">Nothing this week yet.</string>
 </resources>

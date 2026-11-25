@@ -339,6 +339,7 @@ fun LevelUpCelebration(kind: LevelKind, level: Level, onDone: () -> Unit) {
                 for (k in 0 until 3) drawCircle(Color(level.color).copy(alpha = 0.35f * (1f - k * 0.3f)), radius = size.minDimension * (0.25f + 0.18f * k) * g, style = Stroke(3.dp.toPx()))
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Bubo(BuboMood.CHEERING, 64.dp)
                 RogerWordmark(fontSize = 30.sp)
                 LevelBadge(kind, level, false, 140.dp)
                 Text(str(R.string.new_level), color = TextSoft, fontSize = 18.sp)

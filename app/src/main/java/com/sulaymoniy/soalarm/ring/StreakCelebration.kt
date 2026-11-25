@@ -76,7 +76,8 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            SteamStreak(count = result.current, size = 240.dp, animate = true, celebrate = !result.broken)
+            com.sulaymoniy.soalarm.ui.Bubo(if (result.broken) com.sulaymoniy.soalarm.ui.BuboMood.SAD else com.sulaymoniy.soalarm.ui.BuboMood.CHEERING, 72.dp)
+            SteamStreak(count = result.current, size = 220.dp, animate = true, celebrate = !result.broken)
             if (promise != null) {
                 Text(
                     str(R.string.today_you_promised_x, promise),

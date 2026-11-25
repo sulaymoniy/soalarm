@@ -182,6 +182,11 @@ private fun WakeReport(weekDays: List<LocalDate>, onDaily: () -> Unit) {
     val done = week.values.filterNotNull()
     val avgWake = done.map { minutesOfDay(it.dismissedAt) }.takeIf { it.isNotEmpty() }?.average()?.toInt()
     val avgToWake = done.map { (it.dismissedAt - it.ringAt) / 60_000.0 }.takeIf { it.isNotEmpty() }?.average()
+    if (done.isEmpty()) {
+        BuboEmptyState(BuboMood.THINKING, str(R.string.empty_week))
+        Button(onClick = onDaily, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.view_daily_report)) }
+        return
+    }
     BigNumbers(
         str(R.string.avg_wake_up) to (avgWake?.let(::clock) ?: "–"),
         str(R.string.avg_time_to_wake) to (avgToWake?.let { str(R.string.pct_0f_min).format(it) } ?: "–"),
@@ -262,10 +267,11 @@ private fun SleepReport(weekDays: List<LocalDate>, onTrackSleep: () -> Unit) {
     val (all, sounds) = data ?: return
     val nights = all.filter { dateOf(it.endedAt) in weekDays }
     if (all.isEmpty()) {
-        Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(str(R.string.no_sleep_yet), style = MaterialTheme.typography.titleLarge)
-            Button(onClick = onTrackSleep) { Text(str(R.string.track_my_sleep)) }
-        }
+        BuboEmptyState(BuboMood.SLEEPY, str(R.string.empty_sleep), str(R.string.good_night_3), onTrackSleep)
+        return
+    }
+    if (nights.isEmpty()) {
+        BuboEmptyState(BuboMood.THINKING, str(R.string.empty_week))
         return
     }
     val avg = nights.map { it.sleepMinutes }.takeIf { it.isNotEmpty() }?.average()?.toInt()
@@ -302,17 +308,19 @@ private fun RunReport(weekDays: List<LocalDate>) {
     val week = runs.filter { RunStats.dateOf(it) in weekDays }
     val dist = week.sumOf { it.distanceM }
     val moving = week.sumOf { it.movingMs }
-    BigNumbers(
+    if (week.isEmpty()) BuboEmptyState(BuboMood.THINKING, str(R.string.empty_week)) else BigNumbers(
         str(R.string.distance) to str(R.string.pct_1f_km).format(dist / 1000),
         str(R.string.runs) to "${week.size}",
         str(R.string.avg_pace) to (if (dist > 50) RunTracker.formatPace(moving / 1000.0 / (dist / 1000)) else "–:––"),
     )
-    ChartTitle(str(R.string.distance_per_day), str(R.string.kilometres_you_ran_each_day_this))
-    BarChart(weekDays.map { d -> week.filter { RunStats.dateOf(it) == d }.sumOf { it.distanceM } / 1000 }, Modifier.fillMaxWidth().height(120.dp), str(R.string.kilometres_per_day_this_week))
-    DailyList(weekDays.map { d ->
-        val day = week.filter { RunStats.dateOf(it) == d }
-        dayName(d) to (if (day.isEmpty()) "–" else str(R.string.pct_1f_km).format(day.sumOf { it.distanceM } / 1000) + " · " + str(R.string.widget_runs_x, day.size))
-    })
+    if (week.isNotEmpty()) {
+        ChartTitle(str(R.string.distance_per_day), str(R.string.kilometres_you_ran_each_day_this))
+        BarChart(weekDays.map { d -> week.filter { RunStats.dateOf(it) == d }.sumOf { it.distanceM } / 1000 }, Modifier.fillMaxWidth().height(120.dp), str(R.string.kilometres_per_day_this_week))
+        DailyList(weekDays.map { d ->
+            val day = week.filter { RunStats.dateOf(it) == d }
+            dayName(d) to (if (day.isEmpty()) "–" else str(R.string.pct_1f_km).format(day.sumOf { it.distanceM } / 1000) + " · " + str(R.string.widget_runs_x, day.size))
+        })
+    }
     val r = RunStats.records(runs)
     ChartTitle(str(R.string.personal_records), str(R.string.your_best_ever_across_all_runs))
     Text(str(R.string.fastest_1_km_2) + (r.fastest1kMs?.let(RunTracker::formatDuration) ?: "–"))
@@ -345,6 +353,12 @@ private fun HabitReport(weekDays: List<LocalDate>) {
     val summary = remember(logs) { Streaks.summarize(logs, LocalDate.now()) }
     val current = StreakStore.current(context)
     val total = remember { SoapStore.total(context) }
+    if (current == 0 && summary.best > 0) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Bubo(BuboMood.SAD, 64.dp)
+            Text(str(R.string.start_again_today), style = MaterialTheme.typography.titleMedium)
+        }
+    }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         StreakBadge(current)
         Column {

@@ -1030,4 +1030,10 @@
     <string name="water_verify_failed">Hmm, suv sathi oʻzgarmaganga oʻxshaydi. Yaxshiroq yorugʻda qayta urinib koʻring.</string>
     <string name="ch_desc_water">Stakaningizni rasmga oling, xohlaganingizcha iching va yana rasmga oling.</string>
     <string name="water_no_glass">Stakan koʻrinmayapti. Yorugʻroq joyda urinib koʻring.</string>
+    <string name="empty_alarms">Hali budilnik yoʻq. Birinchisini qoʻyamiz.</string>
+    <string name="add_alarm">Budilnik qoʻshish</string>
+    <string name="empty_runs">Birinchi yugurishingiz kutmoqda.</string>
+    <string name="empty_sleep">Uyqungizni kuzatish uchun bugun kechqurun Xayrli tun ni bosing.</string>
+    <string name="empty_badges">Birinchi nishoningizgacha bir tong qoldi.</string>
+    <string name="empty_week">Bu hafta hali hech narsa yoʻq.</string>
 </resources>

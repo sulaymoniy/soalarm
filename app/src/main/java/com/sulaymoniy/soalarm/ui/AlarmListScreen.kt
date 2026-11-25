@@ -440,7 +440,7 @@ private fun AlarmListScreen(
             }
             when {
                 alarms == null -> Unit
-                alarms.isEmpty() -> item(key = "empty") { FrostedPanel(Modifier.fillMaxWidth()) { EmptyState() } }
+                alarms.isEmpty() -> item(key = "empty") { BuboEmptyState(BuboMood.SLEEPY, str(R.string.empty_alarms), str(R.string.add_alarm), onAdd) }
                 simpleList -> items(alarms, key = { it.id }) { alarm ->
                     AlarmCard(
                         alarm,
@@ -602,27 +602,6 @@ private fun PermissionsCard(missing: List<Need>, onAllow: (Need) -> Unit) {
     }
 }
 
-@Composable
-private fun EmptyState() {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = 64.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text("⏰💧", style = MaterialTheme.typography.displayMedium)
-        Spacer(Modifier.height(16.dp))
-        Text(str(R.string.no_alarms_yet), style = MaterialTheme.typography.titleLarge)
-        Text(
-            str(R.string.tap_to_add_one_to_stop) +
-                str(R.string.x_seconds_one_hand_is_enough, WashConfig.WASH_SECONDS_REQUIRED.toInt()),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
-        )
-    }
-}
 
 /** One-off alarm in N minutes that deletes itself after ringing. */
 @OptIn(ExperimentalLayoutApi::class)

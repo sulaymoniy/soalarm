@@ -999,5 +999,11 @@ internal object Defaults {
         m[R.string.water_verify_failed] = "Hmm, it doesn't look like the water level changed. Try again in better light."
         m[R.string.ch_desc_water] = "Take a photo of your glass, drink as much as you like, take another one."
         m[R.string.water_no_glass] = "I can't see a glass. Try better light."
+        m[R.string.empty_alarms] = "No alarms yet. Let's set your first one."
+        m[R.string.add_alarm] = "Add alarm"
+        m[R.string.empty_runs] = "Your first run is waiting."
+        m[R.string.empty_sleep] = "Tap Good night tonight to track your sleep."
+        m[R.string.empty_badges] = "Your first badge is one morning away."
+        m[R.string.empty_week] = "Nothing this week yet."
     }
 }
