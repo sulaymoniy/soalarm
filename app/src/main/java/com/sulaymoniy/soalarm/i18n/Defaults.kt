@@ -1025,5 +1025,14 @@ internal object Defaults {
         m[R.string.clips_deleted] = "Sound clips deleted"
         m[R.string.turn_off] = "Turn off"
         m[R.string.preview_promise_placeholder] = "Your promise for today"
+        m[R.string.badge_new] = "NEW"
+        m[R.string.progress_x_of_y] = "%1\$s / %2\$s %3\$s"
+        m[R.string.unit_word_km] = "km"
+        m[R.string.unit_word_runs] = "runs"
+        m[R.string.unit_word_mornings] = "mornings"
+        m[R.string.unit_word_weeks] = "weeks"
+        m[R.string.unit_word_times] = "times"
+        m[R.string.unit_word_days] = "days"
+        m[R.string.unit_word_weekends] = "weekends"
     }
 }

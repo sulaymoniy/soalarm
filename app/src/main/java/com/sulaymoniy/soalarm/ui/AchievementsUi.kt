@@ -1,5 +1,41 @@
 package com.sulaymoniy.soalarm.ui
 
+import kotlinx.coroutines.launch
+
+import com.sulaymoniy.soalarm.data.ProgressUnit
+
+import com.sulaymoniy.soalarm.data.BadgeProgress
+
+import com.sulaymoniy.soalarm.data.AchievementProgress
+
+import androidx.compose.ui.text.style.TextOverflow
+
+import androidx.compose.ui.input.pointer.pointerInput
+
+import androidx.compose.ui.graphics.toArgb
+
+import androidx.compose.ui.graphics.graphicsLayer
+
+import androidx.compose.runtime.rememberCoroutineScope
+
+import androidx.compose.runtime.LaunchedEffect
+
+import androidx.compose.material3.ModalBottomSheet
+
+import androidx.compose.material3.ExperimentalMaterial3Api
+
+import androidx.compose.foundation.verticalScroll
+
+import androidx.compose.foundation.rememberScrollState
+
+import androidx.compose.foundation.layout.height
+
+import androidx.compose.foundation.gestures.detectDragGestures
+
+import androidx.compose.animation.core.spring
+
+import androidx.compose.animation.core.Animatable
+
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.i18n.plural
 import com.sulaymoniy.soalarm.i18n.str
@@ -72,28 +108,11 @@ class AchievementData(
     val miles: Boolean,
     /** One per completed monthly challenge (see Challenges). */
     val trophies: List<Trophy> = emptyList(),
+    val progress: Map<String, BadgeProgress> = emptyMap(),
 )
 
 /** A completed monthly challenge, with its month. */
 data class Trophy(val title: String, val month: java.time.YearMonth, val color: Long, val date: LocalDate)
-
-@Composable
-private fun TrophyCard(t: Trophy) {
-    val month = t.month.month.getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault()).uppercase(Locale.getDefault())
-    Column(
-        Modifier
-            .width(120.dp)
-            .background(SurfaceNavy, RoundedCornerShape(20.dp))
-            .padding(12.dp)
-            .semantics(mergeDescendants = true) { contentDescription = str(R.string.trophy_x_x, t.title, t.month) },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        ChallengeBadge(Color(t.color), false, 72.dp, month)
-        Text(t.title, color = TextMain, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2)
-        Text("${t.month.year}", color = TextSoft, fontSize = 12.sp)
-    }
-}
 
 @Composable
 fun rememberAchievementData(): AchievementData? {
@@ -107,7 +126,10 @@ fun rememberAchievementData(): AchievementData? {
     val l = logs ?: return null
     val weekly = prefs.runGoalKm.toDouble().let { if (prefs.runGoalMonthly) it / 4 else it }
     return remember(r, l, customs, weekly) {
-        AchievementData(Achievements.wake(l), Achievements.run(r, l, weekly), Achievements.wakeRecords(l), Achievements.runRecords(r), prefs.runMiles, trophies(r, l, customs))
+        AchievementData(
+            Achievements.wake(l), Achievements.run(r, l, weekly), Achievements.wakeRecords(l), Achievements.runRecords(r), prefs.runMiles,
+            trophies(r, l, customs), AchievementProgress.wake(l) + AchievementProgress.run(r, l, weekly),
+        )
     }
 }
 
@@ -122,6 +144,7 @@ private fun trophies(runs: List<com.sulaymoniy.soalarm.data.Run>, logs: List<com
         .sortedByDescending { it.date }
 }
 
+/** Kept for the share card's simple shapes. */
 fun AchievementDef.shape(): BadgeShape = when {
     kind == AchievementKind.RUN -> BadgeShape.DROP
     bubble -> BadgeShape.BUBBLE
@@ -140,15 +163,13 @@ fun sectionTitle(section: String): String = when (section) {
     else -> section
 }
 
+/** An achievement's badge in its category's own design (used everywhere badges appear). */
 @Composable
-fun AchievementBadge(def: AchievementDef, earned: Boolean, size: Dp) =
-    ShapeBadge(def.shape(), Color(def.color), locked = !earned, size = size, label = def.label)
+fun AchievementBadge(def: AchievementDef, earned: Boolean, size: Dp, isNew: Boolean = false, progress: Float? = null) =
+    AchievementArt(designFor(def), earned, size, isNew = isNew, progress = progress)
 
 private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
 private fun fmt(d: LocalDate) = d.format(DATE)
-
-/** "New" = earned in the last two weeks. */
-private fun isNew(e: Earned) = e.date?.let { !it.isBefore(LocalDate.now().minusDays(14)) } == true
 
 fun recordValue(r: PersonalRecord, miles: Boolean): String = when (r.unit) {
     RecordUnit.DISTANCE_M -> RunUnits.distance(r.value, miles)
@@ -158,13 +179,42 @@ fun recordValue(r: PersonalRecord, miles: Boolean): String = when (r.unit) {
     RecordUnit.DAYS -> plural(R.plurals.pl_days, r.value.toInt(), r.value.toInt())
 }
 
-/** Achievements: Wake | Run tabs, "New" cards, records and the full grid. */
+/** "3.2 / 5 km", "4 / 7 mornings". */
+fun progressText(p: BadgeProgress): String {
+    fun n(v: Double) = if (p.unit == ProgressUnit.KM) String.format(Locale.getDefault(), "%.1f", v).removeSuffix(".0").removeSuffix(",0") else "${v.toInt()}"
+    val unit = str(
+        when (p.unit) {
+            ProgressUnit.KM -> R.string.unit_word_km
+            ProgressUnit.RUNS -> R.string.unit_word_runs
+            ProgressUnit.MORNINGS -> R.string.unit_word_mornings
+            ProgressUnit.WEEKS -> R.string.unit_word_weeks
+            ProgressUnit.TIMES -> R.string.unit_word_times
+            ProgressUnit.DAYS -> R.string.unit_word_days
+            ProgressUnit.WEEKENDS -> R.string.unit_word_weekends
+        },
+    )
+    return str(R.string.progress_x_of_y, n(p.current), n(p.target), unit)
+}
+
+/** Earned badges first, then the locked ones, each in definition order. */
+private fun ordered(list: List<Earned>) = list.filter { it.earned } + list.filter { !it.earned }
+
+/** Achievements: Wake | Run, then records, trophies and one grid per category. */
 @Composable
 fun AchievementsScreen(start: AchievementKind, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val prefs = remember { Prefs.get(context) }
     var tab by rememberSaveable { mutableStateOf(start) }
-    var filter by rememberSaveable { mutableStateOf(0) } // 0 all, 1 earned, 2 locked
     var open by remember { mutableStateOf<Earned?>(null) }
     val data = rememberAchievementData()
+    // "New" = earned since this screen was last opened (nothing on the very first visit).
+    val seenBefore = remember { prefs.achievementsSeen }
+    val newIds = remember(data, seenBefore) {
+        if (data == null || seenBefore == null) emptySet() else (data.wake + data.run).filter { it.earned && it.def.id !in seenBefore }.map { it.def.id }.toSet()
+    }
+    LaunchedEffect(data) {
+        data?.let { d -> prefs.achievementsSeen = (d.wake + d.run).filter { it.earned }.map { it.def.id }.toSet() }
+    }
     RunPageScaffold(str(R.string.achievements), onBack = onBack) {
         Column(Modifier.fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = tab.ordinal, containerColor = Color.Transparent) {
@@ -175,163 +225,170 @@ fun AchievementsScreen(start: AchievementKind, onBack: () -> Unit) {
             if (data == null) return@Column
             val list = if (tab == AchievementKind.WAKE) data.wake else data.run
             val records = if (tab == AchievementKind.WAKE) data.wakeRecords else data.runRecords
-            val newOnes = list.filter(::isNew).sortedByDescending { it.date }
-            val shown = when (filter) {
-                1 -> list.filter { it.earned }
-                2 -> list.filter { !it.earned }
-                else -> list
-            }
-            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            val titles = if (tab == AchievementKind.WAKE) Achievements.WAKE_RECORD_TITLES else Achievements.RUN_RECORD_TITLES
+            val newOnes = list.filter { it.def.id in newIds }
+            LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
                     Text(str(R.string.x_of_x_earned, list.count { it.earned }, list.size), color = TextSoft)
                     if (list.none { it.earned }) BuboEmptyState(BuboMood.THINKING, str(R.string.empty_badges))
                 }
                 if (newOnes.isNotEmpty()) {
-                    item { SectionTitle(str(R.string.new_text)) }
-                    item {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            items(newOnes) { e -> NewCard(e) { open = e } }
-                        }
-                    }
+                    item { SectionHeaderCount(str(R.string.new_text), newOnes.size, newOnes.size) }
+                    items(newOnes.chunked(3)) { row -> BadgeRow(row.map { e -> { m -> EarnedCard(e, data.progress[e.def.id], true, m) { open = e } } }) }
                 }
-                item { SectionTitle(if (tab == AchievementKind.RUN) str(R.string.personal_records) else str(R.string.records)) }
-                item {
-                    RecordsRow(
-                        records, data.miles, if (tab == AchievementKind.RUN) BadgeShape.DROP else BadgeShape.SOAP,
-                        titles = if (tab == AchievementKind.RUN) Achievements.RUN_RECORD_TITLES else Achievements.WAKE_RECORD_TITLES,
-                    )
+                // Personal records: medals on ribbons, with the value.
+                val byTitle = records.associateBy { it.title }
+                item { SectionHeaderCount(if (tab == AchievementKind.RUN) str(R.string.personal_records) else str(R.string.records), records.size, titles.size) }
+                items(titles.sortedBy { if (byTitle[it] != null) 0 else 1 }.chunked(3)) { row ->
+                    BadgeRow(row.map { title -> { m -> RecordCard(title, byTitle[title], data.miles, m) } })
                 }
                 if (tab == AchievementKind.RUN && data.trophies.isNotEmpty()) {
-                    item { SectionTitle(str(R.string.trophies)) }
-                    item {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            items(data.trophies) { t -> TrophyCard(t) }
-                        }
-                    }
+                    item { SectionHeaderCount(str(R.string.trophies), data.trophies.size, data.trophies.size) }
+                    items(data.trophies.chunked(3)) { row -> BadgeRow(row.map { t -> { m -> TrophyCard(t, m) } }) }
                 }
-                item { SectionTitle(str(R.string.all_achievements)) }
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(str(R.string.all), str(R.string.earned), str(R.string.locked)).forEachIndexed { i, t ->
-                            FilterChip(selected = filter == i, onClick = { filter = i }, label = { Text(t, maxLines = 1) })
-                        }
-                    }
-                }
-                shown.groupBy { it.def.section }.forEach { (section, group) ->
-                    item {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(sectionTitle(section), color = TextSoft, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            group.firstNotNullOfOrNull { it.note }?.let { Text(it, color = FirstLight, fontSize = 14.sp) }
-                        }
-                    }
-                    items(group.chunked(3)) { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            row.forEach { e -> GridTile(e, Modifier.weight(1f)) { open = e } }
-                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                        }
+                list.groupBy { it.def.section }.forEach { (section, group) ->
+                    item { SectionHeaderCount(sectionTitle(section), group.count { it.earned }, group.size, group.firstNotNullOfOrNull { it.note }) }
+                    items(ordered(group).chunked(3)) { row ->
+                        BadgeRow(row.map { e -> { m -> EarnedCard(e, data.progress[e.def.id], e.def.id in newIds, m) { open = e } } })
                     }
                 }
             }
         }
     }
-    open?.let { AchievementDetail(it) { open = null } }
+    open?.let { e -> AchievementSheet(e, data?.progress?.get(e.def.id)) { open = null } }
 }
 
+/** A section header with "3 / 8" earned (and an optional note such as the best streak). */
 @Composable
-private fun SectionTitle(t: String) = Text(t, color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-
-@Composable
-private fun NewCard(e: Earned, onClick: () -> Unit) {
-    Column(
-        Modifier
-            .width(170.dp)
-            .background(Color(e.def.color).copy(alpha = 0.22f), RoundedCornerShape(24.dp))
-            .clickable(onClickLabel = str(R.string.open), onClick = onClick)
-            .padding(16.dp)
-            .semantics(mergeDescendants = true) { contentDescription = str(R.string.new_x_earned_x, e.def.title, e.date?.let(::fmt)) },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(str(R.string.new_text), color = FirstLight, fontWeight = FontWeight.Bold)
-        AchievementBadge(e.def, true, 96.dp)
-        Text(e.def.title, color = TextMain, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-        e.date?.let { Text(fmt(it), color = TextSoft, fontSize = 13.sp) }
+private fun SectionHeaderCount(title: String, earned: Int, total: Int, note: String? = null) {
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        note?.let { Text(it, color = TextSoft, fontSize = 13.sp, modifier = Modifier.padding(end = 10.dp), maxLines = 1) }
+        Text("$earned / $total", color = TextSoft, fontSize = 14.sp)
     }
 }
 
+/** Three equal cards in a row (empty places keep the grid even). */
 @Composable
-private fun GridTile(e: Earned, modifier: Modifier, onClick: () -> Unit) {
+private fun BadgeRow(cards: List<@Composable (Modifier) -> Unit>) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        cards.forEach { it(Modifier.weight(1f)) }
+        repeat(3 - cards.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+/** A grid card: badge on top, name (2 lines), then a short grey line or two. */
+@Composable
+private fun BadgeCard(modifier: Modifier, description: String, onClick: (() -> Unit)?, art: @Composable () -> Unit, title: String, line1: String?, line2: String? = null, highlight: Boolean = false) {
     Column(
         modifier
-            .background(if (e.earned) SurfaceNavy else Color.Transparent, RoundedCornerShape(20.dp))
-            .clickable(onClickLabel = str(R.string.open), onClick = onClick)
-            .padding(10.dp)
-            .semantics(mergeDescendants = true) {
-                contentDescription = e.def.title + when {
-                    !e.earned -> str(R.string.locked_x, e.def.how)
-                    e.def.repeatable -> plural(R.plurals.pl_earned_times_last, e.times, e.times, e.date?.let(::fmt))
-                    else -> str(R.string.earned_x, e.date?.let(::fmt))
-                }
-            },
+            .height(196.dp)
+            .background(CardNavy, RoundedCornerShape(16.dp))
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = str(R.string.open), onClick = onClick) else Modifier)
+            .padding(horizontal = 8.dp, vertical = 10.dp)
+            .semantics(mergeDescendants = true) { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        AchievementBadge(e.def, e.earned, 72.dp)
-        Text(e.def.title, color = if (e.earned) TextMain else TextSoft, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-        when {
-            !e.earned -> Text(e.def.how, color = TextSoft, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 3)
-            e.def.repeatable -> {
-                Text(plural(R.plurals.pl_times, e.times, e.times), color = FirstLight, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                e.date?.let { Text(fmt(it), color = TextSoft, fontSize = 11.sp) }
-            }
-            else -> e.date?.let { Text(fmt(it), color = TextSoft, fontSize = 11.sp) }
-        }
+        art()
+        Text(title, color = TextMain, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        line1?.let { Text(it, color = if (highlight) FirstLight else TextSoft, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        line2?.let { Text(it, color = TextSoft, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }
 
-/** Drop-shaped (run) or soap (wake) record badges with the value and date. */
 @Composable
-fun RecordsRow(records: List<PersonalRecord>, miles: Boolean, shape: BadgeShape, titles: List<String> = records.map { it.title }) {
-    val byTitle = records.associateBy { it.title }
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(titles) { title ->
-            val r = byTitle[title]
-            val value = r?.let { recordValue(it, miles) } ?: "–"
-            Column(
-                Modifier
-                    .width(120.dp)
-                    .background(if (r != null) SurfaceNavy else Color.Transparent, RoundedCornerShape(20.dp))
-                    .padding(12.dp)
-                    .semantics(mergeDescendants = true) { contentDescription = if (r != null) "$title: $value, ${fmt(r.date)}" else str(R.string.x_not_yet, title) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                ShapeBadge(shape, if (shape == BadgeShape.DROP) Color(0xFF4FA3D9) else FirstLight, locked = r == null, size = 64.dp)
-                Text(value, color = if (r != null) TextMain else TextSoft, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(title, color = TextSoft, fontSize = 13.sp, textAlign = TextAlign.Center)
-                Text(r?.let { fmt(it.date) } ?: str(R.string.not_yet), color = TextSoft, fontSize = 12.sp)
-            }
-        }
+private fun EarnedCard(e: Earned, p: BadgeProgress?, isNew: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val line1 = when {
+        !e.earned -> p?.let(::progressText) ?: e.def.how
+        e.def.repeatable -> plural(R.plurals.pl_times, e.times, e.times)
+        else -> e.date?.let(::fmt)
     }
+    val line2 = if (e.earned && e.def.repeatable) e.date?.let(::fmt) else null
+    BadgeCard(
+        modifier,
+        description = e.def.title + when {
+            !e.earned -> str(R.string.locked_x, e.def.how) + (p?.let { ", " + progressText(it) } ?: "")
+            e.def.repeatable -> plural(R.plurals.pl_earned_times_last, e.times, e.times, e.date?.let(::fmt))
+            else -> str(R.string.earned_x, e.date?.let(::fmt))
+        },
+        onClick = onClick,
+        art = { AchievementBadge(e.def, e.earned, 76.dp, isNew = isNew, progress = if (e.earned) null else p?.fraction) },
+        title = e.def.title,
+        line1 = line1,
+        line2 = line2,
+        highlight = e.earned && e.def.repeatable,
+    )
 }
 
-/** One achievement, big, with the wordmark. */
 @Composable
-fun AchievementDetail(e: Earned, onDone: () -> Unit) {
-    Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(NightGradient).clickable(onClickLabel = str(R.string.close), onClick = onDone), contentAlignment = Alignment.Center) {
+private fun RecordCard(title: String, r: PersonalRecord?, miles: Boolean, modifier: Modifier) {
+    val value = r?.let { recordValue(it, miles) }
+    BadgeCard(
+        modifier,
+        description = if (r != null) "$title: $value, ${fmt(r.date)}" else str(R.string.x_not_yet, title),
+        onClick = null,
+        art = { AchievementArt(designForRecord(title), earned = r != null, size = 76.dp) },
+        title = title,
+        line1 = value ?: str(R.string.not_yet),
+        line2 = r?.let { fmt(it.date) },
+        highlight = r != null,
+    )
+}
+
+@Composable
+private fun TrophyCard(t: Trophy, modifier: Modifier) {
+    val month = t.month.month.getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault()).uppercase(Locale.getDefault())
+    BadgeCard(
+        modifier,
+        description = str(R.string.trophy_x_x, t.title, t.month),
+        onClick = null,
+        art = { AchievementArt(designForTrophy(month, t.month.monthValue), earned = true, size = 76.dp) },
+        title = t.title,
+        line1 = "${t.month.year}",
+    )
+}
+
+/**
+ * The badge large (drag to tilt it a little in 3D), its name, how to earn it, when it was
+ * earned or how far along, and Share.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AchievementSheet(e: Earned, p: BadgeProgress?, onDone: () -> Unit) {
+    val rx = remember { Animatable(0f) }
+    val ry = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    NoSharedTransitions {
+        ModalBottomSheet(onDismissRequest = onDone, containerColor = SurfaceNavy) {
             Column(
-                Modifier.padding(32.dp),
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                RogerWordmark(fontSize = 30.sp)
-                AchievementBadge(e.def, e.earned, 180.dp)
-                Text(e.def.title, color = TextMain, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                Text(e.def.how, color = TextSoft, fontSize = 17.sp, textAlign = TextAlign.Center)
+                Box(
+                    Modifier
+                        .graphicsLayer {
+                            rotationX = rx.value
+                            rotationY = ry.value
+                            cameraDistance = 12f * density
+                        }
+                        .pointerInput(Unit) {
+                            detectDragGestures(
+                                onDragEnd = { scope.launch { rx.animateTo(0f, spring(0.5f)) }; scope.launch { ry.animateTo(0f, spring(0.5f)) } },
+                            ) { _, d ->
+                                scope.launch { rx.snapTo((rx.value - d.y * 0.15f).coerceIn(-20f, 20f)) }
+                                scope.launch { ry.snapTo((ry.value + d.x * 0.15f).coerceIn(-20f, 20f)) }
+                            }
+                        },
+                ) {
+                    AchievementBadge(e.def, e.earned, 180.dp, progress = if (e.earned) null else p?.fraction)
+                }
+                Text(e.def.title, color = TextMain, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(e.def.how, color = TextSoft, fontSize = 16.sp, textAlign = TextAlign.Center)
                 Text(
                     when {
-                        !e.earned -> str(R.string.not_yet)
+                        !e.earned -> p?.let(::progressText) ?: str(R.string.not_yet)
                         e.def.repeatable -> plural(R.plurals.pl_earned_times_last_dot, e.times, e.times, fmt(e.date!!))
                         else -> str(R.string.earned_x_2, fmt(e.date!!))
                     },
@@ -347,7 +404,7 @@ fun AchievementDetail(e: Earned, onDone: () -> Unit) {
                             title = e.def.title,
                             subtitle = e.def.how,
                             label = e.def.label,
-                            color = e.def.color.toInt(),
+                            color = designFor(e.def).color.toArgb(),
                             shape = when (e.def.shape()) {
                                 BadgeShape.DROP -> com.sulaymoniy.soalarm.share.ShareCards.Shape.DROP
                                 BadgeShape.SOAP -> com.sulaymoniy.soalarm.share.ShareCards.Shape.SOAP
@@ -357,11 +414,14 @@ fun AchievementDetail(e: Earned, onDone: () -> Unit) {
                         )
                     })
                 }
-                TextButton(onClick = onDone) { Text(str(R.string.close)) }
             }
         }
     }
 }
+
+/** Kept for callers that showed one achievement full screen: now the same bottom sheet. */
+@Composable
+fun AchievementDetail(e: Earned, onDone: () -> Unit) = AchievementSheet(e, null, onDone)
 
 /** Activity: latest run achievements, the "View all" link, and run records. */
 @Composable
@@ -387,14 +447,23 @@ fun AchievementsPreview(onViewAll: () -> Unit) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         AchievementBadge(e.def, true, 64.dp)
-                        Text(e.def.title, color = TextMain, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2)
+                        Text(e.def.title, color = TextMain, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 repeat(3 - latest.size) { Spacer(Modifier.weight(1f)) }
             }
         }
         Text(str(R.string.records), color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        RecordsRow(data.runRecords, data.miles, BadgeShape.DROP, Achievements.RUN_RECORD_TITLES)
+        RecordsRow(data.runRecords, data.miles, Achievements.RUN_RECORD_TITLES)
     }
-    open?.let { AchievementDetail(it) { open = null } }
+    open?.let { e -> AchievementSheet(e, data.progress[e.def.id]) { open = null } }
+}
+
+/** Records in a scrolling row: medals with the value and date. */
+@Composable
+fun RecordsRow(records: List<PersonalRecord>, miles: Boolean, titles: List<String> = records.map { it.title }) {
+    val byTitle = records.associateBy { it.title }
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(titles) { title -> RecordCard(title, byTitle[title], miles, Modifier.width(112.dp)) }
+    }
 }

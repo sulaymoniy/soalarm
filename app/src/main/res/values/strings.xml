@@ -1073,4 +1073,13 @@
     <string name="clips_deleted">Sound clips deleted</string>
     <string name="turn_off">Turn off</string>
     <string name="preview_promise_placeholder">Your promise for today</string>
+    <string name="badge_new">NEW</string>
+    <string name="progress_x_of_y">%1$s / %2$s %3$s</string>
+    <string name="unit_word_km">km</string>
+    <string name="unit_word_runs">runs</string>
+    <string name="unit_word_mornings">mornings</string>
+    <string name="unit_word_weeks">weeks</string>
+    <string name="unit_word_times">times</string>
+    <string name="unit_word_days">days</string>
+    <string name="unit_word_weekends">weekends</string>
 </resources>

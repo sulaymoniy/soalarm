@@ -48,6 +48,11 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getInt(KEY_RUNS_PER_WEEK, 3)
         set(value) = sp.edit { putInt(KEY_RUNS_PER_WEEK, value) }
 
+    /** Achievements already seen (null = the screen was never opened). */
+    var achievementsSeen: Set<String>?
+        get() = if (sp.contains("achievements_seen")) sp.getStringSet("achievements_seen", emptySet())!!.toSet() else null
+        set(value) = sp.edit { putStringSet("achievements_seen", value ?: emptySet()) }
+
     /** The first-launch intro was shown (or skipped). */
     var onboardingDone: Boolean
         get() = sp.getBoolean("onboarding_done", false)
