@@ -245,9 +245,9 @@ fun RestoreOffer(user: AccountInfo?, ask: Boolean = false, onAsked: () -> Unit =
     }
 }
 
-/** Settings → Account & backup: sign in, or the profile with backup, export, sign out and delete. */
+/** Settings → Account & backup: sign in, or the profile with backup, sign out and delete. */
 @Composable
-fun AccountCard(onExport: () -> Unit) {
+fun AccountCard() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { com.sulaymoniy.soalarm.settings.Prefs.get(context) }
@@ -291,8 +291,6 @@ fun AccountCard(onExport: () -> Unit) {
             SwitchRow(str(R.string.acc_backup_routes), routes, { routes = it; prefs.backupRoutes = it }, str(R.string.acc_backup_routes_desc))
             CardDivider()
             ValueRow(str(R.string.acc_restore), null, str(R.string.acc_restore_desc), onClick = { askRestore = true })
-            CardDivider()
-            ValueRow(str(R.string.acc_export), null, str(R.string.acc_export_desc), onClick = onExport)
             CardDivider()
             ValueRow(str(R.string.acc_sign_out), null, chevron = false, onClick = { scope.launch { Account.signOut(context) } })
             CardDivider()

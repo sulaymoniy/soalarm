@@ -70,7 +70,7 @@ fun BackupSection() {
     }
 
     SectionHeader(str(R.string.sec_account_backup))
-    AccountCard(onExport = { exportTo.launch(LocalBackup.fileName()) })
+    AccountCard()
     Spacer(Modifier.size(10.dp))
     SettingsCard {
     ValueRow(str(R.string.backup_export), null, str(R.string.backup_export_desc), onClick = { exportTo.launch(LocalBackup.fileName()) })

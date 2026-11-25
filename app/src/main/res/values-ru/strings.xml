@@ -1137,8 +1137,6 @@
     <string name="acc_err_sign_in">Не удалось войти. Попробуйте ещё раз.</string>
     <string name="acc_unavailable">Аккаунты сейчас недоступны. Всё остальное работает как обычно.</string>
     <string name="acc_sign_out">Выйти</string>
-    <string name="acc_export">Экспорт моих данных</string>
-    <string name="acc_export_desc">Всё в одном файле.</string>
     <string name="acc_signed_in_as">Вы вошли как %1$s</string>
     <string name="acc_backup_now">Сохранить сейчас</string>
     <string name="acc_last_backup">Последняя копия: %1$s</string>

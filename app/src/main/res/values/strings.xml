@@ -1108,8 +1108,6 @@
     <string name="acc_err_sign_in">Couldn\'t sign in. Please try again.</string>
     <string name="acc_unavailable">Accounts aren\'t available right now. Everything else works as usual.</string>
     <string name="acc_sign_out">Sign out</string>
-    <string name="acc_export">Export my data</string>
-    <string name="acc_export_desc">Everything in one file you can keep.</string>
     <string name="acc_signed_in_as">Signed in as %1$s</string>
     <string name="acc_backup_now">Back up now</string>
     <string name="acc_last_backup">Last backup: %1$s</string>

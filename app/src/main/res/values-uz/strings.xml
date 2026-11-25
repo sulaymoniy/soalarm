@@ -1091,8 +1091,6 @@
     <string name="acc_err_sign_in">Kirib boʻlmadi. Qayta urinib koʻring.</string>
     <string name="acc_unavailable">Hisoblar hozir mavjud emas. Qolgan hammasi odatdagidek ishlaydi.</string>
     <string name="acc_sign_out">Chiqish</string>
-    <string name="acc_export">Maʼlumotlarimni eksport qilish</string>
-    <string name="acc_export_desc">Hammasi bitta faylda.</string>
     <string name="acc_signed_in_as">%1$s sifatida kirdingiz</string>
     <string name="acc_backup_now">Hozir saqlash</string>
     <string name="acc_last_backup">Oxirgi saqlash: %1$s</string>

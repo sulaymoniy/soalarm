@@ -1064,8 +1064,6 @@ internal object Defaults {
     }
 
     private fun part5(m: HashMap<Int, String>) {
-        m[R.string.acc_export] = "Export my data"
-        m[R.string.acc_export_desc] = "Everything in one file you can keep."
         m[R.string.acc_signed_in_as] = "Signed in as %1\$s"
         m[R.string.acc_backup_now] = "Back up now"
         m[R.string.acc_last_backup] = "Last backup: %1\$s"
