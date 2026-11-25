@@ -1138,4 +1138,12 @@
         <item quantity="other">qadam</item>
     </plurals>
     <string name="acc_just_now">hozirgina</string>
+    <string name="demo_wash">Kamera oldida qoʻlingizni sovunlang</string>
+    <string name="demo_math">Misollarni yeching</string>
+    <string name="demo_scan">Karavotdan uzoqdagi kodni skanerlang</string>
+    <string name="demo_stairs">Zinadan chiqib, qayta tushing</string>
+    <string name="demo_pushups">Telefonni qoʻying va otjimaniya qiling</string>
+    <string name="demo_water">Surat, xohlagancha iching, surat</string>
+    <string name="demo_promise">Chiroqni yoqing, vaʼdangizni ayting</string>
+    <string name="demo_run_start">Tashqarida 50 m yuring</string>
 </resources>

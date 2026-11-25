@@ -1188,4 +1188,12 @@
         <item quantity="other">шага</item>
     </plurals>
     <string name="acc_just_now">только что</string>
+    <string name="demo_wash">Намыльте руки перед камерой</string>
+    <string name="demo_math">Решите примеры</string>
+    <string name="demo_scan">Отсканируйте код вдали от кровати</string>
+    <string name="demo_stairs">Поднимитесь по лестнице и спуститесь</string>
+    <string name="demo_pushups">Поставьте телефон и отжимайтесь</string>
+    <string name="demo_water">Фото, выпейте сколько хотите, фото</string>
+    <string name="demo_promise">Включите свет, скажите обещание</string>
+    <string name="demo_run_start">Пройдите 50 м на улице</string>
 </resources>

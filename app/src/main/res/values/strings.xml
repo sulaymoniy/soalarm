@@ -1155,4 +1155,12 @@
         <item quantity="other">steps</item>
     </plurals>
     <string name="acc_just_now">just now</string>
+    <string name="demo_wash">Soap up your hands on camera</string>
+    <string name="demo_math">Solve the sums</string>
+    <string name="demo_scan">Scan your code away from bed</string>
+    <string name="demo_stairs">Walk up the stairs, then down</string>
+    <string name="demo_pushups">Prop the phone, do push-ups</string>
+    <string name="demo_water">Photo, drink any amount, photo</string>
+    <string name="demo_promise">Lights on, say your promise</string>
+    <string name="demo_run_start">Walk 50 m outside</string>
 </resources>

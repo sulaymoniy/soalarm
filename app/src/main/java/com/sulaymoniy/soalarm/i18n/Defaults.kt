@@ -1105,5 +1105,13 @@ internal object Defaults {
         m[R.string.acc_backed_up_ago] = "Backed up %1\$s"
         m[R.string.sec_backup] = "Backup"
         m[R.string.acc_just_now] = "just now"
+        m[R.string.demo_wash] = "Soap up your hands on camera"
+        m[R.string.demo_math] = "Solve the sums"
+        m[R.string.demo_scan] = "Scan your code away from bed"
+        m[R.string.demo_stairs] = "Walk up the stairs, then down"
+        m[R.string.demo_pushups] = "Prop the phone, do push-ups"
+        m[R.string.demo_water] = "Photo, drink any amount, photo"
+        m[R.string.demo_promise] = "Lights on, say your promise"
+        m[R.string.demo_run_start] = "Walk 50 m outside"
     }
 }
