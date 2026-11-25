@@ -1024,5 +1024,6 @@ internal object Defaults {
         m[R.string.run_deleted] = "Run deleted"
         m[R.string.clips_deleted] = "Sound clips deleted"
         m[R.string.turn_off] = "Turn off"
+        m[R.string.preview_promise_placeholder] = "Your promise for today"
     }
 }

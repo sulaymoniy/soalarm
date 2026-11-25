@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
 import com.sulaymoniy.soalarm.ui.theme.TextSoft
 import com.sulaymoniy.soalarm.ui.theme.TextMain
 import androidx.compose.foundation.layout.widthIn
@@ -378,15 +379,41 @@ fun AlarmEditorScreen(
         },
     ) { padding ->
         var sheet by remember { mutableStateOf("") }
+        val formScroll = rememberScrollState()
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .imePadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(formScroll)
                 // Room under the last card so nothing hides behind Save.
                 .padding(bottom = 32.dp),
         ) {
+            // A live preview of the ringing screen; it fades away as the form scrolls up.
+            EditorPreview(
+                draft = draft,
+                promise = promise,
+                soundName = remember(soundUri) { AlarmSound.name(context, soundUri) },
+                previewing = previewing,
+                onPlay = {
+                    if (previewing) {
+                        preview.stop()
+                        previewing = false
+                    } else {
+                        previewing = true
+                        preview.volume = volume / 100f
+                        scope.launch { preview.play(soundUri) { previewing = false } }
+                    }
+                },
+                onOpenPreview = { com.sulaymoniy.soalarm.alarm.AlarmService.preview(context, draft) },
+                modifier = Modifier.graphicsLayer {
+                    val k = (formScroll.value / 500f).coerceIn(0f, 1f)
+                    alpha = 1f - k
+                    scaleX = 1f - 0.08f * k
+                    scaleY = 1f - 0.08f * k
+                },
+            )
+
             // Time
             SectionHeader(str(R.string.time))
             SettingsCard {

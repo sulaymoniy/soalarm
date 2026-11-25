@@ -1101,4 +1101,5 @@
     <string name="run_deleted">Пробежка удалена</string>
     <string name="clips_deleted">Записи звуков удалены</string>
     <string name="turn_off">Выключить</string>
+    <string name="preview_promise_placeholder">Ваше обещание на сегодня</string>
 </resources>

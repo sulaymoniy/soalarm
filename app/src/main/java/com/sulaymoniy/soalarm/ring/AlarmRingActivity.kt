@@ -416,7 +416,7 @@ private fun RingScreen(
 /** Date, big clock, label, promise, "Roger that!" and snooze, over the wallpaper. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun RingIntro(
+internal fun RingIntro(
     extras: RingExtras,
     promise: String?,
     snoozesLeft: Int,
