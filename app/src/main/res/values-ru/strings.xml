@@ -1060,4 +1060,11 @@
     <string name="discard_changes">Отменить изменения?</string>
     <string name="discard">Отменить</string>
     <string name="keep_editing">Продолжить</string>
+    <string name="water_fit_frame">Подгоните рамку под стакан</string>
+    <string name="water_hold_still">Не двигайтесь…</string>
+    <string name="water_drink_now">Теперь выпейте воды</string>
+    <string name="water_show_again">Покажите стакан снова</string>
+    <string name="water_done">Готово 👍</string>
+    <string name="water_step_1">Покажите стакан</string>
+    <string name="water_step_2">Выпейте сколько хотите и покажите снова</string>
 </resources>

@@ -1014,4 +1014,11 @@
     <string name="discard_changes">Oʻzgarishlar bekor qilinsinmi?</string>
     <string name="discard">Bekor qilish</string>
     <string name="keep_editing">Tahrirlashda davom etish</string>
+    <string name="water_fit_frame">Ramkani stakaningizga moslang</string>
+    <string name="water_hold_still">Qimirlamay turing…</string>
+    <string name="water_drink_now">Endi biroz suv iching</string>
+    <string name="water_show_again">Stakanni yana koʻrsating</string>
+    <string name="water_done">Tayyor 👍</string>
+    <string name="water_step_1">Stakaningizni koʻrsating</string>
+    <string name="water_step_2">Xohlaganingizcha iching, keyin yana koʻrsating</string>
 </resources>

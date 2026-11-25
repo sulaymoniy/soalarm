@@ -1031,4 +1031,11 @@
     <string name="discard_changes">Discard your changes?</string>
     <string name="discard">Discard</string>
     <string name="keep_editing">Keep editing</string>
+    <string name="water_fit_frame">Fit the frame to your glass</string>
+    <string name="water_hold_still">Hold still…</string>
+    <string name="water_drink_now">Now drink some water</string>
+    <string name="water_show_again">Show the glass again</string>
+    <string name="water_done">Done 👍</string>
+    <string name="water_step_1">Show your glass</string>
+    <string name="water_step_2">Drink as much as you like, then show it again</string>
 </resources>

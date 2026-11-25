@@ -983,5 +983,12 @@ internal object Defaults {
         m[R.string.discard_changes] = "Discard your changes?"
         m[R.string.discard] = "Discard"
         m[R.string.keep_editing] = "Keep editing"
+        m[R.string.water_fit_frame] = "Fit the frame to your glass"
+        m[R.string.water_hold_still] = "Hold still…"
+        m[R.string.water_drink_now] = "Now drink some water"
+        m[R.string.water_show_again] = "Show the glass again"
+        m[R.string.water_done] = "Done 👍"
+        m[R.string.water_step_1] = "Show your glass"
+        m[R.string.water_step_2] = "Drink as much as you like, then show it again"
     }
 }
