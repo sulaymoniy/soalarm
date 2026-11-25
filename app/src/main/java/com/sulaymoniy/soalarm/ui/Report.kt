@@ -88,11 +88,41 @@ fun ReportScreen(onTrackSleep: () -> Unit = {}) {
     val weekDays = (0L..6L).map { weekStart.plusDays(it) }
     val fmt = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
 
+    var habitPage by rememberSaveable { mutableStateOf("") }
     if (daily) {
         BackHandler { daily = false }
         DailyWakeReport(onBack = { daily = false })
         return
     }
+    if (habitPage.isNotEmpty()) BackHandler { habitPage = "" }
+    val reduceMotion = com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion()
+    androidx.compose.animation.SharedTransitionLayout {
+      androidx.compose.animation.AnimatedContent(targetState = habitPage, transitionSpec = { screenFade(reduceMotion) }, label = "report") { shown ->
+        ProvideShared(this@SharedTransitionLayout, this) {
+          when (shown) {
+            "levels" -> LevelListScreen(LevelKind.WAKE, onBack = { habitPage = "" })
+            "achievements" -> AchievementsScreen(com.sulaymoniy.soalarm.data.AchievementKind.WAKE, onBack = { habitPage = "" })
+            else -> ReportMain(part, { part = it }, weekOffset, { weekOffset = it }, weekStart, weekDays, fmt, onTrackSleep, onDaily = { daily = true }, onHabitPage = { habitPage = it })
+          }
+        }
+      }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReportMain(
+    part: ReportPart,
+    onPart: (ReportPart) -> Unit,
+    weekOffset: Int,
+    onWeekOffset: (Int) -> Unit,
+    weekStart: LocalDate,
+    weekDays: List<LocalDate>,
+    fmt: DateTimeFormatter,
+    onTrackSleep: () -> Unit,
+    onDaily: () -> Unit,
+    onHabitPage: (String) -> Unit,
+) {
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -103,22 +133,22 @@ fun ReportScreen(onTrackSleep: () -> Unit = {}) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ReportPart.entries.forEach { p -> FilterChip(selected = part == p, onClick = { part = p }, label = { Text(p.label, maxLines = 1, softWrap = false) }) }
+                ReportPart.entries.forEach { p -> FilterChip(selected = part == p, onClick = { onPart(p) }, label = { Text(p.label, maxLines = 1, softWrap = false) }) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { weekOffset-- }) { Text("‹", fontSize = 22.sp) }
+                TextButton(onClick = { onWeekOffset(weekOffset - 1) }) { Text("‹", fontSize = 22.sp) }
                 Text(
                     (if (weekOffset == 0) str(R.string.this_week_2) else "") + "${weekStart.format(fmt)} – ${weekDays.last().format(fmt)}",
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { weekOffset++ }, enabled = weekOffset < 0) { Text("›", fontSize = 22.sp) }
+                TextButton(onClick = { onWeekOffset(weekOffset + 1) }, enabled = weekOffset < 0) { Text("›", fontSize = 22.sp) }
             }
             when (part) {
-                ReportPart.Wake -> WakeReport(weekDays, onDaily = { daily = true })
+                ReportPart.Wake -> WakeReport(weekDays, onDaily = onDaily)
                 ReportPart.Sleep -> SleepReport(weekDays, onTrackSleep)
                 ReportPart.Run -> RunReport(weekDays)
-                ReportPart.Habit -> HabitReport(weekDays)
+                ReportPart.Habit -> HabitReport(weekDays, onLevels = { onHabitPage("levels") }, onAchievements = { onHabitPage("achievements") })
             }
         }
     }
@@ -331,24 +361,10 @@ private fun RunReport(weekDays: List<LocalDate>) {
 // ---- Habit ----
 
 @Composable
-private fun HabitReport(weekDays: List<LocalDate>) {
+private fun HabitReport(weekDays: List<LocalDate>, onLevels: () -> Unit, onAchievements: () -> Unit) {
     val context = LocalContext.current
-    var levels by remember { mutableStateOf(false) }
-    if (levels) {
-        androidx.compose.ui.window.Dialog(onDismissRequest = { levels = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-            Box(Modifier.fillMaxSize().background(com.sulaymoniy.soalarm.ui.theme.NightGradient)) { LevelListScreen(LevelKind.WAKE, onBack = { levels = false }) }
-        }
-    }
-    var achievements by remember { mutableStateOf(false) }
-    if (achievements) {
-        androidx.compose.ui.window.Dialog(onDismissRequest = { achievements = false }, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-            Box(Modifier.fillMaxSize().background(com.sulaymoniy.soalarm.ui.theme.NightGradient)) {
-                AchievementsScreen(com.sulaymoniy.soalarm.data.AchievementKind.WAKE, onBack = { achievements = false })
-            }
-        }
-    }
-    LevelSection(LevelKind.WAKE, onViewLevels = { levels = true })
-    TextButton(onClick = { achievements = true }) { Text(str(R.string.achievements), color = com.sulaymoniy.soalarm.ui.theme.FirstLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
+    LevelSection(LevelKind.WAKE, onViewLevels = onLevels)
+    TextButton(onClick = onAchievements) { Text(str(R.string.achievements), color = com.sulaymoniy.soalarm.ui.theme.FirstLight, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
     val logs by remember { AlarmDatabase.get(context).wakeLogDao().observeAll() }.collectAsStateWithLifecycle(emptyList())
     val summary = remember(logs) { Streaks.summarize(logs, LocalDate.now()) }
     val current = StreakStore.current(context)
@@ -402,5 +418,5 @@ private fun SoapCollectionInline(total: Int) {
     val unlocked = SoapStore.unlockedCount(total)
     Text(str(R.string.x_of_x_soaps_current_x, unlocked, SoapStore.CATALOG.size, SoapStore.current(total).name))
     TextButton(onClick = { open = true }) { Text(str(R.string.see_the_collection)) }
-    if (open) SoapCollectionDialog(total, onDismiss = { open = false })
+    if (open) NoSharedTransitions { SoapCollectionDialog(total, onDismiss = { open = false }) }
 }

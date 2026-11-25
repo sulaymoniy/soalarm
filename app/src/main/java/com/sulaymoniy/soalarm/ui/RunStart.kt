@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -98,7 +99,7 @@ fun RunStartPage(
     var hasFix by remember { mutableStateOf(false) }
     val (number, unit) = goalText(plan, miles)
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().clipToBounds()) {
         AreaMap(Modifier.fillMaxSize(), ready = location.ready, recenter = recenter, onAccuracy = { accuracy = it }, onFix = { hasFix = it })
         // Soft navy wash so the goal reads well over the map.
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(NightTop.copy(alpha = 0.55f), Color.Transparent, NightTop.copy(alpha = 0.85f)))))

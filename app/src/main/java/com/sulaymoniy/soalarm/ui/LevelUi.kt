@@ -379,7 +379,7 @@ fun LevelSection(kind: LevelKind, onViewLevels: () -> Unit) {
         if (kind == LevelKind.RUN) prefs.runLevelSeen = p.level.index else prefs.wakeLevelSeen = p.level.index
     }
     LevelCard(kind, p, onViewLevels)
-    celebrate?.let { LevelUpCelebration(kind, it) { celebrate = null } }
+    celebrate?.let { NoSharedTransitions { LevelUpCelebration(kind, it) { celebrate = null } } }
 }
 
 /** Full-screen level list with a Back button. */

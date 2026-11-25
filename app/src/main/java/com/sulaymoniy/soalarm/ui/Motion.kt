@@ -48,6 +48,14 @@ fun ProvideShared(shared: SharedTransitionScope, anim: AnimatedVisibilityScope, 
     CompositionLocalProvider(LocalSharedScope provides shared, LocalSharedAnim provides anim, content = content)
 
 /**
+ * For Dialog / Popup / bottom-sheet content: another window, so shared elements there would
+ * crash ("layouts are not part of the same hierarchy"). Inside, [shared] does nothing.
+ */
+@Composable
+fun NoSharedTransitions(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalSharedScope provides null, LocalSharedAnim provides null, content = content)
+
+/**
  * Marks something that moves between two screens (an alarm's time, a run's route, a level
  * badge). Does nothing without the scopes or with "Remove animations".
  */

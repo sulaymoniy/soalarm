@@ -64,6 +64,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -242,7 +243,7 @@ fun RunScreen(onBack: (() -> Unit)?, onOpenHistory: () -> Unit) {
         shown == "shoes" -> RunPageScaffold(str(R.string.shoes), onBack = { page = RunPage.Home }) { ShoesList() }
         shown == "levels" -> LevelListScreen(LevelKind.RUN, onBack = { page = RunPage.Home })
         else -> Column(Modifier.fillMaxSize()) {
-            PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+            PrimaryTabRow(selectedTabIndex = tab, containerColor = com.sulaymoniy.soalarm.ui.theme.NightTop, modifier = Modifier.zIndex(1f)) {
                 listOf(str(R.string.run), str(R.string.activity), str(R.string.challenges)).forEachIndexed { i, t ->
                     Tab(selected = tab == i, onClick = { tab = i }, text = { FitText(t, maxSize = 17.sp, minSize = 12.sp) })
                 }

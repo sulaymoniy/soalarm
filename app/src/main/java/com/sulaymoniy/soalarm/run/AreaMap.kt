@@ -18,6 +18,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -247,5 +248,15 @@ fun AreaMap(
             }
         }
     }
-    AndroidView(factory = { map }, modifier = modifier.semantics { contentDescription = if (ready) str(R.string.map_of_your_area_with_your) else str(R.string.map_of_your_area) })
+    AndroidView(
+        factory = { ctx ->
+            // osmdroid draws tiles outside its bounds while panning: keep it in a clipping box.
+            (map.parent as? android.view.ViewGroup)?.removeView(map)
+            android.widget.FrameLayout(ctx).apply {
+                clipChildren = true
+                clipToPadding = true
+                clipToOutline = true
+                addView(map, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+            }
+        }, modifier = modifier.clipToBounds().semantics { contentDescription = if (ready) str(R.string.map_of_your_area_with_your) else str(R.string.map_of_your_area) })
 }

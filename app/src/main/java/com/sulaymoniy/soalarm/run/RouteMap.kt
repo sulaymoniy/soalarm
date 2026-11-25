@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
@@ -103,9 +104,19 @@ fun RouteMap(points: List<Triple<Double, Double, Double>>, follow: Boolean, modi
         }
     }
     AndroidView(
-        factory = { map },
-        modifier = modifier.semantics { contentDescription = str(R.string.map_of_the_route) },
-        update = { m ->
+        factory = { ctx ->
+            // osmdroid draws tiles outside its bounds while panning: keep it in a clipping box.
+            (map.parent as? android.view.ViewGroup)?.removeView(map)
+            android.widget.FrameLayout(ctx).apply {
+                clipChildren = true
+                clipToPadding = true
+                clipToOutline = true
+                addView(map, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+            }
+        },
+        modifier = modifier.clipToBounds().semantics { contentDescription = str(R.string.map_of_the_route) },
+        update = { _ ->
+            val m = map
             if (points.size < drawn[0]) {
                 m.overlays.removeAll { it is Polyline }
                 drawn[0] = 0
