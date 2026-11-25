@@ -59,6 +59,17 @@ fun WindDownScreen(onClose: () -> Unit, onSleeping: () -> Unit) {
         BreathingScreen(onDone = { step = 3 })
         return
     }
+    if (step == 1) {
+        com.sulaymoniy.soalarm.ui.PromiseEditorScreen(
+            initial = remember { PromiseReminder.current(context).orEmpty() },
+            onDone = { text ->
+                if (text.isNotBlank()) scope.launch { PromiseReminder.savePromise(context, text) }
+                step = 2
+            },
+            onCancel = { step = 2 },
+        )
+        return
+    }
     Box(Modifier.fillMaxSize().background(NightGradient)) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().padding(28.dp),

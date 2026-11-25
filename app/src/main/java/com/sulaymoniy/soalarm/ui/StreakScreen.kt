@@ -168,37 +168,3 @@ private fun Legend(color: Color, text: String) {
     }
 }
 
-/** Write tomorrow's promise (up to 120 characters). The reminder is in Settings → Sleep. */
-@Composable
-fun PromiseDialog(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var text by rememberSaveable { mutableStateOf(PromiseReminder.current(context).orEmpty()) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(str(R.string.tomorrow_s_promise)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(str(R.string.one_goal_for_tomorrow_you_ll), style = MaterialTheme.typography.bodyMedium)
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it.replace("\n", " ").take(PromiseStore.MAX_LENGTH) },
-                    placeholder = { Text(str(R.string.e_g_run_5_km_before)) },
-                    supportingText = { Text("${text.length}/${PromiseStore.MAX_LENGTH}") },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                val promise = text
-                scope.launch {
-                    withContext(Dispatchers.IO) { PromiseReminder.savePromise(context, promise) }
-                    onDismiss()
-                }
-            }) { Text(str(R.string.save), fontWeight = FontWeight.Bold) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
-    )
-}

@@ -1026,4 +1026,9 @@
     <string name="ch_desc_water">Drink some water — any glass, any amount you like.</string>
     <string name="ch_desc_promise">Say your promise out loud in a bright room.</string>
     <string name="ch_desc_run_start">Walk 50 m outside.</string>
+    <string name="promise_hint">You\'ll say it out loud in a bright room to stop the alarm.</string>
+    <string name="promise_light">The light needs to be on (or the curtains open): the phone checks the brightness before you speak.</string>
+    <string name="discard_changes">Discard your changes?</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
 </resources>

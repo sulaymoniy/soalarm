@@ -248,6 +248,19 @@ fun AlarmEditorScreen(
     if (flow == "new" || flow.startsWith("edit:")) {
         val index = flow.removePrefix("edit:").toIntOrNull()
         val step = ChallengeSteps.decode(draftStep).firstOrNull() ?: index?.let { steps.getOrNull(it) }
+        if (step != null && step.type == Challenge.PROMISE) {
+            PromiseEditorScreen(
+                initial = promise,
+                onDone = { text ->
+                    promise = text
+                    if (index == null) stepsText = ChallengeSteps.encode(steps + step)
+                    flow = ""
+                    draftStep = ""
+                },
+                onCancel = { flow = ""; draftStep = "" },
+            )
+            return
+        }
         if (step != null) {
             fun close() { flow = ""; draftStep = "" }
             fun done() {
@@ -265,17 +278,6 @@ fun AlarmEditorScreen(
                 extra = {
                     if (step.type == Challenge.SCAN) {
                         SettingsButton(if (scanCode.isNullOrEmpty()) str(R.string.register_the_code_to_scan) else str(R.string.code_registered_change)) { showScanRegister = true }
-                    }
-                    if (step.type == Challenge.PROMISE) {
-                        SettingsCard(Modifier.padding(top = 12.dp)) {
-                            OutlinedTextField(
-                                value = promise,
-                                onValueChange = { promise = it.replace("\n", " ").take(PromiseStore.MAX_LENGTH) },
-                                label = { Text(str(R.string.tomorrow_s_promise), maxLines = 1) },
-                                supportingText = { Text(str(R.string.you_ll_say_it_out_loud, promise.length, PromiseStore.MAX_LENGTH)) },
-                                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                            )
-                        }
                     }
                 },
             )

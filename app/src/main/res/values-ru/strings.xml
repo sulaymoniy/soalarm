@@ -1055,4 +1055,9 @@
     <string name="ch_desc_water">Выпейте воды — любой стакан, сколько хотите.</string>
     <string name="ch_desc_promise">Произнесите обещание вслух в светлой комнате.</string>
     <string name="ch_desc_run_start">Пройдите 50 м на улице.</string>
+    <string name="promise_hint">Чтобы выключить будильник, вы скажете это вслух в светлой комнате.</string>
+    <string name="promise_light">Свет должен быть включён (или шторы открыты): перед тем как вы заговорите, телефон проверит освещённость.</string>
+    <string name="discard_changes">Отменить изменения?</string>
+    <string name="discard">Отменить</string>
+    <string name="keep_editing">Продолжить</string>
 </resources>

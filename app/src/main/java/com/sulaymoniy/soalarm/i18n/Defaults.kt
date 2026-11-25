@@ -978,5 +978,10 @@ internal object Defaults {
         m[R.string.ch_desc_water] = "Drink some water — any glass, any amount you like."
         m[R.string.ch_desc_promise] = "Say your promise out loud in a bright room."
         m[R.string.ch_desc_run_start] = "Walk 50 m outside."
+        m[R.string.promise_hint] = "You'll say it out loud in a bright room to stop the alarm."
+        m[R.string.promise_light] = "The light needs to be on (or the curtains open): the phone checks the brightness before you speak."
+        m[R.string.discard_changes] = "Discard your changes?"
+        m[R.string.discard] = "Discard"
+        m[R.string.keep_editing] = "Keep editing"
     }
 }

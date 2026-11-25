@@ -1009,4 +1009,9 @@
     <string name="ch_desc_water">Biroz suv iching — istalgan stakan, xohlagancha.</string>
     <string name="ch_desc_promise">Vaʼdangizni yorugʻ xonada ovoz chiqarib ayting.</string>
     <string name="ch_desc_run_start">Tashqarida 50 m yuring.</string>
+    <string name="promise_hint">Budilnikni oʻchirish uchun uni yorugʻ xonada ovoz chiqarib aytasiz.</string>
+    <string name="promise_light">Chiroq yoqilgan (yoki pardalar ochiq) boʻlishi kerak: gapirishdan oldin telefon yorugʻlikni tekshiradi.</string>
+    <string name="discard_changes">Oʻzgarishlar bekor qilinsinmi?</string>
+    <string name="discard">Bekor qilish</string>
+    <string name="keep_editing">Tahrirlashda davom etish</string>
 </resources>
