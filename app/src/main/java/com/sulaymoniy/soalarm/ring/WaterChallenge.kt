@@ -3,6 +3,10 @@ package com.sulaymoniy.soalarm.ring
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.i18n.str
 import android.Manifest
+import androidx.compose.runtime.DisposableEffect
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
+import com.google.mlkit.vision.label.ImageLabeling
+import com.google.mlkit.vision.common.InputImage
 import com.sulaymoniy.soalarm.ui.theme.TextSoft
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
@@ -89,7 +93,7 @@ object WaterChallenge : ChallengeKind {
     @Composable
     override fun Screen(extras: RingExtras, testMode: Boolean, onPassed: () -> Unit, onCantDo: () -> Unit) {
         val context = LocalContext.current
-        val steps = remember { WaterPhotoSteps() }
+        val steps = remember { WaterPhotoSteps(strictChecks = testMode) }
         var stage by remember { mutableIntStateOf(0) }
         var frame by remember { mutableStateOf(GlassFrame.DEFAULT) }
         var walls by remember { mutableStateOf(0.2f to 0.8f) }
@@ -100,6 +104,13 @@ object WaterChallenge : ChallengeKind {
         var suggested by remember { mutableFloatStateOf(0f) }
         var level by remember { mutableFloatStateOf(0.5f) }
         var message by remember { mutableStateOf<String?>(null) }
+        // ML Kit: is there a cup or glass in the photo? (null = still looking)
+        var glassSeen by remember { mutableStateOf<Boolean?>(null) }
+        var labels by remember { mutableStateOf("") }
+        val labeler = remember {
+            ImageLabeling.getClient(ImageLabelerOptions.Builder().setConfidenceThreshold(WaterPhotos.GLASS_CONFIDENCE).build())
+        }
+        DisposableEffect(Unit) { onDispose { labeler.close() } }
         val viewSize = remember { java.util.concurrent.atomic.AtomicReference(IntSize.Zero) }
         val frameRef = remember { java.util.concurrent.atomic.AtomicReference(GlassFrame.DEFAULT) }
         val capture = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
@@ -116,16 +127,22 @@ object WaterChallenge : ChallengeKind {
 
         val debug = if (testMode) {
             val v = steps.last
+            val st = steps.strict
             String.format(
-                Locale.US, "stage %d  suggested %.2f  line %.2f  before %.2f\nabove %.1f  band %.1f  below %.1f  gain %.2f\n%s",
-                stage, suggested, level, steps.beforeLevel, v?.diffAbove ?: -1f, v?.diffBand ?: -1f, v?.diffBelow ?: -1f, v?.gain ?: 1f,
-                v?.let { if (it.pass) "PASS" else it.reasons.joinToString("; ") } ?: "",
+                Locale.US,
+                "stage %d  suggested %.2f  line %.2f  before %.2f  glass %s\nlabels: %s\ncheck: %s  whole diff %.1f\nstrict (info only): above %.1f band %.1f below %.1f gain %.2f %s",
+                stage, suggested, level, steps.beforeLevel, glassSeen?.toString() ?: "…", labels,
+                v?.let { if (it.pass) "PASS" else it.reasons.joinToString("; ") } ?: "", v?.diffWhole ?: -1f,
+                st?.diffAbove ?: -1f, st?.diffBand ?: -1f, st?.diffBelow ?: -1f, st?.gain ?: 1f,
+                st?.let { if (it.pass) "pass" else it.reasons.joinToString("; ") } ?: "",
             )
         } else {
             null
         }
 
         fun retake() {
+            glassSeen = null
+            labels = ""
             photo = null
             photoGrid = null
             message = null
@@ -151,7 +168,21 @@ object WaterChallenge : ChallengeKind {
                                 val view = viewSize.get()
                                 val big = capture.getAndSet(false)
                                 val grid = lumaGrid(proxy, view, if (big) PHOTO_W else GRID_W, if (big) PHOTO_H else GRID_H)
+                                // The full colour frame, for finding the glass.
+                                val color = if (big) runCatching { proxy.toBitmap() }.getOrNull() else null
+                                val rotation = proxy.imageInfo.rotationDegrees
                                 proxy.close()
+                                if (color != null) {
+                                    labeler.process(InputImage.fromBitmap(color, rotation))
+                                        .addOnSuccessListener { found ->
+                                            labels = found.joinToString { "%s %.2f".format(Locale.US, it.text, it.confidence) }
+                                            glassSeen = found.any { WaterPhotos.isGlassLabel(it.text, it.confidence) }
+                                        }
+                                        // If labeling itself fails, don't block the person.
+                                        .addOnFailureListener { labels = "labeling failed"; glassSeen = true }
+                                } else if (big) {
+                                    mainExecutor.execute { glassSeen = true }
+                                }
                                 if (grid != null) {
                                     val fr = frameRef.get()
                                     val small = if (big) WaterPhotos.downscale(grid, GRID_W, GRID_H) else grid
@@ -198,24 +229,33 @@ object WaterChallenge : ChallengeKind {
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(onClick = ::retake) { Text(str(R.string.water_retake)) }
-                    val canGo = stage != 0 || level >= WaterPhotos.MIN_START
+                    val canGo = glassSeen != null && (stage != 0 || level >= WaterPhotos.MIN_START)
                     Button(
                         enabled = canGo,
                         onClick = {
                             val grid = photoGrid ?: return@Button
                             val t = SystemClock.elapsedRealtime()
                             if (stage == 0) {
-                                if (steps.setBefore(grid, frame, level, t)) {
-                                    if (debuggable) saveDebug(context, "before", photo)
-                                    stage = steps.stage
-                                    retake()
+                                when (steps.setBefore(grid, frame, level, t, glass = glassSeen == true)) {
+                                    WaterPhotoSteps.Before.NO_GLASS -> message = str(R.string.water_no_glass)
+                                    WaterPhotoSteps.Before.NO_WATER -> message = str(R.string.water_need_water)
+                                    WaterPhotoSteps.Before.OK -> {
+                                        if (debuggable) saveDebug(context, "before", photo)
+                                        stage = steps.stage
+                                        retake()
+                                    }
                                 }
                             } else {
-                                val v = steps.checkAfter(grid, level, t)
+                                val v = steps.checkAfter(grid, level, t, glass = glassSeen == true)
                                 if (debuggable) saveDebug(context, "after", photo)
                                 stage = steps.stage
                                 if (!v.pass) {
-                                    message = if (v.reasons.all { it.startsWith("line drop") }) str(R.string.water_need_lower) else str(R.string.water_verify_failed)
+                                    message = when {
+                                        v.reasons.any { it.startsWith("no glass") } -> str(R.string.water_no_glass)
+                                        v.reasons.any { it.startsWith("line drop") } -> str(R.string.water_need_lower)
+                                        v.reasons.any { it.startsWith("too soon") } -> str(R.string.water_after_photo)
+                                        else -> str(R.string.water_verify_failed)
+                                    }
                                 }
                             }
                         },

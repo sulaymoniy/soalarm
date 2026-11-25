@@ -14,10 +14,14 @@ data class WaterVerdict(
     val diffBand: Float,
     val diffBelow: Float,
     val gain: Float,
+    /** Mean difference of the whole photos (0..255); -1 when not computed. */
+    val diffWhole: Float = -1f,
 )
 
 /**
- * The water challenge as two photos. The user marks the water level on each photo (the app
+ * The water challenge as two photos. The challenge itself uses the forgiving [check]; the
+ * strict [verify] below is kept for test mode only (its numbers are shown there).
+ * The user marks the water level on each photo (the app
  * suggests it); the app then checks the photos really show the water going down:
  * - same glass (frame and walls within [WaterLevel.SAME_TOLERANCE]),
  * - the AFTER line clearly lower (≥ [MIN_DROP] of the glass) or at the bottom,
@@ -28,6 +32,37 @@ data class WaterVerdict(
  * Pure Kotlin, unit tested.
  */
 object WaterPhotos {
+    /** Image labels that count as "a glass" (ML Kit's default labels), at [GLASS_CONFIDENCE] or more. */
+    val GLASS_LABELS = setOf("cup", "mug", "glass", "drinkware", "tableware", "drink", "wine glass", "bottle", "beverage")
+    const val GLASS_CONFIDENCE = 0.5f
+
+    /** Two photos this similar (mean |difference| ≤ this, 0..255) are the same photo reused. */
+    const val IDENTICAL_MAX = 2f
+
+    fun isGlassLabel(text: String, confidence: Float): Boolean = confidence >= GLASS_CONFIDENCE && text.trim().lowercase() in GLASS_LABELS
+
+    /** Mean |a − b| over the whole photos. */
+    fun meanDiff(a: LumaGrid, b: LumaGrid): Float {
+        require(a.w == b.w && a.h == b.h)
+        var sum = 0L
+        for (i in a.values.indices) sum += abs(a.values[i] - b.values[i])
+        return sum.toFloat() / a.values.size
+    }
+
+    /**
+     * The forgiving check: a glass seen in both photos, the AFTER line clearly lower (≥ [MIN_DROP])
+     * or at the bottom, and not the same photo twice. (The 5 s gap is checked by the steps.)
+     */
+    fun check(beforeGlass: Boolean, afterGlass: Boolean, before: LumaGrid, after: LumaGrid, beforeLevel: Float, afterLevel: Float): WaterVerdict {
+        val reasons = mutableListOf<String>()
+        if (!beforeGlass) reasons += "no glass in the first photo"
+        if (!afterGlass) reasons += "no glass in the second photo"
+        if (beforeLevel - afterLevel < MIN_DROP && afterLevel > EMPTY) reasons += "line drop %.2f < %.2f".format(beforeLevel - afterLevel, MIN_DROP)
+        val whole = meanDiff(before, after)
+        if (whole <= IDENTICAL_MAX) reasons += "same photo (difference %.1f)".format(whole)
+        return WaterVerdict(reasons.isEmpty(), reasons, -1f, -1f, -1f, 1f, whole)
+    }
+
     /** Fill (0..1 of the frame) needed in the BEFORE photo. */
     const val MIN_START = 0.15f
 
@@ -138,10 +173,13 @@ object WaterPhotos {
 }
 
 /**
- * The two-photo steps. BEFORE: a photo with the line ≥ [WaterPhotos.MIN_START] up. AFTER, at
- * least [minGapMs] later: a photo that passes [WaterPhotos.verify].
+ * The two-photo steps. BEFORE: a glass in the photo and the line ≥ [WaterPhotos.MIN_START] up.
+ * AFTER, at least [minGapMs] later: [WaterPhotos.check]. With [strictChecks] (test mode) the
+ * strict [WaterPhotos.verify] also runs, for its numbers only; it never blocks.
  */
-class WaterPhotoSteps(private val minGapMs: Long = 5_000) {
+class WaterPhotoSteps(private val minGapMs: Long = 5_000, private val strictChecks: Boolean = false) {
+    enum class Before { OK, NO_GLASS, NO_WATER }
+
     /** 0 = BEFORE photo, 1 = AFTER photo, 2 = done. */
     var stage = 0
         private set
@@ -153,40 +191,46 @@ class WaterPhotoSteps(private val minGapMs: Long = 5_000) {
         private set
     var last: WaterVerdict? = null
         private set
+    /** The strict verdict (test mode only). */
+    var strict: WaterVerdict? = null
+        private set
     private var beforeAt = 0L
 
     val finished get() = stage == 2
 
     fun canTakeAfter(nowMs: Long) = stage == 1 && nowMs - beforeAt >= minGapMs
 
-    /** Returns false when there isn't enough water marked. */
-    fun setBefore(photo: LumaGrid, frame: GlassFrame, level: Float, nowMs: Long): Boolean {
-        if (stage != 0 || level < WaterPhotos.MIN_START) return false
+    fun setBefore(photo: LumaGrid, frame: GlassFrame, level: Float, nowMs: Long, glass: Boolean): Before {
+        if (stage != 0) return Before.OK
+        if (!glass) return Before.NO_GLASS
+        if (level < WaterPhotos.MIN_START) return Before.NO_WATER
         before = photo
         beforeLevel = level
         this.frame = frame
         beforeAt = nowMs
         stage = 1
-        return true
+        return Before.OK
     }
 
-    fun checkAfter(photo: LumaGrid, level: Float, nowMs: Long): WaterVerdict {
+    fun checkAfter(photo: LumaGrid, level: Float, nowMs: Long, glass: Boolean): WaterVerdict {
         val b = before ?: return WaterVerdict(false, listOf("no BEFORE photo"), -1f, -1f, -1f, 1f).also { last = it }
         val v = if (!canTakeAfter(nowMs)) {
             WaterVerdict(false, listOf("too soon after the first photo"), -1f, -1f, -1f, 1f)
         } else {
-            WaterPhotos.verify(b, photo, frame, beforeLevel, level)
+            WaterPhotos.check(beforeGlass = true, afterGlass = glass, before = b, after = photo, beforeLevel = beforeLevel, afterLevel = level)
         }
+        if (strictChecks) strict = WaterPhotos.verify(b, photo, frame, beforeLevel, level)
         last = v
         if (v.pass) stage = 2
         return v
     }
 
-    /** Back to the start (e.g. a different glass). */
+    /** Back to the start. */
     fun reset() {
         stage = 0
         before = null
         beforeLevel = Float.NaN
         last = null
+        strict = null
     }
 }

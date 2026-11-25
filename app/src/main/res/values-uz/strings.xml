@@ -1029,4 +1029,5 @@
     <string name="water_need_lower">Yangi chiziq birinchisidan aniq pastroq boʻlishi kerak (boʻsh boʻlsa, eng pastda).</string>
     <string name="water_verify_failed">Hmm, suv sathi oʻzgarmaganga oʻxshaydi. Yaxshiroq yorugʻda qayta urinib koʻring.</string>
     <string name="ch_desc_water">Stakaningizni rasmga oling, xohlaganingizcha iching va yana rasmga oling.</string>
+    <string name="water_no_glass">Stakan koʻrinmayapti. Yorugʻroq joyda urinib koʻring.</string>
 </resources>

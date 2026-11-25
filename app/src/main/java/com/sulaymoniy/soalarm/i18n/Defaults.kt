@@ -998,5 +998,6 @@ internal object Defaults {
         m[R.string.water_need_lower] = "The new line should be clearly lower than the first one (or at the bottom if it's empty)."
         m[R.string.water_verify_failed] = "Hmm, it doesn't look like the water level changed. Try again in better light."
         m[R.string.ch_desc_water] = "Take a photo of your glass, drink as much as you like, take another one."
+        m[R.string.water_no_glass] = "I can't see a glass. Try better light."
     }
 }
