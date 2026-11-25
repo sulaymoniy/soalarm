@@ -1071,4 +1071,27 @@
     <string name="sec_developer">Dasturchi</string>
     <string name="test_crash">Sinov nosozligi</string>
     <string name="test_crash_desc">Ilovani ataylab yopib yuboradi. Qayta oching — hisobot bir necha daqiqada Firebase konsolida chiqadi.</string>
+    <string name="acc_pitch_title">Natijalaringizni saqlash uchun kiring</string>
+    <string name="acc_pitch_body">Budilniklar, seriya, yugurishlar va yutuqlar hisobingizga saqlanadi — yangi telefonda hammasi joyida boʻladi. Budilniklar hisobsiz ham doim ishlaydi.</string>
+    <string name="acc_pitch_short">Ixtiyoriy. Budilniklar hisobsiz ham ishlaydi.</string>
+    <string name="acc_continue_without">Hisobsiz davom etish</string>
+    <string name="acc_google">Google orqali davom etish</string>
+    <string name="acc_or">yoki</string>
+    <string name="acc_email">Email</string>
+    <string name="acc_password">Parol</string>
+    <string name="acc_sign_in">Kirish</string>
+    <string name="acc_create">Hisob yaratish</string>
+    <string name="acc_forgot">Parolni unutdingizmi?</string>
+    <string name="acc_reset_sent">Parolni tiklash havolasi %1$s manziliga yuborildi.</string>
+    <string name="acc_enter_email_first">Avval emailingizni kiriting.</string>
+    <string name="acc_err_wrong_password">Email yoki parol notoʻgʻri.</string>
+    <string name="acc_err_email_in_use">Bu email bilan hisob allaqachon bor. Shunchaki kiring.</string>
+    <string name="acc_err_weak_password">Parol kamida 6 ta belgidan iborat boʻlsin.</string>
+    <string name="acc_err_no_network">Internet yoʻq. Ulanganingizda qayta urinib koʻring.</string>
+    <string name="acc_err_sign_in">Kirib boʻlmadi. Qayta urinib koʻring.</string>
+    <string name="acc_unavailable">Hisoblar hozir mavjud emas. Qolgan hammasi odatdagidek ishlaydi.</string>
+    <string name="acc_sign_out">Chiqish</string>
+    <string name="acc_export">Maʼlumotlarimni eksport qilish</string>
+    <string name="acc_export_desc">Hammasi bitta faylda.</string>
+    <string name="acc_signed_in_as">%1$s sifatida kirdingiz</string>
 </resources>

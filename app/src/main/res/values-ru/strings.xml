@@ -1117,4 +1117,27 @@
     <string name="sec_developer">Разработчик</string>
     <string name="test_crash">Тестовый сбой</string>
     <string name="test_crash_desc">Намеренно закрывает приложение с ошибкой. Откройте его снова — отчёт появится в консоли Firebase через несколько минут.</string>
+    <string name="acc_pitch_title">Войдите, чтобы сохранить прогресс</string>
+    <string name="acc_pitch_body">Будильники, серия, пробежки и достижения сохраняются в аккаунте — на новом телефоне всё продолжится с того же места. Будильники всегда работают и без него.</string>
+    <string name="acc_pitch_short">Необязательно. Будильники работают и без аккаунта.</string>
+    <string name="acc_continue_without">Продолжить без аккаунта</string>
+    <string name="acc_google">Продолжить с Google</string>
+    <string name="acc_or">или</string>
+    <string name="acc_email">Эл. почта</string>
+    <string name="acc_password">Пароль</string>
+    <string name="acc_sign_in">Войти</string>
+    <string name="acc_create">Создать аккаунт</string>
+    <string name="acc_forgot">Забыли пароль?</string>
+    <string name="acc_reset_sent">Ссылка для сброса пароля отправлена на %1$s.</string>
+    <string name="acc_enter_email_first">Сначала введите эл. почту.</string>
+    <string name="acc_err_wrong_password">Неверная почта или пароль.</string>
+    <string name="acc_err_email_in_use">Аккаунт с этой почтой уже есть. Просто войдите.</string>
+    <string name="acc_err_weak_password">Пароль должен быть не короче 6 символов.</string>
+    <string name="acc_err_no_network">Нет соединения. Попробуйте, когда будете онлайн.</string>
+    <string name="acc_err_sign_in">Не удалось войти. Попробуйте ещё раз.</string>
+    <string name="acc_unavailable">Аккаунты сейчас недоступны. Всё остальное работает как обычно.</string>
+    <string name="acc_sign_out">Выйти</string>
+    <string name="acc_export">Экспорт моих данных</string>
+    <string name="acc_export_desc">Всё в одном файле.</string>
+    <string name="acc_signed_in_as">Вы вошли как %1$s</string>
 </resources>

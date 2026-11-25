@@ -1,0 +1,204 @@
+package com.sulaymoniy.soalarm.ui
+
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.account.Account
+import com.sulaymoniy.soalarm.account.AccountInfo
+import com.sulaymoniy.soalarm.account.SignInCancelled
+import com.sulaymoniy.soalarm.i18n.str
+import com.sulaymoniy.soalarm.ui.theme.FirstLight
+import com.sulaymoniy.soalarm.ui.theme.SurfaceNavy
+import com.sulaymoniy.soalarm.ui.theme.TextMain
+import com.sulaymoniy.soalarm.ui.theme.TextSoft
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.URL
+
+/** A friendly message for a failed sign-in (null = the user just closed the picker). */
+fun authError(e: Throwable): String? = when (e) {
+    is SignInCancelled -> null
+    is FirebaseAuthWeakPasswordException -> str(R.string.acc_err_weak_password)
+    is FirebaseAuthUserCollisionException -> str(R.string.acc_err_email_in_use)
+    is FirebaseAuthInvalidCredentialsException, is FirebaseAuthInvalidUserException -> str(R.string.acc_err_wrong_password)
+    is FirebaseNetworkException -> str(R.string.acc_err_no_network)
+    else -> if (e.cause is FirebaseNetworkException) str(R.string.acc_err_no_network) else str(R.string.acc_err_sign_in)
+}
+
+/**
+ * "Sign in to back up your progress": Google, or email + password (with "Forgot password?"),
+ * and always "Continue without account". [onDone] gets true when the user is signed in.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SignInSheet(onDone: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    fun run(block: suspend () -> Unit, after: () -> Unit = { onDone(true) }) {
+        if (busy) return
+        busy = true
+        message = null
+        scope.launch {
+            runCatching { block() }
+                .onSuccess { after() }
+                .onFailure { message = authError(it) }
+            busy = false
+        }
+    }
+
+    NoSharedTransitions {
+        ModalBottomSheet(onDismissRequest = { onDone(Account.current() != null) }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = SurfaceNavy) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(str(R.string.acc_pitch_title), color = TextMain, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text(str(R.string.acc_pitch_body), color = TextSoft)
+                if (!Account.available) {
+                    Text(str(R.string.acc_unavailable), color = TextSoft)
+                } else {
+                    Button(onClick = { run({ Account.signInWithGoogle(context) }) }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                        Text(str(R.string.acc_google), fontWeight = FontWeight.SemiBold)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        HorizontalDivider(Modifier.weight(1f), color = DividerNavy)
+                        Text(str(R.string.acc_or), color = TextSoft, modifier = Modifier.padding(horizontal = 12.dp))
+                        HorizontalDivider(Modifier.weight(1f), color = DividerNavy)
+                    }
+                    OutlinedTextField(
+                        email, { email = it }, label = { Text(str(R.string.acc_email)) }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        password, { password = it }, label = { Text(str(R.string.acc_password)) }, singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth(),
+                    )
+                    val ready = email.contains('@') && password.isNotEmpty() && !busy
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(onClick = { run({ Account.signInWithEmail(email, password) }) }, enabled = ready, modifier = Modifier.weight(1f)) {
+                            Text(str(R.string.acc_sign_in), maxLines = 1)
+                        }
+                        OutlinedButton(onClick = { run({ Account.createWithEmail(email, password) }) }, enabled = ready, modifier = Modifier.weight(1f)) {
+                            Text(str(R.string.acc_create), maxLines = 1)
+                        }
+                    }
+                    TextButton(onClick = {
+                        if (!email.contains('@')) message = str(R.string.acc_enter_email_first)
+                        else run({ Account.sendPasswordReset(email) }, after = { message = str(R.string.acc_reset_sent, email.trim()) })
+                    }, enabled = !busy) { Text(str(R.string.acc_forgot), color = FirstLight) }
+                    message?.let { Text(it, color = TextMain, modifier = Modifier.semantics { contentDescription = it }) }
+                }
+                TextButton(onClick = { onDone(false) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(str(R.string.acc_continue_without), color = TextSoft, textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+}
+
+/** The Google profile photo, or the first letter of the name on a navy circle. */
+@Composable
+fun Avatar(info: AccountInfo, size: Dp) {
+    val photo by produceState<ImageBitmap?>(null, info.photoUrl) {
+        value = info.photoUrl?.let { url ->
+            withContext(Dispatchers.IO) { runCatching { URL(url).openStream().use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull() }
+        }
+    }
+    val p = photo
+    if (p != null) {
+        Image(p, null, Modifier.size(size).clip(CircleShape), contentScale = ContentScale.Crop)
+    } else {
+        Box(Modifier.size(size).background(DividerNavy, CircleShape), contentAlignment = Alignment.Center) {
+            Text((info.name ?: info.email ?: "?").take(1).uppercase(), color = TextMain, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/** Settings → Account & backup: sign in, or the profile with backup, export, sign out and delete. */
+@Composable
+fun AccountCard(onExport: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { Account.listen() }
+    val user by Account.user.collectAsState()
+    var signIn by remember { mutableStateOf(false) }
+    SettingsCard {
+        val u = user
+        if (u == null) {
+            ValueRow(str(R.string.acc_pitch_title), null, str(R.string.acc_pitch_short), onClick = { signIn = true })
+        } else {
+            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Avatar(u, 44.dp)
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(u.name ?: u.email.orEmpty(), color = TextMain, fontWeight = FontWeight.SemiBold)
+                    if (u.name != null && u.email != null) Text(u.email, color = TextSoft, fontSize = 13.sp)
+                }
+            }
+            CardDivider()
+            ValueRow(str(R.string.acc_export), null, str(R.string.acc_export_desc), onClick = onExport)
+            CardDivider()
+            ValueRow(str(R.string.acc_sign_out), null, chevron = false, onClick = { scope.launch { Account.signOut(context) } })
+        }
+    }
+    if (signIn) SignInSheet { signIn = false }
+}

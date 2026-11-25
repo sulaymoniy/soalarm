@@ -43,6 +43,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -86,7 +87,7 @@ import java.time.format.TextStyle
 private val CAMERA_TYPES = setOf(Challenge.WASH, Challenge.SCAN, Challenge.PUSHUPS, Challenge.WATER)
 
 /**
- * First launch: welcome → pick a challenge → permissions → the first alarm. "Skip" anywhere.
+ * First launch: welcome → optional account → pick a challenge → permissions → the first alarm. "Skip" anywhere.
  * [onFinish] gets the new alarm (null when skipped).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,6 +99,8 @@ fun OnboardingScreen(onFinish: (Alarm?) -> Unit) {
     val time = rememberTimePickerState(7, 0, android.text.format.DateFormat.is24HourFormat(context))
     var days by rememberSaveable { mutableIntStateOf(Days.EVERY_DAY) }
     BackHandler(enabled = page > 0) { page-- }
+    LaunchedEffect(Unit) { com.sulaymoniy.soalarm.account.Account.listen() }
+    val signedIn by com.sulaymoniy.soalarm.account.Account.user.collectAsState()
 
     fun finish() {
         val prefs = Prefs.get(context)
@@ -122,7 +125,7 @@ fun OnboardingScreen(onFinish: (Alarm?) -> Unit) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LinearProgressIndicator(
-                    progress = { (page + 1) / 4f },
+                    progress = { (page + 1) / 5f },
                     color = FirstLight,
                     trackColor = DividerNavy,
                     modifier = Modifier.weight(1f).height(6.dp),
@@ -137,15 +140,23 @@ fun OnboardingScreen(onFinish: (Alarm?) -> Unit) {
             ) { p ->
                 when (p) {
                     0 -> Welcome()
-                    1 -> PickChallenge(type) { type = it }
-                    2 -> PermissionsPage(type)
+                    1 -> AccountPage()
+                    2 -> PickChallenge(type) { type = it }
+                    3 -> PermissionsPage(type)
                     else -> FirstAlarm(time, days) { days = it }
                 }
             }
             Button(
-                onClick = { if (page < 3) page++ else finish() },
+                onClick = { if (page < 4) page++ else finish() },
                 modifier = Modifier.fillMaxWidth().height(58.dp),
-            ) { Text(str(if (page < 3) R.string.wind_down_next else R.string.done), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+            ) {
+                val label = when {
+                    page == 1 && signedIn == null -> R.string.acc_continue_without
+                    page < 4 -> R.string.wind_down_next
+                    else -> R.string.done
+                }
+                Text(str(label), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
@@ -157,6 +168,28 @@ private fun Welcome() {
         Text(str(R.string.app_name), color = TextMain, fontSize = 40.sp, fontWeight = FontWeight.Bold)
         Text(str(R.string.onb_tagline), color = TextSoft, fontSize = 18.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 12.dp))
     }
+}
+
+/** Optional: "Sign in to back up your progress" or carry on without an account. */
+@Composable
+private fun AccountPage() {
+    val user by com.sulaymoniy.soalarm.account.Account.user.collectAsState()
+    var sheet by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
+        Bubo(BuboMood.HAPPY, 140.dp)
+        Text(str(R.string.acc_pitch_title), color = TextMain, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(str(R.string.acc_pitch_body), color = TextSoft, textAlign = TextAlign.Center)
+        val u = user
+        if (u != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Avatar(u, 36.dp)
+                Text("  " + str(R.string.acc_signed_in_as, u.name ?: u.email.orEmpty()) + " ✓", color = FirstLight, fontWeight = FontWeight.SemiBold)
+            }
+        } else {
+            OutlinedButton(onClick = { sheet = true }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(str(R.string.acc_sign_in), fontSize = 17.sp) }
+        }
+    }
+    if (sheet) SignInSheet { sheet = false }
 }
 
 @Composable

@@ -12,6 +12,7 @@ internal object Defaults {
             part2(this)
             part3(this)
             part4(this)
+            part5(this)
         }
     }
 
@@ -1040,5 +1041,31 @@ internal object Defaults {
         m[R.string.sec_developer] = "Developer"
         m[R.string.test_crash] = "Test crash"
         m[R.string.test_crash_desc] = "Crashes the app on purpose. Open it again and the report shows up in the Firebase console within a few minutes."
+        m[R.string.acc_pitch_title] = "Sign in to back up your progress"
+        m[R.string.acc_pitch_body] = "Your alarms, streak, runs and achievements are backed up to your account, so a new phone picks up where you left off. Alarms always work without it."
+        m[R.string.acc_pitch_short] = "Optional. Alarms always work without an account."
+        m[R.string.acc_continue_without] = "Continue without account"
+        m[R.string.acc_google] = "Continue with Google"
+        m[R.string.acc_or] = "or"
+        m[R.string.acc_email] = "Email"
+        m[R.string.acc_password] = "Password"
+        m[R.string.acc_sign_in] = "Sign in"
+        m[R.string.acc_create] = "Create account"
+        m[R.string.acc_forgot] = "Forgot password?"
+        m[R.string.acc_reset_sent] = "We sent a link to reset your password to %1\$s."
+        m[R.string.acc_enter_email_first] = "Enter your email first."
+        m[R.string.acc_err_wrong_password] = "Wrong email or password."
+        m[R.string.acc_err_email_in_use] = "An account with this email already exists. Sign in instead."
+        m[R.string.acc_err_weak_password] = "Use at least 6 characters for the password."
+        m[R.string.acc_err_no_network] = "No connection. Try again when you're online."
+        m[R.string.acc_err_sign_in] = "Couldn't sign in. Please try again."
+        m[R.string.acc_unavailable] = "Accounts aren't available right now. Everything else works as usual."
+        m[R.string.acc_sign_out] = "Sign out"
+    }
+
+    private fun part5(m: HashMap<Int, String>) {
+        m[R.string.acc_export] = "Export my data"
+        m[R.string.acc_export_desc] = "Everything in one file you can keep."
+        m[R.string.acc_signed_in_as] = "Signed in as %1\$s"
     }
 }

@@ -1088,4 +1088,27 @@
     <string name="sec_developer">Developer</string>
     <string name="test_crash">Test crash</string>
     <string name="test_crash_desc">Crashes the app on purpose. Open it again and the report shows up in the Firebase console within a few minutes.</string>
+    <string name="acc_pitch_title">Sign in to back up your progress</string>
+    <string name="acc_pitch_body">Your alarms, streak, runs and achievements are backed up to your account, so a new phone picks up where you left off. Alarms always work without it.</string>
+    <string name="acc_pitch_short">Optional. Alarms always work without an account.</string>
+    <string name="acc_continue_without">Continue without account</string>
+    <string name="acc_google">Continue with Google</string>
+    <string name="acc_or">or</string>
+    <string name="acc_email">Email</string>
+    <string name="acc_password">Password</string>
+    <string name="acc_sign_in">Sign in</string>
+    <string name="acc_create">Create account</string>
+    <string name="acc_forgot">Forgot password?</string>
+    <string name="acc_reset_sent">We sent a link to reset your password to %1$s.</string>
+    <string name="acc_enter_email_first">Enter your email first.</string>
+    <string name="acc_err_wrong_password">Wrong email or password.</string>
+    <string name="acc_err_email_in_use">An account with this email already exists. Sign in instead.</string>
+    <string name="acc_err_weak_password">Use at least 6 characters for the password.</string>
+    <string name="acc_err_no_network">No connection. Try again when you\'re online.</string>
+    <string name="acc_err_sign_in">Couldn\'t sign in. Please try again.</string>
+    <string name="acc_unavailable">Accounts aren\'t available right now. Everything else works as usual.</string>
+    <string name="acc_sign_out">Sign out</string>
+    <string name="acc_export">Export my data</string>
+    <string name="acc_export_desc">Everything in one file you can keep.</string>
+    <string name="acc_signed_in_as">Signed in as %1$s</string>
 </resources>
