@@ -116,8 +116,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
         when {
             want && !adminOn -> showUninstallExplain = true
             !want && !ringing -> {
-                context.getSystemService(DevicePolicyManager::class.java)
-                    .removeActiveAdmin(Protection.adminComponent(context))
+                Protection.removeAdmin(context)
                 prefs.preventUninstall = false
                 refresh++
             }

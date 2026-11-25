@@ -32,5 +32,15 @@ object Protection {
 
     /** True if SoAlarm is currently an active device admin (so it can't be uninstalled). */
     fun isAdminActive(context: Context): Boolean =
-        context.getSystemService(DevicePolicyManager::class.java).isAdminActive(adminComponent(context))
+        runCatching { context.getSystemService(DevicePolicyManager::class.java).isAdminActive(adminComponent(context)) }.getOrDefault(false)
+
+    /**
+     * Turns the device admin off if it is still on. Android throws a SecurityException
+     * ("does not exist or is not owned by uid") when asked to remove an admin that is no longer
+     * active, e.g. it was already turned off in system Settings or the switch was tapped twice.
+     */
+    fun removeAdmin(context: Context) {
+        if (!isAdminActive(context)) return
+        runCatching { context.getSystemService(DevicePolicyManager::class.java).removeActiveAdmin(adminComponent(context)) }
+    }
 }
