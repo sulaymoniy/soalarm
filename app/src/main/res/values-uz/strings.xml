@@ -1050,4 +1050,9 @@
     <string name="onb_alarm_title">Birinchi budilnikni qoʻying</string>
     <string name="onb_all_set">Hammasi tayyor!</string>
     <string name="show_intro_again">Tanishtiruvni qayta koʻrsatish</string>
+    <string name="undo_action">Bekor qilish</string>
+    <string name="alarm_deleted">Budilnik oʻchirildi</string>
+    <string name="run_deleted">Yugurish oʻchirildi</string>
+    <string name="clips_deleted">Tovush yozuvlari oʻchirildi</string>
+    <string name="turn_off">Oʻchirish</string>
 </resources>

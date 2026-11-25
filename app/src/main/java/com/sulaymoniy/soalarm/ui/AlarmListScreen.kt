@@ -120,6 +120,11 @@ fun SoAlarmRoot(
     val alarms by vm.alarms.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val undo = LocalUndo.current
+    fun deleteWithUndo(alarm: Alarm) {
+        vm.delete(alarm)
+        undo?.offer(str(R.string.alarm_deleted), onUndo = { vm.restore(alarm) })
+    }
 
     val prefs = remember { com.sulaymoniy.soalarm.settings.Prefs.get(context) }
     var showIntro by rememberSaveable { mutableStateOf(false) }
@@ -259,7 +264,7 @@ fun SoAlarmRoot(
             },
             onDelete = { alarm ->
                 editingId = null
-                vm.delete(alarm)
+                deleteWithUndo(alarm)
             },
         )
     } else {
@@ -281,7 +286,7 @@ fun SoAlarmRoot(
             onAdd = { editingId = NEW_ALARM },
             onCardAction = { alarm, action ->
                 when (action) {
-                    CardAction.Delete -> vm.delete(alarm)
+                    CardAction.Delete -> deleteWithUndo(alarm)
                     CardAction.Preview -> AlarmService.preview(context, alarm)
                     CardAction.SkipOnce -> vm.skipOnce(alarm) { showRingsIn(it) }
                     CardAction.UndoSkip -> vm.undoSkip(alarm) { showRingsIn(it) }
@@ -464,13 +469,25 @@ private fun AlarmListScreen(
                 alarms == null -> Unit
                 alarms.isEmpty() -> item(key = "empty") { BuboEmptyState(BuboMood.SLEEPY, str(R.string.empty_alarms), str(R.string.add_alarm), onAdd) }
                 simpleList -> items(alarms, key = { it.id }) { alarm ->
-                    AlarmCard(
-                        alarm,
-                        now,
-                        onClick = { onEdit(alarm) },
-                        onToggle = { onToggle(alarm, it) },
-                        onAction = { onCardAction(alarm, it) },
-                    )
+                    val skipping = alarm.enabled && AlarmTime.isSkipping(alarm, now)
+                    SwipeActionsRow(
+                        startIcon = if (alarm.enabled) "⏸" else "▶",
+                        startLabel = if (alarm.enabled) str(R.string.turn_off) else str(R.string.turn_on),
+                        startColor = if (alarm.enabled) Color(0xFF4A5578) else Color(0xFF2F7D6E),
+                        onStart = { onToggle(alarm, !alarm.enabled) },
+                        endIcon = if (skipping) "↺" else "⏭",
+                        endLabel = if (skipping) str(R.string.undo_skip) else str(R.string.skip_once),
+                        endColor = Color(0xFF8A5A3C),
+                        onEnd = { onCardAction(alarm, if (skipping) CardAction.UndoSkip else CardAction.SkipOnce) },
+                    ) {
+                        AlarmCard(
+                            alarm,
+                            now,
+                            onClick = { onEdit(alarm) },
+                            onToggle = { onToggle(alarm, it) },
+                            onAction = { onCardAction(alarm, it) },
+                        )
+                    }
                 }
                 else -> {
                     // Soap bubbles: soonest first; the next alarm is the biggest bubble.

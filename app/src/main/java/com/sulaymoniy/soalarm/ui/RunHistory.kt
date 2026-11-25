@@ -110,23 +110,7 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
             onDone()
         }
     }
-    if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(str(R.string.delete_this_run)) },
-            text = { Text(str(R.string.the_run_and_its_route_are)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmDelete = false
-                    scope.launch {
-                        withContext(Dispatchers.IO) { dao.delete(run.id) }
-                        onDone()
-                    }
-                }) { Text(str(R.string.delete)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(str(R.string.cancel)) } },
-        )
-    }
+    val undo = LocalUndo.current
     val kmTimes = run.kmTimes()
     val fastest = kmTimes.minOrNull()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -222,7 +206,15 @@ fun RunSummaryScreen(runId: Long, onDone: () -> Unit) {
                         date = RunStats.dateOf(run).format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
                     )
                 })
-                OutlinedButton(onClick = { confirmDelete = true }, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(str(R.string.delete_run), maxLines = 1) }
+                OutlinedButton(onClick = {
+                    // Gone at once; "Undo" puts it back (no "Are you sure?").
+                    val removed = run
+                    scope.launch {
+                        withContext(Dispatchers.IO) { dao.delete(removed.id) }
+                        undo?.offer(str(R.string.run_deleted), onUndo = { kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch { dao.insert(removed) } })
+                        onDone()
+                    }
+                }, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(str(R.string.delete_run), maxLines = 1) }
             }
         }
         item { Text(str(R.string.routes_are_stored_only_on_this), style = MaterialTheme.typography.bodySmall, color = TextSoft) }

@@ -81,6 +81,14 @@ class AlarmViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Undo of [delete]: the same alarm (same id) back in the list and scheduled again. */
+    fun restore(alarm: Alarm) {
+        viewModelScope.launch {
+            dao.insert(alarm)
+            AlarmScheduler.schedule(getApplication(), alarm)
+        }
+    }
+
     fun delete(alarm: Alarm) {
         viewModelScope.launch {
             AlarmScheduler.cancel(getApplication(), alarm.id)

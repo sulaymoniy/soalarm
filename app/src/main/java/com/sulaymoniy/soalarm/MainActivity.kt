@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
         openSleep = intent?.getBooleanExtra(SleepService.EXTRA_OPEN_SLEEP, false) == true
         setContent {
             SoAlarmTheme {
-              NightBackground {
+              NightBackground { com.sulaymoniy.soalarm.ui.UndoHost {
                 val dim by androidx.compose.runtime.produceState(com.sulaymoniy.soalarm.sleep.WindDown.isActive(this@MainActivity)) {
                     while (true) {
                         value = com.sulaymoniy.soalarm.sleep.WindDown.isActive(this@MainActivity)
@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
                 if (dim) androidx.compose.foundation.layout.Box(
                     androidx.compose.ui.Modifier.matchParentSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f)),
                 )
+              }
               }
             }
         }

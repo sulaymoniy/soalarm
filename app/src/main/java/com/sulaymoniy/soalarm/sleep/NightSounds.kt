@@ -225,6 +225,23 @@ object NightSounds {
         }
     }
 
+    /** Removes the rows now and returns them, so Undo can put them back; files stay until [purgeFiles]. */
+    suspend fun removeAll(context: Context): List<com.sulaymoniy.soalarm.data.SoundEvent> {
+        val dao = AlarmDatabase.get(context).sleepDao()
+        return dao.allSounds().onEach { dao.deleteSound(it.id) }
+    }
+
+    suspend fun restore(context: Context, events: List<com.sulaymoniy.soalarm.data.SoundEvent>) {
+        val dao = AlarmDatabase.get(context).sleepDao()
+        events.forEach { dao.insertSound(it) }
+    }
+
+    /** Deletes clip files that no row points to any more. */
+    suspend fun purgeFiles(context: Context) {
+        val keep = AlarmDatabase.get(context).sleepDao().allSounds().map { it.file }.toSet()
+        dir(context).listFiles()?.filter { it.name !in keep }?.forEach { it.delete() }
+    }
+
     suspend fun deleteAll(context: Context) {
         val dao = AlarmDatabase.get(context).sleepDao()
         dao.allSounds().forEach { dao.deleteSound(it.id) }

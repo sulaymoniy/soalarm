@@ -1067,4 +1067,9 @@
     <string name="onb_alarm_title">Set your first alarm</string>
     <string name="onb_all_set">You\'re all set!</string>
     <string name="show_intro_again">Show intro again</string>
+    <string name="undo_action">Undo</string>
+    <string name="alarm_deleted">Alarm deleted</string>
+    <string name="run_deleted">Run deleted</string>
+    <string name="clips_deleted">Sound clips deleted</string>
+    <string name="turn_off">Turn off</string>
 </resources>

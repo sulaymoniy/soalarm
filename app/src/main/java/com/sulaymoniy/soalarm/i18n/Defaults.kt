@@ -1019,5 +1019,10 @@ internal object Defaults {
         m[R.string.onb_alarm_title] = "Set your first alarm"
         m[R.string.onb_all_set] = "You're all set!"
         m[R.string.show_intro_again] = "Show intro again"
+        m[R.string.undo_action] = "Undo"
+        m[R.string.alarm_deleted] = "Alarm deleted"
+        m[R.string.run_deleted] = "Run deleted"
+        m[R.string.clips_deleted] = "Sound clips deleted"
+        m[R.string.turn_off] = "Turn off"
     }
 }

@@ -267,6 +267,7 @@ fun timeOf(epochMs: Long): String =
 /** "3 sounds last night": time, label and ▶ play, plus "Delete all". */
 @Composable
 private fun NightSoundsList(sessionId: Long) {
+    val undo = LocalUndo.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var refresh by remember { mutableIntStateOf(0) }
@@ -307,8 +308,13 @@ private fun NightSoundsList(sessionId: Long) {
                 player?.release()
                 player = null
                 scope.launch {
-                    withContext(Dispatchers.IO) { NightSounds.deleteAll(context) }
+                    val removed = withContext(Dispatchers.IO) { NightSounds.removeAll(context) }
                     refresh++
+                    undo?.offer(
+                        str(R.string.clips_deleted),
+                        onUndo = { scope.launch { withContext(Dispatchers.IO) { NightSounds.restore(context, removed) }; refresh++ } },
+                        onExpire = { scope.launch(Dispatchers.IO) { NightSounds.purgeFiles(context) } },
+                    )
                 }
             }) { Text(str(R.string.delete_all)) }
         }

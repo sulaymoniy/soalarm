@@ -1096,4 +1096,9 @@
     <string name="onb_alarm_title">Поставьте первый будильник</string>
     <string name="onb_all_set">Всё готово!</string>
     <string name="show_intro_again">Показать знакомство снова</string>
+    <string name="undo_action">Отменить</string>
+    <string name="alarm_deleted">Будильник удалён</string>
+    <string name="run_deleted">Пробежка удалена</string>
+    <string name="clips_deleted">Записи звуков удалены</string>
+    <string name="turn_off">Выключить</string>
 </resources>
