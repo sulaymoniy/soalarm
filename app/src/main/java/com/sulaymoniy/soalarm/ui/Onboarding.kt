@@ -190,6 +190,7 @@ private fun AccountPage() {
         }
     }
     if (sheet) SignInSheet { sheet = false }
+    RestoreOffer(user)
 }
 
 @Composable

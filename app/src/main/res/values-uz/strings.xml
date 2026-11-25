@@ -1094,4 +1094,20 @@
     <string name="acc_export">Maʼlumotlarimni eksport qilish</string>
     <string name="acc_export_desc">Hammasi bitta faylda.</string>
     <string name="acc_signed_in_as">%1$s sifatida kirdingiz</string>
+    <string name="acc_backup_now">Hozir saqlash</string>
+    <string name="acc_last_backup">Oxirgi saqlash: %1$s</string>
+    <string name="acc_never_backed_up">Hali saqlanmagan</string>
+    <string name="acc_backing_up">Saqlanmoqda…</string>
+    <string name="acc_backup_queued">Internet paydo boʻlishi bilan saqlanadi.</string>
+    <string name="acc_backup_routes">Yugurish yoʻnalishlarini saqlash</string>
+    <string name="acc_backup_routes_desc">Har bir yugurishning GPS yoʻnalishini ham saqlash. Oʻchiq boʻlsa, faqat masofa, vaqt, temp va boʻlaklar saqlanadi.</string>
+    <string name="acc_restore">Maʼlumotlaringizni tiklash</string>
+    <string name="acc_restore_desc">Hisobingizdagilarni qaytarish. Telefondagi hech narsa oʻchirilmaydi.</string>
+    <string name="acc_restore_found">%1$s dagi zaxira nusxa topildi (budilniklar: %2$d, yugurishlar: %3$d, uygʻonishlar: %4$d). U telefondagilar bilan birlashtiriladi: bir xil narsaning eng yangisi qoladi.</string>
+    <string name="acc_restore_action">Tiklash</string>
+    <string name="acc_restoring">Tiklanmoqda…</string>
+    <string name="acc_not_now">Hozir emas</string>
+    <string name="acc_restored">Maʼlumotlaringiz qaytdi.</string>
+    <string name="acc_restore_failed">Tiklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring.</string>
+    <string name="acc_no_backup">Hisobingizda hali zaxira nusxa yoʻq.</string>
 </resources>

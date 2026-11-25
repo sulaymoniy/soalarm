@@ -108,5 +108,6 @@ object Account {
     suspend fun signOut(context: Context) {
         auth()?.signOut()
         runCatching { CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest()) }
+        CloudSync.cancel(context)
     }
 }

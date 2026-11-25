@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -58,6 +59,9 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.account.Account
 import com.sulaymoniy.soalarm.account.AccountInfo
+import com.sulaymoniy.soalarm.account.CloudBackup
+import com.sulaymoniy.soalarm.account.CloudSummary
+import com.sulaymoniy.soalarm.account.CloudSync
 import com.sulaymoniy.soalarm.account.SignInCancelled
 import com.sulaymoniy.soalarm.i18n.str
 import com.sulaymoniy.soalarm.ui.theme.FirstLight
@@ -174,14 +178,84 @@ fun Avatar(info: AccountInfo, size: Dp) {
     }
 }
 
+/** "Restore your data": what the backup holds, merged into this phone (newest version wins). */
+@Composable
+fun RestoreDialog(summary: CloudSummary, busy: Boolean, onRestore: () -> Unit, onLater: () -> Unit) {
+    val date = remember(summary.lastBackupAt) {
+        android.text.format.DateUtils.formatDateTime(null, summary.lastBackupAt, android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_TIME)
+    }
+    NoSharedTransitions {
+        AlertDialog(
+            onDismissRequest = { if (!busy) onLater() },
+            title = { Text(str(R.string.acc_restore)) },
+            text = { Text(str(R.string.acc_restore_found, date, summary.alarms, summary.runs, summary.wakeUps)) },
+            confirmButton = { TextButton(onClick = onRestore, enabled = !busy) { Text(str(if (busy) R.string.acc_restoring else R.string.acc_restore_action)) } },
+            dismissButton = { TextButton(onClick = onLater, enabled = !busy) { Text(str(R.string.acc_not_now)) } },
+        )
+    }
+}
+
+/**
+ * After signing in: offers the account's backup once ("Restore your data"). Backups from this
+ * phone start only after that answer, so a fresh phone never overwrites the cloud copy.
+ * [ask] = the user tapped "Restore your data" in Settings.
+ */
+@Composable
+fun RestoreOffer(user: AccountInfo?, ask: Boolean = false, onAsked: () -> Unit = {}) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var summary by remember(user?.uid) { mutableStateOf<CloudSummary?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    fun toast(id: Int) = android.widget.Toast.makeText(context, str(id), android.widget.Toast.LENGTH_SHORT).show()
+    fun startBackups(uid: String) {
+        CloudBackup.markDecided(context, uid)
+        CloudSync.start(context)
+        CloudSync.now(context)
+    }
+    LaunchedEffect(user?.uid, ask) {
+        val uid = user?.uid ?: return@LaunchedEffect
+        if (!ask && CloudBackup.isDecided(context, uid)) return@LaunchedEffect CloudSync.start(context)
+        // Offline: ask again next time (and don't back up until then).
+        val s = runCatching { CloudBackup.summary(uid) }.getOrElse { if (ask) toast(R.string.acc_err_no_network); onAsked(); return@LaunchedEffect }
+        onAsked()
+        if (s == null) {
+            if (ask) toast(R.string.acc_no_backup)
+            startBackups(uid)
+        } else {
+            summary = s
+        }
+    }
+    summary?.let { s ->
+        val uid = user?.uid ?: return
+        RestoreDialog(
+            s, busy,
+            onRestore = {
+                busy = true
+                scope.launch {
+                    runCatching { CloudBackup.restore(context) }
+                        .onSuccess { toast(R.string.acc_restored); summary = null; startBackups(uid) }
+                        .onFailure { toast(R.string.acc_restore_failed) }
+                    busy = false
+                }
+            },
+            onLater = { summary = null; startBackups(uid) },
+        )
+    }
+}
+
 /** Settings → Account & backup: sign in, or the profile with backup, export, sign out and delete. */
 @Composable
 fun AccountCard(onExport: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { Account.listen() }
+    val prefs = remember { com.sulaymoniy.soalarm.settings.Prefs.get(context) }
+    LaunchedEffect(Unit) { Account.listen(); CloudBackup.refresh(context) }
     val user by Account.user.collectAsState()
+    val running by CloudBackup.running.collectAsState()
+    val last by CloudBackup.lastBackup.collectAsState()
     var signIn by remember { mutableStateOf(false) }
+    var askRestore by remember { mutableStateOf(false) }
+    var routes by remember { mutableStateOf(prefs.backupRoutes) }
     SettingsCard {
         val u = user
         if (u == null) {
@@ -195,10 +269,29 @@ fun AccountCard(onExport: () -> Unit) {
                 }
             }
             CardDivider()
+            val status = when {
+                running -> str(R.string.acc_backing_up)
+                last > 0 -> str(R.string.acc_last_backup, android.text.format.DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString())
+                else -> str(R.string.acc_never_backed_up)
+            }
+            ValueRow(str(R.string.acc_backup_now), null, status, chevron = false, onClick = {
+                if (CloudBackup.isDecided(context, u.uid)) {
+                    CloudSync.now(context)
+                    android.widget.Toast.makeText(context, str(R.string.acc_backup_queued), android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    askRestore = true
+                }
+            })
+            CardDivider()
+            SwitchRow(str(R.string.acc_backup_routes), routes, { routes = it; prefs.backupRoutes = it }, str(R.string.acc_backup_routes_desc))
+            CardDivider()
+            ValueRow(str(R.string.acc_restore), null, str(R.string.acc_restore_desc), onClick = { askRestore = true })
+            CardDivider()
             ValueRow(str(R.string.acc_export), null, str(R.string.acc_export_desc), onClick = onExport)
             CardDivider()
             ValueRow(str(R.string.acc_sign_out), null, chevron = false, onClick = { scope.launch { Account.signOut(context) } })
         }
     }
+    RestoreOffer(user, ask = askRestore, onAsked = { askRestore = false })
     if (signIn) SignInSheet { signIn = false }
 }

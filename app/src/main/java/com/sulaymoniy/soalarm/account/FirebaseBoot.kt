@@ -48,6 +48,8 @@ object FirebaseBoot {
             FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = Prefs.get(app).sendCrashReports
             ready = true
             onReady.forEach { it(app) }
+            // Signed in: keep the background backup going (signed out: does nothing).
+            runCatching { CloudSync.start(app) }
         }.onFailure { Log.w("FirebaseBoot", "Firebase unavailable; continuing without it", it) }
     }
 

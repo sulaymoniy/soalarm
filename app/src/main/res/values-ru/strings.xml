@@ -1140,4 +1140,20 @@
     <string name="acc_export">Экспорт моих данных</string>
     <string name="acc_export_desc">Всё в одном файле.</string>
     <string name="acc_signed_in_as">Вы вошли как %1$s</string>
+    <string name="acc_backup_now">Сохранить сейчас</string>
+    <string name="acc_last_backup">Последняя копия: %1$s</string>
+    <string name="acc_never_backed_up">Ещё не сохранено</string>
+    <string name="acc_backing_up">Сохраняем…</string>
+    <string name="acc_backup_queued">Сохраним, как только появится интернет.</string>
+    <string name="acc_backup_routes">Сохранять маршруты пробежек</string>
+    <string name="acc_backup_routes_desc">Также сохранять GPS-маршрут каждой пробежки. Если выключено — только дистанция, время, темп и отрезки.</string>
+    <string name="acc_restore">Восстановить данные</string>
+    <string name="acc_restore_desc">Вернуть данные из аккаунта. Ничего на этом телефоне не удалится.</string>
+    <string name="acc_restore_found">Найдена копия от %1$s (будильники: %2$d, пробежки: %3$d, пробуждения: %4$d). Она объединится с данными на телефоне: если запись есть в обоих местах, останется более новая.</string>
+    <string name="acc_restore_action">Восстановить</string>
+    <string name="acc_restoring">Восстанавливаем…</string>
+    <string name="acc_not_now">Не сейчас</string>
+    <string name="acc_restored">Данные восстановлены.</string>
+    <string name="acc_restore_failed">Не удалось восстановить. Проверьте интернет и попробуйте снова.</string>
+    <string name="acc_no_backup">В аккаунте пока нет копии.</string>
 </resources>

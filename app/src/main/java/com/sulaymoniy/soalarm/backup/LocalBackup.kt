@@ -27,7 +27,7 @@ object LocalBackup {
     const val FORMAT = 1
 
     /** Tables in the backup, with the columns that identify "the same record" across phones. */
-    private val TABLES = linkedMapOf(
+    internal val TABLES = linkedMapOf(
         "alarms" to listOf("hour", "minute", "days", "label"),
         "wake_log" to listOf("date", "ringAt"),
         "runs" to listOf("startedAt"),
@@ -38,10 +38,10 @@ object LocalBackup {
     )
 
     /** Normal settings file. */
-    private const val SETTINGS = "soalarm_settings"
+    internal const val SETTINGS = "soalarm_settings"
 
     /** Device-protected files worth keeping (streak, soap, promise texts, reminder). */
-    private val DP_PREFS = listOf("streak", "soap", "promise", "promise_reminder")
+    internal val DP_PREFS = listOf("streak", "soap", "promise", "promise_reminder")
 
     class Preview(val alarms: Int, val runs: Int, val wakeUps: Int, val streakDays: Int, val exportedAt: Long, val newer: Boolean)
 
@@ -87,7 +87,7 @@ object LocalBackup {
         return o
     }
 
-    private fun prefsJson(p: SharedPreferences): JSONObject {
+    internal fun prefsJson(p: SharedPreferences): JSONObject {
         val o = JSONObject()
         for ((k, v) in p.all) {
             val (type, value) = when (v) {
@@ -171,20 +171,20 @@ object LocalBackup {
         AlarmScheduler.rescheduleAll(context)
     }
 
-    private fun columnsOf(db: androidx.sqlite.db.SupportSQLiteDatabase, table: String): Set<String> =
+    internal fun columnsOf(db: androidx.sqlite.db.SupportSQLiteDatabase, table: String): Set<String> =
         db.query("PRAGMA table_info(`$table`)").use { c ->
             val name = c.getColumnIndex("name")
             buildSet { while (c.moveToNext()) add(c.getString(name)) }
         }
 
-    private fun exists(db: androidx.sqlite.db.SupportSQLiteDatabase, table: String, keys: List<String>, v: ContentValues): Boolean {
+    internal fun exists(db: androidx.sqlite.db.SupportSQLiteDatabase, table: String, keys: List<String>, v: ContentValues): Boolean {
         if (keys.any { !v.containsKey(it) }) return false
         val where = keys.joinToString(" AND ") { k -> if (v.get(k) == null) "`$k` IS NULL" else "`$k` = ?" }
         val args = keys.mapNotNull { v.get(it)?.toString() }.toTypedArray()
         return db.query("SELECT 1 FROM `$table` WHERE $where LIMIT 1", args).use { it.moveToFirst() }
     }
 
-    private fun put(v: ContentValues, k: String, x: Any?) {
+    internal fun put(v: ContentValues, k: String, x: Any?) {
         when (x) {
             null, JSONObject.NULL -> v.putNull(k)
             is Int -> v.put(k, x.toLong())
@@ -195,11 +195,12 @@ object LocalBackup {
         }
     }
 
-    private fun restorePrefs(p: SharedPreferences, o: JSONObject, replace: Boolean) {
+    /** [overwrite] = take the file's value for every key in it (without clearing the others). */
+    internal fun restorePrefs(p: SharedPreferences, o: JSONObject, replace: Boolean, overwrite: Boolean = false) {
         val e = p.edit()
         if (replace) e.clear()
         for (k in o.keys()) {
-            if (!replace && p.contains(k)) continue
+            if (!replace && !overwrite && p.contains(k)) continue
             val item = o.getJSONObject(k)
             when (item.getString("t")) {
                 "b" -> e.putBoolean(k, item.getBoolean("v"))
