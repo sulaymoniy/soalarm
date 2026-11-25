@@ -217,12 +217,12 @@ private fun PickChallenge(selected: String, onPick: (String) -> Unit) {
                     shape = RoundedCornerShape(16.dp),
                     color = CardNavy,
                     border = BorderStroke(if (on) 2.dp else 1.dp, if (on) FirstLight else DividerNavy),
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1.1f).semantics { contentDescription = ChallengeSteps.title(t) + if (on) ", ✓" else "" },
+                    modifier = Modifier.fillMaxWidth().aspectRatio(0.7f).semantics { contentDescription = ChallengeSteps.title(t) + ", " + demoCaption(t) + if (on) ", ✓" else "" },
                 ) {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(ChallengeSteps.icon(t), fontSize = 30.sp)
+                    Column(Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ChallengeDemo(t, 96.dp, caption = false)
                         Text(ChallengeSteps.title(t), color = if (on) FirstLight else TextMain, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(challengeDescription(t), color = TextSoft, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(demoCaption(t), color = TextSoft, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

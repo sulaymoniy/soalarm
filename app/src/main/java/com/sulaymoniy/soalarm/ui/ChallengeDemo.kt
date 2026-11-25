@@ -341,16 +341,25 @@ private fun DrawScope.pushups(p: Float, tm: TextMeasurer, target: Int?) {
     val reps = 3
     val cycle = (p * reps) % 1f
     val dip = sin(cycle * PI.toFloat()).coerceAtLeast(0f)
-    val s = w * 0.36f
-    buboAt(w * 0.6f, floorY - s * 0.2f + dip * h * 0.05f, s, BuboMood.HAPPY, 0.3f, deg = 90f)
-    // Arms pushing up from the floor.
-    drawLine(Color(0xFF6FB7AB), Offset(w * 0.52f, floorY - s * 0.05f + dip * h * 0.04f), Offset(w * 0.5f, floorY), w * 0.03f, StrokeCap.Round)
-    drawLine(Color(0xFF6FB7AB), Offset(w * 0.7f, floorY - s * 0.05f + dip * h * 0.04f), Offset(w * 0.72f, floorY), w * 0.03f, StrokeCap.Round)
+    // Seen from the front, as the phone's camera sees it: Bubo dips towards the floor and
+    // pushes back up on bent arms.
+    val s = w * 0.34f
+    val cx = w * 0.62f
+    val cy = floorY - s * 0.42f + dip * h * 0.08f
+    val arm = Color(0xFF6FB7AB)
+    for (side in listOf(-1f, 1f)) {
+        val shoulder = Offset(cx + side * s * 0.3f, cy + s * 0.12f)
+        val hand = Offset(cx + side * s * 0.52f, floorY)
+        val elbow = Offset(cx + side * s * (0.5f + 0.18f * dip), (shoulder.y + floorY) / 2 - h * 0.02f * (1 - dip))
+        drawLine(arm, shoulder, elbow, w * 0.03f, StrokeCap.Round)
+        drawLine(arm, elbow, hand, w * 0.03f, StrokeCap.Round)
+    }
+    buboAt(cx, cy, s, if (dip > 0.8f) BuboMood.CHEERING else BuboMood.HAPPY, 0.3f)
     // Counter: a rep counts at the bottom of each push-up, with a beep.
     val count = (floor(p * reps + 0.5f)).toInt().coerceIn(0, reps)
-    label(tm, if (target != null) "$count / $target" else "$count", at(0.62f, 0.2f), w * 0.13f, Peach)
+    label(tm, if (target != null) "$count / $target" else "$count", at(0.66f, 0.2f), w * 0.12f, Peach)
     val beep = (1 - abs(((p * reps + 0.5f) % 1f) - 0.0f) / 0.15f).coerceIn(0f, 1f)
-    val spk = at(0.25f, 0.2f)
+    val spk = at(0.16f, 0.2f)
     drawRect(Metal, Offset(spk.x - w * 0.04f, spk.y - h * 0.025f), Size(w * 0.03f, h * 0.05f))
     val horn = Path().apply { moveTo(spk.x - w * 0.01f, spk.y - h * 0.025f); lineTo(spk.x + w * 0.03f, spk.y - h * 0.06f); lineTo(spk.x + w * 0.03f, spk.y + h * 0.06f); lineTo(spk.x - w * 0.01f, spk.y + h * 0.025f); close() }
     drawPath(horn, Metal)

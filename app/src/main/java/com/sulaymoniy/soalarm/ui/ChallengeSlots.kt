@@ -36,6 +36,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -158,7 +160,7 @@ private fun EmptySlot(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     }
 }
 
-/** Full screen: every challenge type with its icon and one line about it. */
+/** Full screen: every challenge type with a small looping demo, its name and one short line. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChallengePickerScreen(types: List<String>, unavailable: (String) -> String?, onPick: (String) -> Unit, onBack: () -> Unit) {
@@ -173,9 +175,11 @@ fun ChallengePickerScreen(types: List<String>, unavailable: (String) -> String?,
             )
         },
     ) { padding ->
+        // Starts below the see-through title bar (clipped there) instead of scrolling under it.
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding() + 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
+            modifier = Modifier.padding(top = padding.calculateTopPadding()).clipToBounds(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -186,12 +190,13 @@ fun ChallengePickerScreen(types: List<String>, unavailable: (String) -> String?,
                     enabled = reason == null,
                     shape = RoundedCornerShape(16.dp),
                     color = CardNavy,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(0.95f),
+                    modifier = Modifier.fillMaxWidth().aspectRatio(0.68f),
                 ) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(ChallengeSteps.icon(type), fontSize = 34.sp)
+                    Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Only the tiles on screen are composed, so only they animate.
+                        ChallengeDemo(type, 104.dp, caption = false, modifier = if (reason == null) Modifier else Modifier.alpha(0.4f))
                         Text(ChallengeSteps.title(type), color = if (reason == null) TextMain else TextSoft, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(reason ?: challengeDescription(type), color = TextSoft, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(reason ?: demoCaption(type), color = TextSoft, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -233,7 +238,12 @@ fun ChallengeSettingsScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-            Text(challengeDescription(step.type), color = TextSoft, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+            // A big demo that matches the chosen settings (math level, push-ups, stairs).
+            ChallengeDemo(
+                step.type, 200.dp,
+                amount = step.amount.takeIf { step.type in setOf(Challenge.MATH, Challenge.PUSHUPS, Challenge.STAIRS) && it >= 0 },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            )
             fun set(amount: Int) = onStep(step.copy(amount = amount))
             when (step.type) {
                 Challenge.MATH -> {
