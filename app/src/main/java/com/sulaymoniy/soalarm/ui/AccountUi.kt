@@ -353,7 +353,7 @@ fun DeleteAccountDialog(info: AccountInfo, onDone: () -> Unit) {
                                     android.widget.Toast.makeText(context, str(R.string.acc_deleted), android.widget.Toast.LENGTH_LONG).show()
                                     onDone()
                                 }
-                                .onFailure { e -> error = authError(e, emailFlow = !info.google, expectedEmail = info.email) }
+                                .onFailure { e -> error = deleteError(e, info) }
                             busy = false
                         }
                     },
@@ -361,5 +361,17 @@ fun DeleteAccountDialog(info: AccountInfo, onDone: () -> Unit) {
             },
             dismissButton = { TextButton(onClick = onDone, enabled = !busy) { Text(str(R.string.cancel)) } },
         )
+    }
+}
+
+/** What stopped "Delete account", and what is already gone at that point. */
+private fun deleteError(e: Throwable, info: AccountInfo): String? {
+    val f = e as? com.sulaymoniy.soalarm.account.AccountDeletionFailed ?: return authError(e)
+    val cause = f.cause ?: f
+    val why = { authError(cause) ?: str(R.string.acc_err_generic) }
+    return when (f.stage) {
+        com.sulaymoniy.soalarm.account.DeleteStage.CONFIRM -> authError(cause, emailFlow = !info.google, expectedEmail = info.email)
+        com.sulaymoniy.soalarm.account.DeleteStage.BACKUP -> str(R.string.acc_delete_failed_backup, why())
+        com.sulaymoniy.soalarm.account.DeleteStage.ACCOUNT -> str(R.string.acc_delete_failed_account, why())
     }
 }

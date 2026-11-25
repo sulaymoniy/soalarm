@@ -1098,5 +1098,7 @@ internal object Defaults {
         m[R.string.acc_err_confirm_again] = "For your safety, confirm it's you once more, then try again."
         m[R.string.acc_err_generic] = "Something went wrong. Please try again."
         m[R.string.acc_backup_failed] = "Backup failed: %1\$s"
+        m[R.string.acc_delete_failed_backup] = "Couldn't delete your backup: %1\$s Your account still exists, and some backed-up data may already be gone. Please try again."
+        m[R.string.acc_delete_failed_account] = "Your backup was deleted, but the account itself couldn't be: %1\$s Please try again to finish."
     }
 }

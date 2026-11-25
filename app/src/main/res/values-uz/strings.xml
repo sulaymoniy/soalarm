@@ -1125,4 +1125,6 @@
     <string name="acc_err_confirm_again">Xavfsizlik uchun bu siz ekaningizni yana bir bor tasdiqlang va qayta urinib koʻring.</string>
     <string name="acc_err_generic">Nimadir xato ketdi. Qayta urinib koʻring.</string>
     <string name="acc_backup_failed">Saqlab boʻlmadi: %1$s</string>
+    <string name="acc_delete_failed_backup">Zaxirani oʻchirib boʻlmadi: %1$s Hisobingiz hali bor, zaxiradagi baʼzi maʼlumotlar allaqachon oʻchgan boʻlishi mumkin. Qayta urinib koʻring.</string>
+    <string name="acc_delete_failed_account">Zaxira oʻchirildi, lekin hisobning oʻzini oʻchirib boʻlmadi: %1$s Yakunlash uchun qayta urinib koʻring.</string>
 </resources>

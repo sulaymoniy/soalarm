@@ -55,12 +55,16 @@ object Account {
         google = providerData.any { it.providerId == GoogleAuthProvider.PROVIDER_ID },
     )
 
-    /** Asks Android for a Google account and turns it into a Firebase credential. Needs an Activity context. */
-    suspend fun googleCredential(context: Context): AuthCredential {
+    /**
+     * Asks Android for a Google account and turns it into a Firebase credential (Activity context).
+     * [authorizedOnly] shows only accounts already used with this app (for confirming it's you);
+     * [expectedEmail] rejects any other account with [WrongGoogleAccount].
+     */
+    suspend fun googleCredential(context: Context, authorizedOnly: Boolean = false, expectedEmail: String? = null): AuthCredential {
         val option = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(false)
+            .setFilterByAuthorizedAccounts(authorizedOnly)
             .setServerClientId(context.getString(R.string.default_web_client_id))
-            .setAutoSelectEnabled(false)
+            .setAutoSelectEnabled(authorizedOnly)
             .build()
         val response = try {
             CredentialManager.create(context).getCredential(context, GetCredentialRequest.Builder().addCredentialOption(option).build())
@@ -69,7 +73,9 @@ object Account {
         }
         val c = response.credential
         require(c is CustomCredential && c.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) { "Unexpected credential" }
-        return GoogleAuthProvider.getCredential(GoogleIdTokenCredential.createFrom(c.data).idToken, null)
+        val google = GoogleIdTokenCredential.createFrom(c.data)
+        if (expectedEmail != null && !google.id.equals(expectedEmail, ignoreCase = true)) throw WrongGoogleAccount(expectedEmail)
+        return GoogleAuthProvider.getCredential(google.idToken, null)
     }
 
     suspend fun signInWithGoogle(context: Context) {
@@ -98,7 +104,13 @@ object Account {
     suspend fun reauthenticate(context: Context, password: String?) {
         val u = current() ?: error("signed out")
         val cred = if (u.providerData.any { it.providerId == GoogleAuthProvider.PROVIDER_ID }) {
-            googleCredential(context)
+            // Only the signed-in account; if Android doesn't list it as used here yet, fall back
+            // to the full picker, still accepting only that account.
+            try {
+                googleCredential(context, authorizedOnly = true, expectedEmail = u.email)
+            } catch (e: androidx.credentials.exceptions.NoCredentialException) {
+                googleCredential(context, authorizedOnly = false, expectedEmail = u.email)
+            }
         } else {
             EmailAuthProvider.getCredential(u.email.orEmpty(), password.orEmpty())
         }

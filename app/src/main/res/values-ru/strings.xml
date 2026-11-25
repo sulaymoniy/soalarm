@@ -1171,4 +1171,6 @@
     <string name="acc_err_confirm_again">Для безопасности подтвердите, что это вы, ещё раз и повторите попытку.</string>
     <string name="acc_err_generic">Что-то пошло не так. Попробуйте ещё раз.</string>
     <string name="acc_backup_failed">Ошибка копирования: %1$s</string>
+    <string name="acc_delete_failed_backup">Не удалось удалить копию: %1$s Аккаунт ещё существует, часть сохранённых данных уже могла удалиться. Попробуйте снова.</string>
+    <string name="acc_delete_failed_account">Копия удалена, но сам аккаунт удалить не удалось: %1$s Попробуйте снова, чтобы завершить.</string>
 </resources>
