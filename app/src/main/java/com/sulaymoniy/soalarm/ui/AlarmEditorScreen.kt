@@ -223,6 +223,67 @@ fun AlarmEditorScreen(
         return
     }
 
+    // Challenge screens: "pick", "edit:<index>" or "new:<type>"; [draftStep] is the one being set up.
+    var flow by rememberSaveable { mutableStateOf("") }
+    var draftStep by rememberSaveable { mutableStateOf("") }
+    val askPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
+    if (flow == "pick") {
+        BackHandler { flow = "" }
+        val rear = hasRearCamera(context)
+        val types = (listOf(Challenge.MATH, Challenge.WASH, Challenge.SCAN) + Challenges.NEW.filterNot { it.hiddenOn(context) }.map { it.type })
+            .filter { rear || it !in CAMERA_CHALLENGES }
+        ChallengePickerScreen(
+            types = types,
+            unavailable = { Challenges.byType(it)?.unavailableReason(context) },
+            onPick = { type ->
+                Challenges.byType(type)?.missingPermissions(context)?.takeIf { it.isNotEmpty() }?.let { askPermissions.launch(it.toTypedArray()) }
+                if (type == Challenge.WASH && !Permissions.granted(context, android.Manifest.permission.CAMERA)) askPermissions.launch(arrayOf(android.Manifest.permission.CAMERA))
+                draftStep = ChallengeSteps.encode(listOf(ChallengeStep(type, ChallengeSteps.defaultAmount(type))))
+                flow = "new"
+            },
+            onBack = { flow = "" },
+        )
+        return
+    }
+    if (flow == "new" || flow.startsWith("edit:")) {
+        val index = flow.removePrefix("edit:").toIntOrNull()
+        val step = ChallengeSteps.decode(draftStep).firstOrNull() ?: index?.let { steps.getOrNull(it) }
+        if (step != null) {
+            fun close() { flow = ""; draftStep = "" }
+            fun done() {
+                stepsText = ChallengeSteps.encode(if (index != null) steps.mapIndexed { j, s -> if (j == index) step else s } else steps + step)
+                close()
+            }
+            BackHandler { close() }
+            ChallengeSettingsScreen(
+                step = step,
+                onStep = { draftStep = ChallengeSteps.encode(listOf(it)) },
+                mathCount = mathCount,
+                onMathCount = { mathCount = it },
+                onDone = ::done,
+                onBack = ::close,
+                extra = {
+                    if (step.type == Challenge.SCAN) {
+                        SettingsButton(if (scanCode.isNullOrEmpty()) str(R.string.register_the_code_to_scan) else str(R.string.code_registered_change)) { showScanRegister = true }
+                    }
+                    if (step.type == Challenge.PROMISE) {
+                        SettingsCard(Modifier.padding(top = 12.dp)) {
+                            OutlinedTextField(
+                                value = promise,
+                                onValueChange = { promise = it.replace("\n", " ").take(PromiseStore.MAX_LENGTH) },
+                                label = { Text(str(R.string.tomorrow_s_promise), maxLines = 1) },
+                                supportingText = { Text(str(R.string.you_ll_say_it_out_loud, promise.length, PromiseStore.MAX_LENGTH)) },
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            )
+                        }
+                    }
+                },
+            )
+            return
+        }
+        flow = ""
+    }
+
     // The first step also fills the older single-challenge fields, so every path agrees.
     val first = steps.firstOrNull() ?: ChallengeStep(Challenge.MATH, 1)
     val draft = (initial ?: Alarm(hour = 0, minute = 0)).copy(
@@ -350,20 +411,23 @@ fun AlarmEditorScreen(
             SettingsCard { Box(Modifier.padding(12.dp)) { RepeatDays(days) { days = it } } }
 
             // Wake-up challenges: the row of tiles.
-            SectionHeader(str(R.string.wake_up_challenges))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SectionHeader(str(R.string.wake_up_challenges), Modifier.weight(1f))
+                Text("${steps.size}/${ChallengeSteps.MAX}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(end = 20.dp, top = 14.dp))
+            }
             SettingsCard {
-                Box(Modifier.padding(12.dp)) {
-                    ChallengeTiles(
-                        steps = steps,
-                        onChange = { stepsText = ChallengeSteps.encode(it) },
-                        scanCode = scanCode,
-                        onRegisterScan = { showScanRegister = true },
-                        mathCount = mathCount,
-                        onMathCount = { mathCount = it },
-                        promise = promise,
-                        onPromise = { promise = it },
-                    )
-                }
+                ChallengeSlots(
+                    steps = steps,
+                    onOpen = { i -> draftStep = ""; flow = "edit:$i" },
+                    onAdd = { flow = "pick" },
+                    onRemove = { i ->
+                        if (steps.size <= 1) {
+                            android.widget.Toast.makeText(context, str(R.string.needs_one_challenge), android.widget.Toast.LENGTH_SHORT).show()
+                        } else {
+                            stepsText = ChallengeSteps.encode(steps.filterIndexed { j, _ -> j != i })
+                        }
+                    },
+                )
             }
 
             // Wake-up check, prevent power-off
@@ -587,156 +651,6 @@ private fun PowerOffRow(checked: Boolean, onChecked: (Boolean) -> Unit) {
     }
 }
 
-/**
- * Up to 5 challenge tiles, run in order. Each tile shows an icon and a short setting;
- * tap = change it, "×" = remove, "+" = add. Permissions are asked here, when picked.
- */
-@Composable
-private fun ChallengeTiles(
-    steps: List<ChallengeStep>,
-    onChange: (List<ChallengeStep>) -> Unit,
-    scanCode: String?,
-    onRegisterScan: () -> Unit,
-    mathCount: Int,
-    onMathCount: (Int) -> Unit,
-    promise: String,
-    onPromise: (String) -> Unit,
-) {
-    val context = LocalContext.current
-    var adding by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<Int?>(null) }
-    val askPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
-
-    fun add(type: String) {
-        onChange(steps + ChallengeStep(type, ChallengeSteps.defaultAmount(type)))
-        Challenges.byType(type)?.missingPermissions(context)?.takeIf { it.isNotEmpty() }?.let { askPermissions.launch(it.toTypedArray()) }
-        if (type == Challenge.WASH) {
-            if (!Permissions.granted(context, android.Manifest.permission.CAMERA)) askPermissions.launch(arrayOf(android.Manifest.permission.CAMERA))
-        }
-        if (type == Challenge.SCAN && scanCode.isNullOrEmpty()) onRegisterScan()
-    }
-
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        steps.forEachIndexed { i, step ->
-            Surface(
-                onClick = { editing = i },
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.size(width = 112.dp, height = 104.dp).semantics {
-                    contentDescription = str(R.string.challenge_x_x_tap_to_change, i + 1, ChallengeSteps.label(step))
-                },
-            ) {
-                Box {
-                    Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(ChallengeSteps.icon(step.type), fontSize = 28.sp)
-                        Text(ChallengeSteps.label(step), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center, maxLines = 2)
-                    }
-                    if (steps.size > 1) {
-                        Text(
-                            "×",
-                            fontSize = 20.sp,
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .clickable(onClickLabel = str(R.string.remove)) { onChange(steps.filterIndexed { j, _ -> j != i }) }
-                                .padding(horizontal = 8.dp),
-                        )
-                    }
-                }
-            }
-        }
-        if (steps.size < ChallengeSteps.MAX) {
-            Surface(
-                onClick = { adding = true },
-                shape = MaterialTheme.shapes.medium,
-                color = Color.Transparent,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                modifier = Modifier.size(width = 80.dp, height = 104.dp).semantics { contentDescription = str(R.string.add_a_challenge) },
-            ) {
-                Box(contentAlignment = Alignment.Center) { Text("+", fontSize = 34.sp, color = MaterialTheme.colorScheme.primary) }
-            }
-        }
-    }
-    Text(
-        if (steps.size > 1) str(R.string.they_run_in_this_order_the) else str(R.string.add_more_to_do_them_one),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    if (steps.any { it.type == Challenge.SCAN }) {
-        OutlinedButton(onClick = onRegisterScan) {
-            Text(if (scanCode.isNullOrEmpty()) str(R.string.register_the_code_to_scan) else str(R.string.code_registered_change))
-        }
-    }
-    if (steps.any { it.type == Challenge.PROMISE }) {
-        OutlinedTextField(
-            value = promise,
-            onValueChange = { onPromise(it.replace("\n", " ").take(PromiseStore.MAX_LENGTH)) },
-            label = { Text(str(R.string.tomorrow_s_promise), maxLines = 1) },
-            supportingText = { Text(str(R.string.you_ll_say_it_out_loud, promise.length, PromiseStore.MAX_LENGTH)) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-
-    if (adding) {
-        AlertDialog(
-            onDismissRequest = { adding = false },
-            title = { Text(str(R.string.add_a_challenge)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    val rear = hasRearCamera(context)
-                    val types = listOf(Challenge.MATH, Challenge.WASH, Challenge.SCAN) + Challenges.NEW.filterNot { it.hiddenOn(context) }.map { it.type }
-                    types.filter { rear || it !in CAMERA_CHALLENGES }.forEach { type ->
-                        val reason = Challenges.byType(type)?.unavailableReason(context)
-                        TextButton(
-                            onClick = { adding = false; add(type) },
-                            enabled = reason == null,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text("${ChallengeSteps.icon(type)}  ${ChallengeSteps.title(type)}" + (reason?.let { " — $it" } ?: ""), modifier = Modifier.fillMaxWidth())
-                        }
-                    }
-                    if (!rear) Text(str(R.string.camera_challenges_need_a_rear_camera), style = MaterialTheme.typography.bodySmall)
-                }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { adding = false }) { Text(str(R.string.cancel)) } },
-        )
-    }
-    editing?.let { i ->
-        val step = steps.getOrNull(i) ?: return@let
-        AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text("${ChallengeSteps.icon(step.type)} ${ChallengeSteps.title(step.type)}") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    fun set(amount: Int) = onChange(steps.mapIndexed { j, s -> if (j == i) s.copy(amount = amount) else s })
-                    when (step.type) {
-                        Challenge.MATH -> {
-                            AmountChips(MathLevel.entries.map { it.ordinal to it.title }, step.amount, ::set) { "" }
-                            Text(plural(R.plurals.pl_problems, mathCount, mathCount), style = MaterialTheme.typography.labelLarge)
-                            Slider(
-                                value = mathCount.toFloat(),
-                                onValueChange = { onMathCount(it.roundToInt()) },
-                                valueRange = MathGenerator.MIN_COUNT.toFloat()..MathGenerator.MAX_COUNT.toFloat(),
-                                steps = MathGenerator.MAX_COUNT - MathGenerator.MIN_COUNT - 1,
-                            )
-                        }
-                        Challenge.STAIRS -> AmountChips(StairsChallenge.LEVELS, step.amount, ::set) { plural(R.plurals.pl_steps, it, it) }
-                        Challenge.PUSHUPS -> AmountChips(PushupChallenge.LEVELS, step.amount, ::set) { "$it" }
-                        else -> Text(Challenges.byType(step.type)?.note(context) ?: str(R.string.no_settings_for_this_one))
-                    }
-                    Text(
-                        str(R.string.can_t_do_it_when_the),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-            confirmButton = { TextButton(onClick = { editing = null }) { Text(str(R.string.done)) } },
-        )
-    }
-}
-
 /** Rings of water spreading from [from] across the screen; [progress] 0..1. Decorative only. */
 @Composable
 private fun SaveRipple(from: Offset?, progress: Float) {
@@ -784,21 +698,6 @@ private fun DayToggle(letter: String, description: String, selected: Boolean, on
 }
 
 
-
-/** Level chips for a challenge amount: "Easy · 10 steps" and so on. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun AmountChips(levels: List<Pair<Int, String>>, value: Int, onValue: (Int) -> Unit, unit: (Int) -> String) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        levels.forEach { (amount, name) ->
-            FilterChip(
-                selected = value == amount,
-                onClick = { onValue(amount) },
-                label = { Text("$name · ${unit(amount)}") },
-            )
-        }
-    }
-}
 
 private val CAMERA_CHALLENGES = setOf(Challenge.WASH, Challenge.SCAN, Challenge.PUSHUPS, Challenge.WATER)
 

@@ -338,7 +338,6 @@
     <string name="less_than_a_minute">bir daqiqadan kam</string>
     <string name="lets_soalarm_ring_at_the_exact">SoAlarm siz tanlagan aniq daqiqada chalinishi uchun.</string>
     <string name="lets_the_alarm_screen_open_over">Budilnik ekrani qulf ekrani ustida ochilishi uchun.</string>
-    <string name="level">Tekis</string>
     <string name="like_the_toothpaste_in_the_bathroom">masalan, hammomdagi tish pastasi. Budilnikni oʻchirish uchun uni skanerlaysiz.</string>
     <string name="listening">🎙️ Tinglanmoqda…</string>
     <string name="location_and_activity_are_both_off">Joylashuv ham, faollik ham oʻchiq, shuning uchun masofani oʻlchab boʻlmaydi. Boshlash uchun ulardan biriga ruxsat bering.</string>
@@ -998,4 +997,16 @@
     <string name="km_goal_hint">Kilometr (boʻsh = maqsadsiz)</string>
     <string name="number_of_runs">Yugurishlar soni</string>
     <string name="day_by_day">Kunma-kun</string>
+    <string name="challenges_run_in_order">Topshiriqlar ketma-ket bajariladi. Budilnik oxirgisidan keyin oʻchadi.</string>
+    <string name="needs_one_challenge">Budilnikda kamida bitta topshiriq boʻlishi kerak</string>
+    <string name="choose_a_challenge">Topshiriq tanlang</string>
+    <string name="level">Daraja</string>
+    <string name="ch_desc_math">Oʻzingiz tanlagan darajadagi misollarni yeching.</string>
+    <string name="ch_desc_wash">Kamera oldida qoʻlingizni sovun bilan yuving.</string>
+    <string name="ch_desc_scan">Karavotdan uzoqdagi kodni skanerlang.</string>
+    <string name="ch_desc_stairs">Zinapoyadan chiqib-tushing.</string>
+    <string name="ch_desc_pushups">Otjimaniya qiling, kamera sanaydi.</string>
+    <string name="ch_desc_water">Biroz suv iching — istalgan stakan, xohlagancha.</string>
+    <string name="ch_desc_promise">Vaʼdangizni yorugʻ xonada ovoz chiqarib ayting.</string>
+    <string name="ch_desc_run_start">Tashqarida 50 m yuring.</string>
 </resources>

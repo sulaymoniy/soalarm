@@ -390,7 +390,6 @@ internal object Defaults {
         m[R.string.less_than_a_minute] = "less than a minute"
         m[R.string.lets_soalarm_ring_at_the_exact] = "Lets SoAlarm ring at the exact minute you chose."
         m[R.string.lets_the_alarm_screen_open_over] = "Lets the alarm screen open over your lock screen."
-        m[R.string.level] = "Level"
         m[R.string.like_the_toothpaste_in_the_bathroom] = "like the toothpaste in the bathroom. You'll scan it to stop the alarm."
         m[R.string.listening] = "🎙️ Listening…"
         m[R.string.location_and_activity_are_both_off] = "Location and activity are both off, so the run can't measure distance. Allow one of them to start."
@@ -451,10 +450,10 @@ internal object Defaults {
         m[R.string.night_sounds_diary] = "Night sounds diary"
         m[R.string.no_alarm] = "No alarm"
         m[R.string.no_alarm_set] = "No alarm set"
+        m[R.string.no_alarms_yet] = "No alarms yet"
     }
 
     private fun part2(m: HashMap<Int, String>) {
-        m[R.string.no_alarms_yet] = "No alarms yet"
         m[R.string.no_good_gps_signal_so_walk] = "No good GPS signal, so walk %1\$s steps instead."
         m[R.string.no_music_app_found] = "No music app found"
         m[R.string.no_rear_camera_was_found] = "No rear camera was found."
@@ -654,10 +653,10 @@ internal object Defaults {
         m[R.string.stair_climber] = "Stair Climber"
         m[R.string.stairs] = "Stairs"
         m[R.string.stairs_x] = "Stairs · %1\$s"
+        m[R.string.stairs_x_up_x_down] = "Stairs: %1\$s up, %2\$s down"
     }
 
     private fun part3(m: HashMap<Int, String>) {
-        m[R.string.stairs_x_up_x_down] = "Stairs: %1\$s up, %2\$s down"
         m[R.string.start] = "Start"
         m[R.string.start_a_run_after_21_00] = "Start a run after 21:00"
         m[R.string.start_a_run_before_7_00] = "Start a run before 7:00"
@@ -857,10 +856,10 @@ internal object Defaults {
         m[R.string.sec_monthly_distance] = "Monthly distance"
         m[R.string.sec_week_streaks] = "Week streaks"
         m[R.string.sec_weekend_runs] = "Weekend runs"
+        m[R.string.sec_more] = "More"
     }
 
     private fun part4(m: HashMap<Int, String>) {
-        m[R.string.sec_more] = "More"
         m[R.string.of_x_km_this_month_tap] = "of %1\$s km this month · tap to change"
         m[R.string.of_x_km_this_week_tap] = "of %1\$s km this week · tap to change"
         m[R.string.unit_d] = "%1\$s d"
@@ -967,5 +966,17 @@ internal object Defaults {
         m[R.string.km_goal_hint] = "Kilometres (empty = no goal)"
         m[R.string.number_of_runs] = "Number of runs"
         m[R.string.day_by_day] = "Day by day"
+        m[R.string.challenges_run_in_order] = "Challenges run in order. The alarm stops after the last one."
+        m[R.string.needs_one_challenge] = "An alarm needs at least one challenge"
+        m[R.string.choose_a_challenge] = "Choose a challenge"
+        m[R.string.level] = "Level"
+        m[R.string.ch_desc_math] = "Solve problems at the level you choose."
+        m[R.string.ch_desc_wash] = "Wash your hand with soap in front of the camera."
+        m[R.string.ch_desc_scan] = "Scan a code that's away from your bed."
+        m[R.string.ch_desc_stairs] = "Walk up and down the stairs."
+        m[R.string.ch_desc_pushups] = "Do push-ups; the camera counts them."
+        m[R.string.ch_desc_water] = "Drink some water — any glass, any amount you like."
+        m[R.string.ch_desc_promise] = "Say your promise out loud in a bright room."
+        m[R.string.ch_desc_run_start] = "Walk 50 m outside."
     }
 }

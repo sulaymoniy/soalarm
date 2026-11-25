@@ -355,7 +355,6 @@
     <string name="less_than_a_minute">less than a minute</string>
     <string name="lets_soalarm_ring_at_the_exact">Lets SoAlarm ring at the exact minute you chose.</string>
     <string name="lets_the_alarm_screen_open_over">Lets the alarm screen open over your lock screen.</string>
-    <string name="level">Level</string>
     <string name="like_the_toothpaste_in_the_bathroom">like the toothpaste in the bathroom. You\'ll scan it to stop the alarm.</string>
     <string name="listening">🎙️ Listening…</string>
     <string name="location_and_activity_are_both_off">Location and activity are both off, so the run can\'t measure distance. Allow one of them to start.</string>
@@ -1015,4 +1014,16 @@
     <string name="km_goal_hint">Kilometres (empty = no goal)</string>
     <string name="number_of_runs">Number of runs</string>
     <string name="day_by_day">Day by day</string>
+    <string name="challenges_run_in_order">Challenges run in order. The alarm stops after the last one.</string>
+    <string name="needs_one_challenge">An alarm needs at least one challenge</string>
+    <string name="choose_a_challenge">Choose a challenge</string>
+    <string name="level">Level</string>
+    <string name="ch_desc_math">Solve problems at the level you choose.</string>
+    <string name="ch_desc_wash">Wash your hand with soap in front of the camera.</string>
+    <string name="ch_desc_scan">Scan a code that\'s away from your bed.</string>
+    <string name="ch_desc_stairs">Walk up and down the stairs.</string>
+    <string name="ch_desc_pushups">Do push-ups; the camera counts them.</string>
+    <string name="ch_desc_water">Drink some water — any glass, any amount you like.</string>
+    <string name="ch_desc_promise">Say your promise out loud in a bright room.</string>
+    <string name="ch_desc_run_start">Walk 50 m outside.</string>
 </resources>

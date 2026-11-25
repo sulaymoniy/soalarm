@@ -338,7 +338,6 @@
     <string name="less_than_a_minute">меньше минуты</string>
     <string name="lets_soalarm_ring_at_the_exact">Чтобы SoAlarm звонил ровно в выбранную минуту.</string>
     <string name="lets_the_alarm_screen_open_over">Чтобы экран будильника открывался поверх экрана блокировки.</string>
-    <string name="level">Ровно</string>
     <string name="like_the_toothpaste_in_the_bathroom">например, на зубную пасту в ванной. Чтобы выключить будильник, вы его отсканируете.</string>
     <string name="listening">🎙️ Слушаю…</string>
     <string name="location_and_activity_are_both_off">Геолокация и активность выключены, поэтому дистанцию не измерить. Разрешите что-то одно, чтобы начать.</string>
@@ -1044,4 +1043,16 @@
     <string name="km_goal_hint">Километры (пусто = без цели)</string>
     <string name="number_of_runs">Число пробежек</string>
     <string name="day_by_day">По дням</string>
+    <string name="challenges_run_in_order">Задания идут по порядку. Будильник выключится после последнего.</string>
+    <string name="needs_one_challenge">У будильника должно быть хотя бы одно задание</string>
+    <string name="choose_a_challenge">Выберите задание</string>
+    <string name="level">Уровень</string>
+    <string name="ch_desc_math">Решите примеры выбранного уровня.</string>
+    <string name="ch_desc_wash">Помойте руку с мылом перед камерой.</string>
+    <string name="ch_desc_scan">Отсканируйте код подальше от кровати.</string>
+    <string name="ch_desc_stairs">Поднимитесь и спуститесь по лестнице.</string>
+    <string name="ch_desc_pushups">Сделайте отжимания — камера посчитает.</string>
+    <string name="ch_desc_water">Выпейте воды — любой стакан, сколько хотите.</string>
+    <string name="ch_desc_promise">Произнесите обещание вслух в светлой комнате.</string>
+    <string name="ch_desc_run_start">Пройдите 50 м на улице.</string>
 </resources>
