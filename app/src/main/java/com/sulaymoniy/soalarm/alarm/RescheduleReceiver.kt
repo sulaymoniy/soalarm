@@ -35,6 +35,9 @@ class RescheduleReceiver : BroadcastReceiver() {
         // Otherwise, an alarm that was due while the phone was off (within the window) rings now.
         val missed = AlarmScheduler.mostRecentMissed(context, MISSED_WINDOW_MS) ?: return
         AlarmService.start(context, missed.id, missed.soundUri, missed.label)
+        // So the second boot event (or a later reboot) doesn't replay it, and a one-time alarm
+        // is switched off rather than set for tomorrow.
+        AlarmScheduler.markRangUnsynced(context, missed.id)
     }
 
     private fun isUserUnlocked(context: Context): Boolean =

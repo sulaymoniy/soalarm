@@ -41,12 +41,16 @@ class AlarmReceiver : BroadcastReceiver() {
                         AlarmScheduler.schedule(context, alarm, ZonedDateTime.now().plusMinutes(1))
                     } else {
                         dao.update(alarm.copy(enabled = false))
+                        // Also forget its stored time, or a reboot within the missed-alarm
+                        // window would ring it again.
+                        AlarmScheduler.cancel(context, alarmId)
                     }
                 } else {
                     // Before the first unlock the database is locked: ring from device-protected
                     // data. The database (enable/reschedule) is sorted out on unlock.
                     val stored = AlarmScheduler.storedFor(context, alarmId)
                     if (!skipRing) AlarmService.start(context, alarmId, stored?.soundUri, stored?.label ?: "")
+                    AlarmScheduler.markRangUnsynced(context, alarmId)
                 }
             } finally {
                 pending.finish()

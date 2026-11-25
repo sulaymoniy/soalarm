@@ -98,9 +98,41 @@ object AlarmScheduler {
         return best
     }
 
+    /**
+     * [alarmId] rang without the database being updated (before the first unlock, or a missed
+     * alarm replayed at boot). Its stored time is forgotten, so a later boot event (the unlock's
+     * BOOT_COMPLETED after LOCKED_BOOT_COMPLETED, or another reboot) doesn't ring it again, and
+     * it is remembered so [rescheduleAll] switches a one-time alarm off instead of setting it
+     * for tomorrow.
+     */
+    fun markRangUnsynced(context: Context, alarmId: Long) {
+        schedulePrefs(context).edit {
+            remove("trigger_$alarmId")
+            remove("sound_$alarmId")
+            remove("label_$alarmId")
+            putBoolean("$RANG_PREFIX$alarmId", true)
+        }
+    }
+
+    private const val RANG_PREFIX = "rang_"
+
+    /** Switches off one-time alarms recorded by [markRangUnsynced]. Needs the database. */
+    private suspend fun disableRungOneTimeAlarms(context: Context) {
+        val p = schedulePrefs(context)
+        val ids = p.all.keys.filter { it.startsWith(RANG_PREFIX) }
+            .mapNotNull { it.removePrefix(RANG_PREFIX).toLongOrNull() }
+        if (ids.isEmpty()) return
+        val dao = AlarmDatabase.get(context).alarmDao()
+        for (id in ids) {
+            dao.get(id)?.takeIf { it.enabled && !it.repeats }?.let { dao.update(it.copy(enabled = false)) }
+            p.edit { remove("$RANG_PREFIX$id") }
+        }
+    }
+
     /** Re-creates every enabled alarm. Used after reboot, app update and clock changes. */
     suspend fun rescheduleAll(context: Context) {
         QuickAlarm.cleanUp(context)
+        disableRungOneTimeAlarms(context)
         AlarmDatabase.get(context).alarmDao().getAll().forEach { schedule(context, it) }
         com.sulaymoniy.soalarm.buddy.Buddy.scheduleHonesty(context)
     }
