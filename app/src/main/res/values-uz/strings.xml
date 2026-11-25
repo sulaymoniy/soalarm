@@ -239,11 +239,11 @@
     <string name="fill_a_glass_to_set_the">Vaqtni belgilash uchun stakanni toʻldiring. Oʻchiq = oddiy soat.</string>
     <string name="finding_gps">GPS qidirilmoqda…</string>
     <string name="finding_your_location">Joylashuvingiz aniqlanmoqda…</string>
-    <string name="finish_10_alarms_that_ring_before">6:00 dan oldin chalinadigan 10 ta budilnikni bajaring</string>
+    <string name="finish_10_alarms_that_ring_before">10 ta tongda 6:00 dan oldin chalinadigan budilnikni bajaring</string>
     <string name="finish_a_run_to_earn_your">Birinchi tomchingizni olish uchun yugurishni yakunlang.</string>
     <string name="finish_an_alarm_4_weekends_in">4 dam olish kuni ketma-ket budilnikni bajaring</string>
     <string name="finish_the_stairs_challenge_20_times">Zinapoya topshirigʻini 20 marta bajaring</string>
-    <string name="finish_your_first_alarm_without_a">Birinchi budilnikni kechiktirmasdan bajaring</string>
+    <string name="finish_your_first_alarm_without_a">Tongning birinchi budilnikini kechiktirmasdan bajaring</string>
     <string name="finish_your_first_run">Birinchi yugurishni yakunlang</string>
     <string name="first_10k">Birinchi 10K</string>
     <string name="first_1k">Birinchi 1K</string>
@@ -632,7 +632,7 @@
     <string name="t_3_digit_2_digit_long_squares">3 xonali × 2 xonali, uzun ÷, 50 gacha kvadratlar</string>
     <string name="t_3_digit_3_digit_a_b">3 xonali × 3 xonali, (a×b)−(c×d), tenglamalar</string>
     <string name="t_5_runs_that_start_after_20">20:00 dan keyin boshlangan 5 ta yugurish</string>
-    <string name="t_7_days_in_a_row_with">Ketma-ket 7 kun budilnik bilan va kechiktirishsiz</string>
+    <string name="t_7_days_in_a_row_with">Ketma-ket 7 ta budilnikli tong kechiktirishsiz (budilniksiz kunlar uzmaydi)</string>
     <string name="t_8_runs_that_start_before_8">8:00 dan oldin boshlangan 8 ta yugurish</string>
     <string name="tap_and_speak">"🎙️  Bosing va gapiring"</string>
     <string name="tap_to_add_one_to_stop">"Qoʻshish uchun + ni bosing. Ertalab uni oʻchirish uchun qoʻlingizni sovun bilan yuvasiz: "</string>

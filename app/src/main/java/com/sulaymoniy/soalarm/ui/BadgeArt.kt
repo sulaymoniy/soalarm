@@ -90,32 +90,15 @@ private val STEPS = listOf(Color(0xFF7FD6C8), Color(0xFF4FB3BF), Color(0xFF4F86D
 private val COOL_TO_WARM = listOf(Color(0xFF4FB3BF), Color(0xFF6CC4A0), Color(0xFFE8B54A), Color(0xFFED8A4E), Color(0xFFE5676B))
 private val MONTHS = listOf(Color(0xFFF28C38), Color(0xFFED6A2E), Color(0xFFE8B54A), Navy)
 
+/** The tier index of an id like "month_50" in [tiers], or null when the id isn't one of them. */
+private fun tier(id: String, prefix: String, tiers: List<Int>): Int? =
+    if (id.startsWith(prefix)) id.removePrefix(prefix).toIntOrNull()?.let { n -> tiers.indexOf(n).takeIf { it >= 0 } } else null
+
 fun designFor(def: AchievementDef): BadgeDesign {
     val c = Color(def.color)
     val id = def.id
+    // Exact ids first: "weekend_warrior" also starts with "weekend_" (the run km badges).
     return when {
-        id in listOf("first_run", "first_1k", "run_5k", "run_10k") ->
-            BadgeDesign(BadgeFamily.STEPS_MEDALLION, STEPS[listOf("first_run", "first_1k", "run_5k", "run_10k").indexOf(id)], label = def.label)
-        id.startsWith("month_mornings_") -> {
-            val i = Achievements.MONTHLY_MORNINGS.indexOf(id.removePrefix("month_mornings_").toInt()).coerceAtLeast(0)
-            BadgeDesign(BadgeFamily.COIN_SUN, METALS[i], label = def.label, metallicShine = i == 3)
-        }
-        id.startsWith("month_") -> {
-            val i = Achievements.MONTH_KM.indexOf(id.removePrefix("month_").toInt()).coerceAtLeast(0)
-            BadgeDesign(BadgeFamily.COIN_CALENDAR, METALS[i], label = def.label, metallicShine = i == 3)
-        }
-        id.startsWith("wstreak_") -> {
-            val i = Achievements.WEEK_STREAKS.indexOf(id.removePrefix("wstreak_").toInt()).coerceAtLeast(0)
-            BadgeDesign(BadgeFamily.HEX_DROPS, COOL_TO_WARM[i], label = def.label, tier = i)
-        }
-        id.startsWith("weekend_") -> {
-            val i = Achievements.WEEKEND_KM.indexOf(id.removePrefix("weekend_").toInt()).coerceAtLeast(0)
-            BadgeDesign(BadgeFamily.SUN_MOON, listOf(Color(0xFFF5C46E), Color(0xFFF2A07A), Color(0xFFED6A2E))[i], Navy, def.label)
-        }
-        id.startsWith("streak_") -> {
-            val i = Achievements.STREAKS.indexOf(id.removePrefix("streak_").toInt()).coerceAtLeast(0)
-            BadgeDesign(BadgeFamily.STEAM_CUP, lerp(Color(0xFF8FA3D6), Color(0xFFF4B183), i / 4f), label = def.label, tier = i)
-        }
         id == "first_morning" -> BadgeDesign(BadgeFamily.SUNRISE, Color(0xFFF4B183), Color(0xFF3D4275))
         id == "snooze_free_week" -> BadgeDesign(BadgeFamily.CLOCK_CHECK, Color(0xFF9FD8CF), Ink)
         id == "clean_hands" -> BadgeDesign(BadgeFamily.SOAP_BUBBLES, Color(0xFF9FD8CF), Color(0xFF4FB3BF), def.label)
@@ -126,6 +109,28 @@ fun designFor(def: AchievementDef): BadgeDesign {
         id == "fresh_air" -> BadgeDesign(BadgeFamily.WIND, Color(0xFF9CC9E8), Ink)
         id == "full_glass" -> BadgeDesign(BadgeFamily.GLASS, Color(0xFF3F86B8), Color(0xFF9CC9E8))
         id == "stair_climber" -> BadgeDesign(BadgeFamily.STAIRS, Color(0xFF8A7CC8), Cream)
+        id in listOf("first_run", "first_1k", "run_5k", "run_10k") ->
+            BadgeDesign(BadgeFamily.STEPS_MEDALLION, STEPS[listOf("first_run", "first_1k", "run_5k", "run_10k").indexOf(id)], label = def.label)
+        tier(id, "month_mornings_", Achievements.MONTHLY_MORNINGS) != null -> {
+            val i = tier(id, "month_mornings_", Achievements.MONTHLY_MORNINGS)!!
+            BadgeDesign(BadgeFamily.COIN_SUN, METALS[i], label = def.label, metallicShine = i == 3)
+        }
+        tier(id, "month_", Achievements.MONTH_KM) != null -> {
+            val i = tier(id, "month_", Achievements.MONTH_KM)!!
+            BadgeDesign(BadgeFamily.COIN_CALENDAR, METALS[i], label = def.label, metallicShine = i == 3)
+        }
+        tier(id, "wstreak_", Achievements.WEEK_STREAKS) != null -> {
+            val i = tier(id, "wstreak_", Achievements.WEEK_STREAKS)!!
+            BadgeDesign(BadgeFamily.HEX_DROPS, COOL_TO_WARM[i], label = def.label, tier = i)
+        }
+        tier(id, "weekend_", Achievements.WEEKEND_KM) != null -> {
+            val i = tier(id, "weekend_", Achievements.WEEKEND_KM)!!
+            BadgeDesign(BadgeFamily.SUN_MOON, listOf(Color(0xFFF5C46E), Color(0xFFF2A07A), Color(0xFFED6A2E))[i], Navy, def.label)
+        }
+        tier(id, "streak_", Achievements.STREAKS) != null -> {
+            val i = tier(id, "streak_", Achievements.STREAKS)!!
+            BadgeDesign(BadgeFamily.STEAM_CUP, lerp(Color(0xFF8FA3D6), Color(0xFFF4B183), i / 4f), label = def.label, tier = i)
+        }
         else -> BadgeDesign(BadgeFamily.ROAD, c, label = def.label)
     }
 }

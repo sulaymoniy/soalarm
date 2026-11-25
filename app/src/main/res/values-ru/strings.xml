@@ -239,11 +239,11 @@
     <string name="fill_a_glass_to_set_the">Наполните стакан, чтобы задать время. Выкл. = обычные часы.</string>
     <string name="finding_gps">Поиск GPS…</string>
     <string name="finding_your_location">Определяем ваше местоположение…</string>
-    <string name="finish_10_alarms_that_ring_before">Выполните 10 будильников, которые звонят до 6:00</string>
+    <string name="finish_10_alarms_that_ring_before">Выполните будильник, звонящий до 6:00, в 10 разных утр</string>
     <string name="finish_a_run_to_earn_your">Завершите пробежку, чтобы получить первую каплю.</string>
     <string name="finish_an_alarm_4_weekends_in">Выполняйте будильник 4 выходных подряд</string>
     <string name="finish_the_stairs_challenge_20_times">Выполните задание с лестницей 20 раз</string>
-    <string name="finish_your_first_alarm_without_a">Выполните первый будильник без повтора</string>
+    <string name="finish_your_first_alarm_without_a">Выполните первый будильник утра без повтора</string>
     <string name="finish_your_first_run">Завершите первую пробежку</string>
     <string name="first_10k">Первые 10 км</string>
     <string name="first_1k">Первый километр</string>
@@ -632,7 +632,7 @@
     <string name="t_3_digit_2_digit_long_squares">3-значное × 2-значное, деление столбиком, квадраты до 50</string>
     <string name="t_3_digit_3_digit_a_b">3-значное × 3-значное, (a×b)−(c×d), уравнения</string>
     <string name="t_5_runs_that_start_after_20">5 пробежек, начатых после 20:00</string>
-    <string name="t_7_days_in_a_row_with">7 дней подряд с будильником и без повтора</string>
+    <string name="t_7_days_in_a_row_with">7 утр с будильником подряд без повтора (дни без будильника не прерывают)</string>
     <string name="t_8_runs_that_start_before_8">8 пробежек, начатых до 8:00</string>
     <string name="tap_and_speak">"🎙️  Нажмите и говорите"</string>
     <string name="tap_to_add_one_to_stop">"Нажмите +, чтобы добавить. Утром, чтобы его выключить, нужно мыть руку с мылом "</string>

@@ -136,96 +136,116 @@ object Achievements {
     private fun monday(d: LocalDate) = d.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     private fun weekend(d: LocalDate) = d.dayOfWeek == DayOfWeek.SATURDAY || d.dayOfWeek == DayOfWeek.SUNDAY
 
-    /** Every challenge done in a wake-up (old logs only know their one challenge type). */
+    /** Every challenge done in a wake-up (old logs only know their one challenge type, with amount -1). */
     fun steps(log: WakeLog): List<ChallengeStep> =
         ChallengeSteps.decode(log.challenges).ifEmpty { listOf(ChallengeStep(log.challengeType, -1)) }
+
+    /**
+     * A math step's amount is its level (0 easy .. 4 Holy moly, see MathLevel), not the number
+     * of problems (that is a separate setting). Old logs (amount -1) don't know their level.
+     */
+    const val HOLY_MOLY_LEVEL = 4
 
     /** The date the [n]th matching item happened, from a date-sorted list. */
     private fun nth(dates: List<LocalDate>, n: Int): LocalDate? = dates.sorted().getOrNull(n - 1)
 
-    /** Day each streak length was first reached (logged days only; days without alarms don't break it). */
-    private fun streakDates(logs: List<WakeLog>): Map<Int, LocalDate> {
-        val byDay = logs.groupBy { LocalDate.parse(it.date) }.mapValues { (_, l) -> Streaks.dayStatus(l.minBy { it.ringAt }) }
-        val out = mutableMapOf<Int, LocalDate>()
+    /**
+     * The clean-run length on every logged day, in date order. Streak rule: only the first alarm
+     * of a day counts, and days without an alarm are skipped (they don't break a run).
+     */
+    private fun cleanRuns(logs: List<WakeLog>): List<Pair<LocalDate, Int>> {
         var run = 0
-        for (d in byDay.keys.sorted()) {
-            run = if (byDay[d] == DayStatus.CLEAN) run + 1 else 0
-            if (run > 0 && run !in out) out[run] = d
+        return logs.groupBy { LocalDate.parse(it.date) }.toSortedMap()
+            .map { (d, l) ->
+                run = if (Streaks.dayStatus(l.minBy { it.ringAt }) == DayStatus.CLEAN) run + 1 else 0
+                d to run
+            }
+    }
+
+    /** Weekends in a row (by their Saturday) with a finished alarm: (first finished day of that weekend, run length). */
+    private fun weekendRuns(done: List<WakeLog>): List<Pair<LocalDate, Int>> {
+        var run = 0
+        var prev: LocalDate? = null
+        return done.map { LocalDate.parse(it.date) }.filter(::weekend)
+            .groupBy { it.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY)) }
+            .mapValues { (_, d) -> d.min() }.toSortedMap()
+            .map { (sat, first) ->
+                run = if (prev?.plusWeeks(1) == sat) run + 1 else 1
+                prev = sat
+                first to run
+            }
+    }
+
+    /** Everything the wake rules look at, computed once from the log. */
+    private class WakeFacts(logs: List<WakeLog>, zone: ZoneId, val today: LocalDate) {
+        val done = logs.filter { it.completed }.sortedBy { it.ringAt }
+        /** Days whose first alarm was finished without a snooze. */
+        val clean = Levels.successfulDays(logs)
+        val cleanRuns = cleanRuns(logs)
+        val weekendRuns = weekendRuns(done)
+        /** Dawn patrol: mornings with a finished alarm that rang before 6:00 (snoozing allowed; one per day). */
+        val dawn = done.filter { timeOf(it.ringAt, zone).hour < 6 }.map { LocalDate.parse(it.date) }.distinct().sorted()
+        /** Iron will: finished wake-ups that included a Holy moly math step. */
+        val holyMoly = done.filter { l -> steps(l).any { it.type == Challenge.MATH && it.amount == HOLY_MOLY_LEVEL } }.map { LocalDate.parse(it.date) }
+        /** Finished wake-ups that included a [type] step (counted per wake-up). */
+        fun count(type: String) = done.filter { l -> steps(l).any { it.type == type } }.map { LocalDate.parse(it.date) }.sorted()
+        val cleanByMonth = clean.groupBy { YearMonth.from(it) }
+        val loggedByMonth = logs.groupBy { YearMonth.from(LocalDate.parse(it.date)) }.mapValues { (_, l) -> l.map { it.date }.distinct().size }
+
+        /** Monthly mornings: the day each month reached [n] clean mornings (0 = every logged morning, at least 20, month over). */
+        fun monthlyHits(n: Int): List<LocalDate> = cleanByMonth.entries.sortedBy { it.key }.mapNotNull { (ym, days) ->
+            when {
+                n > 0 && days.size >= n -> days.sorted()[n - 1]
+                n == 0 && days.size >= 20 && days.size == loggedByMonth[ym] && ym.isBefore(YearMonth.from(today)) -> days.max()
+                else -> null
+            }
         }
-        return out
+    }
+
+    /** One wake achievement's state: when it was (last) earned, how often, and the progress towards it. */
+    private class WakeState(val date: LocalDate?, val progress: BadgeProgress, val times: Int = 0)
+
+    /** The single place each wake rule lives, so earning and the progress ring can't disagree. */
+    private fun wakeState(id: String, f: WakeFacts): WakeState {
+        fun count(dates: List<LocalDate>, n: Int, unit: ProgressUnit) =
+            WakeState(nth(dates, n), BadgeProgress(minOf(dates.size, n).toDouble(), n.toDouble(), unit))
+        fun inARow(runs: List<Pair<LocalDate, Int>>, n: Int, unit: ProgressUnit) =
+            WakeState(runs.firstOrNull { it.second >= n }?.first, BadgeProgress(minOf(runs.maxOfOrNull { it.second } ?: 0, n).toDouble(), n.toDouble(), unit))
+        if (id.startsWith("month_mornings_")) {
+            val n = id.removePrefix("month_mornings_").toInt()
+            val hits = f.monthlyHits(n)
+            val month = YearMonth.from(f.today)
+            val cleanNow = f.cleanByMonth[month].orEmpty().size
+            // "Every morning": no progress once a morning this month wasn't clean.
+            val current = if (n == 0 && cleanNow < (f.loggedByMonth[month] ?: 0)) 0 else cleanNow
+            val target = if (n == 0) 20 else n
+            return WakeState(hits.lastOrNull(), BadgeProgress(minOf(current, target).toDouble(), target.toDouble(), ProgressUnit.MORNINGS), hits.size)
+        }
+        if (id.startsWith("streak_")) return inARow(f.cleanRuns, id.removePrefix("streak_").toInt(), ProgressUnit.MORNINGS)
+        return when (id) {
+            "first_morning" -> count(f.clean, 1, ProgressUnit.MORNINGS)
+            "snooze_free_week" -> inARow(f.cleanRuns, 7, ProgressUnit.MORNINGS)
+            "clean_hands" -> count(f.count(Challenge.WASH), 50, ProgressUnit.TIMES)
+            "iron_will" -> count(f.holyMoly, 1, ProgressUnit.TIMES)
+            "dawn_patrol" -> count(f.dawn, 10, ProgressUnit.MORNINGS)
+            "promise_keeper" -> count(f.count(Challenge.PROMISE), 30, ProgressUnit.TIMES)
+            "weekend_warrior" -> inARow(f.weekendRuns, 4, ProgressUnit.WEEKENDS)
+            "fresh_air" -> count(f.count(Challenge.RUN_START), 10, ProgressUnit.TIMES)
+            "full_glass" -> count(f.count(Challenge.WATER), 30, ProgressUnit.TIMES)
+            "stair_climber" -> count(f.count(Challenge.STAIRS), 20, ProgressUnit.TIMES)
+            else -> error("No wake rule for $id")
+        }
     }
 
     fun wake(logs: List<WakeLog>, zone: ZoneId = ZoneId.systemDefault(), today: LocalDate = LocalDate.now(zone)): List<Earned> {
-        val done = logs.filter { it.completed }.sortedBy { it.ringAt }
-        val clean = Levels.successfulDays(logs)
-        val streaks = streakDates(logs)
-        fun countOf(type: String) = done.filter { l -> steps(l).any { it.type == type } }.map { LocalDate.parse(it.date) }
+        val f = WakeFacts(logs, zone, today)
+        return WAKE.map { def -> wakeState(def.id, f).let { Earned(def, it.date, times = it.times) } }
+    }
 
-        // Snooze-free week: 7 calendar days in a row, each with a finished alarm and no snooze that day.
-        val snoozeFree = logs.groupBy { LocalDate.parse(it.date) }
-            .filter { (_, l) -> l.all { it.completed && it.snoozesUsed == 0 } }.keys.sorted()
-        var weekDate: LocalDate? = null
-        var run = 0
-        var prev: LocalDate? = null
-        for (d in snoozeFree) {
-            run = if (prev != null && prev.plusDays(1) == d) run + 1 else 1
-            prev = d
-            if (run >= 7) { weekDate = d; break }
-        }
-
-        // Weekend warrior: 4 weekends in a row (by their Saturday) with a finished alarm.
-        val weekends = done.map { LocalDate.parse(it.date) }
-            .filter(::weekend)
-            .groupBy { it.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY)) }
-            .mapValues { (_, d) -> d.min() }
-        var warrior: LocalDate? = null
-        run = 0
-        prev = null
-        for (sat in weekends.keys.sorted()) {
-            run = if (prev != null && prev.plusWeeks(1) == sat) run + 1 else 1
-            prev = sat
-            if (run >= 4) { warrior = weekends[sat]; break }
-        }
-
-        val early = done.filter { timeOf(it.ringAt, zone).hour < 6 }.map { LocalDate.parse(it.date) }
-        val ironWill = done.firstOrNull { l -> steps(l).any { it.type == Challenge.MATH && it.amount >= 4 } }
-
-        // Monthly mornings (repeatable): clean mornings per calendar month.
-        val cleanByMonth = clean.groupBy { YearMonth.from(it) }
-        val loggedByMonth = logs.groupBy { YearMonth.from(LocalDate.parse(it.date)) }
-            .mapValues { (_, l) -> l.map { it.date }.distinct().size }
-        val monthly = MONTHLY_MORNINGS.associateWith { n ->
-            val hits = cleanByMonth.entries.sortedBy { it.key }.mapNotNull { (ym, days) ->
-                when {
-                    n > 0 && days.size >= n -> days.sorted()[n - 1]
-                    // Every logged morning clean, at least 20 of them, and the month is over.
-                    n == 0 && days.size >= 20 && days.size == loggedByMonth[ym] && ym.isBefore(YearMonth.from(today)) -> days.max()
-                    else -> null
-                }
-            }
-            hits
-        }
-
-        return WAKE.map { def ->
-            if (def.id.startsWith("month_mornings_")) {
-                val hits = monthly.getValue(def.id.removePrefix("month_mornings_").toInt())
-                return@map Earned(def, hits.lastOrNull(), times = hits.size)
-            }
-            val date = when (def.id) {
-                "first_morning" -> clean.firstOrNull()
-                "snooze_free_week" -> weekDate
-                "clean_hands" -> nth(countOf(Challenge.WASH), 50)
-                "iron_will" -> ironWill?.let { LocalDate.parse(it.date) }
-                "dawn_patrol" -> nth(early, 10)
-                "promise_keeper" -> nth(countOf(Challenge.PROMISE), 30)
-                "weekend_warrior" -> warrior
-                "fresh_air" -> nth(countOf(Challenge.RUN_START), 10)
-                "full_glass" -> nth(countOf(Challenge.WATER), 30)
-                "stair_climber" -> nth(countOf(Challenge.STAIRS), 20)
-                else -> def.id.removePrefix("streak_").toIntOrNull()?.let { streaks[it] }
-            }
-            Earned(def, date)
-        }
+    /** Progress towards every wake achievement, by exactly the rules that earn them. */
+    fun wakeProgress(logs: List<WakeLog>, zone: ZoneId = ZoneId.systemDefault(), today: LocalDate = LocalDate.now(zone)): Map<String, BadgeProgress> {
+        val f = WakeFacts(logs, zone, today)
+        return WAKE.associate { it.id to wakeState(it.id, f).progress }
     }
 
     /** True when the second half of the run (by whole km) was faster than the first. */
@@ -369,12 +389,12 @@ object Achievements {
         val done = logs.filter { it.completed && it.dismissedAt > 0 }
         val earliest = done.minByOrNull { timeOf(it.dismissedAt, zone).toLocalTime() }
         val fastest = done.filter { it.challengeSeconds > 0 }.minByOrNull { it.challengeSeconds }
-        val streaks = streakDates(logs)
-        val best = streaks.keys.maxOrNull()
+        val runs = cleanRuns(logs)
+        val best = runs.maxOfOrNull { it.second }?.takeIf { it > 0 }
         return listOfNotNull(
             earliest?.let { l -> timeOf(l.dismissedAt, zone).let { t -> PersonalRecord(WAKE_RECORD_TITLES[0], (t.hour * 60 + t.minute).toDouble(), RecordUnit.CLOCK_MINUTES, t.toLocalDate()) } },
             fastest?.let { PersonalRecord(WAKE_RECORD_TITLES[1], it.challengeSeconds.toDouble(), RecordUnit.SECONDS, LocalDate.parse(it.date)) },
-            best?.let { PersonalRecord(WAKE_RECORD_TITLES[2], it.toDouble(), RecordUnit.DAYS, streaks.getValue(it)) },
+            best?.let { PersonalRecord(WAKE_RECORD_TITLES[2], it.toDouble(), RecordUnit.DAYS, runs.first { r -> r.second == it }.first) },
         )
     }
 }
