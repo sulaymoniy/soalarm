@@ -172,6 +172,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
             RunSection(prefs)
             BackupSection()
             LanguageSection()
+            PrivacySection(prefs)
             if (onOpenReliability != null) {
                 SectionHeader(str(R.string.reliability))
                 SettingsCard {
@@ -179,6 +180,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 }
             }
             AboutSection(onShowIntro)
+            DeveloperSection()
             Spacer(Modifier.size(24.dp))
         }
     }

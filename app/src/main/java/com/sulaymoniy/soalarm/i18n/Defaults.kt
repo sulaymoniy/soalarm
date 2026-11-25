@@ -1034,5 +1034,11 @@ internal object Defaults {
         m[R.string.unit_word_times] = "times"
         m[R.string.unit_word_days] = "days"
         m[R.string.unit_word_weekends] = "weekends"
+        m[R.string.sec_privacy] = "Privacy"
+        m[R.string.send_crash_reports] = "Send crash reports"
+        m[R.string.send_crash_reports_desc] = "When %1\$s crashes, only the technical details (what broke, phone model, Android version) go to Firebase Crashlytics so it can be fixed. No analytics, no personal data."
+        m[R.string.sec_developer] = "Developer"
+        m[R.string.test_crash] = "Test crash"
+        m[R.string.test_crash_desc] = "Crashes the app on purpose. Open it again and the report shows up in the Firebase console within a few minutes."
     }
 }

@@ -1082,4 +1082,10 @@
     <string name="unit_word_times">times</string>
     <string name="unit_word_days">days</string>
     <string name="unit_word_weekends">weekends</string>
+    <string name="sec_privacy">Privacy</string>
+    <string name="send_crash_reports">Send crash reports</string>
+    <string name="send_crash_reports_desc">When %1$s crashes, only the technical details (what broke, phone model, Android version) go to Firebase Crashlytics so it can be fixed. No analytics, no personal data.</string>
+    <string name="sec_developer">Developer</string>
+    <string name="test_crash">Test crash</string>
+    <string name="test_crash_desc">Crashes the app on purpose. Open it again and the report shows up in the Firebase console within a few minutes.</string>
 </resources>

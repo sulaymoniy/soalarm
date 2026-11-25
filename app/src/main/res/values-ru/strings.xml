@@ -1111,4 +1111,10 @@
     <string name="unit_word_times">раз</string>
     <string name="unit_word_days">дней</string>
     <string name="unit_word_weekends">выходных</string>
+    <string name="sec_privacy">Конфиденциальность</string>
+    <string name="send_crash_reports">Отправлять отчёты о сбоях</string>
+    <string name="send_crash_reports_desc">Если %1$s вылетит, в Firebase Crashlytics уйдут только технические детали (что сломалось, модель телефона, версия Android), чтобы это исправить. Без аналитики и личных данных.</string>
+    <string name="sec_developer">Разработчик</string>
+    <string name="test_crash">Тестовый сбой</string>
+    <string name="test_crash_desc">Намеренно закрывает приложение с ошибкой. Откройте его снова — отчёт появится в консоли Firebase через несколько минут.</string>
 </resources>

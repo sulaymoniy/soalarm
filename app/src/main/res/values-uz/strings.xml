@@ -1065,4 +1065,10 @@
     <string name="unit_word_times">marta</string>
     <string name="unit_word_days">kun</string>
     <string name="unit_word_weekends">dam olish kuni</string>
+    <string name="sec_privacy">Maxfiylik</string>
+    <string name="send_crash_reports">Nosozlik hisobotlarini yuborish</string>
+    <string name="send_crash_reports_desc">%1$s ishdan chiqsa, faqat texnik maʼlumotlar (nima buzilgani, telefon modeli, Android versiyasi) tuzatish uchun Firebase Crashlytics’ga yuboriladi. Analitika ham, shaxsiy maʼlumot ham yoʻq.</string>
+    <string name="sec_developer">Dasturchi</string>
+    <string name="test_crash">Sinov nosozligi</string>
+    <string name="test_crash_desc">Ilovani ataylab yopib yuboradi. Qayta oching — hisobot bir necha daqiqada Firebase konsolida chiqadi.</string>
 </resources>
