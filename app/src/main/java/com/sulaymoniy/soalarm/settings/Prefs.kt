@@ -48,6 +48,14 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getInt(KEY_RUNS_PER_WEEK, 3)
         set(value) = sp.edit { putInt(KEY_RUNS_PER_WEEK, value) }
 
+    /** "Prevent power-off" setup: Accessibility was opened once / App info was opened (restricted settings). */
+    var powerTriedAccessibility: Boolean
+        get() = sp.getBoolean("power_tried_accessibility", false)
+        set(value) = sp.edit { putBoolean("power_tried_accessibility", value) }
+    var powerOpenedAppInfo: Boolean
+        get() = sp.getBoolean("power_opened_app_info", false)
+        set(value) = sp.edit { putBoolean("power_opened_app_info", value) }
+
     /** The user agreed to the accessibility disclosure for "Prevent power-off". */
     var powerConsent: Boolean
         get() = sp.getBoolean("power_consent", false)

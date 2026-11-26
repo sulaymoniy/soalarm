@@ -85,7 +85,9 @@ object PowerOff {
 
 /**
  * "Prevent power-off" on one page: how often it blocked the power menu, the switch, and a
- * numbered checklist of what to turn on (restricted settings when needed, then Accessibility).
+ * numbered checklist: 1. Accessibility. Only when Android blocked it (Android 13+, not a Play
+ * Store install; Android adds "Allow restricted settings" to App info only after that first
+ * attempt): 2. allow restricted settings in App info, 3. Accessibility again.
  * The switch only turns on when every step is done; tapping it earlier points at the first
  * missing step. Accessibility asks for consent first (Google Play) and says where to find the
  * app. Coming back re-checks: done steps turn green and, once all are done, the switch turns
@@ -126,16 +128,25 @@ fun PowerOffScreen(onDone: (Boolean) -> Unit) {
     }
 
     class Step(val title: String, val line: String, val done: Boolean, val onOpen: () -> Unit)
+    val findLine = str(if (PowerOff.isSamsung()) R.string.po_find_samsung else R.string.po_find_other)
+    val openAccessibility = { if (prefs.powerConsent) findHint = true else consent = true }
+    val tried = remember(refresh) { prefs.powerTriedAccessibility }
+    val openedAppInfo = remember(refresh) { prefs.powerOpenedAppInfo }
     val steps = buildList {
-        if (restricted) add(Step(str(R.string.po_restricted_title), str(R.string.po_restricted_line), serviceOn) {
-            open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
-        })
-        add(Step(str(R.string.po_access_title), str(R.string.po_access_line), serviceOn) {
-            if (prefs.powerConsent) findHint = true else consent = true
-        })
+        add(Step(str(R.string.po_access_title), findLine, serviceOn, openAccessibility))
+        // Only after a first try that didn't turn it on: Android may have blocked it.
+        if (restricted && tried && (!serviceOn || openedAppInfo)) {
+            add(Step(str(R.string.po_blocked_title), str(R.string.po_blocked_lines), serviceOn) {
+                prefs.powerOpenedAppInfo = true
+                open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+            })
+            if (openedAppInfo) add(Step(str(R.string.po_again_title), findLine, serviceOn, openAccessibility))
+        }
     }
     val allDone = steps.all { it.done }
     val requesters = remember(steps.size) { List(steps.size) { BringIntoViewRequester() } }
+    // A new step appeared after coming back: point at it.
+    LaunchedEffect(steps.size) { if (!allDone && steps.size > 1) highlight = steps.indexOfFirst { !it.done && it !== steps[0] }.takeIf { it > 0 } }
     // A highlighted step glows for a moment.
     LaunchedEffect(highlight) {
         if (highlight != null) {
@@ -236,6 +247,7 @@ fun PowerOffScreen(onDone: (Boolean) -> Unit) {
                         TextButton(onClick = {
                             findHint = false
                             wanted = true
+                            prefs.powerTriedAccessibility = true
                             open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                         }) { Text(stringResource(android.R.string.ok)) }
                     },

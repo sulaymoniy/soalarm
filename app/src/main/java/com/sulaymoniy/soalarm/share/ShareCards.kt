@@ -69,7 +69,7 @@ object ShareCards {
             is Card.Badge -> badge(c, card, body, brand, story)
         }
         // App name at the bottom.
-        text(c, "SoAlarm", w / 2, h - if (story) 110f else 70f, 48f, SOFT, Typeface.create(Typeface.DEFAULT, Typeface.BOLD))
+        text(c, com.sulaymoniy.soalarm.i18n.str(com.sulaymoniy.soalarm.R.string.app_name), w / 2, h - if (story) 110f else 70f, 48f, SOFT, Typeface.create(Typeface.DEFAULT, Typeface.BOLD))
         val file = File(SharedFiles.dir(context), "soalarm-${card.javaClass.simpleName.lowercase()}-${format.name.lowercase()}.png")
         file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bmp.recycle()

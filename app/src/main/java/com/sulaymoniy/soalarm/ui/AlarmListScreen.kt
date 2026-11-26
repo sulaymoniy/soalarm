@@ -418,7 +418,7 @@ private fun AlarmListScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Long-press the title: hidden test mode for the sensor/camera challenges.
                         Text(
-                            "SoAlarm",
+                            str(R.string.app_name),
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { showLab = true }),
                         )

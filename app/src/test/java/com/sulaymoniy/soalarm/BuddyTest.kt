@@ -16,6 +16,6 @@ class BuddyTest {
 
     @Test
     fun oversleptMessageIsReadyToSend() {
-        assertEquals("Overslept today 😴 Back at it tomorrow. — SoAlarm", Buddy.oversleptMessage())
+        assertEquals("Overslept today 😴 Back at it tomorrow. — Solarm", Buddy.oversleptMessage())
     }
 }

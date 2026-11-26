@@ -55,7 +55,7 @@ internal object Defaults {
     fun plural(id: Int, n: Int): String? = plurals[id]?.let { if (n == 1) it.first else it.second }
 
     private fun part0(m: HashMap<Int, String>) {
-        m[R.string.app_name] = "SoAlarm"
+        m[R.string.app_name] = "Solarm"
         m[R.string.sound_row_title] = "Alarm sound"
         m[R.string.sound_default_name] = "Orkney ({app} default)"
         m[R.string.sound_unknown_name] = "Alarm sound"
@@ -82,7 +82,7 @@ internal object Defaults {
         m[R.string.power_off_step] = "On the next screen, find {app} and turn it on."
         m[R.string.uninstall_off_while_ringing] = "You can't turn this off while an alarm is ringing."
         m[R.string.admin_warning] = "Your alarms won't be protected from uninstall."
-        m[R.string.power_guard_description] = "SoAlarm uses this only while an alarm is ringing, to close the power menu so you can't switch the phone off instead of waking up. It never reads or collects your screen content, and nothing leaves your phone."
+        m[R.string.power_guard_description] = "Solarm uses this only while an alarm is ringing, to close the power menu so you can't switch the phone off instead of waking up. It never reads or collects your screen content, and nothing leaves your phone."
         m[R.string.reliability_title] = "Alarm reliability"
         m[R.string.reliability_intro] = "If an alarm ever doesn't go off, one of these is usually why."
         m[R.string.reliability_fix] = "Fix"
@@ -1125,10 +1125,7 @@ internal object Defaults {
         m[R.string.pg_set_up] = "Set up"
         m[R.string.pg_optional] = "Optional: the power menu closes while an alarm rings."
         m[R.string.po_turn_on_these] = "Turn on these to activate"
-        m[R.string.po_restricted_title] = "Allow restricted settings"
-        m[R.string.po_restricted_line] = "Tap ⋮ at the top right, then Allow restricted settings."
         m[R.string.po_access_title] = "Accessibility"
-        m[R.string.po_access_line] = "Lets {app} notice the power menu while an alarm rings."
         m[R.string.po_consent_title] = "Allow accessibility access?"
         m[R.string.po_consent_body] = "{app} uses this only to close the power menu while an alarm is ringing, so you can’t switch the phone off instead of waking up. It doesn’t read your messages, passwords or screen content, and nothing is sent anywhere. You can turn it off any time."
         m[R.string.po_find_samsung] = "Find {app} under Installed apps and turn it on."
@@ -1143,5 +1140,8 @@ internal object Defaults {
         m[R.string.notif_run_start] = "Walk 50 m outside"
         m[R.string.notif_any] = "Complete your challenge to stop the alarm"
         m[R.string.notif_step_x_of_y] = " · %1\$d of %2\$d"
+        m[R.string.po_blocked_title] = "Android blocked it? Allow restricted settings"
+        m[R.string.po_blocked_lines] = "1. Open App info\n2. Tap ⋮ at the top right → Allow restricted settings\n3. Come back and turn it on in Accessibility again"
+        m[R.string.po_again_title] = "Turn it on in Accessibility again"
     }
 }
