@@ -136,7 +136,7 @@ class AlarmRingActivity : ComponentActivity() {
                 RingState.ringingId.drop(1).collect {
                     when {
                         it == null && !passed -> finish()
-                        it != null && it != ringId -> recreate()
+                        it != null && it != ringId -> showNewAlarm()
                     }
                 }
             }
@@ -206,7 +206,18 @@ class AlarmRingActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         val now = RingState.current(this)
-        if (now != null && now != ringId) recreate()
+        if (now != null && now != ringId) showNewAlarm()
+    }
+
+    /**
+     * A fresh screen for the alarm that rings now. recreate() would restore this alarm's saved
+     * state (Done, its step), so the next alarm's screen would say "Good morning" and close.
+     * finish() first: this is singleTask, so a still-running instance would get the intent back.
+     */
+    private fun showNewAlarm() {
+        if (isFinishing) return
+        finish()
+        startActivity(intent(this))
     }
 
     /** After the alarm is stopped, unlock (if needed) so the user lands on their phone. */
