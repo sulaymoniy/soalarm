@@ -247,15 +247,7 @@ fun AlarmBubble(
                     Switch(checked = on, onCheckedChange = { haptics.bloop(); onToggle(it) })
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text(str(R.string.preview_alarm)) }, onClick = { doAction(CardAction.Preview) })
-                    if (on) {
-                        DropdownMenuItem(
-                            text = { Text(if (skipping) str(R.string.don_t_skip) else str(R.string.skip_once)) },
-                            onClick = { doAction(if (skipping) CardAction.UndoSkip else CardAction.SkipOnce) },
-                        )
-                    }
-                    DropdownMenuItem(text = { Text(str(R.string.duplicate_alarm)) }, onClick = { doAction(CardAction.Duplicate) })
-                    DropdownMenuItem(text = { Text(str(R.string.delete), color = MaterialTheme.colorScheme.error) }, onClick = { doAction(CardAction.Delete) })
+                    AlarmMenuItems(enabled = on, skipping = skipping, onPick = { doAction(it) })
                 }
             }
             Splash(diameter, pop)

@@ -81,6 +81,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -263,6 +264,10 @@ fun SoAlarmRoot(
     }
 
     val editing = editingId
+    // The "+" menu is drawn over the whole screen (tabs included), so its state lives up here.
+    var fabMenuOpen by remember { mutableStateOf(false) }
+    var showQuick by rememberSaveable { mutableStateOf(false) }
+    var tabsBottom by remember { mutableStateOf(0.dp) }
     val reduceMotion = com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion()
     // Full-screen sub-pages hide the tabs; everything else lives in a tab.
     if (showBreathe) {
@@ -297,10 +302,13 @@ fun SoAlarmRoot(
         )
             } else {
       if (tab != Tab.Alarm) BackHandler { tab = Tab.Alarm }
+      Box(Modifier.fillMaxSize()) {
       Scaffold(
         containerColor = Color.Transparent,
         bottomBar = { BottomTabs(tab) { tab = it } },
       ) { navPadding ->
+       val bottom = navPadding.calculateBottomPadding()
+       SideEffect { tabsBottom = bottom }
        Box(Modifier.fillMaxSize().padding(navPadding).consumeWindowInsets(navPadding)) {
         AnimatedContent(targetState = tab, transitionSpec = { tabSlide(initialState.ordinal, targetState.ordinal, reduceMotion) }, label = "tabs") { shown ->
         when (shown) {
@@ -313,6 +321,10 @@ fun SoAlarmRoot(
             missing = missing,
             snackbar = snackbar,
             onAdd = { editingId = NEW_ALARM },
+            fabMenuOpen = fabMenuOpen,
+            onFabMenu = { fabMenuOpen = it },
+            showQuick = showQuick,
+            onShowQuick = { showQuick = it },
             onCardAction = { alarm, action ->
                 when (action) {
                     CardAction.Delete -> deleteWithUndo(alarm)
@@ -337,6 +349,17 @@ fun SoAlarmRoot(
         }
        }
       }
+      if (fabMenuOpen && tab == Tab.Alarm) {
+          FabMenuOverlay(
+              options = listOf(
+                  FabOption(R.drawable.ms_bolt, FabAmber, str(R.string.quick_alarm)) { showQuick = true },
+                  FabOption(R.drawable.ms_alarm, FabRed, str(R.string.alarm)) { editingId = NEW_ALARM },
+              ),
+              fabBottom = tabsBottom + 16.dp,
+              onClose = { fabMenuOpen = false },
+          )
+      }
+      }
             }
           }
         }
@@ -360,6 +383,10 @@ private fun AlarmListScreen(
     missing: List<Need>,
     snackbar: SnackbarHostState,
     onAdd: () -> Unit,
+    fabMenuOpen: Boolean,
+    onFabMenu: (Boolean) -> Unit,
+    showQuick: Boolean,
+    onShowQuick: (Boolean) -> Unit,
     onCardAction: (Alarm, CardAction) -> Unit,
     onQuick: (Int) -> Unit,
     onEdit: (Alarm) -> Unit,
@@ -367,7 +394,6 @@ private fun AlarmListScreen(
     onAllow: (Need) -> Unit,
     onOpenSleep: () -> Unit,
 ) {
-    var fabMenuOpen by remember { mutableStateOf(false) }
     var showLab by remember { mutableStateOf(false) }
     val labContext = LocalContext.current
     var streakNow by remember { mutableIntStateOf(StreakStore.current(labContext)) }
@@ -396,12 +422,10 @@ private fun AlarmListScreen(
             dismissButton = { TextButton(onClick = { showLab = false }) { Text(str(R.string.close)) } },
         )
     }
-    var showQuick by rememberSaveable { mutableStateOf(false) }
-
     if (showQuick) {
         QuickAlarmDialog(
-            onStart = { showQuick = false; onQuick(it) },
-            onDismiss = { showQuick = false },
+            onStart = { onShowQuick(false); onQuick(it) },
+            onDismiss = { onShowQuick(false) },
         )
     }
     // Refresh "rings in" texts every 30 seconds.
@@ -449,28 +473,12 @@ private fun AlarmListScreen(
             )
         },
         floatingActionButton = {
-            Box {
-                // "+" turns into "×" while the menu is open; tapping outside closes the menu.
-                val turn by animateFloatAsState(if (fabMenuOpen) 45f else 0f, label = "fab")
-                FloatingActionButton(onClick = { fabMenuOpen = !fabMenuOpen }) {
-                    Icon(
-                        painterResource(R.drawable.ic_add),
-                        contentDescription = if (fabMenuOpen) str(R.string.close_menu) else str(R.string.add),
-                        modifier = Modifier.rotate(turn),
-                    )
-                }
-                DropdownMenu(expanded = fabMenuOpen, onDismissRequest = { fabMenuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text(str(R.string.alarm)) },
-                        leadingIcon = { Text("⏰") },
-                        onClick = { fabMenuOpen = false; onAdd() },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(str(R.string.quick_alarm)) },
-                        leadingIcon = { Text("⚡") },
-                        onClick = { fabMenuOpen = false; showQuick = true },
-                    )
-                }
+            // The open menu (cards, scrim and the "×") is drawn over the whole screen, a level up.
+            FloatingActionButton(
+                onClick = { onFabMenu(true) },
+                modifier = Modifier.graphicsLayer { alpha = if (fabMenuOpen) 0f else 1f },
+            ) {
+                Icon(painterResource(R.drawable.ic_add), contentDescription = str(R.string.add))
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -635,19 +643,7 @@ private fun AlarmCard(
                         cardMenu = false
                         onAction(action)
                     }
-                    DropdownMenuItem(text = { Text(str(R.string.preview_alarm)) }, onClick = { pick(CardAction.Preview) })
-                    if (alarm.enabled) {
-                        if (skipping) {
-                            DropdownMenuItem(text = { Text(str(R.string.don_t_skip)) }, onClick = { pick(CardAction.UndoSkip) })
-                        } else {
-                            DropdownMenuItem(text = { Text(str(R.string.skip_once)) }, onClick = { pick(CardAction.SkipOnce) })
-                        }
-                    }
-                    DropdownMenuItem(text = { Text(str(R.string.duplicate_alarm)) }, onClick = { pick(CardAction.Duplicate) })
-                    DropdownMenuItem(
-                        text = { Text(str(R.string.delete), color = MaterialTheme.colorScheme.error) },
-                        onClick = { pick(CardAction.Delete) },
-                    )
+                    AlarmMenuItems(enabled = alarm.enabled, skipping = skipping, onPick = ::pick)
                 }
             }
         }
