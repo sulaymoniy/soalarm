@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "full" APK (shared directly, not through a store) adds the two protections.
+     The "store" build has neither: no accessibility service and no device admin. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Opt-in "Prevent power-off": closes the power menu only while an alarm rings. -->
+        <service
+            android:name=".alarm.PowerGuardService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/power_guard_config" />
+        </service>
+
+        <!-- Opt-in "Prevent app uninstall": an active device admin can't be uninstalled. -->
+        <receiver
+            android:name=".settings.AdminReceiver"
+            android:exported="true"
+            android:label="@string/settings_uninstall_title"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

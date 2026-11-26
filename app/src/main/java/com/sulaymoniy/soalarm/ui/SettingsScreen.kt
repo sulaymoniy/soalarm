@@ -146,6 +146,8 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 .padding(bottom = 32.dp),
         ) {
             ProfileCard(onOpenAccount = { sub = "account" })
+            // Only in the "full" APK; the store build has no accessibility service or device admin.
+            if (com.sulaymoniy.soalarm.Features.PROTECTIONS) {
             SettingsCard {
                 ValueRow(
                     stringResource(R.string.settings_power_title),
@@ -173,6 +175,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
+            }
             AlarmsSection(prefs, onPickSound = { pickDefaultSound = true })
             ChallengesSection(prefs, onBuddy = { sub = "buddy" })
             SleepSection(prefs, onWindDown = { sub = "winddown" })

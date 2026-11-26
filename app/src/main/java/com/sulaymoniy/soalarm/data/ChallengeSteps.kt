@@ -23,9 +23,17 @@ object ChallengeSteps {
         if (type.isBlank()) null else ChallengeStep(type, amount ?: defaultAmount(type))
     }.take(MAX)
 
+    /**
+     * An alarm's steps as this build can run them. The store build has no water challenge yet,
+     * so those alarms ring with "Wash hands" (past wake-ups keep what they really were).
+     */
+    fun forThisBuild(steps: List<ChallengeStep>): List<ChallengeStep> =
+        if (com.sulaymoniy.soalarm.Features.WATER_CHALLENGE) steps
+        else steps.map { if (it.type == Challenge.WATER) ChallengeStep(Challenge.WASH, defaultAmount(Challenge.WASH)) else it }
+
     /** The alarm's list, or its single (older) challenge. */
     fun of(alarm: Alarm): List<ChallengeStep> =
-        decode(alarm.challenges).ifEmpty { listOf(legacy(alarm.challengeType, alarm.mathLevel, alarm.stairsSteps, alarm.pushupCount)) }
+        forThisBuild(decode(alarm.challenges).ifEmpty { listOf(legacy(alarm.challengeType, alarm.mathLevel, alarm.stairsSteps, alarm.pushupCount)) })
 
     fun legacy(type: String, mathLevel: Int, stairsSteps: Int, pushupCount: Int): ChallengeStep = ChallengeStep(
         type,

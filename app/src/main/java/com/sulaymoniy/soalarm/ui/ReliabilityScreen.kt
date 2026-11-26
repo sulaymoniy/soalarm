@@ -176,8 +176,8 @@ private object Reliability {
                 ),
             )
         }
-        // Optional: the power-off protection, with the visual guide.
-        add(
+        // Optional: the power-off protection, with the visual guide ("full" APK only).
+        if (com.sulaymoniy.soalarm.Features.PROTECTIONS) add(
             ReliabilityItem(
                 title = com.sulaymoniy.soalarm.i18n.str(R.string.prevent_power_off),
                 done = com.sulaymoniy.soalarm.settings.Protection.isPowerGuardServiceEnabled(context),

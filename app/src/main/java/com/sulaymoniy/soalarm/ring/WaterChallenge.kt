@@ -76,7 +76,7 @@ object WaterChallenge : ChallengeKind {
 
     override fun unavailableReason(context: Context): String? = if (!hasRearCamera(context)) NEEDS_REAR_CAMERA else null
 
-    override fun hiddenOn(context: Context) = !hasRearCamera(context)
+    override fun hiddenOn(context: Context) = !com.sulaymoniy.soalarm.Features.WATER_CHALLENGE || !hasRearCamera(context)
 
     override fun note(context: Context) = str(R.string.tip_clear_glass)
 

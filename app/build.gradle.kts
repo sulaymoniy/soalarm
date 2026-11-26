@@ -43,6 +43,22 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+    // "store": Galaxy Store and Google Play. "full": the APK shared with friends, which also has
+    // Prevent power-off (accessibility service) and Prevent app uninstall (device admin).
+    flavorDimensions += "dist"
+    productFlavors {
+        create("store") {
+            dimension = "dist"
+            buildConfigField("boolean", "PROTECTIONS", "false")
+            buildConfigField("boolean", "WATER_CHALLENGE", "false")
+        }
+        create("full") {
+            dimension = "dist"
+            buildConfigField("boolean", "PROTECTIONS", "true")
+            buildConfigField("boolean", "WATER_CHALLENGE", "true")
+        }
     }
     androidResources {
         // MediaPipe reads the model straight from the APK, so keep it uncompressed.

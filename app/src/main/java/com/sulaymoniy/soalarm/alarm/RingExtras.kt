@@ -37,7 +37,7 @@ data class RingExtras(
 ) {
     /** The challenges to run in order. */
     fun steps(): List<ChallengeStep> =
-        ChallengeSteps.decode(challenges).ifEmpty { listOf(ChallengeSteps.legacy(challengeType, mathLevel, stairsSteps, pushupCount)) }
+        ChallengeSteps.forThisBuild(ChallengeSteps.decode(challenges).ifEmpty { listOf(ChallengeSteps.legacy(challengeType, mathLevel, stairsSteps, pushupCount)) })
 
     /** These settings with [step] as the current challenge. */
     fun forStep(step: ChallengeStep): RingExtras = copy(

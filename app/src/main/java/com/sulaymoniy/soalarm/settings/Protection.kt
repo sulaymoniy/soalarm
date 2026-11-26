@@ -14,11 +14,12 @@ object Protection {
 
     /** The accessibility service that closes the power menu while an alarm rings. */
     fun powerGuardComponent(context: Context): ComponentName =
-        ComponentName(context, com.sulaymoniy.soalarm.alarm.PowerGuardService::class.java)
+        // By name: the service only exists in the "full" flavor.
+        ComponentName(context.packageName, "com.sulaymoniy.soalarm.alarm.PowerGuardService")
 
     /** The device-admin receiver that blocks uninstall while active. */
     fun adminComponent(context: Context): ComponentName =
-        ComponentName(context, AdminReceiver::class.java)
+        ComponentName(context.packageName, "com.sulaymoniy.soalarm.settings.AdminReceiver")
 
     /** True if the user has turned SoAlarm's accessibility service on in system Settings. */
     fun isPowerGuardServiceEnabled(context: Context): Boolean {

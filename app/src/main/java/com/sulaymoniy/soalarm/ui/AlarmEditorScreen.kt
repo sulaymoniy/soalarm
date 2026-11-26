@@ -473,8 +473,10 @@ fun AlarmEditorScreen(
             SectionHeader(str(R.string.after_it_rings), Modifier.revealOnScroll(reveal))
             SettingsCard(Modifier.revealOnScroll(reveal)) {
                 ValueRow(str(R.string.wake_up_check), offOr(wakeCheck) { str(R.string.x_min, it) }, onClick = { sheet = "check" })
-                CardDivider()
-                PowerOffRow(checked = powerOff, onChecked = { powerOff = it })
+                if (com.sulaymoniy.soalarm.Features.PROTECTIONS) {
+                    CardDivider()
+                    PowerOffRow(checked = powerOff, onChecked = { powerOff = it })
+                }
             }
 
             // Sound
