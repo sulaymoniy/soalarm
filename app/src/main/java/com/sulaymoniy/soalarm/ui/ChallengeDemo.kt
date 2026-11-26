@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -125,6 +128,11 @@ fun ChallengeDemo(type: String, size: Dp, modifier: Modifier = Modifier, amount:
         remember(kind) { mutableFloatStateOf(kind?.let(::keyFrame) ?: 0f) }
     }
     val tm = rememberTextMeasurer()
+    val washIcons = if (kind == DemoKind.WASH) WashIcons(
+        androidx.compose.ui.res.painterResource(R.drawable.ms_back_hand),
+        androidx.compose.ui.res.painterResource(R.drawable.ms_soap),
+        androidx.compose.ui.res.painterResource(R.drawable.ms_water_drop),
+    ) else null
     val text = demoCaption(type)
     Column(
         modifier.semantics(mergeDescendants = true) { contentDescription = text },
@@ -135,7 +143,7 @@ fun ChallengeDemo(type: String, size: Dp, modifier: Modifier = Modifier, amount:
             val p = t.value
             drawRoundRect(Panel, cornerRadius = CornerRadius(this.size.minDimension * 0.12f))
             when (kind) {
-                DemoKind.WASH -> wash(p)
+                DemoKind.WASH -> washIcons?.let { wash(p, it) }
                 DemoKind.MATH -> math(p, tm, amount ?: 1)
                 DemoKind.SCAN -> scan(p)
                 DemoKind.STAIRS -> stairs(p, tm, amount ?: 20)
@@ -198,71 +206,53 @@ private fun DrawScope.phone(topLeft: Offset, w: Float, h: Float, lens: Boolean =
 
 // ---- the demos ----
 
-/** A hand: palm with four fingers and a thumb, drawn pointing up from the wrist at [wrist]. */
-private fun DrawScope.handUp(wrist: Offset, scale: Float, color: Color) {
-    val w = size.width * scale
-    drawRoundRect(color, Offset(wrist.x - w * 0.075f, wrist.y - w * 0.17f), Size(w * 0.15f, w * 0.16f), CornerRadius(w * 0.05f))
-    for ((i, len) in listOf(0.085f, 0.1f, 0.095f, 0.075f).withIndex()) {
-        val x = wrist.x - w * 0.055f + i * w * 0.037f
-        drawLine(color, Offset(x, wrist.y - w * 0.15f), Offset(x, wrist.y - w * (0.15f + len)), w * 0.032f, StrokeCap.Round)
+/** Material Symbols icons (Google, Apache 2.0) the hand-washing demo is built from. */
+private class WashIcons(val hand: Painter, val soap: Painter, val drop: Painter)
+
+/** [painter] drawn [s] px wide centred on [c], turned by [deg], in [color]. */
+private fun DrawScope.icon(painter: Painter, c: Offset, s: Float, color: Color, deg: Float = 0f, alpha: Float = 1f) {
+    rotate(deg, c) {
+        translate(c.x - s / 2, c.y - s / 2) {
+            with(painter) { draw(Size(s, s), alpha = alpha, colorFilter = ColorFilter.tint(color)) }
+        }
     }
-    drawLine(color, Offset(wrist.x + w * 0.065f, wrist.y - w * 0.07f), Offset(wrist.x + w * 0.115f, wrist.y - w * 0.13f), w * 0.034f, StrokeCap.Round)
 }
 
 /**
- * One hand is enough: water wets the hand, the soap touches it, the hand turns while foam
- * builds up, a rinse, then ✓. The other hand holds the phone, its back camera on the washing hand.
+ * One hand is enough: drops wet the hand under the tap, the soap touches it, the hand turns a
+ * little left and right while foam grows around it, drops rinse the foam away, then ✓.
  */
-private fun DrawScope.wash(p: Float) {
+private fun DrawScope.wash(p: Float, icons: WashIcons) {
     val w = size.width
     val h = size.height
-    val wrist = at(0.36f, 0.72f)
-    // Sink below and the tap above the hand.
-    drawArc(Line, 0f, 180f, false, at(0.08f, 0.66f), Size(w * 0.58f, h * 0.3f), style = Stroke(w * 0.025f))
-    drawLine(Metal, at(0.58f, 0.08f), at(0.36f, 0.08f), w * 0.045f, StrokeCap.Round)
-    drawLine(Metal, at(0.36f, 0.08f), at(0.36f, 0.17f), w * 0.045f, StrokeCap.Round)
-    // Water: wetting first, rinsing at the end.
+    // Sink below, tap above.
+    drawArc(Line, 0f, 180f, false, at(0.14f, 0.62f), Size(w * 0.72f, h * 0.3f), style = Stroke(w * 0.025f))
+    drawLine(Metal, at(0.7f, 0.09f), at(0.5f, 0.09f), w * 0.045f, StrokeCap.Round)
+    drawLine(Metal, at(0.5f, 0.09f), at(0.5f, 0.18f), w * 0.045f, StrokeCap.Round)
+    // Drops: wetting first, rinsing at the end.
     val wet = seg(p, 0.0f, 0.03f) * (1 - seg(p, 0.13f, 0.16f))
     val rinse = seg(p, 0.64f, 0.67f) * (1 - seg(p, 0.8f, 0.83f))
     val flow = maxOf(wet, rinse)
     if (flow > 0f) {
-        drawLine(Water.copy(alpha = 0.85f * flow), at(0.36f, 0.19f), at(0.36f, 0.32f), w * 0.026f, StrokeCap.Round)
-        for (i in 0..3) {
-            val y = 0.6f + ((p * 9 + i / 4f) % 1f) * 0.2f
-            drawCircle(Water.copy(alpha = flow), w * 0.012f, at(0.22f + i * 0.08f, y))
+        for (i in 0..2) {
+            val y = 0.22f + ((p * 7 + i / 3f) % 1f) * 0.22f
+            icon(icons.drop, at(0.5f + (i - 1) * 0.05f, y), w * 0.09f, Water, alpha = flow)
         }
     }
-    // The washing hand turns a little while it rubs.
+    // The hand: rubbing turns it a little left and right.
     val rubbing = p in 0.3f..0.64f
-    val turn = if (rubbing) sin((p - 0.3f) * 36f) * 14f else 0f
-    // Forearm from the bottom left, then the hand.
-    drawLine(Skin, at(0.14f, 1.02f), wrist, w * 0.085f, StrokeCap.Round)
-    rotate(-12f + turn, wrist) { handUp(wrist, 1f, Skin) }
-    // The soap bar comes over, touches the hand, goes back.
+    val turn = if (rubbing) sin((p - 0.3f) * 34f) * 9f else 0f
+    val handC = at(0.48f, 0.58f)
+    icon(icons.hand, handC, w * 0.46f, Skin, deg = turn)
+    // The soap comes over, touches the hand, goes back.
     val touch = sin(seg(p, 0.15f, 0.32f) * PI.toFloat())
-    val soap = Offset(w * (0.62f - 0.14f * touch), h * (0.46f + 0.02f * touch))
-    rotate(-20f * touch, soap) {
-        drawRoundRect(Color(0xFF9FD8CF), Offset(soap.x - w * 0.07f, soap.y - h * 0.035f), Size(w * 0.14f, h * 0.07f), CornerRadius(w * 0.03f))
-        drawRoundRect(Color.White.copy(alpha = 0.4f), Offset(soap.x - w * 0.05f, soap.y - h * 0.025f), Size(w * 0.06f, h * 0.012f), CornerRadius(w * 0.01f))
-    }
-    // Foam builds up on the hand, rinses away.
+    icon(icons.soap, Offset(w * (0.84f - 0.16f * touch), h * (0.66f - 0.06f * touch)), w * 0.2f, Color(0xFF9FD8CF), deg = -20f * touch)
+    // Foam grows around the hand, rinses away.
     val foam = seg(p, 0.28f, 0.6f) * (1 - seg(p, 0.66f, 0.8f))
     if (foam > 0f) {
-        for ((x, y, r) in listOf(Triple(0.3f, 0.42f, 0.035f), Triple(0.37f, 0.38f, 0.045f), Triple(0.44f, 0.44f, 0.035f), Triple(0.34f, 0.52f, 0.04f), Triple(0.42f, 0.55f, 0.03f), Triple(0.28f, 0.5f, 0.025f))) {
+        for ((x, y, r) in listOf(Triple(0.34f, 0.46f, 0.04f), Triple(0.44f, 0.4f, 0.05f), Triple(0.56f, 0.43f, 0.045f), Triple(0.64f, 0.52f, 0.035f), Triple(0.38f, 0.62f, 0.03f), Triple(0.6f, 0.66f, 0.035f), Triple(0.5f, 0.36f, 0.03f))) {
             drawCircle(Foam.copy(alpha = 0.92f), w * r * foam, at(x, y))
         }
-    }
-    // The other hand holds the phone; its back camera looks at the washing hand.
-    val lens = at(0.72f, 0.45f)
-    val cone = Path().apply { moveTo(lens.x, lens.y); lineTo(w * 0.24f, h * 0.32f); lineTo(w * 0.26f, h * 0.66f); close() }
-    drawPath(cone, Peach.copy(alpha = 0.1f))
-    drawLine(Skin, at(0.98f, 1.02f), at(0.84f, 0.74f), w * 0.085f, StrokeCap.Round)
-    rotate(-8f, at(0.78f, 0.55f)) {
-        phone(at(0.7f, 0.38f), w * 0.15f, h * 0.34f, lens = false)
-        drawCircle(Peach, w * 0.022f, lens)
-        // Fingers around the phone's edge and the thumb.
-        for (i in 0..2) drawCircle(Skin, w * 0.026f, at(0.86f, 0.5f + i * 0.06f))
-        drawLine(Skin, at(0.84f, 0.74f), at(0.71f, 0.6f), w * 0.04f, StrokeCap.Round)
     }
     doneCheck(p, 0.86f)
 }

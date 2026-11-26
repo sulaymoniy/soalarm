@@ -1132,5 +1132,6 @@ internal object Defaults {
         m[R.string.po_find_other] = "Find {app} under Downloaded apps and turn it on."
         m[R.string.uninstall_explain_title] = "Prevent uninstalling during alarms"
         m[R.string.uninstall_explain_body] = "While this is on, the app can’t be uninstalled. Turn it off first if you want to uninstall."
+        m[R.string.material_symbols_credit] = "Icons: Material Symbols by Google, Apache License 2.0."
     }
 }

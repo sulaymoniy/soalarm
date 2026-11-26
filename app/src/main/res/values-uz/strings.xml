@@ -1168,4 +1168,5 @@
     </plurals>
     <string name="uninstall_explain_title">Budilnik vaqtida oʻchirishni taqiqlash</string>
     <string name="uninstall_explain_body">Bu yoqilgan paytda ilovani oʻchirib boʻlmaydi. Oʻchirmoqchi boʻlsangiz, avval buni oʻchiring.</string>
+    <string name="material_symbols_credit">Belgilar: Google Material Symbols, Apache License 2.0.</string>
 </resources>

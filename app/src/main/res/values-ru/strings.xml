@@ -1220,4 +1220,5 @@
     </plurals>
     <string name="uninstall_explain_title">Запретить удаление во время будильников</string>
     <string name="uninstall_explain_body">Пока это включено, приложение нельзя удалить. Чтобы удалить, сначала выключите это.</string>
+    <string name="material_symbols_credit">Значки: Material Symbols от Google, Apache License 2.0.</string>
 </resources>

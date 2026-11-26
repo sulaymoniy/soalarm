@@ -1185,4 +1185,5 @@
     </plurals>
     <string name="uninstall_explain_title">Prevent uninstalling during alarms</string>
     <string name="uninstall_explain_body">While this is on, the app can’t be uninstalled. Turn it off first if you want to uninstall.</string>
+    <string name="material_symbols_credit">Icons: Material Symbols by Google, Apache License 2.0.</string>
 </resources>
