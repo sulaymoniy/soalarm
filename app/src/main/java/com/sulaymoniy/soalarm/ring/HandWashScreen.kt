@@ -137,7 +137,9 @@ fun HandWashScreen(
                     null
                 },
             )
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Errors too (a native library or class that fails to load): the alarm must keep
+            // ringing and offer its fallback, never crash.
             Log.e("HandWashScreen", "Hand tracker could not start", e)
             null
         }

@@ -12,6 +12,10 @@
 -keep class com.google.protobuf.** { *; }
 -dontwarn com.google.mediapipe.**
 -dontwarn com.google.protobuf.**
+# MediaPipe logs through Flogger, which finds its calling class by name on the stack. Renamed,
+# it throws "no caller found" and the hand tracker can't start (release builds only).
+-keep class com.google.common.flogger.** { *; }
+-dontwarn com.google.common.flogger.**
 # MediaPipe's optional parts that aren't on Android.
 -dontwarn javax.annotation.processing.**
 -dontwarn javax.lang.model.**
