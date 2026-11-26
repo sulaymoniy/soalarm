@@ -34,6 +34,26 @@ object PromiseReminder {
 
     fun enabled(context: Context): Boolean = prefs(context).getBoolean("enabled", true)
 
+    /**
+     * Only after onboarding: a fresh install (or a phone just erased) gets no evening nudge
+     * before the person has set the app up. Kept in device-protected storage so the reminder
+     * can still be re-armed before the first unlock; set for people who onboarded earlier the
+     * first time it's checked after unlock.
+     */
+    private fun ready(context: Context): Boolean {
+        if (prefs(context).getBoolean("ready", false)) return true
+        val unlocked = context.getSystemService(android.os.UserManager::class.java)?.isUserUnlocked != false
+        if (!unlocked || !com.sulaymoniy.soalarm.settings.Prefs.get(context).onboardingDone) return false
+        prefs(context).edit { putBoolean("ready", true) }
+        return true
+    }
+
+    /** Onboarding just finished: the reminder may start. */
+    fun onOnboardingDone(context: Context) {
+        prefs(context).edit { putBoolean("ready", true) }
+        schedule(context)
+    }
+
     fun time(context: Context): LocalTime =
         LocalTime.of(prefs(context).getInt("hour", 21), prefs(context).getInt("minute", 0))
 
@@ -56,7 +76,7 @@ object PromiseReminder {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         am.cancel(operation)
-        if (!enabled(context)) return
+        if (!enabled(context) || !ready(context)) return
         val now = ZonedDateTime.now()
         var at = now.with(time(context)).withSecond(0).withNano(0)
         if (!at.isAfter(now)) at = at.plusDays(1)

@@ -140,7 +140,12 @@ fun SoAlarmRoot(
     LaunchedEffect(alarms) {
         val list = alarms ?: return@LaunchedEffect
         if (!prefs.onboardingDone) {
-            if (list.isNotEmpty()) prefs.onboardingDone = true else showIntro = true
+            if (list.isNotEmpty()) {
+                prefs.onboardingDone = true
+                com.sulaymoniy.soalarm.alarm.PromiseReminder.onOnboardingDone(context)
+            } else {
+                showIntro = true
+            }
         }
         // People who were already set up see the "Why SoAlarm" story once after this update.
         if (prefs.onboardingDone && !prefs.storySeen) showStory = true
@@ -155,6 +160,7 @@ fun SoAlarmRoot(
     if (showIntro) {
         OnboardingScreen(onFinish = { alarm ->
             prefs.onboardingDone = true
+            com.sulaymoniy.soalarm.alarm.PromiseReminder.onOnboardingDone(context)
             showIntro = false
             if (alarm != null) {
                 vm.save(alarm) { }
