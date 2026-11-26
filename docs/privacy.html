@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoAlarm Privacy Policy</title>
+<style>
+:root { --bg:#0B1F4B; --card:#132a5e; --text:#E8ECF7; --soft:#9AA6C4; --accent:#F3E3CC; --link:#9FD8CF; }
+@media (prefers-color-scheme: light) { :root { --bg:#F7F3EC; --card:#fff; --text:#0B1F4B; --soft:#4A5578; --accent:#8A5A3C; --link:#2F7D6E; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:760px; margin:0 auto; padding:32px 16px 64px; }
+h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:20px; margin:32px 0 8px; color:var(--accent); }
+p.date { color:var(--soft); margin-top:0; }
+a { color:var(--link); } li { margin:4px 0; }
+.card { background:var(--card); border-radius:16px; padding:4px 20px; margin:16px 0; }
+table { width:100%; border-collapse:collapse; } td,th { text-align:left; padding:8px 6px; border-bottom:1px solid rgba(127,127,127,.25); vertical-align:top; }
+th { color:var(--soft); font-weight:600; }
+.steps li { margin:10px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>SoAlarm Privacy Policy</h1>
+<p class="date">Last updated: November 26, 2026</p>
+<p>SoAlarm is an alarm clock with wake-up challenges, runs and sleep tools. It works fully on your phone, without an account. An account is <strong>optional</strong> and is only used to back up your progress. SoAlarm shows no ads, sells no data and has no usage analytics (only crash reports, which you can turn off).</p>
+<h2>In short</h2>
+<div class="card"><table>
+<tr><th>What</th><th>Where it goes</th></tr>
+<tr><td>Account email (and, with Google sign-in, your name and profile photo link)</td><td>Firebase Authentication, only if you sign in</td></tr>
+<tr><td>Cloud backup of alarms, settings, history and runs</td><td>Cloud Firestore, only if you sign in</td></tr>
+<tr><td>Crash reports</td><td>Firebase Crashlytics (you can turn this off)</td></tr>
+<tr><td>Camera frames</td><td>Checked on the phone and thrown away. Never saved, never uploaded</td></tr>
+<tr><td>Night-sound audio clips</td><td>Stay on your phone. Never uploaded, not even in a backup</td></tr>
+<tr><td>GPS routes of your runs</td><td>Stay on your phone, unless you turn on "Back up run routes"</td></tr>
+</table></div>
+<h2>Stored only on your phone</h2>
+<p>Unless you sign in (see below), everything stays on your phone:</p>
+<ul>
+<li>Alarms, wake-up history, streaks, levels and achievements, promises, challenges and settings.</li>
+<li>Runs: distance, time, pace, splits and the GPS route.</li>
+<li>Sleep sessions and <strong>night-sound clips</strong> (short recordings of loud sounds during the night, at most 10 seconds each). Night-sound clips <strong>never leave your phone</strong>.</li>
+</ul>
+<h2>Camera, microphone and location</h2>
+<p>SoAlarm asks for these only when you turn on a feature that needs them, and tells you why first.</p>
+<ul>
+<li><strong>Camera:</strong> used only while a wake-up challenge runs (hand washing, push-ups, scanning a code). Frames are checked <strong>on the phone</strong> with Google MediaPipe and ML Kit (both on-device) and thrown away right away. They are never saved or uploaded.</li>
+<li><strong>Microphone:</strong> used for the optional night-sounds diary (recorded and kept on the phone only) and for the "Say your promise" challenge, which uses Android's speech recognizer and asks for on-device recognition. On some phones, the phone's own speech service may process the audio under its own privacy policy.</li>
+<li><strong>Location:</strong> used only while you record a run or do the "Step outside" challenge, to measure distance. Map pictures come from OpenStreetMap's servers, which see your IP address and the map area being shown.</li>
+<li><strong>Physical activity:</strong> step counting for the stairs challenge, treadmill runs and sleep tracking. Counted on the phone.</li>
+</ul>
+<h2>Optional account (Firebase Authentication)</h2>
+<p>If you choose to sign in (with Google, or with an email and password), Google Firebase Authentication stores:</p>
+<ul>
+<li>your user ID and email address, and for Google sign-in your name and profile photo link,</li>
+<li>when you signed up and last signed in.</li>
+</ul>
+<p><strong>Why:</strong> so your backup belongs to you and you can restore it on a new phone.</p>
+<h2>Cloud backup (Cloud Firestore)</h2>
+<p>When you're signed in, SoAlarm backs up in the background (a few minutes after a change, once a day, or when you tap <strong>Back up now</strong>):</p>
+<ul>
+<li>alarms and settings, streak and wake-up history, promises and challenges, your soap collection, sleep session summaries, shoes,</li>
+<li>runs (distance, time, pace, splits), and their <strong>GPS routes only if you turn on "Back up run routes"</strong> (off by default).</li>
+</ul>
+<p><strong>Never backed up:</strong> night-sound clips, camera frames, recordings.</p>
+<p><strong>Where:</strong> Google Cloud Firestore (Firebase), under your account. Security rules let only you, signed in, read or write your data. Google encrypts it in transit and at rest.</p>
+<p><strong>Restore:</strong> after signing in on a new phone, SoAlarm offers to restore your data. It is merged with what's already on the phone; the newer version of each item wins.</p>
+<h2>Crash reports (Firebase Crashlytics)</h2>
+<p>When SoAlarm crashes, it sends a crash report: where in the code it went wrong, the phone model, Android and app version, and a random installation ID. It contains nothing you created and no location. It's used only to fix bugs, and Firebase keeps it for about 90 days.</p>
+<p>Crash reports are on by default. Turn them off in <strong>Settings → Privacy → Send crash reports</strong>.</p>
+<h2>Wake-up buddy</h2>
+<p>If you set up a wake-up buddy, SoAlarm only prepares a message in the messaging app you choose. Nothing is sent unless you tap Send there.</p>
+<h2>Deleting your data</h2>
+<ul>
+<li><strong>Account and backup:</strong> in the app, <strong>Settings → Account &amp; backup → Delete account</strong>. This immediately deletes your account and everything backed up in it. Data on your phone stays unless you tick "Also erase all data on this phone". Without the app, see <a href="https://sulaymoniy.github.io/soalarm/delete-account.html">how to delete your account</a>.</li>
+<li><strong>Only the backup:</strong> sign out, or delete the account as above.</li>
+<li><strong>Data on the phone:</strong> uninstall SoAlarm, or go to Android Settings → Apps → SoAlarm → Storage → Clear data.</li>
+<li><strong>Crash reports:</strong> turn them off in Settings → Privacy. Reports already sent are deleted automatically after about 90 days.</li>
+</ul>
+<h2>The APK shared outside the stores</h2>
+<p>The SoAlarm APK shared directly by the developer (not the Galaxy Store or Google Play version) has two more opt-in protections. Neither sends anything anywhere:</p>
+<ul>
+<li><strong>Prevent power-off</strong> uses an accessibility service only to close the power menu while an alarm is ringing. It does not read, store or share screen content.</li>
+<li><strong>Prevent app uninstall</strong> makes SoAlarm a device administrator, which only blocks uninstalling it. You can turn it off in Settings at any time (but not while an alarm rings).</li>
+</ul>
+<h2>Children</h2>
+<p>SoAlarm is not directed at children under 13, and does not knowingly collect their personal information.</p>
+<h2>Changes</h2>
+<p>If this policy changes, the new version is published here with a new date.</p>
+<h2>Contact</h2>
+<p>Questions or deletion requests: email <strong>SUPPORT_EMAIL</strong> (the same address shown on SoAlarm's store page).</p>
+</main>
+</body>
+</html>
