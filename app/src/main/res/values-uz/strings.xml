@@ -1127,7 +1127,6 @@
         <item quantity="other">qadam</item>
     </plurals>
     <string name="acc_just_now">hozirgina</string>
-    <string name="demo_wash">Kamera oldida qoʻlingizni sovunlang</string>
     <string name="demo_math">Misollarni yeching</string>
     <string name="demo_scan">Karavotdan uzoqdagi kodni skanerlang</string>
     <string name="demo_stairs">Zinadan chiqib, qayta tushing</string>
@@ -1138,10 +1137,11 @@
     <string name="demo_tap_to_start">Boshlash uchun bosing</string>
     <string name="demo_how">Bu topshiriq qanday ishlaydi</string>
     <string name="demo_back">Qaytish uchun bosing</string>
-    <string name="tip_camera">📷 Orqa kamera ishlatiladi</string>
     <string name="tip_clear_glass">🥛 Shaffof stakan ishlating</string>
     <string name="tip_bright">💡 Kechasi ochroq rangli kiyim kiying</string>
     <string name="tip_mic">🎙 Mikrofon va yorugʻ xona kerak</string>
     <string name="tip_gps">📍 Tashqarida yaxshiroq. GPS yoʻqmi? 3 daqiqadan soʻng qadamlar</string>
     <string name="tip_code">🏷 Avval quyida kodni roʻyxatdan oʻtkazing</string>
+    <string name="demo_wash">Bitta qoʻl yetarli</string>
+    <string name="tip_camera">✋ Bitta qoʻl yetarli · 📷 orqa kamera</string>
 </resources>

@@ -86,11 +86,11 @@ fun demoCaption(type: String): String = when (DemoKind.of(type)) {
 
 /** With "Remove animations": the one frame that explains the action best. */
 private fun keyFrame(kind: DemoKind): Float = when (kind) {
-    DemoKind.WASH -> 0.42f
+    DemoKind.WASH -> 0.48f
     DemoKind.MATH -> 0.5f
     DemoKind.SCAN -> 0.58f
     DemoKind.STAIRS -> 0.3f
-    DemoKind.PUSHUPS -> 0.75f
+    DemoKind.PUSHUPS -> 0.5f
     DemoKind.WATER -> 0.45f
     DemoKind.PROMISE -> 0.7f
     DemoKind.RUN_START -> 0.6f
@@ -118,7 +118,9 @@ fun ChallengeDemo(type: String, size: Dp, modifier: Modifier = Modifier, amount:
     val kind = DemoKind.of(type)
     val moving = animate && !rememberReduceMotion() && kind != null
     val t: State<Float> = if (moving) {
-        rememberInfiniteTransition(label = "demo").animateFloat(0f, 1f, infiniteRepeatable(tween(PERIOD_MS, easing = LinearEasing), RepeatMode.Restart), label = "t")
+        // Push-ups: three reps of ~1.6 s each; the others loop every 4 s.
+        val period = if (kind == DemoKind.PUSHUPS) 4_800 else PERIOD_MS
+        rememberInfiniteTransition(label = "demo").animateFloat(0f, 1f, infiniteRepeatable(tween(period, easing = LinearEasing), RepeatMode.Restart), label = "t")
     } else {
         remember(kind) { mutableFloatStateOf(kind?.let(::keyFrame) ?: 0f) }
     }
@@ -196,43 +198,72 @@ private fun DrawScope.phone(topLeft: Offset, w: Float, h: Float, lens: Boolean =
 
 // ---- the demos ----
 
-/** Hands under the tap, soap (Bubo) beside, foam grows while rubbing, rinse, ✓; the back camera watches. */
+/** A hand: palm with four fingers and a thumb, drawn pointing up from the wrist at [wrist]. */
+private fun DrawScope.handUp(wrist: Offset, scale: Float, color: Color) {
+    val w = size.width * scale
+    drawRoundRect(color, Offset(wrist.x - w * 0.075f, wrist.y - w * 0.17f), Size(w * 0.15f, w * 0.16f), CornerRadius(w * 0.05f))
+    for ((i, len) in listOf(0.085f, 0.1f, 0.095f, 0.075f).withIndex()) {
+        val x = wrist.x - w * 0.055f + i * w * 0.037f
+        drawLine(color, Offset(x, wrist.y - w * 0.15f), Offset(x, wrist.y - w * (0.15f + len)), w * 0.032f, StrokeCap.Round)
+    }
+    drawLine(color, Offset(wrist.x + w * 0.065f, wrist.y - w * 0.07f), Offset(wrist.x + w * 0.115f, wrist.y - w * 0.13f), w * 0.034f, StrokeCap.Round)
+}
+
+/**
+ * One hand is enough: water wets the hand, the soap touches it, the hand turns while foam
+ * builds up, a rinse, then ✓. The other hand holds the phone, its back camera on the washing hand.
+ */
 private fun DrawScope.wash(p: Float) {
     val w = size.width
     val h = size.height
-    // Sink and tap.
-    drawArc(Line, 0f, 180f, false, at(0.2f, 0.48f), Size(w * 0.62f, h * 0.36f), style = Stroke(w * 0.03f))
-    drawLine(Line, at(0.16f, 0.66f), at(0.86f, 0.66f), w * 0.03f, StrokeCap.Round)
-    drawLine(Metal, at(0.74f, 0.1f), at(0.52f, 0.1f), w * 0.045f, StrokeCap.Round)
-    drawLine(Metal, at(0.52f, 0.1f), at(0.52f, 0.2f), w * 0.045f, StrokeCap.Round)
-    // Rinse: water and drops.
-    val rinse = seg(p, 0.62f, 0.66f) * (1 - seg(p, 0.8f, 0.84f))
-    if (rinse > 0f) {
-        drawLine(Water.copy(alpha = 0.85f * rinse), at(0.52f, 0.22f), at(0.52f, 0.46f), w * 0.03f, StrokeCap.Round)
-        for (i in 0..2) {
-            val y = 0.5f + ((p * 8 + i / 3f) % 1f) * 0.16f
-            drawCircle(Water.copy(alpha = rinse), w * 0.014f, at(0.46f + i * 0.06f, y))
+    val wrist = at(0.36f, 0.72f)
+    // Sink below and the tap above the hand.
+    drawArc(Line, 0f, 180f, false, at(0.08f, 0.66f), Size(w * 0.58f, h * 0.3f), style = Stroke(w * 0.025f))
+    drawLine(Metal, at(0.58f, 0.08f), at(0.36f, 0.08f), w * 0.045f, StrokeCap.Round)
+    drawLine(Metal, at(0.36f, 0.08f), at(0.36f, 0.17f), w * 0.045f, StrokeCap.Round)
+    // Water: wetting first, rinsing at the end.
+    val wet = seg(p, 0.0f, 0.03f) * (1 - seg(p, 0.13f, 0.16f))
+    val rinse = seg(p, 0.64f, 0.67f) * (1 - seg(p, 0.8f, 0.83f))
+    val flow = maxOf(wet, rinse)
+    if (flow > 0f) {
+        drawLine(Water.copy(alpha = 0.85f * flow), at(0.36f, 0.19f), at(0.36f, 0.32f), w * 0.026f, StrokeCap.Round)
+        for (i in 0..3) {
+            val y = 0.6f + ((p * 9 + i / 4f) % 1f) * 0.2f
+            drawCircle(Water.copy(alpha = flow), w * 0.012f, at(0.22f + i * 0.08f, y))
         }
     }
-    // Hands rubbing.
-    val rub = if (p in 0.12f..0.62f) sin(p * 44f) else 0f
-    val hx = rub * w * 0.035f
-    drawRoundRect(Skin, Offset(w * 0.3f + hx, h * 0.34f), Size(w * 0.24f, h * 0.1f), CornerRadius(h * 0.05f))
-    drawRoundRect(Skin.copy(red = 0.9f), Offset(w * 0.48f - hx, h * 0.38f), Size(w * 0.24f, h * 0.1f), CornerRadius(h * 0.05f))
-    // Foam grows while rubbing, rinses away.
-    val foam = seg(p, 0.15f, 0.55f) * (1 - seg(p, 0.64f, 0.8f))
+    // The washing hand turns a little while it rubs.
+    val rubbing = p in 0.3f..0.64f
+    val turn = if (rubbing) sin((p - 0.3f) * 36f) * 14f else 0f
+    // Forearm from the bottom left, then the hand.
+    drawLine(Skin, at(0.14f, 1.02f), wrist, w * 0.085f, StrokeCap.Round)
+    rotate(-12f + turn, wrist) { handUp(wrist, 1f, Skin) }
+    // The soap bar comes over, touches the hand, goes back.
+    val touch = sin(seg(p, 0.15f, 0.32f) * PI.toFloat())
+    val soap = Offset(w * (0.62f - 0.14f * touch), h * (0.46f + 0.02f * touch))
+    rotate(-20f * touch, soap) {
+        drawRoundRect(Color(0xFF9FD8CF), Offset(soap.x - w * 0.07f, soap.y - h * 0.035f), Size(w * 0.14f, h * 0.07f), CornerRadius(w * 0.03f))
+        drawRoundRect(Color.White.copy(alpha = 0.4f), Offset(soap.x - w * 0.05f, soap.y - h * 0.025f), Size(w * 0.06f, h * 0.012f), CornerRadius(w * 0.01f))
+    }
+    // Foam builds up on the hand, rinses away.
+    val foam = seg(p, 0.28f, 0.6f) * (1 - seg(p, 0.66f, 0.8f))
     if (foam > 0f) {
-        for ((x, y, r) in listOf(Triple(0.34f, 0.33f, 0.04f), Triple(0.45f, 0.3f, 0.05f), Triple(0.58f, 0.33f, 0.045f), Triple(0.68f, 0.39f, 0.035f), Triple(0.4f, 0.47f, 0.03f), Triple(0.62f, 0.48f, 0.035f))) {
+        for ((x, y, r) in listOf(Triple(0.3f, 0.42f, 0.035f), Triple(0.37f, 0.38f, 0.045f), Triple(0.44f, 0.44f, 0.035f), Triple(0.34f, 0.52f, 0.04f), Triple(0.42f, 0.55f, 0.03f), Triple(0.28f, 0.5f, 0.025f))) {
             drawCircle(Foam.copy(alpha = 0.92f), w * r * foam, at(x, y))
         }
     }
-    // Bubo is the soap, on the sink edge.
-    buboAt(w * 0.82f, h * 0.76f, w * 0.3f, if (p > 0.86f) BuboMood.CHEERING else BuboMood.HAPPY, p)
-    // The phone, back camera towards the hands, and what it sees.
-    val lens = at(0.15f, 0.52f)
-    val cone = Path().apply { moveTo(lens.x, lens.y); lineTo(w * 0.32f, h * 0.28f); lineTo(w * 0.72f, h * 0.5f); close() }
+    // The other hand holds the phone; its back camera looks at the washing hand.
+    val lens = at(0.72f, 0.45f)
+    val cone = Path().apply { moveTo(lens.x, lens.y); lineTo(w * 0.24f, h * 0.32f); lineTo(w * 0.26f, h * 0.66f); close() }
     drawPath(cone, Peach.copy(alpha = 0.1f))
-    rotate(-18f, at(0.12f, 0.6f)) { phone(at(0.05f, 0.44f), w * 0.13f, h * 0.3f) }
+    drawLine(Skin, at(0.98f, 1.02f), at(0.84f, 0.74f), w * 0.085f, StrokeCap.Round)
+    rotate(-8f, at(0.78f, 0.55f)) {
+        phone(at(0.7f, 0.38f), w * 0.15f, h * 0.34f, lens = false)
+        drawCircle(Peach, w * 0.022f, lens)
+        // Fingers around the phone's edge and the thumb.
+        for (i in 0..2) drawCircle(Skin, w * 0.026f, at(0.86f, 0.5f + i * 0.06f))
+        drawLine(Skin, at(0.84f, 0.74f), at(0.71f, 0.6f), w * 0.04f, StrokeCap.Round)
+    }
     doneCheck(p, 0.86f)
 }
 
@@ -328,42 +359,115 @@ private fun DrawScope.stairs(p: Float, tm: TextMeasurer, total: Int) {
     label(tm, "$done / $total", at(0.76f, 0.14f), w * 0.09f)
 }
 
-/** The phone propped on the floor, Bubo doing push-ups beside it, a counter with a beep. */
+private val Athlete = Color(0xFF3B5BA3)
+private val AthleteDark = Color(0xFF263E78)
+private val Shorts = Color(0xFFD98E66)
+
+/** Elbow of a 2-bone arm from [s] (shoulder) to [wr] (wrist) with bones [u] and [f], bending towards smaller x. */
+private fun elbow(s: Offset, wr: Offset, u: Float, f: Float): Offset {
+    val dx = wr.x - s.x
+    val dy = wr.y - s.y
+    val d = kotlin.math.sqrt(dx * dx + dy * dy).coerceIn(1e-3f, u + f - 1e-3f)
+    val a = (u * u - f * f + d * d) / (2 * d)
+    val k = kotlin.math.sqrt((u * u - a * a).coerceAtLeast(0f))
+    val px = s.x + a * dx / d
+    val py = s.y + a * dy / d
+    val e1 = Offset(px - k * dy / d, py + k * dx / d)
+    val e2 = Offset(px + k * dy / d, py - k * dx / d)
+    return if (e1.x < e2.x) e1 else e2
+}
+
+/**
+ * Side view of an athlete doing push-ups (~1.6 s per rep, eased): high plank with straight arms,
+ * the body pivots around the toes as one straight line, elbows bend back towards the body,
+ * chest close to the floor, push back up. The arms are a 2-bone chain with the wrists fixed
+ * on the floor, so they bend rather than stretch. The phone stands in front of him, its back
+ * camera on him, with the rep counter and a beep on each rep.
+ */
 private fun DrawScope.pushups(p: Float, tm: TextMeasurer, target: Int?) {
     val w = size.width
     val h = size.height
     val floorY = h * 0.84f
-    drawLine(Line, Offset(w * 0.04f, floorY), Offset(w * 0.96f, floorY), w * 0.015f, StrokeCap.Round)
-    // Phone propped up, back camera facing Bubo.
-    drawLine(Metal, at(0.17f, 0.56f), at(0.24f, 0.84f), w * 0.02f, StrokeCap.Round)
-    rotate(-12f, at(0.12f, 0.84f)) { phone(at(0.06f, 0.5f), w * 0.11f, h * 0.34f) }
-    // Three reps per loop: down and up.
+    drawLine(Line, Offset(w * 0.03f, floorY), Offset(w * 0.97f, floorY), w * 0.012f, StrokeCap.Round)
+
     val reps = 3
-    val cycle = (p * reps) % 1f
-    val dip = sin(cycle * PI.toFloat()).coerceAtLeast(0f)
-    // Seen from the front, as the phone's camera sees it: Bubo dips towards the floor and
-    // pushes back up on bent arms.
-    val s = w * 0.34f
-    val cx = w * 0.62f
-    val cy = floorY - s * 0.42f + dip * h * 0.08f
-    val arm = Color(0xFF6FB7AB)
-    for (side in listOf(-1f, 1f)) {
-        val shoulder = Offset(cx + side * s * 0.3f, cy + s * 0.12f)
-        val hand = Offset(cx + side * s * 0.52f, floorY)
-        val elbow = Offset(cx + side * s * (0.5f + 0.18f * dip), (shoulder.y + floorY) / 2 - h * 0.02f * (1 - dip))
-        drawLine(arm, shoulder, elbow, w * 0.03f, StrokeCap.Round)
-        drawLine(arm, elbow, hand, w * 0.03f, StrokeCap.Round)
+    val phase = (p * reps) % 1f
+    val down = (1 - kotlin.math.cos(phase * 2 * PI.toFloat())) / 2 // 0 = top, 1 = bottom, eased both ways
+
+    // Proportions (w units): toes→shoulders, upper arm, forearm.
+    val body = w * 0.5f
+    val upper = w * 0.125f
+    val fore = w * 0.115f
+    val toes = Offset(w * 0.1f, floorY - w * 0.012f)
+    val topH = (upper + fore) * 0.985f
+    val bottomH = w * 0.075f
+    val thetaTop = kotlin.math.asin(topH / body)
+    val thetaBottom = kotlin.math.asin(bottomH / body)
+    val theta = thetaTop + (thetaBottom - thetaTop) * down
+    val dir = Offset(kotlin.math.cos(theta), -kotlin.math.sin(theta))
+    val up = Offset(-kotlin.math.sin(theta), -kotlin.math.cos(theta)) // away from the floor
+    fun along(s: Float) = toes + dir * (body * s)
+    val shoulder = along(1f)
+    val wrist = Offset(toes.x + body * kotlin.math.cos(thetaTop) + w * 0.01f, floorY - w * 0.012f)
+    val elb = elbow(shoulder, wrist, upper, fore)
+
+    // Far arm first (darker), a touch behind.
+    val back = Offset(w * 0.012f, -w * 0.008f)
+    val farElbow = elbow(shoulder + back, wrist + back, upper, fore)
+    drawLine(AthleteDark, shoulder + back, farElbow, w * 0.045f, StrokeCap.Round)
+    drawLine(AthleteDark, farElbow, wrist + back, w * 0.036f, StrokeCap.Round)
+
+    // Legs: calves then thighs, thicker towards the hips; toes on the floor.
+    drawLine(Athlete, toes, along(0.27f), w * 0.04f, StrokeCap.Round)
+    drawLine(Athlete, along(0.27f), along(0.5f), w * 0.058f, StrokeCap.Round)
+    drawLine(AthleteDark, toes, toes + Offset(w * 0.025f, w * 0.008f), w * 0.026f, StrokeCap.Round)
+    // Shorts on the hips.
+    drawLine(Shorts, along(0.43f), along(0.56f), w * 0.07f, StrokeCap.Round)
+    // Torso: a straight back, the chest broader towards the shoulders.
+    val torso = Path().apply {
+        val hipBack = along(0.55f) + up * (w * 0.03f)
+        val shBack = along(0.98f) + up * (w * 0.035f)
+        val shChest = along(0.98f) - up * (w * 0.035f)
+        val chest = along(0.86f) - up * (w * 0.062f)
+        val hipChest = along(0.55f) - up * (w * 0.03f)
+        moveTo(hipBack.x, hipBack.y)
+        lineTo(shBack.x, shBack.y)
+        quadraticTo(shChest.x + dir.x * w * 0.03f, shChest.y + dir.y * w * 0.03f, shChest.x, shChest.y)
+        quadraticTo(chest.x, chest.y, (chest.x + hipChest.x) / 2, (chest.y + hipChest.y) / 2 - up.y * 0f)
+        lineTo(hipChest.x, hipChest.y)
+        close()
     }
-    buboAt(cx, cy, s, if (dip > 0.8f) BuboMood.CHEERING else BuboMood.HAPPY, 0.3f)
-    // Counter: a rep counts at the bottom of each push-up, with a beep.
-    val count = (floor(p * reps + 0.5f)).toInt().coerceIn(0, reps)
-    label(tm, if (target != null) "$count / $target" else "$count", at(0.66f, 0.2f), w * 0.12f, Peach)
-    val beep = (1 - abs(((p * reps + 0.5f) % 1f) - 0.0f) / 0.15f).coerceIn(0f, 1f)
-    val spk = at(0.16f, 0.2f)
+    drawPath(torso, Brush.linearGradient(listOf(Athlete, AthleteDark), start = along(0.7f) + up * (w * 0.04f), end = along(0.7f) - up * (w * 0.06f)))
+    // Soft highlight along the back.
+    drawLine(Peach.copy(alpha = 0.45f), along(0.56f) + up * (w * 0.028f), along(0.96f) + up * (w * 0.033f), w * 0.01f, StrokeCap.Round)
+    // Neck and head, neutral (in line with the body).
+    val neck = along(1.04f) + up * (w * 0.012f)
+    drawLine(Athlete, shoulder, neck, w * 0.035f, StrokeCap.Round)
+    val head = along(1.13f) + up * (w * 0.018f)
+    drawCircle(Athlete, w * 0.048f, head)
+    drawCircle(Peach.copy(alpha = 0.35f), w * 0.048f, head, style = Stroke(w * 0.008f))
+    // Near arm: defined upper arm and forearm, hand flat on the floor under the shoulder.
+    drawLine(Athlete, shoulder, elb, w * 0.05f, StrokeCap.Round)
+    drawLine(Athlete, elb, wrist, w * 0.04f, StrokeCap.Round)
+    drawLine(Peach.copy(alpha = 0.35f), shoulder + up * (w * 0.02f), elb + up * (w * 0.016f), w * 0.008f, StrokeCap.Round)
+    drawOval(AthleteDark, Offset(wrist.x - w * 0.006f, floorY - w * 0.022f), Size(w * 0.05f, w * 0.022f))
+
+    // The phone stands in front of him, its back camera on him.
+    rotate(8f, at(0.88f, 0.84f)) {
+        phone(at(0.84f, 0.5f), w * 0.09f, h * 0.32f, lens = false)
+        drawCircle(Peach, w * 0.016f, at(0.85f, 0.56f))
+    }
+    drawLine(Metal, at(0.95f, 0.6f), at(0.99f, 0.84f), w * 0.014f, StrokeCap.Round)
+
+    // Counter: a rep counts as the arms straighten again, with a beep.
+    val count = (floor(p * reps).toInt() + if (phase >= 0.85f) 1 else 0).coerceIn(0, reps)
+    label(tm, if (target != null) "$count / $target" else "$count", at(0.42f, 0.17f), w * 0.12f, Peach)
+    val beep = if (phase >= 0.85f) 1f - (phase - 0.85f) / 0.15f else 0f
+    val spk = at(0.72f, 0.17f)
     drawRect(Metal, Offset(spk.x - w * 0.04f, spk.y - h * 0.025f), Size(w * 0.03f, h * 0.05f))
     val horn = Path().apply { moveTo(spk.x - w * 0.01f, spk.y - h * 0.025f); lineTo(spk.x + w * 0.03f, spk.y - h * 0.06f); lineTo(spk.x + w * 0.03f, spk.y + h * 0.06f); lineTo(spk.x - w * 0.01f, spk.y + h * 0.025f); close() }
     drawPath(horn, Metal)
-    for (k in 1..2) drawArc(Peach.copy(alpha = 0.3f + 0.7f * beep), -40f, 80f, false, Offset(spk.x + w * (0.02f + 0.03f * k) - w * 0.05f * k, spk.y - w * 0.05f * k), Size(w * 0.1f * k, w * 0.1f * k), style = Stroke(w * 0.014f, cap = StrokeCap.Round))
+    for (k in 1..2) drawArc(Peach.copy(alpha = 0.25f + 0.75f * beep), -40f, 80f, false, Offset(spk.x + w * (0.02f + 0.03f * k) - w * 0.05f * k, spk.y - w * 0.05f * k), Size(w * 0.1f * k, w * 0.1f * k), style = Stroke(w * 0.014f, cap = StrokeCap.Round))
 }
 
 /** A glass in a photo frame, 📸, Bubo drinks (the level drops), 📸 again, ✓: any amount counts. */

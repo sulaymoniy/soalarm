@@ -1094,7 +1094,6 @@ internal object Defaults {
         m[R.string.acc_backed_up_ago] = "Backed up %1\$s"
         m[R.string.sec_backup] = "Backup"
         m[R.string.acc_just_now] = "just now"
-        m[R.string.demo_wash] = "Soap up your hands on camera"
         m[R.string.demo_math] = "Solve the sums"
         m[R.string.demo_scan] = "Scan your code away from bed"
         m[R.string.demo_stairs] = "Walk up the stairs, then down"
@@ -1105,11 +1104,12 @@ internal object Defaults {
         m[R.string.demo_tap_to_start] = "Tap to start"
         m[R.string.demo_how] = "How this challenge works"
         m[R.string.demo_back] = "Tap to go back"
-        m[R.string.tip_camera] = "📷 Uses the back camera"
         m[R.string.tip_clear_glass] = "🥛 Use a clear glass"
         m[R.string.tip_bright] = "💡 Wear something bright at night"
         m[R.string.tip_mic] = "🎙 Needs the mic and a lit room"
         m[R.string.tip_gps] = "📍 Best outside. No GPS? Steps after 3 min"
         m[R.string.tip_code] = "🏷 Register the code below first"
+        m[R.string.demo_wash] = "One hand is enough"
+        m[R.string.tip_camera] = "✋ One hand is enough · 📷 back camera"
     }
 }

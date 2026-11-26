@@ -1177,7 +1177,6 @@
         <item quantity="other">шага</item>
     </plurals>
     <string name="acc_just_now">только что</string>
-    <string name="demo_wash">Намыльте руки перед камерой</string>
     <string name="demo_math">Решите примеры</string>
     <string name="demo_scan">Отсканируйте код вдали от кровати</string>
     <string name="demo_stairs">Поднимитесь по лестнице и спуститесь</string>
@@ -1188,10 +1187,11 @@
     <string name="demo_tap_to_start">Нажмите, чтобы начать</string>
     <string name="demo_how">Как работает это задание</string>
     <string name="demo_back">Нажмите, чтобы вернуться</string>
-    <string name="tip_camera">📷 Нужна задняя камера</string>
     <string name="tip_clear_glass">🥛 Используйте прозрачный стакан</string>
     <string name="tip_bright">💡 Ночью наденьте что-то светлое</string>
     <string name="tip_mic">🎙 Нужны микрофон и свет в комнате</string>
     <string name="tip_gps">📍 Лучше на улице. Нет GPS? Через 3 мин шаги</string>
     <string name="tip_code">🏷 Сначала сохраните код ниже</string>
+    <string name="demo_wash">Достаточно одной руки</string>
+    <string name="tip_camera">✋ Достаточно одной руки · 📷 задняя камера</string>
 </resources>

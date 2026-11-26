@@ -1144,7 +1144,6 @@
         <item quantity="other">steps</item>
     </plurals>
     <string name="acc_just_now">just now</string>
-    <string name="demo_wash">Soap up your hands on camera</string>
     <string name="demo_math">Solve the sums</string>
     <string name="demo_scan">Scan your code away from bed</string>
     <string name="demo_stairs">Walk up the stairs, then down</string>
@@ -1155,10 +1154,11 @@
     <string name="demo_tap_to_start">Tap to start</string>
     <string name="demo_how">How this challenge works</string>
     <string name="demo_back">Tap to go back</string>
-    <string name="tip_camera">📷 Uses the back camera</string>
     <string name="tip_clear_glass">🥛 Use a clear glass</string>
     <string name="tip_bright">💡 Wear something bright at night</string>
     <string name="tip_mic">🎙 Needs the mic and a lit room</string>
     <string name="tip_gps">📍 Best outside. No GPS? Steps after 3 min</string>
     <string name="tip_code">🏷 Register the code below first</string>
+    <string name="demo_wash">One hand is enough</string>
+    <string name="tip_camera">✋ One hand is enough · 📷 back camera</string>
 </resources>
