@@ -3,7 +3,7 @@
 
     <!-- Alarm sound picker -->
     <string name="sound_row_title">Alarm sound</string>
-    <string name="sound_default_name">Orkney (SoAlarm default)</string>
+    <string name="sound_default_name">Orkney ({app} default)</string>
     <string name="sound_unknown_name">Alarm sound</string>
     <string name="sound_picker_title">Alarm sound</string>
     <string name="sound_done">Done</string>
@@ -31,12 +31,12 @@
 
     <!-- Prevent power-off disclosure (shown before the system screen) -->
     <string name="power_disclosure_title">Prevent power-off</string>
-    <string name="power_disclosure_body">SoAlarm uses the Accessibility service only while an alarm is ringing, to close the power menu so you can\'t switch the phone off instead of waking up. It does not read or collect anything otherwise, and nothing leaves your phone.\n\nYou can turn it off any time, here or in Android Settings. Holding Power + Volume Down to force a restart can\'t be blocked — the alarm rings again after the phone turns back on.</string>
-    <string name="power_off_step">On the next screen, find SoAlarm and turn it on.</string>
+    <string name="power_disclosure_body">{app} uses the Accessibility service only while an alarm is ringing, to close the power menu so you can\'t switch the phone off instead of waking up. It does not read or collect anything otherwise, and nothing leaves your phone.\n\nYou can turn it off any time, here or in Android Settings. Holding Power + Volume Down to force a restart can\'t be blocked — the alarm rings again after the phone turns back on.</string>
+    <string name="power_off_step">On the next screen, find {app} and turn it on.</string>
 
     <!-- Prevent app uninstall explanation -->
     <string name="uninstall_explain_title">Prevent app uninstall</string>
-    <string name="uninstall_explain_body">To stop you uninstalling SoAlarm to skip an alarm, SoAlarm asks to be a \"device admin\". While that is on, Android won\'t let the app be uninstalled. No data is collected, and nothing leaves your phone.\n\nTurn it off here any time to uninstall normally.</string>
+    <string name="uninstall_explain_body">To stop you uninstalling {app} to skip an alarm, {app} asks to be a \"device admin\". While that is on, Android won\'t let the app be uninstalled. No data is collected, and nothing leaves your phone.\n\nTurn it off here any time to uninstall normally.</string>
     <string name="uninstall_off_while_ringing">You can\'t turn this off while an alarm is ringing.</string>
     <string name="admin_warning">Your alarms won\'t be protected from uninstall.</string>
 
@@ -52,12 +52,12 @@
     <string name="rel_exact">Exact alarms allowed</string>
     <string name="rel_fullscreen">Full-screen alarm allowed</string>
     <string name="rel_battery">Battery not restricted (alarms, and runs with the screen off)</string>
-    <string name="rel_samsung_title">Add SoAlarm to \"Never sleeping apps\"</string>
-    <string name="rel_samsung_steps">Settings → Battery → Background usage limits → Never sleeping apps → + → SoAlarm. Apps can\'t add themselves, so please do this once.</string>
+    <string name="rel_samsung_title">Add {app} to \"Never sleeping apps\"</string>
+    <string name="rel_samsung_steps">Settings → Battery → Background usage limits → Never sleeping apps → + → {app}. Apps can\'t add themselves, so please do this once.</string>
     <string name="rel_samsung_button">Open battery settings</string>
 
     <!-- App texts (moved out of the Kotlin code). -->
-    <string name="a_few_minutes_after_your_alarm">A few minutes after your alarm, SoAlarm asks if you\'re still awake. If you don\'t answer, it rings again.</string>
+    <string name="a_few_minutes_after_your_alarm">A few minutes after your alarm, {app} asks if you\'re still awake. If you don\'t answer, it rings again.</string>
     <string name="a_few_settings_so_your_alarms">A few settings so your alarms always ring</string>
     <string name="a_plain_list_instead_of_floating">A plain list instead of floating bubbles.</string>
     <string name="a_trophy_is_waiting_in_achievements">A trophy is waiting in Achievements.</string>
@@ -353,7 +353,7 @@
     <string name="legends">Legends</string>
     <string name="less_precise_on_this_phone_no">Less precise on this phone (no barometer, so only steps are counted).</string>
     <string name="less_than_a_minute">less than a minute</string>
-    <string name="lets_soalarm_ring_at_the_exact">Lets SoAlarm ring at the exact minute you chose.</string>
+    <string name="lets_soalarm_ring_at_the_exact">Lets {app} ring at the exact minute you chose.</string>
     <string name="lets_the_alarm_screen_open_over">Lets the alarm screen open over your lock screen.</string>
     <string name="like_the_toothpaste_in_the_bathroom">like the toothpaste in the bathroom. You\'ll scan it to stop the alarm.</string>
     <string name="listening">🎙️ Listening…</string>
@@ -431,7 +431,7 @@
     <string name="none">None</string>
     <string name="none_2">✓ None</string>
     <string name="none_noticed">None noticed.</string>
-    <string name="not_active_yet_allow_soalarm_in">Not active yet: allow SoAlarm in Accessibility settings.</string>
+    <string name="not_active_yet_allow_soalarm_in">Not active yet: allow {app} in Accessibility settings.</string>
     <string name="not_finished">Not finished</string>
     <string name="not_now">Not now</string>
     <string name="not_quite_here_is_a_new">Not quite. Here is a new one.</string>
@@ -448,7 +448,7 @@
     <string name="off">, off</string>
     <string name="off_2">Off</string>
     <string name="on">, on</string>
-    <string name="on_samsung_also_add_soalarm_to">"\n\nOn Samsung, also add SoAlarm to \"Never sleeping apps\" (Settings → Battery → Background usage limits)."</string>
+    <string name="on_samsung_also_add_soalarm_to">"\n\nOn Samsung, also add {app} to \"Never sleeping apps\" (Settings → Battery → Background usage limits)."</string>
     <string name="once">Once</string>
     <string name="one_goal_for_tomorrow_you_ll">One goal for tomorrow. You\'ll see it when your alarm rings.</string>
     <string name="one_hand_is_enough">One hand is enough 🖐️</string>
@@ -599,7 +599,7 @@
     <string name="snooze_free_week">Snooze-Free Week</string>
     <string name="snoozed">Snoozed</string>
     <string name="snoozed_for_x_min">Snoozed for %1$s min</string>
-    <string name="soalarm_x">SoAlarm %1$s</string>
+    <string name="soalarm_x">{app} %1$s</string>
     <string name="soap_collection">Soap collection</string>
     <string name="soap_confirmed_now_just_rub">✅ Soap confirmed. Now just rub.</string>
     <string name="soap_found_keep_lathering">Soap found, keep lathering…</string>
@@ -631,7 +631,7 @@
     <string name="stop_2">■ Stop</string>
     <string name="stop_press_and_hold_to_finish">Stop. Press and hold to finish the run</string>
     <string name="stop_the_run">Stop the run</string>
-    <string name="stops_android_from_putting_soalarm_to">Stops Android from putting SoAlarm to sleep, so alarms aren\'t missed.</string>
+    <string name="stops_android_from_putting_soalarm_to">Stops Android from putting {app} to sleep, so alarms aren\'t missed.</string>
     <string name="streak">Streak</string>
     <string name="streak_0_days_start_again_today">Streak 0 days. Start again today.</string>
     <string name="stream">Stream</string>
@@ -684,8 +684,8 @@
     <string name="this_would_have_stopped_the_alarm">This would have stopped the alarm.</string>
     <string name="tide">Tide</string>
     <string name="time">Time</string>
-    <string name="to_sense_when_you_sleep_soalarm">"\n\nTo sense when you sleep, SoAlarm needs the physical activity permission."</string>
-    <string name="to_track_runs_with_the_screen">To track runs with the screen off, allow SoAlarm to run in the background.</string>
+    <string name="to_sense_when_you_sleep_soalarm">"\n\nTo sense when you sleep, {app} needs the physical activity permission."</string>
+    <string name="to_track_runs_with_the_screen">To track runs with the screen off, allow {app} to run in the background.</string>
     <string name="today_s_promise">Today\'s promise</string>
     <string name="today_you_promised_x">Today you promised: %1$s</string>
     <string name="tomorrow_s_promise">Tomorrow\'s promise</string>
@@ -741,7 +741,7 @@
     <string name="wake_up_check">Wake-up check</string>
     <string name="wake_up_times">Wake-up times</string>
     <string name="wake_up_times_this_week">Wake-up times this week</string>
-    <string name="waking_from_light_sleep_feels_easier">Waking from light sleep feels easier. With a %1$s-min window, SoAlarm may ring between %2$s and %3$s, but never after %4$s.</string>
+    <string name="waking_from_light_sleep_feels_easier">Waking from light sleep feels easier. With a %1$s-min window, {app} may ring between %2$s and %3$s, but never after %4$s.</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="wallpaper_images_nasa_public_domain_and">Wallpaper images (NASA, public domain) and map data © OpenStreetMap contributors.</string>
     <string name="wash_hands">Wash hands</string>
@@ -757,9 +757,9 @@
     <string name="weekends">Weekends</string>
     <string name="weekly">Weekly</string>
     <string name="what_s_one_thing_you_ll">What\'s one thing you\'ll do tomorrow? You\'ll see it when your alarm rings.</string>
-    <string name="while_this_alarm_rings_soalarm_closes">While this alarm rings, SoAlarm closes the power menu so you can\'t switch the phone off to escape. You need to allow it once in Accessibility settings.</string>
+    <string name="while_this_alarm_rings_soalarm_closes">While this alarm rings, {app} closes the power menu so you can\'t switch the phone off to escape. You need to allow it once in Accessibility settings.</string>
     <string name="win_the_morning">Win the morning</string>
-    <string name="without_the_physical_activity_permission_soalarm">Without the physical activity permission SoAlarm can\'t sense your sleep. Everything else works as usual.</string>
+    <string name="without_the_physical_activity_permission_soalarm">Without the physical activity permission {app} can\'t sense your sleep. Everything else works as usual.</string>
     <string name="x_by_x_x">%1$s by %2$s %3$s</string>
     <string name="x_distance">%1$s distance</string>
     <string name="x_h_x_min">%1$s h %2$s min</string>
@@ -805,7 +805,7 @@
     <string name="needs_rear_camera">Needs a rear camera</string>
     <string name="pushup_setup">Prop your phone up so the BACK camera faces you, 1–2 m away.</string>
     <string name="sleep_explanation">Your phone measures when you sleep, how long, and how restless you are, using movement and sound. It can\'t see sleep stages like deep sleep or REM — only medical devices can. Use it to spot patterns, not to diagnose anything.</string>
-    <string name="night_sounds_explanation">SoAlarm listens for loud sounds while you sleep and keeps short clips on your phone for 7 days. Nothing leaves your phone.</string>
+    <string name="night_sounds_explanation">{app} listens for loud sounds while you sleep and keeps short clips on your phone for 7 days. Nothing leaves your phone.</string>
     <string name="sec_mornings">Mornings</string>
     <string name="sec_monthly_mornings">Monthly mornings</string>
     <string name="sec_first_steps">First steps</string>
@@ -914,13 +914,13 @@
     <string name="backup_share">Share backup</string>
     <string name="backup_share_desc">Send the file to Telegram, Drive or another app.</string>
     <string name="backup_import">Import from file</string>
-    <string name="backup_import_desc">Restore from a SoAlarm backup file.</string>
+    <string name="backup_import_desc">Restore from a {app} backup file.</string>
     <string name="backup_saved">Backup saved</string>
     <string name="backup_failed">Couldn\'t save the backup</string>
-    <string name="backup_not_valid">That isn\'t a SoAlarm backup file.</string>
+    <string name="backup_not_valid">That isn\'t a {app} backup file.</string>
     <string name="backup_found">Backup found</string>
     <string name="backup_summary">Alarms: %1$s, Runs: %2$s, Wake-ups: %3$s, Streak: %4$s days\nMade on %5$s</string>
-    <string name="backup_newer">This file was made by a newer SoAlarm. Some things may not come back; update the app first if you can.</string>
+    <string name="backup_newer">This file was made by a newer {app}. Some things may not come back; update the app first if you can.</string>
     <string name="backup_how">Merge adds what\'s missing and keeps everything here. Replace swaps everything on this phone for the file.</string>
     <string name="backup_merge">Merge</string>
     <string name="backup_replace">Replace</string>
@@ -965,11 +965,11 @@
     <string name="buddy_auto_desc">After your first alarm, a notification offers to tell your buddy.</string>
     <string name="buddy_honesty">Honesty mode</string>
     <string name="buddy_honesty_desc">If your alarm isn\'t done by %1$s, offer to tell your buddy you overslept.</string>
-    <string name="buddy_never_sends">SoAlarm never sends anything itself: it opens your messaging app with the text ready, and you tap send.</string>
+    <string name="buddy_never_sends">{app} never sends anything itself: it opens your messaging app with the text ready, and you tap send.</string>
     <string name="buddy_tell">Tell my buddy</string>
     <string name="buddy_tell_x">Tell %1$s</string>
-    <string name="buddy_message_up">Up at %1$s ✅ Day %2$s 🔥 — SoAlarm</string>
-    <string name="buddy_message_overslept">Overslept today 😴 Back at it tomorrow. — SoAlarm</string>
+    <string name="buddy_message_up">Up at %1$s ✅ Day %2$s 🔥 — {app}</string>
+    <string name="buddy_message_overslept">Overslept today 😴 Back at it tomorrow. — {app}</string>
     <string name="buddy_prompt_up">Tell %1$s you\'re up?</string>
     <string name="buddy_prompt_overslept">Tell %1$s you overslept?</string>
     <string name="soap_in_use">In use</string>

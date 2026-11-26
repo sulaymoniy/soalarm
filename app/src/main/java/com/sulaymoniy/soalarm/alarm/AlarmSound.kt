@@ -26,7 +26,7 @@ object AlarmSound {
 
     /** The name to show for a saved choice. [uri] null = Orkney. Never throws. */
     fun name(context: Context, uri: String?): String {
-        if (uri.isNullOrEmpty()) return context.getString(R.string.sound_default_name)
+        if (uri.isNullOrEmpty()) return com.sulaymoniy.soalarm.i18n.str(R.string.sound_default_name)
         if (isPickedSong(uri)) return songName(context, uri) ?: context.getString(R.string.sound_unknown_name)
         return try {
             RingtoneManager.getRingtone(context, uri.toUri())?.getTitle(context)
@@ -76,7 +76,7 @@ object AlarmSound {
      */
     fun options(context: Context): List<AlarmSoundOption> {
         val list = mutableListOf(
-            AlarmSoundOption(context.getString(R.string.sound_default_name), null),
+            AlarmSoundOption(com.sulaymoniy.soalarm.i18n.str(R.string.sound_default_name), null),
         )
         try {
             val manager = RingtoneManager(context).apply { setType(RingtoneManager.TYPE_ALARM) }

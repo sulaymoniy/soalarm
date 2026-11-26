@@ -1,6 +1,13 @@
 package com.sulaymoniy.soalarm.ui
 
 import android.text.format.DateFormat
+import androidx.compose.ui.draw.clipToBounds
+import kotlin.math.abs
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.gestures.draggable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -127,6 +134,10 @@ fun TimeHeader(
     onChange: ((Int, Int) -> Unit)?,
     modifier: Modifier = Modifier,
     timeModifier: Modifier = Modifier,
+    /** 0 = fully shown, 1 = scrolled away (ornament, chips and ripple fade out). Read while drawing only. */
+    collapse: () -> Float = { 0f },
+    /** Pixels the ripple is pushed down while the page scrolls, so it moves slower (parallax). */
+    parallax: () -> Float = { 0f },
 ) {
     val context = LocalContext.current
     val is24 = remember { DateFormat.is24HourFormat(context) }
@@ -164,6 +175,8 @@ fun TimeHeader(
         modifier
             .fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color(0x000B1026), Color(0x661A2448))))
+            // The parallax water (and an open wheel) never draw outside the header.
+            .clipToBounds()
             // A tap anywhere else in the header closes an open wheel.
             .then(if (open != null) Modifier.pointerInput(Unit) { detectTapGestures { open = null } } else Modifier)
             .semantics {
@@ -171,34 +184,47 @@ fun TimeHeader(
             },
     ) {
         Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Canvas(Modifier.size(width = 64.dp, height = 40.dp).clearAndSetSemantics { }) { ornament(t.value) }
+            Canvas(Modifier.size(width = 64.dp, height = 40.dp).graphicsLayer { alpha = (1f - collapse() * 1.5f).coerceIn(0f, 1f) }.clearAndSetSemantics { }) { ornament(t.value) }
 
+            // Both numbers sit in identical cells measured from "00", so they share one baseline
+            // and centre line; each wheel turns inside its own column.
+            val tm = rememberTextMeasurer()
+            val digits = remember(timeStyle) { tm.measure("00", timeStyle) }
+            val cellW = with(LocalDensity.current) { (digits.size.width * 1.06f).toDp() }
+            val cellH = with(LocalDensity.current) { digits.size.height.toDp() }
             Row(timeModifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                TimeNumber(
+                NumberWheel(
                     value = shownHour,
                     range = if (is24) 0..23 else 1..12,
-                    part = Part.HOURS,
+                    label = str(R.string.time_hours),
                     open = open == Part.HOURS,
                     style = timeStyle,
+                    cellW = cellW,
+                    cellH = cellH,
                     editable = editable,
                     reduce = reduce,
-                    onOpen = { open = it; lastTouch++ },
+                    onToggleOpen = { open = if (open == Part.HOURS) null else Part.HOURS; lastTouch++ },
                     onTouch = { lastTouch++ },
-                    onStep = { d -> set(hour + d, minute) },
                     onValue = { v -> set(if (is24) v else (v % 12) + if (pm) 12 else 0, minute) },
                 )
-                Text(":", style = timeStyle.copy(color = Cream.copy(alpha = 0.7f)), modifier = Modifier.padding(horizontal = 2.dp).clearAndSetSemantics { })
-                TimeNumber(
+                // The colon, centred on the digits (a serif colon sits a little low on its own).
+                Text(
+                    ":",
+                    style = timeStyle.copy(color = Cream.copy(alpha = 0.7f)),
+                    modifier = Modifier.padding(horizontal = 4.dp).offset(y = -(cellH * 0.05f)).clearAndSetSemantics { },
+                )
+                NumberWheel(
                     value = minute,
                     range = 0..59,
-                    part = Part.MINUTES,
+                    label = str(R.string.time_minutes),
                     open = open == Part.MINUTES,
                     style = timeStyle,
+                    cellW = cellW,
+                    cellH = cellH,
                     editable = editable,
                     reduce = reduce,
-                    onOpen = { open = it; lastTouch++ },
+                    onToggleOpen = { open = if (open == Part.MINUTES) null else Part.MINUTES; lastTouch++ },
                     onTouch = { lastTouch++ },
-                    onStep = { d -> shift(d) },
                     onValue = { v -> set(hour, v) },
                 )
                 if (!is24) {
@@ -206,7 +232,8 @@ fun TimeHeader(
                         if (pm) amPm[1] else amPm[0],
                         style = TextStyle(fontFamily = TimeSerif, fontSize = with(LocalDensity.current) { 22.dp.toSp() }, color = Cream.copy(alpha = 0.8f)),
                         modifier = Modifier
-                            .padding(start = 6.dp, top = 22.dp)
+                            .padding(start = 6.dp)
+                            .offset(y = cellH * 0.18f)
                             .then(if (editable) Modifier.clickable(onClickLabel = str(R.string.time_toggle_am_pm)) { set(hour + 12, minute) } else Modifier)
                             .padding(6.dp),
                     )
@@ -225,19 +252,20 @@ fun TimeHeader(
             Row(
                 Modifier
                     .padding(top = 8.dp)
+                    .graphicsLayer { alpha = (1f - collapse()).coerceIn(0f, 1f) }
                     .border(BorderStroke(1.dp, Cream.copy(alpha = 0.55f)), CircleShape)
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("🔔", fontSize = 14.sp, modifier = Modifier.clearAndSetSemantics { })
                 Box(Modifier.padding(horizontal = 10.dp).width(1.dp).height(16.dp).background(Cream.copy(alpha = 0.45f)))
-                Text(ringsIn, color = Cream, fontSize = 15.sp, maxLines = 1)
+                Text(ringsIn, color = Cream, fontSize = 15.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
 
             if (editable) {
                 // Quick chips, then "Type time".
                 FlowRow(
-                    Modifier.padding(top = 10.dp, start = 16.dp, end = 16.dp),
+                    Modifier.padding(top = 10.dp, start = 16.dp, end = 16.dp).graphicsLayer { alpha = (1f - collapse() * 1.2f).coerceIn(0f, 1f) },
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -261,7 +289,15 @@ fun TimeHeader(
             }
 
             // Dark water with a slow ripple.
-            Canvas(Modifier.fillMaxWidth().height(22.dp).padding(top = 6.dp).clearAndSetSemantics { }) { water(t.value) }
+            Canvas(
+                Modifier
+                    .fillMaxWidth()
+                    .height(22.dp)
+                    .padding(top = 6.dp)
+                    // Parallax: the water lags behind the content as the page scrolls.
+                    .graphicsLayer { translationY = parallax(); alpha = (1f - collapse()).coerceIn(0f, 1f) }
+                    .clearAndSetSemantics { },
+            ) { water(t.value) }
         }
     }
 
@@ -278,101 +314,138 @@ fun TimeHeader(
 }
 
 /**
- * One number of the time. Closed: the big serif digits; a tap opens the wheel, a clear vertical
- * swipe that starts on it steps the value (up = more). Open: an in-place looping wheel.
+ * One number of the time, always in the same box (same size, baseline and centre for hours and
+ * minutes). Closed: only the selected value. A vertical drag that starts on it (past the touch
+ * slop) spins it like a wheel (up = more) and shows the neighbours while it moves; a tap opens
+ * it (neighbours stay visible, tap one to step). The selected value is never clipped or faded.
  */
 @Composable
-private fun TimeNumber(
+private fun NumberWheel(
     value: Int,
     range: IntRange,
-    part: Part,
+    label: String,
     open: Boolean,
     style: TextStyle,
+    cellW: Dp,
+    cellH: Dp,
     editable: Boolean,
     reduce: Boolean,
-    onOpen: (Part?) -> Unit,
+    onToggleOpen: () -> Unit,
     onTouch: () -> Unit,
-    onStep: (Int) -> Unit,
     onValue: (Int) -> Unit,
 ) {
+    val n = range.count()
     val haptic = LocalHapticFeedback.current
-    val label = str(if (part == Part.HOURS) R.string.time_hours else R.string.time_minutes)
-    val text = "%02d".format(value)
-    if (open && editable) {
-        Wheel(value, range, style, onValue = { onTouch(); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onValue(it) }, onClose = { onOpen(null) })
-        return
+    val density = LocalDensity.current
+    val stepPx = with(density) { (cellH * 0.6f).toPx() }
+    val scope = rememberCoroutineScope()
+    // Continuous position on the wheel; the selected value is round(pos).
+    var pos by remember { mutableFloatStateOf((value - range.first).toFloat()) }
+    var moving by remember { mutableStateOf(false) }
+    var settle by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val emit by rememberUpdatedState(onValue)
+    var lastIndex by remember { mutableIntStateOf(Math.floorMod(value - range.first, n)) }
+
+    fun selectedIndex() = Math.floorMod(pos.roundToInt(), n)
+    fun publish() {
+        val i = selectedIndex()
+        if (i != lastIndex) {
+            lastIndex = i
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            emit(range.first + i)
+        }
     }
-    val step by rememberUpdatedState(onStep)
-    val current by rememberUpdatedState(value)
-    Text(
-        text,
-        style = style,
-        modifier = Modifier
+    fun settleTo(target: Float) {
+        settle?.cancel()
+        if (reduce) { pos = target; publish(); moving = false; return }
+        settle = scope.launch {
+            androidx.compose.animation.core.animate(pos, target, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 500f)) { v, _ -> pos = v; publish() }
+            moving = false
+        }
+    }
+    // The value changed elsewhere (chips, typing, AM/PM): turn the wheel the short way round.
+    LaunchedEffect(value) {
+        val want = Math.floorMod(value - range.first, n)
+        if (want != selectedIndex() && !moving) {
+            val base = pos.roundToInt()
+            var d = Math.floorMod(want - Math.floorMod(base, n), n)
+            if (d > n / 2) d -= n
+            lastIndex = want
+            pos = (base + d).toFloat()
+        }
+    }
+
+    val dragState = androidx.compose.foundation.gestures.rememberDraggableState { dy ->
+        pos -= dy / stepPx
+        publish()
+        onTouch()
+    }
+    val showNeighbours = open || moving
+    val text = "%02d".format(value)
+    Box(
+        Modifier
+            .size(cellW, cellH)
             .then(
                 if (!editable) Modifier else Modifier
-                    // Only a drag that starts here, past the touch slop, changes the value.
-                    .pointerInput(Unit) {
-                        var acc = 0f
-                        val stepPx = 26.dp.toPx()
-                        detectVerticalDragGestures(onDragStart = { acc = 0f }) { change, dy ->
-                            change.consume()
-                            acc += dy
-                            while (acc <= -stepPx) { acc += stepPx; step(1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-                            while (acc >= stepPx) { acc -= stepPx; step(-1); haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-                        }
-                    }
-                    .clickable(onClickLabel = str(R.string.time_change_x, label)) { onOpen(part) },
+                    .draggable(
+                        dragState,
+                        androidx.compose.foundation.gestures.Orientation.Vertical,
+                        onDragStarted = { settle?.cancel(); moving = true },
+                        onDragStopped = { velocity ->
+                            // A flick carries on a few values, then snaps.
+                            val carry = (-velocity / stepPx * 0.18f).coerceIn(-12f, 12f)
+                            settleTo((pos + carry).roundToInt().toFloat())
+                        },
+                    )
+                    // No ripple circle: the wheel itself is the feedback.
+                    .clickable(
+                        interactionSource = null,
+                        indication = null,
+                        onClickLabel = str(R.string.time_change_x, label),
+                    ) { onToggleOpen() },
             )
-            .semantics {
+            .clearAndSetSemantics {
                 contentDescription = label
                 stateDescription = text
                 if (editable) {
-                    progressBarRangeInfo = ProgressBarRangeInfo(current.toFloat(), range.first.toFloat()..range.last.toFloat(), steps = range.count() - 2)
-                    setProgress { v -> onValue(v.roundToInt().coerceIn(range)); true }
-                    onClick(str(R.string.time_change_x, label)) { onOpen(part); true }
+                    progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), range.first.toFloat()..range.last.toFloat(), steps = n - 2)
+                    setProgress { v -> emit(v.roundToInt().coerceIn(range)); true }
+                    onClick(str(R.string.time_change_x, label)) { onToggleOpen(); true }
                 }
             },
-    )
-}
-
-/** Three rows: the centre value large and bright, the neighbours small and faded; loops, snaps. */
-@Composable
-private fun Wheel(value: Int, range: IntRange, style: TextStyle, onValue: (Int) -> Unit, onClose: () -> Unit) {
-    val n = range.count()
-    val rowH = 50.dp
-    val rowPx = with(LocalDensity.current) { rowH.toPx() }
-    val mid = Int.MAX_VALUE / 2
-    val centerStart = mid - mid % n + (value - range.first)
-    val state = rememberLazyListState(centerStart - 1)
-    val fling = rememberSnapFlingBehavior(state)
-    val scope = rememberCoroutineScope()
-    val center by remember { derivedStateOf { state.firstVisibleItemIndex + 1 + if (state.firstVisibleItemScrollOffset > rowPx / 2) 1 else 0 } }
-    val latest by rememberUpdatedState(onValue)
-    LaunchedEffect(state) {
-        snapshotFlow { center }.distinctUntilChanged().drop(1).collect { latest(range.first + Math.floorMod(it, n)) }
-    }
-    LazyColumn(
-        state = state,
-        flingBehavior = fling,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.height(rowH * 3).width(with(LocalDensity.current) { (style.fontSize.toPx() * 1.15f).toDp() }),
+        contentAlignment = Alignment.Center,
     ) {
-        items(Int.MAX_VALUE) { i ->
-            val v = range.first + Math.floorMod(i, n)
-            val isCenter = i == center
-            Box(
-                Modifier
-                    .height(rowH)
-                    .fillMaxWidth()
-                    .clickable { if (isCenter) onClose() else scope.launch { state.animateScrollToItem(i - 1) } },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "%02d".format(v),
-                    style = if (isCenter) style.copy(fontSize = style.fontSize * 0.78f) else style.copy(fontSize = style.fontSize * 0.38f, color = style.color.copy(alpha = 0.4f)),
-                    maxLines = 1,
-                )
+        if (showNeighbours) {
+            // Two thin lines just above and below the selected value, only under this number.
+            Canvas(Modifier.size(cellW, cellH)) {
+                val inset = size.width * 0.08f
+                drawLine(Cream.copy(alpha = 0.25f), Offset(inset, 1.dp.toPx()), Offset(size.width - inset, 1.dp.toPx()), 1.dp.toPx())
+                drawLine(Cream.copy(alpha = 0.25f), Offset(inset, size.height - 1.dp.toPx()), Offset(size.width - inset, size.height - 1.dp.toPx()), 1.dp.toPx())
             }
+        }
+        val base = pos.roundToInt()
+        for (k in if (showNeighbours) -2..2 else 0..0) {
+            val i = base + k
+            val d = i - pos // in steps; + = below the centre
+            val far = abs(d)
+            // Selected: full size, never faded. Neighbours: smaller and faded; a third one only
+            // fades in while it's turning into view.
+            val scale = 1f - 0.68f * far.coerceAtMost(1f)
+            val alpha = (if (far <= 0.5f) 1f else 1f - 0.65f * (far - 0.5f)) * ((1.6f - far) / 0.2f).coerceIn(0f, 1f)
+            Text(
+                "%02d".format(range.first + Math.floorMod(i, n)),
+                style = style,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .wrapContentSize(unbounded = true)
+                    .graphicsLayer {
+                        translationY = d * stepPx
+                        scaleX = scale
+                        scaleY = scale
+                        this.alpha = alpha.coerceIn(0f, 1f)
+                    },
+            )
         }
     }
 }
@@ -435,5 +508,27 @@ private fun DrawScope.water(t: Float) {
         val p = (t + k * 0.5f) % 1f
         val rw = w * (0.08f + 0.5f * p)
         drawOval(Cream.copy(alpha = 0.22f * (1 - p)), Offset(w / 2 - rw / 2, h * 0.35f - rw * 0.06f), Size(rw, rw * 0.12f), style = Stroke(1.dp.toPx()))
+    }
+}
+
+/** The compact sticky bar the header collapses into: "07:30 · Rings in 2 h 11 min". */
+@Composable
+fun TimeBar(hour: Int, minute: Int, ringsIn: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val is24 = remember { DateFormat.is24HourFormat(context) }
+    val time = remember(hour, minute, is24) {
+        java.time.LocalTime.of(hour, minute).format(java.time.format.DateTimeFormatter.ofPattern(if (is24) "HH:mm" else "h:mm a", Locale.getDefault()))
+    }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(Color(0xFF0B1026))
+            .clickable(onClickLabel = str(R.string.time_change_x, str(R.string.time)), onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(time, style = TextStyle(fontFamily = TimeSerif, fontWeight = FontWeight.Medium, fontSize = 26.sp, color = Cream, fontFeatureSettings = "lnum, tnum"), maxLines = 1)
+        Text("  ·  ", color = Cream.copy(alpha = 0.5f), maxLines = 1)
+        Text(ringsIn, color = Cream.copy(alpha = 0.85f), fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
     }
 }

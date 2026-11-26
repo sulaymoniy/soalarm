@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sound_row_title">Budilnik ovozi</string>
-    <string name="sound_default_name">Orkney (SoAlarm standarti)</string>
+    <string name="sound_default_name">Orkney ({app} standarti)</string>
     <string name="sound_unknown_name">Budilnik ovozi</string>
     <string name="sound_picker_title">Budilnik ovozi</string>
     <string name="sound_done">Tayyor</string>
@@ -22,10 +22,10 @@
     <string name="settings_uninstall_title">Oʻchirib tashlashni taqiqlash</string>
     <string name="settings_reliability_title">Budilnik ishonchliligi</string>
     <string name="power_disclosure_title">Oʻchirishni taqiqlash</string>
-    <string name="power_disclosure_body">SoAlarm Maxsus imkoniyatlar xizmatidan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Boshqa paytda hech narsani oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.\n\nBuni istalgan payt shu yerda yoki Android sozlamalarida oʻchirishingiz mumkin. Quvvat + Ovozni pasaytirish tugmalarini bosib majburiy qayta yoqishni toʻsib boʻlmaydi — telefon qayta yonganda budilnik yana chalinadi.</string>
-    <string name="power_off_step">Keyingi ekranda SoAlarm ni toping va yoqing.</string>
+    <string name="power_disclosure_body">{app} Maxsus imkoniyatlar xizmatidan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Boshqa paytda hech narsani oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.\n\nBuni istalgan payt shu yerda yoki Android sozlamalarida oʻchirishingiz mumkin. Quvvat + Ovozni pasaytirish tugmalarini bosib majburiy qayta yoqishni toʻsib boʻlmaydi — telefon qayta yonganda budilnik yana chalinadi.</string>
+    <string name="power_off_step">Keyingi ekranda {app} ni toping va yoqing.</string>
     <string name="uninstall_explain_title">Oʻchirib tashlashni taqiqlash</string>
-    <string name="uninstall_explain_body">Budilnikdan qochish uchun SoAlarm ni oʻchirib tashlamasligingiz uchun ilova “qurilma administratori” boʻlishni soʻraydi. Bu yoqilgan paytda Android ilovani oʻchirishga ruxsat bermaydi. Hech qanday maʼlumot yigʻilmaydi va telefoningizdan chiqmaydi.\n\nOdatdagidek oʻchirish uchun buni istalgan payt shu yerda oʻchiring.</string>
+    <string name="uninstall_explain_body">Budilnikdan qochish uchun {app} ni oʻchirib tashlamasligingiz uchun ilova “qurilma administratori” boʻlishni soʻraydi. Bu yoqilgan paytda Android ilovani oʻchirishga ruxsat bermaydi. Hech qanday maʼlumot yigʻilmaydi va telefoningizdan chiqmaydi.\n\nOdatdagidek oʻchirish uchun buni istalgan payt shu yerda oʻchiring.</string>
     <string name="uninstall_off_while_ringing">Budilnik chalinayotganda buni oʻchirib boʻlmaydi.</string>
     <string name="admin_warning">Budilniklaringiz oʻchirib tashlashdan himoyalanmaydi.</string>
     <string name="power_guard_description">SoAlarm bundan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Ekraningizdagi maʼlumotni hech qachon oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.</string>
@@ -37,10 +37,10 @@
     <string name="rel_exact">Aniq budilniklarga ruxsat berilgan</string>
     <string name="rel_fullscreen">Toʻliq ekranli budilnikka ruxsat berilgan</string>
     <string name="rel_battery">Batareya cheklanmagan (budilniklar va ekran oʻchiq yugurish uchun)</string>
-    <string name="rel_samsung_title">SoAlarm ni “Hech qachon uxlamaydigan ilovalar”ga qoʻshing</string>
-    <string name="rel_samsung_steps">Sozlamalar → Batareya → Fonda foydalanish cheklovlari → Hech qachon uxlamaydigan ilovalar → + → SoAlarm. Ilovalar oʻzini qoʻsha olmaydi, shuning uchun buni bir marta qiling.</string>
+    <string name="rel_samsung_title">{app} ni “Hech qachon uxlamaydigan ilovalar”ga qoʻshing</string>
+    <string name="rel_samsung_steps">Sozlamalar → Batareya → Fonda foydalanish cheklovlari → Hech qachon uxlamaydigan ilovalar → + → {app}. Ilovalar oʻzini qoʻsha olmaydi, shuning uchun buni bir marta qiling.</string>
     <string name="rel_samsung_button">Batareya sozlamalarini ochish</string>
-    <string name="a_few_minutes_after_your_alarm">Budilnikdan bir necha daqiqa oʻtib SoAlarm hali uygʻoqmisiz deb soʻraydi. Javob bermasangiz, yana chalinadi.</string>
+    <string name="a_few_minutes_after_your_alarm">Budilnikdan bir necha daqiqa oʻtib {app} hali uygʻoqmisiz deb soʻraydi. Javob bermasangiz, yana chalinadi.</string>
     <string name="a_few_settings_so_your_alarms">Budilniklar doim chalinishi uchun bir nechta sozlama</string>
     <string name="a_plain_list_instead_of_floating">Suzib yuruvchi pufakchalar oʻrniga oddiy roʻyxat.</string>
     <string name="a_trophy_is_waiting_in_achievements">Yutuqlar boʻlimida sizni kubok kutmoqda.</string>
@@ -336,7 +336,7 @@
     <string name="legends">Afsonalar</string>
     <string name="less_precise_on_this_phone_no">Bu telefonda aniqlik pastroq (barometr yoʻq, faqat qadamlar sanaladi).</string>
     <string name="less_than_a_minute">bir daqiqadan kam</string>
-    <string name="lets_soalarm_ring_at_the_exact">SoAlarm siz tanlagan aniq daqiqada chalinishi uchun.</string>
+    <string name="lets_soalarm_ring_at_the_exact">{app} siz tanlagan aniq daqiqada chalinishi uchun.</string>
     <string name="lets_the_alarm_screen_open_over">Budilnik ekrani qulf ekrani ustida ochilishi uchun.</string>
     <string name="like_the_toothpaste_in_the_bathroom">masalan, hammomdagi tish pastasi. Budilnikni oʻchirish uchun uni skanerlaysiz.</string>
     <string name="listening">🎙️ Tinglanmoqda…</string>
@@ -414,7 +414,7 @@
     <string name="none">Yoʻq</string>
     <string name="none_2">✓ Yoʻq</string>
     <string name="none_noticed">Sezilmadi.</string>
-    <string name="not_active_yet_allow_soalarm_in">Hali faol emas: Maxsus imkoniyatlar sozlamalarida SoAlarm ga ruxsat bering.</string>
+    <string name="not_active_yet_allow_soalarm_in">Hali faol emas: Maxsus imkoniyatlar sozlamalarida {app} ga ruxsat bering.</string>
     <string name="not_finished">Tugatilmagan</string>
     <string name="not_now">Hozir emas</string>
     <string name="not_quite_here_is_a_new">Notoʻgʻri. Mana yangisi.</string>
@@ -431,7 +431,7 @@
     <string name="off">, oʻchiq</string>
     <string name="off_2">Oʻchiq</string>
     <string name="on">, yoqilgan</string>
-    <string name="on_samsung_also_add_soalarm_to">"\n\nSamsungda SoAlarm ni “Hech qachon uxlamaydigan ilovalar”ga ham qoʻshing (Sozlamalar → Batareya → Fonda foydalanish cheklovlari)."</string>
+    <string name="on_samsung_also_add_soalarm_to">"\n\nSamsungda {app} ni “Hech qachon uxlamaydigan ilovalar”ga ham qoʻshing (Sozlamalar → Batareya → Fonda foydalanish cheklovlari)."</string>
     <string name="once">Bir marta</string>
     <string name="one_goal_for_tomorrow_you_ll">Ertaga uchun bitta maqsad. Budilnik chalinganda uni koʻrasiz.</string>
     <string name="one_hand_is_enough">Bitta qoʻl kifoya 🖐️</string>
@@ -582,7 +582,7 @@
     <string name="snooze_free_week">Kechiktirishsiz hafta</string>
     <string name="snoozed">Kechiktirildi</string>
     <string name="snoozed_for_x_min">%1$s daqiqaga kechiktirildi</string>
-    <string name="soalarm_x">SoAlarm %1$s</string>
+    <string name="soalarm_x">{app} %1$s</string>
     <string name="soap_collection">Sovun toʻplami</string>
     <string name="soap_confirmed_now_just_rub">✅ Sovun bor. Endi shunchaki ishqalang.</string>
     <string name="soap_found_keep_lathering">Sovun topildi, koʻpirtirishda davom eting…</string>
@@ -614,7 +614,7 @@
     <string name="stop_2">■ Toʻxtatish</string>
     <string name="stop_press_and_hold_to_finish">Toʻxtatish. Yugurishni tugatish uchun bosib turing</string>
     <string name="stop_the_run">Yugurishni toʻxtatish</string>
-    <string name="stops_android_from_putting_soalarm_to">Android SoAlarm ni uxlatib qoʻymasligi uchun, shunda budilniklar oʻtkazib yuborilmaydi.</string>
+    <string name="stops_android_from_putting_soalarm_to">Android {app} ni uxlatib qoʻymasligi uchun, shunda budilniklar oʻtkazib yuborilmaydi.</string>
     <string name="streak">Seriya</string>
     <string name="streak_0_days_start_again_today">Seriya 0 kun. Bugun qaytadan boshlang.</string>
     <string name="stream">Soy</string>
@@ -667,8 +667,8 @@
     <string name="this_would_have_stopped_the_alarm">Bu budilnikni oʻchirgan boʻlardi.</string>
     <string name="tide">Toʻlqin</string>
     <string name="time">Vaqt</string>
-    <string name="to_sense_when_you_sleep_soalarm">"\n\nQachon uxlayotganingizni sezish uchun SoAlarm ga jismoniy faollik ruxsati kerak."</string>
-    <string name="to_track_runs_with_the_screen">Ekran oʻchiq holda yugurishni kuzatish uchun SoAlarm ga fonda ishlashga ruxsat bering.</string>
+    <string name="to_sense_when_you_sleep_soalarm">"\n\nQachon uxlayotganingizni sezish uchun {app} ga jismoniy faollik ruxsati kerak."</string>
+    <string name="to_track_runs_with_the_screen">Ekran oʻchiq holda yugurishni kuzatish uchun {app} ga fonda ishlashga ruxsat bering.</string>
     <string name="today_s_promise">Bugungi vaʼda</string>
     <string name="today_you_promised_x">Bugun vaʼda berdingiz: %1$s</string>
     <string name="tomorrow_s_promise">Ertangi vaʼda</string>
@@ -724,7 +724,7 @@
     <string name="wake_up_check">Uygʻoqlikni tekshirish</string>
     <string name="wake_up_times">Uygʻonish vaqtlari</string>
     <string name="wake_up_times_this_week">Bu haftadagi uygʻonish vaqtlari</string>
-    <string name="waking_from_light_sleep_feels_easier">Yengil uyqudan uygʻonish osonroq. %1$s daqiqalik oraliqda SoAlarm %2$s va %3$s orasida chalinishi mumkin, lekin hech qachon %4$s dan kech emas.</string>
+    <string name="waking_from_light_sleep_feels_easier">Yengil uyqudan uygʻonish osonroq. %1$s daqiqalik oraliqda {app} %2$s va %3$s orasida chalinishi mumkin, lekin hech qachon %4$s dan kech emas.</string>
     <string name="wallpaper">Fon rasmi</string>
     <string name="wallpaper_images_nasa_public_domain_and">Fon rasmlari (NASA, ommaviy mulk) va xarita maʼlumotlari © OpenStreetMap ishtirokchilari.</string>
     <string name="wash_hands">Qoʻl yuvish</string>
@@ -740,9 +740,9 @@
     <string name="weekends">Dam olish kunlari</string>
     <string name="weekly">Haftalik</string>
     <string name="what_s_one_thing_you_ll">Ertaga qiladigan bitta ishingiz nima? Budilnik chalinganda uni koʻrasiz.</string>
-    <string name="while_this_alarm_rings_soalarm_closes">Bu budilnik chalinayotganda SoAlarm quvvat menyusini yopadi, shunda qochish uchun telefonni oʻchira olmaysiz. Buning uchun Maxsus imkoniyatlar sozlamalarida bir marta ruxsat berishingiz kerak.</string>
+    <string name="while_this_alarm_rings_soalarm_closes">Bu budilnik chalinayotganda {app} quvvat menyusini yopadi, shunda qochish uchun telefonni oʻchira olmaysiz. Buning uchun Maxsus imkoniyatlar sozlamalarida bir marta ruxsat berishingiz kerak.</string>
     <string name="win_the_morning">Tongni yut</string>
-    <string name="without_the_physical_activity_permission_soalarm">Jismoniy faollik ruxsatisiz SoAlarm uyqungizni sezmaydi. Qolgan hamma narsa odatdagidek ishlaydi.</string>
+    <string name="without_the_physical_activity_permission_soalarm">Jismoniy faollik ruxsatisiz {app} uyqungizni sezmaydi. Qolgan hamma narsa odatdagidek ishlaydi.</string>
     <string name="x_by_x_x">%1$s, muddat: %2$s %3$s</string>
     <string name="x_distance">%1$s masofa</string>
     <string name="x_h_x_min">%1$s soat %2$s daq</string>
@@ -788,7 +788,7 @@
     <string name="needs_rear_camera">Orqa kamera kerak</string>
     <string name="pushup_setup">Telefonni ORQA kamerasi sizga qaragan holda 1–2 m uzoqlikka tiklab qoʻying.</string>
     <string name="sleep_explanation">Telefoningiz harakat va tovush orqali qachon, qancha va qanchalik bezovta uxlaganingizni oʻlchaydi. U chuqur uyqu yoki REM kabi bosqichlarni koʻra olmaydi — buni faqat tibbiy asboblar qila oladi. Undan tashxis qoʻyish uchun emas, qonuniyatlarni koʻrish uchun foydalaning.</string>
-    <string name="night_sounds_explanation">SoAlarm uxlayotganingizda baland tovushlarni tinglaydi va qisqa yozuvlarni telefoningizda 7 kun saqlaydi. Hech narsa telefoningizdan chiqmaydi.</string>
+    <string name="night_sounds_explanation">{app} uxlayotganingizda baland tovushlarni tinglaydi va qisqa yozuvlarni telefoningizda 7 kun saqlaydi. Hech narsa telefoningizdan chiqmaydi.</string>
     <string name="sec_mornings">Tonglar</string>
     <string name="sec_monthly_mornings">Oylik tonglar</string>
     <string name="sec_first_steps">Ilk qadamlar</string>
@@ -897,13 +897,13 @@
     <string name="backup_share">Zaxira nusxani ulashish</string>
     <string name="backup_share_desc">Faylni Telegram, Drive yoki boshqa ilovaga yuboring.</string>
     <string name="backup_import">Fayldan import</string>
-    <string name="backup_import_desc">SoAlarm zaxira faylidan tiklash.</string>
+    <string name="backup_import_desc">{app} zaxira faylidan tiklash.</string>
     <string name="backup_saved">Zaxira nusxa saqlandi</string>
     <string name="backup_failed">Zaxira nusxani saqlab boʻlmadi</string>
-    <string name="backup_not_valid">Bu SoAlarm zaxira fayli emas.</string>
+    <string name="backup_not_valid">Bu {app} zaxira fayli emas.</string>
     <string name="backup_found">Zaxira nusxa topildi</string>
     <string name="backup_summary">Budilniklar: %1$s, Yugurishlar: %2$s, Uygʻonishlar: %3$s, Seriya: %4$s kun\nYaratilgan: %5$s</string>
-    <string name="backup_newer">Bu fayl SoAlarm ning yangiroq versiyasida yaratilgan. Baʼzi narsalar tiklanmasligi mumkin; iloji boʻlsa, avval ilovani yangilang.</string>
+    <string name="backup_newer">Bu fayl {app} ning yangiroq versiyasida yaratilgan. Baʼzi narsalar tiklanmasligi mumkin; iloji boʻlsa, avval ilovani yangilang.</string>
     <string name="backup_how">Birlashtirish yetishmaganlarini qoʻshadi va bu yerdagilarni saqlaydi. Almashtirish telefondagi hamma narsani fayldagisiga almashtiradi.</string>
     <string name="backup_merge">Birlashtirish</string>
     <string name="backup_replace">Almashtirish</string>
@@ -948,11 +948,11 @@
     <string name="buddy_auto_desc">Birinchi budilnikdan soʻng bildirishnoma doʻstingizga xabar berishni taklif qiladi.</string>
     <string name="buddy_honesty">Halollik rejimi</string>
     <string name="buddy_honesty_desc">Agar budilnik %1$s gacha bajarilmasa, doʻstingizga uxlab qolganingizni aytishni taklif qiladi.</string>
-    <string name="buddy_never_sends">SoAlarm hech narsani oʻzi yubormaydi: xabar matni tayyor holda messenjeringizni ochadi, yuborishni esa siz bosasiz.</string>
+    <string name="buddy_never_sends">{app} hech narsani oʻzi yubormaydi: xabar matni tayyor holda messenjeringizni ochadi, yuborishni esa siz bosasiz.</string>
     <string name="buddy_tell">Doʻstimga aytish</string>
     <string name="buddy_tell_x">%1$s ga aytish</string>
-    <string name="buddy_message_up">%1$s da turdim ✅ %2$s-kun 🔥 — SoAlarm</string>
-    <string name="buddy_message_overslept">Bugun uxlab qoldim 😴 Ertaga yana boshlayman. — SoAlarm</string>
+    <string name="buddy_message_up">%1$s da turdim ✅ %2$s-kun 🔥 — {app}</string>
+    <string name="buddy_message_overslept">Bugun uxlab qoldim 😴 Ertaga yana boshlayman. — {app}</string>
     <string name="buddy_prompt_up">%1$s ga turganingizni aytasizmi?</string>
     <string name="buddy_prompt_overslept">%1$s ga uxlab qolganingizni aytasizmi?</string>
     <string name="soap_in_use">Ishlatilmoqda</string>

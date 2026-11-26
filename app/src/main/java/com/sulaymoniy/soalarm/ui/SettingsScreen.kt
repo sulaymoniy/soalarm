@@ -180,7 +180,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
             LanguageSection()
             PrivacySection(prefs)
             if (onOpenReliability != null) {
-                SectionHeader(str(R.string.reliability))
+                SectionHeader(str(R.string.reliability), sticker = SettingsSticker.RELIABILITY)
                 SettingsCard {
                     ValueRow(stringResource(R.string.settings_reliability_title), null, stringResource(R.string.settings_reliability_subtitle), onClick = onOpenReliability)
                 }
@@ -194,7 +194,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
     if (showPowerDisclosure) {
         DisclosureDialog(
             title = stringResource(R.string.power_disclosure_title),
-            body = stringResource(R.string.power_disclosure_body),
+            body = str(R.string.power_disclosure_body),
             confirm = stringResource(R.string.common_agree),
             onConfirm = {
                 showPowerDisclosure = false
@@ -208,14 +208,14 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
     if (showUninstallExplain) {
         DisclosureDialog(
             title = stringResource(R.string.uninstall_explain_title),
-            body = stringResource(R.string.uninstall_explain_body),
+            body = str(R.string.uninstall_explain_body),
             confirm = stringResource(R.string.common_turn_on),
             onConfirm = {
                 showUninstallExplain = false
                 prefs.preventUninstall = true
                 val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                     .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, Protection.adminComponent(context))
-                    .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, context.getString(R.string.uninstall_explain_body))
+                    .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, str(R.string.uninstall_explain_body))
                 openSettingsScreen(context, intent)
             },
             onDismiss = { showUninstallExplain = false },

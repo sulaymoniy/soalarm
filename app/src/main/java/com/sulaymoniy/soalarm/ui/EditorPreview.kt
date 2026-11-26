@@ -92,7 +92,7 @@ fun EditorPreview(
             }
             Text(str(R.string.sound), color = TextSoft, fontSize = 13.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(soundName, color = TextMain, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(soundName, color = TextMain, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 FilledTonalIconButton(onClick = onPlay) { Text(if (previewing) "■" else "▶", fontWeight = FontWeight.Bold) }
             }
         }

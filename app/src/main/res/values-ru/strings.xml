@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sound_row_title">Звук будильника</string>
-    <string name="sound_default_name">Orkney (стандартный SoAlarm)</string>
+    <string name="sound_default_name">Orkney (стандартный {app})</string>
     <string name="sound_unknown_name">Звук будильника</string>
     <string name="sound_picker_title">Звук будильника</string>
     <string name="sound_done">Готово</string>
@@ -22,10 +22,10 @@
     <string name="settings_uninstall_title">Запрет удаления</string>
     <string name="settings_reliability_title">Надёжность будильника</string>
     <string name="power_disclosure_title">Запрет выключения</string>
-    <string name="power_disclosure_body">SoAlarm использует службу специальных возможностей только пока звонит будильник: закрывает меню питания, чтобы вы не выключили телефон вместо того, чтобы проснуться. В остальное время приложение ничего не читает и не собирает, и ничего не покидает ваш телефон.\n\nОтключить можно в любой момент здесь или в настройках Android. Принудительный перезапуск (Питание + Громкость вниз) заблокировать нельзя — после включения телефона будильник зазвонит снова.</string>
-    <string name="power_off_step">На следующем экране найдите SoAlarm и включите его.</string>
+    <string name="power_disclosure_body">{app} использует службу специальных возможностей только пока звонит будильник: закрывает меню питания, чтобы вы не выключили телефон вместо того, чтобы проснуться. В остальное время приложение ничего не читает и не собирает, и ничего не покидает ваш телефон.\n\nОтключить можно в любой момент здесь или в настройках Android. Принудительный перезапуск (Питание + Громкость вниз) заблокировать нельзя — после включения телефона будильник зазвонит снова.</string>
+    <string name="power_off_step">На следующем экране найдите {app} и включите его.</string>
     <string name="uninstall_explain_title">Запрет удаления</string>
-    <string name="uninstall_explain_body">Чтобы вы не удалили SoAlarm ради пропуска будильника, приложение просит права «администратора устройства». Пока они включены, Android не даст удалить приложение. Данные не собираются и не покидают ваш телефон.\n\nОтключите это здесь в любой момент, чтобы удалить приложение как обычно.</string>
+    <string name="uninstall_explain_body">Чтобы вы не удалили {app} ради пропуска будильника, приложение просит права «администратора устройства». Пока они включены, Android не даст удалить приложение. Данные не собираются и не покидают ваш телефон.\n\nОтключите это здесь в любой момент, чтобы удалить приложение как обычно.</string>
     <string name="uninstall_off_while_ringing">Это нельзя отключить, пока звонит будильник.</string>
     <string name="admin_warning">Будильники не будут защищены от удаления.</string>
     <string name="power_guard_description">SoAlarm использует это только пока звонит будильник: закрывает меню питания, чтобы вы не выключили телефон вместо того, чтобы проснуться. Приложение никогда не читает и не собирает содержимое экрана, и ничего не покидает ваш телефон.</string>
@@ -37,10 +37,10 @@
     <string name="rel_exact">Точные будильники разрешены</string>
     <string name="rel_fullscreen">Полноэкранный будильник разрешён</string>
     <string name="rel_battery">Батарея без ограничений (будильники и пробежки с выключенным экраном)</string>
-    <string name="rel_samsung_title">Добавьте SoAlarm в «Приложения без спящего режима»</string>
-    <string name="rel_samsung_steps">Настройки → Батарея → Ограничения фонового использования → Приложения без спящего режима → + → SoAlarm. Приложения не могут добавить себя сами, поэтому сделайте это один раз.</string>
+    <string name="rel_samsung_title">Добавьте {app} в «Приложения без спящего режима»</string>
+    <string name="rel_samsung_steps">Настройки → Батарея → Ограничения фонового использования → Приложения без спящего режима → + → {app}. Приложения не могут добавить себя сами, поэтому сделайте это один раз.</string>
     <string name="rel_samsung_button">Открыть настройки батареи</string>
-    <string name="a_few_minutes_after_your_alarm">Через несколько минут после будильника SoAlarm спросит, не уснули ли вы снова. Если не ответите, он зазвонит ещё раз.</string>
+    <string name="a_few_minutes_after_your_alarm">Через несколько минут после будильника {app} спросит, не уснули ли вы снова. Если не ответите, он зазвонит ещё раз.</string>
     <string name="a_few_settings_so_your_alarms">Пара настроек, чтобы будильники всегда звонили</string>
     <string name="a_plain_list_instead_of_floating">Обычный список вместо плавающих пузырьков.</string>
     <string name="a_trophy_is_waiting_in_achievements">В разделе «Достижения» вас ждёт кубок.</string>
@@ -336,7 +336,7 @@
     <string name="legends">Легенды</string>
     <string name="less_precise_on_this_phone_no">На этом телефоне менее точно (нет барометра, считаются только шаги).</string>
     <string name="less_than_a_minute">меньше минуты</string>
-    <string name="lets_soalarm_ring_at_the_exact">Чтобы SoAlarm звонил ровно в выбранную минуту.</string>
+    <string name="lets_soalarm_ring_at_the_exact">Чтобы {app} звонил ровно в выбранную минуту.</string>
     <string name="lets_the_alarm_screen_open_over">Чтобы экран будильника открывался поверх экрана блокировки.</string>
     <string name="like_the_toothpaste_in_the_bathroom">например, на зубную пасту в ванной. Чтобы выключить будильник, вы его отсканируете.</string>
     <string name="listening">🎙️ Слушаю…</string>
@@ -414,7 +414,7 @@
     <string name="none">Нет</string>
     <string name="none_2">✓ Нет</string>
     <string name="none_noticed">Не замечено.</string>
-    <string name="not_active_yet_allow_soalarm_in">Пока не работает: разрешите SoAlarm в настройках специальных возможностей.</string>
+    <string name="not_active_yet_allow_soalarm_in">Пока не работает: разрешите {app} в настройках специальных возможностей.</string>
     <string name="not_finished">Не завершено</string>
     <string name="not_now">Не сейчас</string>
     <string name="not_quite_here_is_a_new">Неверно. Вот новый пример.</string>
@@ -431,7 +431,7 @@
     <string name="off">, выкл.</string>
     <string name="off_2">Выкл.</string>
     <string name="on">, вкл.</string>
-    <string name="on_samsung_also_add_soalarm_to">"\n\nНа Samsung также добавьте SoAlarm в «Приложения без спящего режима» (Настройки → Батарея → Ограничения фонового использования)."</string>
+    <string name="on_samsung_also_add_soalarm_to">"\n\nНа Samsung также добавьте {app} в «Приложения без спящего режима» (Настройки → Батарея → Ограничения фонового использования)."</string>
     <string name="once">Один раз</string>
     <string name="one_goal_for_tomorrow_you_ll">Одна цель на завтра. Вы увидите её, когда зазвонит будильник.</string>
     <string name="one_hand_is_enough">Достаточно одной руки 🖐️</string>
@@ -582,7 +582,7 @@
     <string name="snooze_free_week">Неделя без повторов</string>
     <string name="snoozed">С повтором</string>
     <string name="snoozed_for_x_min">Повтор через %1$s мин</string>
-    <string name="soalarm_x">SoAlarm %1$s</string>
+    <string name="soalarm_x">{app} %1$s</string>
     <string name="soap_collection">Коллекция мыла</string>
     <string name="soap_confirmed_now_just_rub">✅ Мыло есть. Теперь просто трите.</string>
     <string name="soap_found_keep_lathering">Мыло найдено, продолжайте намыливать…</string>
@@ -614,7 +614,7 @@
     <string name="stop_2">■ Стоп</string>
     <string name="stop_press_and_hold_to_finish">Стоп. Удерживайте, чтобы завершить пробежку</string>
     <string name="stop_the_run">Завершить пробежку</string>
-    <string name="stops_android_from_putting_soalarm_to">Не даёт Android усыплять SoAlarm, чтобы будильники не пропускались.</string>
+    <string name="stops_android_from_putting_soalarm_to">Не даёт Android усыплять {app}, чтобы будильники не пропускались.</string>
     <string name="streak">Серия</string>
     <string name="streak_0_days_start_again_today">Серия 0 дней. Начните заново сегодня.</string>
     <string name="stream">Ручей</string>
@@ -667,8 +667,8 @@
     <string name="this_would_have_stopped_the_alarm">Это выключило бы будильник.</string>
     <string name="tide">Прилив</string>
     <string name="time">Время</string>
-    <string name="to_sense_when_you_sleep_soalarm">"\n\nЧтобы понимать, когда вы спите, SoAlarm нужно разрешение на физическую активность."</string>
-    <string name="to_track_runs_with_the_screen">Чтобы отслеживать пробежки с выключенным экраном, разрешите SoAlarm работать в фоне.</string>
+    <string name="to_sense_when_you_sleep_soalarm">"\n\nЧтобы понимать, когда вы спите, {app} нужно разрешение на физическую активность."</string>
+    <string name="to_track_runs_with_the_screen">Чтобы отслеживать пробежки с выключенным экраном, разрешите {app} работать в фоне.</string>
     <string name="today_s_promise">Обещание на сегодня</string>
     <string name="today_you_promised_x">Сегодня вы обещали: %1$s</string>
     <string name="tomorrow_s_promise">Обещание на завтра</string>
@@ -724,7 +724,7 @@
     <string name="wake_up_check">Проверка, что вы не уснули</string>
     <string name="wake_up_times">Время подъёма</string>
     <string name="wake_up_times_this_week">Время подъёма на этой неделе</string>
-    <string name="waking_from_light_sleep_feels_easier">Проснуться в фазе лёгкого сна проще. С окном в %1$s мин SoAlarm может зазвонить между %2$s и %3$s, но никогда позже %4$s.</string>
+    <string name="waking_from_light_sleep_feels_easier">Проснуться в фазе лёгкого сна проще. С окном в %1$s мин {app} может зазвонить между %2$s и %3$s, но никогда позже %4$s.</string>
     <string name="wallpaper">Обои</string>
     <string name="wallpaper_images_nasa_public_domain_and">Обои (NASA, общественное достояние) и картографические данные © участники OpenStreetMap.</string>
     <string name="wash_hands">Помыть руку</string>
@@ -740,9 +740,9 @@
     <string name="weekends">Выходные</string>
     <string name="weekly">По неделям</string>
     <string name="what_s_one_thing_you_ll">Что одно вы сделаете завтра? Вы увидите это, когда зазвонит будильник.</string>
-    <string name="while_this_alarm_rings_soalarm_closes">Пока звонит этот будильник, SoAlarm закрывает меню питания, чтобы нельзя было сбежать, выключив телефон. Для этого один раз разрешите его в настройках специальных возможностей.</string>
+    <string name="while_this_alarm_rings_soalarm_closes">Пока звонит этот будильник, {app} закрывает меню питания, чтобы нельзя было сбежать, выключив телефон. Для этого один раз разрешите его в настройках специальных возможностей.</string>
     <string name="win_the_morning">Выиграй утро</string>
-    <string name="without_the_physical_activity_permission_soalarm">Без разрешения на физическую активность SoAlarm не чувствует ваш сон. Всё остальное работает как обычно.</string>
+    <string name="without_the_physical_activity_permission_soalarm">Без разрешения на физическую активность {app} не чувствует ваш сон. Всё остальное работает как обычно.</string>
     <string name="x_by_x_x">%1$s до %2$s %3$s</string>
     <string name="x_distance">%1$s: дистанция</string>
     <string name="x_h_x_min">%1$s ч %2$s мин</string>
@@ -788,7 +788,7 @@
     <string name="needs_rear_camera">Нужна основная камера</string>
     <string name="pushup_setup">Поставьте телефон так, чтобы ОСНОВНАЯ камера смотрела на вас с 1–2 м.</string>
     <string name="sleep_explanation">Телефон измеряет, когда, сколько и насколько беспокойно вы спите, по движениям и звукам. Он не видит фазы вроде глубокого сна или REM — это под силу только медицинским приборам. Используйте это, чтобы замечать закономерности, а не ставить диагнозы.</string>
-    <string name="night_sounds_explanation">Пока вы спите, SoAlarm прислушивается к громким звукам и хранит короткие записи на телефоне 7 дней. Ничего не покидает ваш телефон.</string>
+    <string name="night_sounds_explanation">Пока вы спите, {app} прислушивается к громким звукам и хранит короткие записи на телефоне 7 дней. Ничего не покидает ваш телефон.</string>
     <string name="sec_mornings">Утро</string>
     <string name="sec_monthly_mornings">Утро за месяц</string>
     <string name="sec_first_steps">Первые шаги</string>
@@ -941,13 +941,13 @@
     <string name="backup_share">Отправить копию</string>
     <string name="backup_share_desc">Отправьте файл в Telegram, Диск или другое приложение.</string>
     <string name="backup_import">Импорт из файла</string>
-    <string name="backup_import_desc">Восстановить из файла резервной копии SoAlarm.</string>
+    <string name="backup_import_desc">Восстановить из файла резервной копии {app}.</string>
     <string name="backup_saved">Копия сохранена</string>
     <string name="backup_failed">Не удалось сохранить копию</string>
-    <string name="backup_not_valid">Это не файл резервной копии SoAlarm.</string>
+    <string name="backup_not_valid">Это не файл резервной копии {app}.</string>
     <string name="backup_found">Найдена резервная копия</string>
     <string name="backup_summary">Будильников: %1$s, пробежек: %2$s, подъёмов: %3$s, серия: %4$s дн.\nСоздана: %5$s</string>
-    <string name="backup_newer">Файл создан более новой версией SoAlarm. Что-то может не восстановиться — по возможности сначала обновите приложение.</string>
+    <string name="backup_newer">Файл создан более новой версией {app}. Что-то может не восстановиться — по возможности сначала обновите приложение.</string>
     <string name="backup_how">«Объединить» добавит недостающее и сохранит всё, что есть. «Заменить» заменит всё на телефоне данными из файла.</string>
     <string name="backup_merge">Объединить</string>
     <string name="backup_replace">Заменить</string>
@@ -992,11 +992,11 @@
     <string name="buddy_auto_desc">После первого будильника уведомление предложит написать напарнику.</string>
     <string name="buddy_honesty">Режим честности</string>
     <string name="buddy_honesty_desc">Если будильник не выполнен к %1$s, предложит признаться напарнику, что вы проспали.</string>
-    <string name="buddy_never_sends">SoAlarm ничего не отправляет сам: он открывает мессенджер с готовым текстом, а отправляете вы.</string>
+    <string name="buddy_never_sends">{app} ничего не отправляет сам: он открывает мессенджер с готовым текстом, а отправляете вы.</string>
     <string name="buddy_tell">Написать напарнику</string>
     <string name="buddy_tell_x">Написать: %1$s</string>
-    <string name="buddy_message_up">Встал в %1$s ✅ День %2$s 🔥 — SoAlarm</string>
-    <string name="buddy_message_overslept">Сегодня проспал 😴 Завтра снова в строю. — SoAlarm</string>
+    <string name="buddy_message_up">Встал в %1$s ✅ День %2$s 🔥 — {app}</string>
+    <string name="buddy_message_overslept">Сегодня проспал 😴 Завтра снова в строю. — {app}</string>
     <string name="buddy_prompt_up">Написать %1$s, что вы встали?</string>
     <string name="buddy_prompt_overslept">Признаться %1$s, что проспали?</string>
     <string name="soap_in_use">В работе</string>

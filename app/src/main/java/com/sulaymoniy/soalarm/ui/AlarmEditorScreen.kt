@@ -1,5 +1,8 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import com.sulaymoniy.soalarm.ui.theme.TextSoft
 import com.sulaymoniy.soalarm.ui.theme.TextMain
@@ -379,10 +382,17 @@ fun AlarmEditorScreen(
     ) { padding ->
         var sheet by remember { mutableStateOf("") }
         val formScroll = rememberScrollState()
+        val reveal = rememberReveal()
+        // Website-style: the big time header scrolls away (its parts fade, the water lags behind)
+        // and a compact sticky bar takes over; all driven by the scroll offset, no jumps.
+        var headerH by remember { mutableIntStateOf(1) }
+        val ringsIn = AlarmTime.ringsInText(AlarmTime.nextTrigger(draft))
+        val barShown by remember { derivedStateOf { formScroll.value > headerH * 0.34f } }
+        // Clipped, so the sticky bar can slide in from under the title bar.
+        Box(Modifier.fillMaxSize().padding(padding).clipToBounds()) {
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .imePadding()
                 .verticalScroll(formScroll)
                 // Room under the last card so nothing hides behind Save.
@@ -392,9 +402,12 @@ fun AlarmEditorScreen(
             TimeHeader(
                 hour = timeState.hour,
                 minute = timeState.minute,
-                ringsIn = AlarmTime.ringsInText(AlarmTime.nextTrigger(draft)),
+                ringsIn = ringsIn,
                 onChange = { h, m -> timeState.hour = h; timeState.minute = m },
                 timeModifier = Modifier.shared("alarm-time-${initial?.id ?: 0L}"),
+                modifier = Modifier.onSizeChanged { headerH = it.height.coerceAtLeast(1) },
+                collapse = { (formScroll.value / (headerH * 0.9f)).coerceIn(0f, 1f) },
+                parallax = { formScroll.value.coerceAtMost(headerH) * 0.3f },
             )
 
             // A live preview of the ringing screen; it fades away as the form scrolls up.
@@ -414,12 +427,7 @@ fun AlarmEditorScreen(
                     }
                 },
                 onOpenPreview = { com.sulaymoniy.soalarm.alarm.AlarmService.preview(context, draft) },
-                modifier = Modifier.graphicsLayer {
-                    val k = (formScroll.value / 500f).coerceIn(0f, 1f)
-                    alpha = 1f - k
-                    scaleX = 1f - 0.08f * k
-                    scaleY = 1f - 0.08f * k
-                },
+                modifier = Modifier.revealOnScroll(reveal),
             )
 
             // The optional water-glass time picker (Settings), as a second way to set the time.
@@ -437,15 +445,15 @@ fun AlarmEditorScreen(
             }
 
             // Repeat
-            SectionHeader(str(R.string.repeat))
-            SettingsCard { Box(Modifier.padding(12.dp)) { RepeatDays(days) { days = it } } }
+            SectionHeader(str(R.string.repeat), Modifier.revealOnScroll(reveal))
+            SettingsCard(Modifier.revealOnScroll(reveal)) { Box(Modifier.padding(12.dp)) { RepeatDays(days) { days = it } } }
 
             // Wake-up challenges: the row of tiles.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionHeader(str(R.string.wake_up_challenges), Modifier.weight(1f))
+                SectionHeader(str(R.string.wake_up_challenges), Modifier.weight(1f).revealOnScroll(reveal))
                 Text("${steps.size}/${ChallengeSteps.MAX}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(end = 20.dp, top = 14.dp))
             }
-            SettingsCard {
+            SettingsCard(Modifier.revealOnScroll(reveal)) {
                 ChallengeSlots(
                     steps = steps,
                     onOpen = { i -> draftStep = ""; flow = "edit:$i" },
@@ -461,16 +469,16 @@ fun AlarmEditorScreen(
             }
 
             // Wake-up check, prevent power-off
-            SectionHeader(str(R.string.after_it_rings))
-            SettingsCard {
+            SectionHeader(str(R.string.after_it_rings), Modifier.revealOnScroll(reveal))
+            SettingsCard(Modifier.revealOnScroll(reveal)) {
                 ValueRow(str(R.string.wake_up_check), offOr(wakeCheck) { str(R.string.x_min, it) }, onClick = { sheet = "check" })
                 CardDivider()
                 PowerOffRow(checked = powerOff, onChecked = { powerOff = it })
             }
 
             // Sound
-            SectionHeader(str(R.string.sound))
-            SettingsCard {
+            SectionHeader(str(R.string.sound), Modifier.revealOnScroll(reveal))
+            SettingsCard(Modifier.revealOnScroll(reveal)) {
                 Row(
                     Modifier.fillMaxWidth().clickable { showPicker = true }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -516,8 +524,8 @@ fun AlarmEditorScreen(
             }
 
             // Wallpaper
-            SectionHeader(str(R.string.wallpaper))
-            SettingsCard {
+            SectionHeader(str(R.string.wallpaper), Modifier.revealOnScroll(reveal))
+            SettingsCard(Modifier.revealOnScroll(reveal)) {
                 Row(
                     Modifier.fillMaxWidth().clickable { showWallpaperPicker = true }.padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -536,8 +544,8 @@ fun AlarmEditorScreen(
             }
 
             // More options
-            SectionHeader(str(R.string.more_options_2))
-            SettingsCard {
+            SectionHeader(str(R.string.more_options_2), Modifier.revealOnScroll(reveal))
+            SettingsCard(Modifier.revealOnScroll(reveal)) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
@@ -565,6 +573,19 @@ fun AlarmEditorScreen(
                     ValueRow(str(R.string.delete_alarm), null, titleColor = Danger, chevron = false, onClick = { onDelete(initial) })
                 }
             }
+        }
+        // The compact sticky bar fades in as the header leaves; a tap scrolls back up to it.
+        if (barShown) {
+            TimeBar(
+                timeState.hour, timeState.minute, ringsIn,
+                // Solid, sliding down with the scroll (no half-transparent overlap with the header).
+                modifier = Modifier.graphicsLayer {
+                    val k = ((formScroll.value - headerH * 0.34f) / (headerH * 0.14f)).coerceIn(0f, 1f)
+                    translationY = (k - 1f) * size.height
+                },
+                onClick = { scope.launch { formScroll.animateScrollTo(0) } },
+            )
+        }
         }
 
         when (sheet) {

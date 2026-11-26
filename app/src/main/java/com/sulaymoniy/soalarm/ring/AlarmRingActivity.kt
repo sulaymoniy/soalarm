@@ -482,7 +482,8 @@ internal fun RingIntro(
 ) {
     Box(Modifier.fillMaxSize()) {
         // Wallpaper (or the default gradient), with a dark scrim so the text stays readable.
-        Wallpaper(extras.wallpaperType, extras.wallpaperId, extras.wallpaperUri)
+        // The design's caption isn't drawn at the top (it collided with the date); it goes under the time.
+        Wallpaper(extras.wallpaperType, extras.wallpaperId, extras.wallpaperUri, caption = false)
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
         Column(
             Modifier
@@ -497,6 +498,18 @@ internal fun RingIntro(
             // Only the clock ticks; the label, promise and wallpaper don't recompose with it.
             RingClock()
             AlarmTitle(listOf(extras.emoji, extras.label).filter { it.isNotBlank() }.joinToString("  "))
+            wallpaperCaption(extras.wallpaperType, extras.wallpaperId)?.let { caption ->
+                Text(
+                    caption.uppercase(),
+                    color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 3.sp,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+            }
             if (promise != null) {
                 FrostedPanel(
                     tint = Color(0xFF0E1116),

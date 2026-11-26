@@ -164,9 +164,9 @@ private object Reliability {
         if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
             add(
                 ReliabilityItem(
-                    title = context.getString(R.string.rel_samsung_title),
+                    title = com.sulaymoniy.soalarm.i18n.str(R.string.rel_samsung_title),
                     done = prefs.samsungNeverSleepDone,
-                    steps = context.getString(R.string.rel_samsung_steps),
+                    steps = com.sulaymoniy.soalarm.i18n.str(R.string.rel_samsung_steps),
                     manual = true,
                     fix = { openAppBatterySettings(it) },
                     markDone = { prefs.samsungNeverSleepDone = true },

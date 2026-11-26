@@ -93,13 +93,17 @@ object L {
 
     fun s(@StringRes id: Int, args: Array<out Any?>): String {
         val r = res
-        val pattern = r?.getString(id) ?: Defaults.text(id) ?: return "?"
+        val pattern = (r?.getString(id) ?: Defaults.text(id) ?: return "?").withAppName(r)
         return if (args.isEmpty()) pattern else String.format(if (r != null) locale else Locale.US, pattern, *args)
     }
 
+    /** Texts say "{app}" where the app's name goes, so it comes from one place (app_name). */
+    private fun String.withAppName(r: android.content.res.Resources?): String =
+        if (contains("{app}")) replace("{app}", r?.getString(com.sulaymoniy.soalarm.R.string.app_name) ?: Defaults.text(com.sulaymoniy.soalarm.R.string.app_name) ?: "") else this
+
     fun p(@PluralsRes id: Int, n: Int, args: Array<out Any?>): String {
         val r = res
-        val pattern = r?.getQuantityString(id, n) ?: Defaults.plural(id, n) ?: return "$n"
+        val pattern = (r?.getQuantityString(id, n) ?: Defaults.plural(id, n) ?: return "$n").withAppName(r)
         return String.format(if (r != null) locale else Locale.US, pattern, *args)
     }
 }

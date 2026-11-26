@@ -195,8 +195,16 @@ object Wallpapers {
  * Draws a wallpaper filling the available space. [thumbnail] uses a smaller image and
  * text so it works in the picker grid. Unknown or broken choices show [Wallpapers.DEFAULT].
  */
+/** The caption of a drawn design wallpaper (e.g. "Step through."), or null for images and colours. */
+fun wallpaperCaption(type: String, id: String?): String? = when (type) {
+    Wallpapers.Realm.LEGENDS.name -> Legends.DESIGNS.firstOrNull { it.id == id }?.caption
+    Wallpapers.Realm.SUCCESS.name -> Wallpapers.DESIGNS.firstOrNull { it.id == id }?.caption
+    else -> null
+}?.takeIf { it.isNotBlank() }
+
+/** [caption] false: the design's caption isn't drawn (the ring screen shows it under the time instead). */
 @Composable
-fun Wallpaper(type: String, id: String?, uri: String?, modifier: Modifier = Modifier, thumbnail: Boolean = false) {
+fun Wallpaper(type: String, id: String?, uri: String?, modifier: Modifier = Modifier, thumbnail: Boolean = false, caption: Boolean = true) {
     val context = LocalContext.current
     Box(modifier.fillMaxSize()) {
         when (type) {
@@ -213,11 +221,11 @@ fun Wallpaper(type: String, id: String?, uri: String?, modifier: Modifier = Modi
             Wallpapers.Realm.COLOR.name -> GradientFill(Wallpapers.GRADIENTS.firstOrNull { it.id == id }?.colors ?: Wallpapers.DEFAULT)
             Wallpapers.Realm.LEGENDS.name -> {
                 val d = Legends.DESIGNS.firstOrNull { it.id == id }
-                if (d == null) GradientFill(Wallpapers.DEFAULT) else DesignFill(d, thumbnail)
+                if (d == null) GradientFill(Wallpapers.DEFAULT) else DesignFill(d, thumbnail, caption)
             }
             Wallpapers.Realm.SUCCESS.name -> {
                 val d = Wallpapers.DESIGNS.firstOrNull { it.id == id }
-                if (d == null) GradientFill(Wallpapers.DEFAULT) else DesignFill(d, thumbnail)
+                if (d == null) GradientFill(Wallpapers.DEFAULT) else DesignFill(d, thumbnail, caption)
             }
             Wallpapers.NONE -> GradientFill(Wallpapers.DEFAULT)
             // A realm that no longer exists (Quotes): show the default Space image.
@@ -232,10 +240,10 @@ private fun GradientFill(colors: List<Color>) {
 }
 
 @Composable
-private fun DesignFill(d: Wallpapers.Design, thumbnail: Boolean) {
+private fun DesignFill(d: Wallpapers.Design, thumbnail: Boolean, caption: Boolean = true) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(d.colors)), contentAlignment = Alignment.TopCenter) {
         Canvas(Modifier.fillMaxSize()) { d.draw(this) }
-        Text(
+        if (caption) Text(
             d.caption.uppercase(),
             color = Color.White,
             fontSize = if (thumbnail) 9.sp else 26.sp,
