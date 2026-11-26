@@ -1207,5 +1207,6 @@ internal object Defaults {
         m[R.string.sound_mine_empty] = "Sounds you add appear here."
         m[R.string.sound_preview] = "Play"
         m[R.string.sound_stop_preview] = "Stop"
+        m[R.string.acc_err_google_unavailable] = "Google sign-in didn't work on this phone. Make sure a Google account is added in Android Settings, or sign in with email instead."
     }
 }

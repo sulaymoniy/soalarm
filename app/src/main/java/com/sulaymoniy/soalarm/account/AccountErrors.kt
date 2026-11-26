@@ -38,7 +38,13 @@ object AccountErrors {
     fun message(e: Throwable, emailFlow: Boolean = false, expectedEmail: String? = null): String? {
         val code = (e as? com.google.firebase.auth.FirebaseAuthException)?.errorCode
         return when {
-            e is SignInCancelled || e is GetCredentialCancellationException || e is NoCredentialException -> null
+            e is SignInCancelled || e is GetCredentialCancellationException -> null
+            // Android found no Google account it could use: none on the phone, or (for the
+            // developer) this build's signing SHA-1 isn't registered in Firebase. Say so.
+            e is NoCredentialException -> {
+                report(e, "Google sign-in found no usable account (no Google account, or this build's SHA-1 isn't in Firebase)")
+                str(R.string.acc_err_google_unavailable)
+            }
             e is WrongGoogleAccount -> str(R.string.acc_err_other_account, e.expected)
             e is FirebaseFirestoreException && e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
                 report(e, "Firestore rejected the request (are the security rules deployed?)")
