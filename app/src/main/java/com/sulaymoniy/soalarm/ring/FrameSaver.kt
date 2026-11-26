@@ -31,6 +31,7 @@ object FrameSaver {
 
     /** Returns a short message for the user. Runs on the analysis thread. */
     fun save(context: Context, frame: Bitmap, hands: List<List<Pt>>, foam: FoamResult, state: WashState): String {
+        if (!com.sulaymoniy.soalarm.BuildConfig.DEBUG) return ""
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         val lines = values(stamp, frame, hands, foam, state)
         val annotated = annotate(frame, hands, foam.debug, lines)

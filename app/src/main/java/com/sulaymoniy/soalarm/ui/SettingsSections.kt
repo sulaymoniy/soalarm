@@ -84,12 +84,15 @@ fun ChallengesSection(prefs: Prefs, onBuddy: () -> Unit) {
     var lab by remember { mutableStateOf(false) }
     SectionHeader(str(R.string.wake_up_challenges), sticker = SettingsSticker.CHALLENGES)
     SettingsCard {
-        ValueRow(str(R.string.challenge_lab), null, str(R.string.try_a_sensor_or_camera_challenge), onClick = { lab = true })
-        CardDivider()
-        ValueRow(str(R.string.test_wash_check), null, str(R.string.try_the_hand_washing_camera_check), onClick = {
-            context.startActivity(Intent(context, WashTestActivity::class.java))
-        })
-        CardDivider()
+        // Test screens (with their debug overlays and "Save frame"): debug builds only.
+        if (com.sulaymoniy.soalarm.BuildConfig.DEBUG) {
+            ValueRow(str(R.string.challenge_lab), null, str(R.string.try_a_sensor_or_camera_challenge), onClick = { lab = true })
+            CardDivider()
+            ValueRow(str(R.string.test_wash_check), null, str(R.string.try_the_hand_washing_camera_check), onClick = {
+                context.startActivity(Intent(context, WashTestActivity::class.java))
+            })
+            CardDivider()
+        }
         ValueRow(str(R.string.buddy_title), prefs.buddyName.ifBlank { str(R.string.off_2) }, onClick = onBuddy)
     }
     if (lab) {

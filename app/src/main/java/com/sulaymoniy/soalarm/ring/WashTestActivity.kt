@@ -52,6 +52,11 @@ class WashTestActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Test screen (debug overlay, "Save frame"): not in release builds.
+        if (!com.sulaymoniy.soalarm.BuildConfig.DEBUG) {
+            finish()
+            return
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
             SoAlarmTheme {

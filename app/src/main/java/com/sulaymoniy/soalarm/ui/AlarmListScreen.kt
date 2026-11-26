@@ -460,7 +460,7 @@ private fun AlarmListScreen(
                         Text(
                             str(R.string.app_name),
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { showLab = true }),
+                            modifier = if (com.sulaymoniy.soalarm.BuildConfig.DEBUG) Modifier.combinedClickable(onClick = {}, onLongClick = { showLab = true }) else Modifier,
                         )
                         // Small steam badge with the streak (wisps + number); its own dim "0" look when there is none yet.
                         Spacer(Modifier.width(10.dp))

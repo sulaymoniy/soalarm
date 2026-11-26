@@ -37,6 +37,11 @@ class ChallengeLabActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Test mode (debug overlays): not in release builds.
+        if (!com.sulaymoniy.soalarm.BuildConfig.DEBUG) {
+            finish()
+            return
+        }
         val kind = Challenges.byType(intent.getStringExtra(EXTRA_TYPE).orEmpty())
         if (kind == null) {
             finish()

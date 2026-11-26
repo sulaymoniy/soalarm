@@ -229,7 +229,7 @@ internal class SoundPreview(private val context: Context) {
                 }
                 mp.apply { isLooping = false; setOnCompletionListener { onDone() } }
             } catch (e: Exception) {
-                Log.w(TAG, "Preview failed for $uri", e)
+                Log.w(TAG, "Preview failed", e)
                 null
             }
         }
