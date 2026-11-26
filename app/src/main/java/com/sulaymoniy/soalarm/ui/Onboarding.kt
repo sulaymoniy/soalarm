@@ -99,6 +99,15 @@ fun OnboardingScreen(onFinish: (Alarm?) -> Unit) {
     val time = rememberTimePickerState(7, 0, android.text.format.DateFormat.is24HourFormat(context))
     var days by rememberSaveable { mutableIntStateOf(Days.EVERY_DAY) }
     BackHandler(enabled = page > 0) { page-- }
+    // First the "Why Solarm" story, then the steps.
+    var storyDone by rememberSaveable { mutableStateOf(false) }
+    if (!storyDone) {
+        WhyStory(onboarding = true) {
+            Prefs.get(context).storySeen = true
+            storyDone = true
+        }
+        return
+    }
     LaunchedEffect(Unit) { com.sulaymoniy.soalarm.account.Account.listen() }
     val signedIn by com.sulaymoniy.soalarm.account.Account.user.collectAsState()
 

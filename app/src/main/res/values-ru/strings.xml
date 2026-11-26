@@ -2498,5 +2498,13 @@
     <string name="po_global_on_sheet">Защита от выключения включена для всех будильников. Изменить можно в настройках.</string>
     <string name="po_open_settings">Открыть настройки</string>
     <string name="settings_power_subtitle">Защищает все будильники. Можно включить и для отдельных будильников.</string>
+    <string name="story_1">Почти два года я пользовался приложением-будильником.</string>
+    <string name="story_2">Я так научился выключать будильник в полусне, что так и не просыпался.</string>
+    <string name="story_3">И я придумал одно правило: чтобы выключить будильник, помойте руку с мылом.</string>
+    <string name="story_4">Холодная вода, вы на ногах — и уже не спите. В кровати не схитришь. Надеюсь, вам тоже поможет.</string>
+    <string name="story_sign">— Мухаммаджон, создатель {app}</string>
+    <string name="story_lets_start">Начнём</string>
+    <string name="story_stop">Стоп</string>
+    <string name="why_app">Почему {app}</string>
 </resources>
 

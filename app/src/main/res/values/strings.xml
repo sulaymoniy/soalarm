@@ -2416,5 +2416,13 @@
     <string name="po_global_on_sheet">Power-off protection is on for all alarms. Change it in Settings.</string>
     <string name="po_open_settings">Open settings</string>
     <string name="settings_power_subtitle">Protects all alarms. You can also turn it on for single alarms.</string>
+    <string name="story_1">I used an alarm app for almost two years.</string>
+    <string name="story_2">I got so good at stopping alarms half asleep that I never woke up.</string>
+    <string name="story_3">So I made one rule: to stop the alarm, wash your hand with soap.</string>
+    <string name="story_4">Cold water, standing up, awake. No faking it in bed. I hope it works for you too.</string>
+    <string name="story_sign">— Muhammadjon, maker of {app}</string>
+    <string name="story_lets_start">Let’s start</string>
+    <string name="story_stop">Stop</string>
+    <string name="why_app">Why {app}</string>
 </resources>
 

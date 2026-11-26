@@ -76,6 +76,11 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = if (sp.contains("achievements_seen")) sp.getStringSet("achievements_seen", emptySet())!!.toSet() else null
         set(value) = sp.edit { putStringSet("achievements_seen", value ?: emptySet()) }
 
+    /** The "Why Solarm" story was shown (in onboarding, or once after the update). */
+    var storySeen: Boolean
+        get() = sp.getBoolean("story_seen", false)
+        set(value) = sp.edit { putBoolean("story_seen", value) }
+
     /** The first-launch intro was shown (or skipped). */
     var onboardingDone: Boolean
         get() = sp.getBoolean("onboarding_done", false)

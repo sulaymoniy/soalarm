@@ -2382,5 +2382,13 @@
     <string name="po_global_on_sheet">Oʻchirishdan himoya barcha budilniklar uchun yoqilgan. Uni Sozlamalarda oʻzgartiring.</string>
     <string name="po_open_settings">Sozlamalarni ochish</string>
     <string name="settings_power_subtitle">Barcha budilniklarni himoya qiladi. Alohida budilniklar uchun ham yoqish mumkin.</string>
+    <string name="story_1">Deyarli ikki yil bir budilnik ilovasidan foydalandim.</string>
+    <string name="story_2">Yarim uyquda budilnikni oʻchirishni shunchalik oʻrganib oldimki, umuman uygʻonmasdim.</string>
+    <string name="story_3">Shunda bitta qoida oʻylab topdim: budilnikni oʻchirish uchun qoʻlingizni sovun bilan yuving.</string>
+    <string name="story_4">Sovuq suv, oyoqda, uygʻoq. Toʻshakda aldab boʻlmaydi. Umid qilamanki, sizga ham yordam beradi.</string>
+    <string name="story_sign">— Muhammadjon, {app} muallifi</string>
+    <string name="story_lets_start">Boshladik</string>
+    <string name="story_stop">Toʻxtat</string>
+    <string name="why_app">Nega {app}</string>
 </resources>
 

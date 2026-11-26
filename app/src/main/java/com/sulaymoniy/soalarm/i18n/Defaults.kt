@@ -1148,5 +1148,13 @@ internal object Defaults {
         m[R.string.po_global_on_sheet] = "Power-off protection is on for all alarms. Change it in Settings."
         m[R.string.po_open_settings] = "Open settings"
         m[R.string.settings_power_subtitle] = "Protects all alarms. You can also turn it on for single alarms."
+        m[R.string.story_1] = "I used an alarm app for almost two years."
+        m[R.string.story_2] = "I got so good at stopping alarms half asleep that I never woke up."
+        m[R.string.story_3] = "So I made one rule: to stop the alarm, wash your hand with soap."
+        m[R.string.story_4] = "Cold water, standing up, awake. No faking it in bed. I hope it works for you too."
+        m[R.string.story_sign] = "— Muhammadjon, maker of {app}"
+        m[R.string.story_lets_start] = "Let’s start"
+        m[R.string.story_stop] = "Stop"
+        m[R.string.why_app] = "Why {app}"
     }
 }

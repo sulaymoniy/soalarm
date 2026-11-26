@@ -136,11 +136,21 @@ fun SoAlarmRoot(
     val prefs = remember { com.sulaymoniy.soalarm.settings.Prefs.get(context) }
     var showIntro by rememberSaveable { mutableStateOf(false) }
     var allSet by remember { mutableStateOf(false) }
+    var showStory by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(alarms) {
         val list = alarms ?: return@LaunchedEffect
         if (!prefs.onboardingDone) {
             if (list.isNotEmpty()) prefs.onboardingDone = true else showIntro = true
         }
+        // People who were already set up see the "Why Solarm" story once after this update.
+        if (prefs.onboardingDone && !prefs.storySeen) showStory = true
+    }
+    if (showStory) {
+        WhyStory(onboarding = false) {
+            prefs.storySeen = true
+            showStory = false
+        }
+        return
     }
     if (showIntro) {
         OnboardingScreen(onFinish = { alarm ->
