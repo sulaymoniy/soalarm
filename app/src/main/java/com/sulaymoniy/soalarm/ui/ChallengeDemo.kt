@@ -130,7 +130,6 @@ fun ChallengeDemo(type: String, size: Dp, modifier: Modifier = Modifier, amount:
     val tm = rememberTextMeasurer()
     val washIcons = if (kind == DemoKind.WASH) WashIcons(
         androidx.compose.ui.res.painterResource(R.drawable.ms_back_hand),
-        androidx.compose.ui.res.painterResource(R.drawable.ms_soap),
         androidx.compose.ui.res.painterResource(R.drawable.ms_water_drop),
     ) else null
     val text = demoCaption(type)
@@ -207,7 +206,17 @@ private fun DrawScope.phone(topLeft: Offset, w: Float, h: Float, lens: Boolean =
 // ---- the demos ----
 
 /** Material Symbols icons (Google, Apache 2.0) the hand-washing demo is built from. */
-private class WashIcons(val hand: Painter, val soap: Painter, val drop: Painter)
+private class WashIcons(val hand: Painter, val drop: Painter)
+/** A plain soap bar (the "soap" symbol is a hand with bubbles, which read as a second hand). */
+internal fun DrawScope.soapBar(c: Offset, width: Float, deg: Float = 0f) {
+    val h = width * 0.55f
+    rotate(deg, c) {
+        drawRoundRect(Color(0xFF6FB7AB), Offset(c.x - width / 2, c.y - h / 2 + h * 0.12f), Size(width, h), CornerRadius(h * 0.42f))
+        drawRoundRect(Color(0xFF9FD8CF), Offset(c.x - width / 2, c.y - h / 2), Size(width, h), CornerRadius(h * 0.42f))
+        drawRoundRect(Color.White.copy(alpha = 0.45f), Offset(c.x - width * 0.32f, c.y - h * 0.3f), Size(width * 0.38f, h * 0.16f), CornerRadius(h * 0.08f))
+    }
+}
+
 
 /** [painter] drawn [s] px wide centred on [c], turned by [deg], in [color]. */
 private fun DrawScope.icon(painter: Painter, c: Offset, s: Float, color: Color, deg: Float = 0f, alpha: Float = 1f) {
@@ -246,7 +255,7 @@ private fun DrawScope.wash(p: Float, icons: WashIcons) {
     icon(icons.hand, handC, w * 0.46f, Skin, deg = turn)
     // The soap comes over, touches the hand, goes back.
     val touch = sin(seg(p, 0.15f, 0.32f) * PI.toFloat())
-    icon(icons.soap, Offset(w * (0.84f - 0.16f * touch), h * (0.66f - 0.06f * touch)), w * 0.2f, Color(0xFF9FD8CF), deg = -20f * touch)
+    soapBar(Offset(w * (0.84f - 0.16f * touch), h * (0.7f - 0.08f * touch)), w * 0.2f, deg = -20f * touch)
     // Foam grows around the hand, rinses away.
     val foam = seg(p, 0.28f, 0.6f) * (1 - seg(p, 0.66f, 0.8f))
     if (foam > 0f) {

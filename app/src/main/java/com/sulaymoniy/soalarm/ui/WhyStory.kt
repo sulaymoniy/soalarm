@@ -134,7 +134,7 @@ private fun storyText(page: Int) = str(
 )
 
 /** Icons the panels borrow (Material Symbols, Apache 2.0). */
-private class StoryIcons(val hand: Painter, val soap: Painter, val drop: Painter)
+private class StoryIcons(val hand: Painter, val drop: Painter)
 
 /** One looping picture (4 s); "Remove animations" shows its key moment, still. */
 @Composable
@@ -146,7 +146,7 @@ private fun StoryPanel(page: Int, modifier: Modifier) {
         rememberInfiniteTransition(label = "story").animateFloat(0f, 1f, infiniteRepeatable(tween(4_000, easing = LinearEasing), RepeatMode.Restart), label = "t")
     }
     val tm = rememberTextMeasurer()
-    val icons = StoryIcons(painterResource(R.drawable.ms_back_hand), painterResource(R.drawable.ms_soap), painterResource(R.drawable.ms_water_drop))
+    val icons = StoryIcons(painterResource(R.drawable.ms_back_hand), painterResource(R.drawable.ms_water_drop))
     val stop = str(R.string.story_stop)
     Canvas(modifier.clearAndSetSemantics { }) {
         val p = t.value
@@ -222,20 +222,23 @@ private fun DrawScope.washing(p: Float, icons: StoryIcons) {
     drawLine(Color(0xFFB9C3D6), pt(0.62f, 0.14f), pt(0.44f, 0.14f), w * 0.04f, StrokeCap.Round)
     drawLine(Color(0xFFB9C3D6), pt(0.44f, 0.14f), pt(0.44f, 0.24f), w * 0.04f, StrokeCap.Round)
     drawArc(Color(0xFF3A4878), 0f, 180f, false, pt(0.18f, 0.6f), Size(w * 0.56f, h * 0.24f), style = Stroke(w * 0.022f))
+    // Bubo stands in the sink with his own short right arm under the stream (one hand is
+    // enough). His right arm tip sits at (+0.38 s, +0.18 s) from his centre.
+    val s = w * 0.42f
+    val tip = pt(0.44f, 0.56f)
+    bubo(tip.x - 0.38f * s, tip.y - 0.184f * s, s, BuboMood.HAPPY, p)
+    // Drops fall from the tap onto that arm.
     for (i in 0..2) {
-        val y = 0.28f + ((p * 5 + i / 3f) % 1f) * 0.2f
-        iconAt(icons.drop, pt(0.44f, y), w * 0.07f, WaterS)
+        val y = 0.27f + ((p * 5 + i / 3f) % 1f) * (tip.y / h - 0.3f)
+        iconAt(icons.drop, pt(0.44f, y), w * 0.06f, WaterS)
     }
-    // Bubo beside the sink, one arm under the water with foam on it.
-    bubo(w * 0.72f, h * 0.6f, w * 0.38f, BuboMood.HAPPY, p)
-    val rub = sin(p * 18f) * w * 0.01f
-    drawLine(Color(0xFF6FB7AB), pt(0.6f, 0.62f), pt(0.46f, 0.5f) + Offset(rub, 0f), w * 0.05f, StrokeCap.Round)
+    // Foam grows and shrinks around the arm while he rubs.
     val foam = 0.5f + 0.5f * sin(p * 2 * PI.toFloat())
-    for ((x, y, r) in listOf(Triple(0.44f, 0.48f, 0.035f), Triple(0.5f, 0.52f, 0.03f), Triple(0.4f, 0.53f, 0.025f), Triple(0.47f, 0.44f, 0.022f))) {
-        drawCircle(Color.White.copy(alpha = 0.9f), w * r * (0.6f + 0.4f * foam), pt(x, y))
+    for ((dx, dy, r) in listOf(Triple(0.0f, -0.02f, 0.03f), Triple(0.04f, 0.0f, 0.026f), Triple(-0.03f, 0.01f, 0.022f), Triple(0.015f, 0.035f, 0.02f))) {
+        drawCircle(Color.White.copy(alpha = 0.92f), w * r * (0.6f + 0.4f * foam), tip + Offset(w * dx, h * dy))
     }
-    // The soap on the edge.
-    iconAt(icons.soap, pt(0.26f, 0.66f), w * 0.14f, Color(0xFF9FD8CF))
+    // A soap bar on the sink edge.
+    soapBar(pt(0.68f, 0.66f), w * 0.16f, deg = -8f)
     // Sparkles.
     for ((x, y, k) in listOf(Triple(0.2f, 0.3f, 0f), Triple(0.84f, 0.26f, 0.33f), Triple(0.7f, 0.86f, 0.66f))) {
         val tw = (0.5f + 0.5f * sin((p + k) * 2 * PI.toFloat())).coerceIn(0f, 1f)
