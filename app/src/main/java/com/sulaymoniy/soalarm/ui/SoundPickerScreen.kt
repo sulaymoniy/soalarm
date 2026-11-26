@@ -1,216 +1,490 @@
 package com.sulaymoniy.soalarm.ui
 
-import com.sulaymoniy.soalarm.i18n.str
+import android.Manifest
+import android.content.ContentUris
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.os.Build
+import android.provider.MediaStore
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.util.Log
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.alarm.AlarmSound
-import com.sulaymoniy.soalarm.alarm.AlarmSoundOption
+import com.sulaymoniy.soalarm.i18n.str
+import com.sulaymoniy.soalarm.sound.SoAlarmSounds
+import com.sulaymoniy.soalarm.sound.SoundChoice
+import com.sulaymoniy.soalarm.sound.SoundGroup
+import com.sulaymoniy.soalarm.sound.UserSounds
+import com.sulaymoniy.soalarm.sound.songs.Catalog
+import com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** One row of the picker. [uri] null = Dawn, the default. */
+private data class SoundRowData(
+    val key: String,
+    val title: String,
+    val uri: String?,
+    val group: SoundGroup,
+    val user: UserSounds.Item? = null,
+    val random: Boolean = false,
+)
+
+private val GROUP_ICON = mapOf(
+    SoundGroup.DEFAULT to R.drawable.ms_wb_twilight,
+    SoundGroup.CALM to R.drawable.ms_spa,
+    SoundGroup.FUN to R.drawable.ms_celebration,
+    SoundGroup.LOUD to R.drawable.ms_campaign,
+    SoundGroup.MINE to R.drawable.ms_library_music,
+    SoundGroup.DEVICE to R.drawable.ms_smartphone,
+)
+
+private fun keyOf(uri: String?) = uri ?: "__default__"
+
 /**
- * Pick the sound an alarm plays. Tapping a row selects it and previews it at alarm
- * volume; tapping the playing row again stops it. "Done" returns the chosen URI
- * (null = Dawn, the default); back/cancel keeps the old one.
+ * Pick the sound an alarm plays: section chips at the top, the list grouped under section
+ * headers (each with "Random" first), a ▶ preview on every row, "Add sound" and "Select"
+ * at the bottom. Returns the chosen value (null = Dawn); Cancel keeps the old one.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-
-    var options by remember { mutableStateOf<List<AlarmSoundOption>?>(null) }
-    var selectedKey by remember { mutableStateOf(current ?: AlarmSoundOption.DEFAULT_KEY) }
-    var selectedUri by remember { mutableStateOf(current) }
-    var playingKey by remember { mutableStateOf<String?>(null) }
-
     val preview = remember { SoundPreview(context) }
-    // A song picked from the phone's files: shown at the top of the list.
-    var song by remember { mutableStateOf<AlarmSoundOption?>(null) }
+    var selected by rememberSaveable { mutableStateOf(current) }
+    var playingKey by remember { mutableStateOf<String?>(null) }
+    var userItems by remember { mutableStateOf(UserSounds.all(context)) }
 
-    // Load the phone's alarm sounds off the main thread.
-    LaunchedEffect(Unit) {
-        options = withContext(Dispatchers.IO) {
-            val list = AlarmSound.options(context)
-            if (current != null && list.none { it.uri == current }) {
-                song = AlarmSoundOption(AlarmSound.name(context, current), current)
-            }
-            list
-        }
+    // Device sounds load only when that section is opened (music needs a permission).
+    val currentIsDevice = current != null && !current.startsWith("soalarm:")
+    var deviceOpen by rememberSaveable { mutableStateOf(currentIsDevice) }
+    var ringtones by remember { mutableStateOf<List<SoundRowData>?>(null) }
+    var music by remember { mutableStateOf<List<SoundRowData>?>(null) }
+    val audioPermission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
+    var musicAllowed by remember { mutableStateOf(Permissions.granted(context, audioPermission)) }
+    val askMusic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { musicAllowed = it }
+    LaunchedEffect(deviceOpen) {
+        if (deviceOpen && ringtones == null) ringtones = withContext(Dispatchers.IO) { loadRingtones(context) }
+    }
+    LaunchedEffect(deviceOpen, musicAllowed) {
+        if (deviceOpen && musicAllowed && music == null) music = withContext(Dispatchers.IO) { loadMusic(context) }
     }
 
-    // Stop the preview when the app goes to the background, and when leaving the screen.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        preview.stop()
-        playingKey = null
-    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { preview.stop(); playingKey = null }
     DisposableEffect(Unit) { onDispose { preview.release() } }
 
-    fun onRowTap(option: AlarmSoundOption) {
-        selectedKey = option.key
-        selectedUri = option.uri
-        if (playingKey == option.key) {
-            preview.stop()
-            playingKey = null
+    fun togglePreview(row: SoundRowData) {
+        if (playingKey == row.key) {
+            preview.stop(); playingKey = null
         } else {
-            playingKey = option.key
-            scope.launch { preview.play(option.uri) { if (playingKey == option.key) playingKey = null } }
+            playingKey = row.key
+            scope.launch { preview.play(row.uri) { if (playingKey == row.key) playingKey = null } }
         }
     }
 
-    val songPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    // Add sound / edit / delete.
+    var adding by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<EditState?>(null) }
+    var deleting by remember { mutableStateOf<UserSounds.Item?>(null) }
+    val addLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        if (!AlarmSound.keepAccess(context, uri)) {
-            Toast.makeText(context, str(R.string.this_app_may_lose_access_to), Toast.LENGTH_LONG).show()
-        }
+        preview.stop(); playingKey = null
         scope.launch {
-            val title = withContext(Dispatchers.IO) { AlarmSound.songName(context, uri.toString()) }
-                ?: context.getString(R.string.sound_unknown_name)
-            val option = AlarmSoundOption(title, uri.toString())
-            song = option
-            playingKey = null
-            onRowTap(option)
+            adding = true
+            val result = withContext(Dispatchers.IO) { UserSounds.add(context, uri) }
+            adding = false
+            when (result) {
+                is UserSounds.AddResult.Added -> {
+                    userItems = UserSounds.all(context)
+                    editing = EditState(result.item, result.durationMs, isNew = true)
+                }
+                UserSounds.AddResult.TooBig -> Toast.makeText(context, str(R.string.sound_too_big), Toast.LENGTH_LONG).show()
+                UserSounds.AddResult.Unsupported -> Toast.makeText(context, str(R.string.sound_unsupported), Toast.LENGTH_LONG).show()
+            }
         }
     }
+
+    // The list: header, Random, then the sounds of each section.
+    val groups = SoundGroup.entries
+    val rowsBy: Map<SoundGroup, List<SoundRowData>> = remember(userItems, ringtones, music) {
+        groups.associateWith { g ->
+            val own = Catalog.ALARMS.filter { SoundChoice.groupOf(it.section) == g }.map {
+                val uri = SoAlarmSounds.uri(it)
+                val title = SoAlarmSounds.title(it) + if (uri == null) " (${str(R.string.sound_default_tag)})" else ""
+                SoundRowData(keyOf(uri), title, uri, g)
+            }
+            val mine = userItems.filter { it.group == g }.map { SoundRowData(UserSounds.uri(it), it.name, UserSounds.uri(it), g, user = it) }
+            val device = if (g == SoundGroup.DEVICE) ringtones.orEmpty() + music.orEmpty() else emptyList()
+            own + mine + device
+        }
+    }
+    val listState = rememberLazyListState()
+    // Index of each section's header in the list, for the chips.
+    val headerIndex = remember(rowsBy, deviceOpen, musicAllowed) {
+        var i = 0
+        groups.associateWith { g ->
+            val at = i
+            val rows = rowsBy[g].orEmpty()
+            i += 1 // header
+            i += when {
+                g == SoundGroup.DEVICE && !deviceOpen -> 1
+                g == SoundGroup.DEVICE -> 1 + rows.size + (if (!musicAllowed) 1 else 0) + (if (ringtones == null) 1 else 0)
+                rows.isEmpty() -> 1 // the empty note
+                else -> 1 + rows.size
+            }
+            at
+        }
+    }
+    val visibleGroup by remember { derivedStateOf { headerIndex.entries.lastOrNull { it.value <= listState.firstVisibleItemIndex }?.key ?: SoundGroup.DEFAULT } }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.sound_picker_title)) },
-                navigationIcon = {
-                    TextButton(onClick = { preview.stop(); onCancel() }) {
-                        Text(stringResource(R.string.sound_cancel))
+            Column {
+                TopAppBar(
+                    title = { Text(str(R.string.sound_picker_title)) },
+                    navigationIcon = { TextButton(onClick = { preview.stop(); onCancel() }) { Text(str(R.string.sound_cancel)) } },
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                ) {
+                    items(groups) { g ->
+                        FilterChip(
+                            selected = g == visibleGroup,
+                            onClick = {
+                                if (g == SoundGroup.DEVICE) deviceOpen = true
+                                scope.launch { listState.animateScrollToItem(headerIndex[g] ?: 0) }
+                            },
+                            label = { Text(AlarmSound.groupTitle(g)) },
+                            leadingIcon = { Icon(painterResource(GROUP_ICON.getValue(g)), null, Modifier.size(18.dp)) },
+                        )
                     }
-                },
-                actions = {
-                    TextButton(onClick = { preview.stop(); onDone(selectedUri) }) {
-                        Text(stringResource(R.string.sound_done), fontWeight = FontWeight.Bold)
+                }
+            }
+        },
+        bottomBar = {
+            Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 6.dp) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                        Text(str(R.string.sound_add), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(end = 10.dp))
+                        FloatingActionButton(
+                            onClick = { preview.stop(); playingKey = null; addLauncher.launch(arrayOf("audio/*")) },
+                            shape = RoundedCornerShape(50),
+                            modifier = Modifier.size(52.dp).semantics { contentDescription = str(R.string.sound_add) },
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(painterResource(R.drawable.ms_music_note), null, Modifier.size(24.dp))
+                                Icon(painterResource(R.drawable.ic_add), null, Modifier.size(14.dp).align(Alignment.TopEnd))
+                            }
+                        }
                     }
-                },
-            )
+                    Spacer(Modifier.height(10.dp))
+                    Button(onClick = { preview.stop(); onDone(selected) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                        Text(str(R.string.sound_select), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    }
+                }
+            }
         },
     ) { padding ->
-        val list = options
-        if (list == null) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 16.dp)) {
+            for (g in groups) {
+                item(key = "h_$g") { SectionTitle(g) }
+                val rows = rowsBy[g].orEmpty()
+                if (g == SoundGroup.DEVICE && !deviceOpen) {
+                    item(key = "open_device") {
+                        FilledTonalButton(onClick = { deviceOpen = true }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                            Text(str(R.string.sound_open_device))
+                        }
+                    }
+                    continue
+                }
+                if (g == SoundGroup.DEVICE && ringtones == null) item(key = "device_loading") {
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) }
+                }
+                if (rows.isEmpty() && g != SoundGroup.DEVICE) {
+                    item(key = "empty_$g") { Text(str(R.string.sound_mine_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) }
+                } else if (rows.isNotEmpty()) {
+                    // Random: a different sound from this section at every ring.
+                    val r = SoundRowData("random_$g", str(R.string.sound_random), SoundChoice.randomUri(g), g, random = true)
+                    item(key = r.key) {
+                        SoundRow(r, selected == r.uri, playingKey == r.key, subtitle = str(R.string.sound_random_desc), onSelect = { selected = r.uri }, onPreview = { togglePreview(r) })
+                    }
+                    items(rows, key = { it.key }) { row ->
+                        var menu by remember { mutableStateOf(false) }
+                        Box {
+                            SoundRow(
+                                row, keyOf(selected) == row.key, playingKey == row.key,
+                                onSelect = { selected = row.uri },
+                                onPreview = { togglePreview(row) },
+                                onLongClick = row.user?.let { { menu = true } },
+                            )
+                            row.user?.let { item ->
+                                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                    DropdownMenuItem(text = { Text(str(R.string.sound_rename)) }, onClick = {
+                                        menu = false; editing = EditState(item, UserSounds.durationMs(UserSounds.file(context, item)), isNew = false)
+                                    })
+                                    DropdownMenuItem(text = { Text(str(R.string.sound_move)) }, onClick = {
+                                        menu = false; editing = EditState(item, UserSounds.durationMs(UserSounds.file(context, item)), isNew = false)
+                                    })
+                                    DropdownMenuItem(text = { Text(str(R.string.sound_delete), color = Danger) }, onClick = { menu = false; deleting = item })
+                                }
+                            }
+                        }
+                    }
+                }
+                if (g == SoundGroup.DEVICE && !musicAllowed) item(key = "music_permission") {
+                    Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+                        Text(str(R.string.sound_music_permission), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        FilledTonalButton(onClick = { askMusic.launch(audioPermission) }, modifier = Modifier.padding(top = 6.dp)) { Text(str(R.string.allow)) }
+                    }
+                }
+                if (g == SoundGroup.DEVICE && !music.isNullOrEmpty()) item(key = "music_note") {
+                    Text(str(R.string.sound_music_locked_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                }
             }
-            return@Scaffold
         }
-        LazyColumn(Modifier.fillMaxSize().padding(padding)) {
-            item(key = "__pick_song__") {
-                TextButton(
-                    onClick = { preview.stop(); playingKey = null; songPicker.launch(arrayOf("audio/*")) },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                ) {
-                    Text(str(R.string.pick_a_song), style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth())
-                }
-                HorizontalDivider()
+    }
+
+    if (adding) {
+        AlertDialog(onDismissRequest = {}, confirmButton = {}, text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(24.dp)); Spacer(Modifier.width(16.dp)); Text(str(R.string.sound_adding))
             }
-            song?.let { picked ->
-                item(key = picked.key) {
-                    SoundRow(picked.title, picked.key == selectedKey, picked.key == playingKey) { onRowTap(picked) }
-                    HorizontalDivider()
+        })
+    }
+    editing?.let { state ->
+        EditSoundDialog(
+            state = state,
+            onSave = { item ->
+                UserSounds.update(context, item)
+                userItems = UserSounds.all(context)
+                if (state.isNew) selected = UserSounds.uri(item)
+                editing = null
+            },
+            onCancel = {
+                // Cancelling a new sound takes it back out.
+                if (state.isNew) { UserSounds.delete(context, state.item); userItems = UserSounds.all(context) }
+                editing = null
+            },
+        )
+    }
+    deleting?.let { item ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            text = { Text(str(R.string.sound_delete_confirm, item.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    preview.stop(); playingKey = null
+                    UserSounds.delete(context, item)
+                    if (selected == UserSounds.uri(item)) selected = null
+                    userItems = UserSounds.all(context)
+                    deleting = null
+                }) { Text(str(R.string.sound_delete), color = Danger) }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(str(R.string.sound_cancel)) } },
+        )
+    }
+}
+
+private class EditState(val item: UserSounds.Item, val durationMs: Long, val isNew: Boolean)
+
+/** Name, section and start point of a sound the user added. */
+@Composable
+private fun EditSoundDialog(state: EditState, onSave: (UserSounds.Item) -> Unit, onCancel: () -> Unit) {
+    var name by remember { mutableStateOf(state.item.name) }
+    var group by remember { mutableStateOf(state.item.group) }
+    val maxStart = ((state.durationMs - 1000).coerceAtLeast(0) / 1000).toInt().coerceAtMost(UserSounds.MAX_START_MS / 1000)
+    var start by remember { mutableStateOf((state.item.startMs / 1000).coerceAtMost(maxStart)) }
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(str(if (state.isNew) R.string.sound_add_title else R.string.sound_edit_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(value = name, onValueChange = { name = it.take(40) }, label = { Text(str(R.string.sound_name)) }, singleLine = true)
+                Text(str(R.string.sound_group), style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (g in listOf(SoundGroup.FUN, SoundGroup.CALM, SoundGroup.LOUD, SoundGroup.MINE)) {
+                        FilterChip(selected = group == g, onClick = { group = g }, label = { Text(AlarmSound.groupTitle(g), maxLines = 1, fontSize = 12.sp) })
+                    }
+                }
+                if (maxStart > 0) {
+                    Text(str(R.string.sound_start_at, start), style = MaterialTheme.typography.labelLarge)
+                    Slider(value = start.toFloat(), onValueChange = { start = it.toInt() }, valueRange = 0f..maxStart.toFloat())
                 }
             }
-            // SoAlarm's own sounds by section, then the phone's alarm sounds.
-            val groups = list.filter { it.key != song?.key }.groupBy { it.section }
-            val order = com.sulaymoniy.soalarm.sound.synth.Section.entries.map<com.sulaymoniy.soalarm.sound.synth.Section, com.sulaymoniy.soalarm.sound.synth.Section?> { it } + null
-            for (section in order) {
-                val rows = groups[section].orEmpty()
-                if (rows.isEmpty()) continue
-                item(key = "header_${section ?: "phone"}") {
-                    Text(
-                        if (section == null) str(R.string.sound_section_phone) else com.sulaymoniy.soalarm.sound.SoAlarmSounds.sectionTitle(section),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 20.dp, top = 18.dp, bottom = 4.dp),
-                    )
-                }
-                items(rows, key = { it.key }) { option ->
-                    val title = if (option.uri == null) "${option.title} (${str(R.string.sound_default_tag)})" else option.title
-                    SoundRow(title, option.key == selectedKey, option.key == playingKey) { onRowTap(option) }
-                    HorizontalDivider()
-                }
-            }
+        },
+        confirmButton = {
+            TextButton(enabled = name.isNotBlank(), onClick = { onSave(state.item.copy(name = name.trim(), group = group, startMs = start * 1000)) }) { Text(str(R.string.save)) }
+        },
+        dismissButton = { TextButton(onClick = onCancel) { Text(str(R.string.sound_cancel)) } },
+    )
+}
+
+@Composable
+private fun SectionTitle(g: SoundGroup) {
+    Row(Modifier.padding(start = 20.dp, top = 18.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(GROUP_ICON.getValue(g)), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(8.dp))
+        Text(AlarmSound.groupTitle(g), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SoundRow(
+    row: SoundRowData,
+    selected: Boolean,
+    playing: Boolean,
+    subtitle: String? = null,
+    onSelect: () -> Unit,
+    onPreview: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+) {
+    val highlight = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else androidx.compose.ui.graphics.Color.Transparent
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(highlight)
+            .combinedClickable(role = Role.RadioButton, onClick = onSelect, onLongClick = onLongClick)
+            .semantics { this.selected = selected }
+            .padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onSelect)
+        if (row.random) Icon(painterResource(R.drawable.ms_shuffle), null, Modifier.padding(end = 6.dp).size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(row.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+        IconButton(onClick = onPreview, modifier = Modifier.semantics { contentDescription = str(if (playing) R.string.sound_stop_preview else R.string.sound_preview) }) {
+            if (playing) PlayingBars() else Icon(painterResource(R.drawable.ms_play_arrow), null)
         }
     }
 }
 
+/** Three bouncing bars while a preview plays (still bars with "Remove animations"). */
 @Composable
-private fun SoundRow(title: String, selected: Boolean, playing: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick)
-            .semantics { contentDescription = title }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = onClick)
-        Text(
-            title,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f).padding(start = 8.dp),
-        )
-        if (playing) {
-            Text(
-                stringResource(R.string.sound_playing),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            CircularProgressIndicator(
-                modifier = Modifier.padding(start = 8.dp).size(18.dp),
-                strokeWidth = 2.dp,
-            )
+private fun PlayingBars() {
+    val color = MaterialTheme.colorScheme.primary
+    val reduce = rememberReduceMotion()
+    val t = rememberInfiniteTransition(label = "bars")
+    Row(Modifier.size(22.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
+        for (k in 0..2) {
+            val h = if (reduce) 0.6f else t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(380 + k * 90), RepeatMode.Reverse), label = "bar$k").value
+            Box(Modifier.width(5.dp).fillMaxHeight(h).clip(RoundedCornerShape(2.dp)).background(color))
         }
     }
 }
+
+private fun loadRingtones(context: Context): List<SoundRowData> = runCatching {
+    val m = RingtoneManager(context).apply { setType(RingtoneManager.TYPE_ALARM) }
+    val c = m.cursor
+    buildList {
+        while (c.moveToNext()) {
+            val title = c.getString(RingtoneManager.TITLE_COLUMN_INDEX) ?: continue
+            val uri = m.getRingtoneUri(c.position).toString()
+            add(SoundRowData(uri, title, uri, SoundGroup.DEVICE))
+        }
+    }
+}.getOrDefault(emptyList())
+
+/** Music files on the phone (needs the audio permission). */
+private fun loadMusic(context: Context): List<SoundRowData> = runCatching {
+    val coll = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+    context.contentResolver.query(
+        coll, arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE),
+        "${MediaStore.Audio.Media.IS_MUSIC} != 0", null, "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE",
+    )?.use { c ->
+        buildList {
+            while (c.moveToNext() && size < 500) {
+                val uri = ContentUris.withAppendedId(coll, c.getLong(0)).toString()
+                add(SoundRowData(uri, c.getString(1) ?: continue, uri, SoundGroup.DEVICE))
+            }
+        }
+    }.orEmpty()
+}.getOrDefault(emptyList())
 
 /**
  * Plays one sound preview at a time, at alarm volume. Preparing happens off the main
@@ -230,21 +504,27 @@ internal class SoundPreview(private val context: Context) {
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .build()
 
-    suspend fun play(uri: String?, onDone: () -> Unit) {
+    suspend fun play(choice: String?, onDone: () -> Unit) {
         stop()
         val created = withContext(Dispatchers.IO) {
             try {
-                val own = com.sulaymoniy.soalarm.sound.SoAlarmSounds.songFor(uri)
-                val mp = if (own != null) {
-                    // Made on the phone the first time it's needed (a second or so).
-                    val f = com.sulaymoniy.soalarm.sound.SoAlarmSounds.ensure(context, own) ?: return@withContext null
-                    MediaPlayer().apply {
+                // "Random" previews one sound of its section.
+                val uri = SoundChoice.resolve(context, choice)
+                val own = SoAlarmSounds.songFor(uri)
+                val user = UserSounds.byUri(context, uri)
+                val mp = when {
+                    user != null -> MediaPlayer().apply {
                         setAudioAttributes(attributes)
-                        setDataSource(f.path)
+                        setDataSource(UserSounds.file(context, user).path)
                         prepare()
+                        if (user.startMs > 0) seekTo(user.startMs)
                     }
-                } else {
-                    MediaPlayer().apply {
+                    own != null -> {
+                        // Made on the phone the first time it's needed (a second or so).
+                        val f = SoAlarmSounds.ensure(context, own) ?: return@withContext null
+                        MediaPlayer().apply { setAudioAttributes(attributes); setDataSource(f.path); prepare() }
+                    }
+                    else -> MediaPlayer().apply {
                         setAudioAttributes(attributes)
                         setDataSource(context, uri!!.toUri())
                         prepare()

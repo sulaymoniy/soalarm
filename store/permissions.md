@@ -10,6 +10,7 @@ Taken from the merged manifest of the **store** release build (your own manifest
 | `CAMERA` | Hand-washing, push-ups and code-scan challenges. Frames are checked on the phone and thrown away | Only when an alarm uses a camera challenge: when you pick that challenge, or from the "Camera: used only while an alarm rings…" card |
 | `RECORD_AUDIO` | "Say your promise" challenge and the optional night-sounds diary (clips stay on the phone) | When you pick the promise challenge, or switch on Night sounds in Settings |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | Measure a run, and the "Step outside" challenge | When you start a GPS run, or pick the Step outside challenge. Never in the background |
+| `READ_MEDIA_AUDIO` (Android 13+), `READ_EXTERNAL_STORAGE` (Android 12 and older) | List the music on the phone so it can be chosen as an alarm sound. Files are played where they are, never uploaded | Only when the user opens the "Device" section of the sound picker, below a line that explains why |
 | `ACTIVITY_RECOGNITION` | Step counting: stairs challenge, treadmill runs, sleep movement | When you pick the stairs challenge, start a treadmill run, or start sleep tracking |
 
 ## Special access (the user turns it on in system Settings)
