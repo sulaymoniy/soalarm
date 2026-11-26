@@ -16,7 +16,7 @@ import com.sulaymoniy.soalarm.settings.Prefs
 @Composable
 fun PrivacySection(prefs: Prefs) {
     var crashes by remember { mutableStateOf(prefs.sendCrashReports) }
-    SectionHeader(str(R.string.sec_privacy))
+    SectionHeader(str(R.string.sec_privacy), sticker = SettingsSticker.PRIVACY)
     SettingsCard {
         SwitchRow(str(R.string.send_crash_reports), crashes, {
             crashes = it
@@ -32,7 +32,7 @@ fun DeveloperSection() {
     val context = LocalContext.current
     val debuggable = remember { context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 }
     if (!debuggable) return
-    SectionHeader(str(R.string.sec_developer))
+    SectionHeader(str(R.string.sec_developer), sticker = SettingsSticker.DEVELOPER)
     SettingsCard {
         ValueRow(str(R.string.test_crash), null, str(R.string.test_crash_desc), onClick = {
             throw RuntimeException("Test crash from Settings → Developer (debug build)")

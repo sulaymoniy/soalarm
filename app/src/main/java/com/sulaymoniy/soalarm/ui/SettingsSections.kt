@@ -53,7 +53,7 @@ fun AlarmsSection(prefs: Prefs, onPickSound: () -> Unit) {
     var simpleList by remember { mutableStateOf(prefs.simpleList) }
     var waterClock by remember { mutableStateOf(prefs.waterClock) }
     var sheet by remember { mutableStateOf("") }
-    SectionHeader(str(R.string.alarms))
+    SectionHeader(str(R.string.alarms), sticker = SettingsSticker.ALARMS)
     SettingsCard {
         ValueRow(str(R.string.default_sound), AlarmSound.name(context, prefs.defaultSoundUri), onClick = onPickSound)
         CardDivider()
@@ -82,7 +82,7 @@ fun AlarmsSection(prefs: Prefs, onPickSound: () -> Unit) {
 fun ChallengesSection(prefs: Prefs, onBuddy: () -> Unit) {
     val context = LocalContext.current
     var lab by remember { mutableStateOf(false) }
-    SectionHeader(str(R.string.wake_up_challenges))
+    SectionHeader(str(R.string.wake_up_challenges), sticker = SettingsSticker.CHALLENGES)
     SettingsCard {
         ValueRow(str(R.string.challenge_lab), null, str(R.string.try_a_sensor_or_camera_challenge), onClick = { lab = true })
         CardDivider()
@@ -120,7 +120,7 @@ fun SleepSection(prefs: Prefs, onWindDown: () -> Unit) {
             AlarmTime.formatTime(context, t.hour, t.minute)
         } ?: str(R.string.on_short)
     }
-    SectionHeader(str(R.string.sleep))
+    SectionHeader(str(R.string.sleep), sticker = SettingsSticker.SLEEP)
     SettingsCard {
         ValueRow(str(R.string.wind_down_title), windDownValue, onClick = onWindDown)
         CardDivider()
@@ -198,7 +198,7 @@ fun RunSection(prefs: Prefs) {
     var autoPause by remember { mutableStateOf(prefs.runAutoPause) }
     var sheet by remember { mutableStateOf("") }
     val voices = listOf(1000 to str(R.string.every_km), 500 to str(R.string.every_0_5_km), 0 to str(R.string.off_2))
-    SectionHeader(str(R.string.run))
+    SectionHeader(str(R.string.run), sticker = SettingsSticker.RUN)
     SettingsCard {
         ValueRow(str(R.string.units), if (miles) str(R.string.miles) else str(R.string.kilometres), onClick = { sheet = "units" })
         CardDivider()
@@ -239,7 +239,7 @@ fun LanguageSection() {
         "ru" -> "Русский"
         else -> str(R.string.language_system)
     }
-    SectionHeader(str(R.string.sec_language_region))
+    SectionHeader(str(R.string.sec_language_region), sticker = SettingsSticker.LANGUAGE)
     SettingsCard {
         ValueRow(str(R.string.language), name(current), onClick = { open = true })
     }
@@ -262,7 +262,7 @@ fun AboutSection(onShowIntro: () -> Unit = {}) {
     val context = LocalContext.current
     var credits by remember { mutableStateOf(false) }
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?" }
-    SectionHeader(str(R.string.about))
+    SectionHeader(str(R.string.about), sticker = SettingsSticker.ABOUT)
     SettingsCard {
         ValueRow(str(R.string.version), version)
         CardDivider()

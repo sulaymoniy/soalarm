@@ -69,7 +69,7 @@ fun BackupSection() {
         }
     }
 
-    SectionHeader(str(R.string.sec_backup))
+    SectionHeader(str(R.string.sec_backup), sticker = SettingsSticker.BACKUP)
     SettingsCard {
     ValueRow(str(R.string.backup_export), null, str(R.string.backup_export_desc), onClick = { exportTo.launch(LocalBackup.fileName()) })
     CardDivider()

@@ -55,18 +55,36 @@ val CardNavy = Color(0xFF141C38)
 val DividerNavy = Color(0xFF222B4A)
 val Danger = Color(0xFFE5676B)
 
-/** A small grey section header, above a card. */
+/** A small grey section header, above a card; big Settings sections also get their [sticker]. */
 @Composable
-fun SectionHeader(title: String, modifier: Modifier = Modifier) {
-    Text(
-        title,
-        color = TextSoft,
-        fontSize = 13.sp,
-        fontWeight = FontWeight.Medium,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp),
-    )
+fun SectionHeader(title: String, modifier: Modifier = Modifier, sticker: SettingsSticker? = null) {
+    if (sticker == null) {
+        Text(
+            title,
+            color = TextSoft,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp),
+        )
+        return
+    }
+    androidx.compose.foundation.layout.Row(
+        modifier.padding(start = 16.dp, end = 20.dp, top = 20.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Sticker(sticker, 30.dp)
+        Text(
+            title,
+            color = TextSoft,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 10.dp),
+        )
+    }
 }
 
 /** A rounded card holding rows; put [CardDivider] between them. */
