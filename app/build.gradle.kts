@@ -30,10 +30,11 @@ android {
     defaultConfig {
         applicationId = "com.sulaymoniy.soalarm"
         minSdk = 26
-        targetSdk = 37
-        // Raise versionCode by 1 every time you upload a new build to Google Play.
+        // The level Google Play requires for new apps and updates (Android 16, since Aug 31 2026).
+        targetSdk = 36
+        // Raise versionCode by 1 for every build you upload (Galaxy Store and Google Play).
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
     }
 
     signingConfigs {
@@ -50,8 +51,12 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
-            // Kept off so MediaPipe's native code works without extra keep rules.
-            isMinifyEnabled = false
+            // R8 + unused-resource removal; keep rules for MediaPipe, ML Kit, Room, Firebase,
+            // osmdroid and Glance are in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            // Phones only: the x86 libraries (emulators, a few Chromebooks) would add ~100 MB.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
