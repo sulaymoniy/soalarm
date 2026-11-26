@@ -19,8 +19,6 @@
 
     <string name="sound_playing">Playing</string>
 
-    <string name="sound_select">Select %1$s</string>
-
 
 
     <!-- Common -->
@@ -2450,5 +2448,31 @@
     <string name="sound_section_loud">Loud</string>
     <string name="sound_section_phone">Phone sounds</string>
     <string name="sound_default_tag">default</string>
+    <string name="sound_section_mine">My sounds</string>
+    <string name="sound_section_device">Device</string>
+    <string name="sound_random">Random</string>
+    <string name="sound_random_desc">A different sound from this section each time</string>
+    <string name="sound_select">Select</string>
+    <string name="sound_add">Add sound</string>
+    <string name="sound_add_title">New sound</string>
+    <string name="sound_edit_title">Edit sound</string>
+    <string name="sound_name">Name</string>
+    <string name="sound_group">Section</string>
+    <string name="sound_start_at">Start at %1$d s</string>
+    <string name="sound_too_big">This file is bigger than 50 MB. Pick a shorter one.</string>
+    <string name="sound_unsupported">This file can\'t be played as an alarm. Try an MP3, M4A, OGG or WAV file.</string>
+    <string name="sound_adding">Adding the sound…</string>
+    <string name="sound_rename">Rename</string>
+    <string name="sound_move">Move to section</string>
+    <string name="sound_delete">Delete</string>
+    <string name="sound_delete_confirm">Delete \"%1$s\"? Alarms that use it will play Dawn.</string>
+    <string name="sound_device_alarms">Phone alarm sounds</string>
+    <string name="sound_device_music">Music on this phone</string>
+    <string name="sound_music_permission">Allow access to audio files to see the music on your phone.</string>
+    <string name="sound_music_locked_note">Music files can\'t play before the first unlock after a restart; Dawn plays then.</string>
+    <string name="sound_open_device">Show the phone\'s sounds</string>
+    <string name="sound_mine_empty">Sounds you add appear here.</string>
+    <string name="sound_preview">Play</string>
+    <string name="sound_stop_preview">Stop</string>
 </resources>
 

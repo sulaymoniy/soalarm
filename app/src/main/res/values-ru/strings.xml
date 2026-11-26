@@ -15,8 +15,6 @@
 
     <string name="sound_playing">Играет</string>
 
-    <string name="sound_select">Выбрать %1$s</string>
-
     <string name="common_cancel">Отмена</string>
 
     <string name="common_agree">Согласен</string>
@@ -2532,5 +2530,31 @@
     <string name="sound_section_loud">Громкие</string>
     <string name="sound_section_phone">Звуки телефона</string>
     <string name="sound_default_tag">по умолчанию</string>
+    <string name="sound_section_mine">Мои звуки</string>
+    <string name="sound_section_device">Устройство</string>
+    <string name="sound_random">Случайный</string>
+    <string name="sound_random_desc">Каждый раз другой звук из этого раздела</string>
+    <string name="sound_select">Выбрать</string>
+    <string name="sound_add">Добавить звук</string>
+    <string name="sound_add_title">Новый звук</string>
+    <string name="sound_edit_title">Изменить звук</string>
+    <string name="sound_name">Название</string>
+    <string name="sound_group">Раздел</string>
+    <string name="sound_start_at">Начать с %1$d с</string>
+    <string name="sound_too_big">Файл больше 50 МБ. Выберите покороче.</string>
+    <string name="sound_unsupported">Этот файл нельзя использовать как сигнал. Попробуйте MP3, M4A, OGG или WAV.</string>
+    <string name="sound_adding">Добавляем звук…</string>
+    <string name="sound_rename">Переименовать</string>
+    <string name="sound_move">Переместить в раздел</string>
+    <string name="sound_delete">Удалить</string>
+    <string name="sound_delete_confirm">Удалить «%1$s»? Будильники с этим звуком будут играть «Рассвет».</string>
+    <string name="sound_device_alarms">Сигналы будильника телефона</string>
+    <string name="sound_device_music">Музыка на телефоне</string>
+    <string name="sound_music_permission">Разрешите доступ к аудиофайлам, чтобы увидеть музыку на телефоне.</string>
+    <string name="sound_music_locked_note">До первой разблокировки после перезагрузки музыка не играет — тогда звучит «Рассвет».</string>
+    <string name="sound_open_device">Показать звуки телефона</string>
+    <string name="sound_mine_empty">Здесь появятся добавленные вами звуки.</string>
+    <string name="sound_preview">Прослушать</string>
+    <string name="sound_stop_preview">Остановить</string>
 </resources>
 

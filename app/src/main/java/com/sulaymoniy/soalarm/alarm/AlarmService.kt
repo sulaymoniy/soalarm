@@ -55,6 +55,8 @@ class AlarmService : Service() {
     @Volatile private var synth: com.sulaymoniy.soalarm.sound.SoAlarmSounds.LiveSynth? = null
     @Volatile private var lastVolume = START_VOLUME
     private var toneJob: Job? = null
+    /** Where a user sound starts (its start point); loops come back here too. */
+    private var loopStartMs = 0
     private var fadeJob: Job? = null
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -199,7 +201,12 @@ class AlarmService : Service() {
             .also { audioManager.requestAudioFocus(it) }
 
         player = buildPlayer(soundUri, attributes, audioManager)?.apply {
-            isLooping = true
+            if (loopStartMs > 0) {
+                seekTo(loopStartMs)
+                setOnCompletionListener { runCatching { it.seekTo(loopStartMs); it.start() } }
+            } else {
+                isLooping = true
+            }
             setVolume(START_VOLUME, START_VOLUME)
             // A sound that breaks while playing (file removed, bad codec) switches to Dawn.
             setOnErrorListener { mp, _, _ -> onPlaybackError(mp, attributes, audioManager); true }
@@ -231,8 +238,21 @@ class AlarmService : Service() {
      * sounds come from files made on this phone; when such a file is missing this returns
      * null and [startLiveSynth] synthesizes the sound instead.
      */
-    private fun buildPlayer(soundUri: String?, attributes: AudioAttributes, audioManager: AudioManager): MediaPlayer? {
+    private fun buildPlayer(requested: String?, attributes: AudioAttributes, audioManager: AudioManager): MediaPlayer? {
         val sounds = com.sulaymoniy.soalarm.sound.SoAlarmSounds
+        loopStartMs = 0
+        // "Random" becomes one sound of its section for this ring.
+        val soundUri = com.sulaymoniy.soalarm.sound.SoundChoice.resolve(this, requested)
+        // A sound the user added: a copy in device-protected storage, readable before unlock.
+        if (com.sulaymoniy.soalarm.sound.UserSounds.isUser(soundUri)) {
+            val item = com.sulaymoniy.soalarm.sound.UserSounds.byUri(this, soundUri)
+            item?.let { fromFile(com.sulaymoniy.soalarm.sound.UserSounds.file(this, it), attributes) }?.let {
+                loopStartMs = item.startMs
+                return it
+            }
+            Log.w(TAG, "User sound missing or unplayable, falling back to Dawn")
+            return buildPlayer(null, attributes, audioManager)
+        }
         // Before the first unlock after a reboot, picked songs (and media files) can't be
         // read yet: go straight to the default instead of waiting for a failure.
         val locked = getSystemService(UserManager::class.java)?.isUserUnlocked == false

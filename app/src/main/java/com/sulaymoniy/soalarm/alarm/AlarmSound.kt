@@ -31,6 +31,13 @@ object AlarmSound {
 
     /** The name to show for a saved choice. [uri] null = Dawn (the default). Never throws. */
     fun name(context: Context, uri: String?): String {
+        com.sulaymoniy.soalarm.sound.SoundChoice.randomGroup(uri)?.let {
+            return com.sulaymoniy.soalarm.i18n.str(R.string.sound_random) + " · " + groupTitle(it)
+        }
+        if (com.sulaymoniy.soalarm.sound.UserSounds.isUser(uri)) {
+            return com.sulaymoniy.soalarm.sound.UserSounds.byUri(context, uri)?.name
+                ?: com.sulaymoniy.soalarm.sound.SoAlarmSounds.title(com.sulaymoniy.soalarm.sound.songs.Catalog.DEFAULT)
+        }
         com.sulaymoniy.soalarm.sound.SoAlarmSounds.songFor(uri)?.let { return com.sulaymoniy.soalarm.sound.SoAlarmSounds.title(it) }
         if (uri == null) return context.getString(R.string.sound_unknown_name)
         if (isPickedSong(uri)) return songName(context, uri) ?: context.getString(R.string.sound_unknown_name)
@@ -41,6 +48,17 @@ object AlarmSound {
             context.getString(R.string.sound_unknown_name)
         }
     }
+
+    fun groupTitle(g: com.sulaymoniy.soalarm.sound.SoundGroup): String = com.sulaymoniy.soalarm.i18n.str(
+        when (g) {
+            com.sulaymoniy.soalarm.sound.SoundGroup.DEFAULT -> R.string.sound_section_default
+            com.sulaymoniy.soalarm.sound.SoundGroup.CALM -> R.string.sound_section_calm
+            com.sulaymoniy.soalarm.sound.SoundGroup.FUN -> R.string.sound_section_fun
+            com.sulaymoniy.soalarm.sound.SoundGroup.LOUD -> R.string.sound_section_loud
+            com.sulaymoniy.soalarm.sound.SoundGroup.MINE -> R.string.sound_section_mine
+            com.sulaymoniy.soalarm.sound.SoundGroup.DEVICE -> R.string.sound_section_device
+        },
+    )
 
     /** A song the user picked with the system file picker (not a ringtone). */
     fun isPickedSong(uri: String): Boolean =
@@ -54,7 +72,7 @@ object AlarmSound {
      * (a failure still falls back to Dawn). SoAlarm's own sounds live in device-protected storage.
      */
     fun readableWhileLocked(uri: String): Boolean =
-        com.sulaymoniy.soalarm.sound.SoAlarmSounds.isBuiltIn(uri) ||
+        uri.startsWith("soalarm:") ||
             (!isPickedSong(uri) && !uri.startsWith("content://media/external"))
 
     /** The file name of a picked song, without its extension. */

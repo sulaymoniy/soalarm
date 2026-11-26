@@ -15,8 +15,6 @@
 
     <string name="sound_playing">Chalinmoqda</string>
 
-    <string name="sound_select">%1$s ni tanlash</string>
-
     <string name="common_cancel">Bekor qilish</string>
 
     <string name="common_agree">Roziman</string>
@@ -2416,5 +2414,31 @@
     <string name="sound_section_loud">Baland</string>
     <string name="sound_section_phone">Telefon ovozlari</string>
     <string name="sound_default_tag">standart</string>
+    <string name="sound_section_mine">Mening ovozlarim</string>
+    <string name="sound_section_device">Qurilma</string>
+    <string name="sound_random">Tasodifiy</string>
+    <string name="sound_random_desc">Har safar shu boʻlimdan boshqa ovoz</string>
+    <string name="sound_select">Tanlash</string>
+    <string name="sound_add">Ovoz qoʻshish</string>
+    <string name="sound_add_title">Yangi ovoz</string>
+    <string name="sound_edit_title">Ovozni tahrirlash</string>
+    <string name="sound_name">Nomi</string>
+    <string name="sound_group">Boʻlim</string>
+    <string name="sound_start_at">%1$d-soniyadan boshlash</string>
+    <string name="sound_too_big">Bu fayl 50 MB dan katta. Qisqaroq faylni tanlang.</string>
+    <string name="sound_unsupported">Bu faylni budilnik sifatida chalib boʻlmaydi. MP3, M4A, OGG yoki WAV faylini sinab koʻring.</string>
+    <string name="sound_adding">Ovoz qoʻshilmoqda…</string>
+    <string name="sound_rename">Nomini oʻzgartirish</string>
+    <string name="sound_move">Boʻlimga koʻchirish</string>
+    <string name="sound_delete">Oʻchirish</string>
+    <string name="sound_delete_confirm">«%1$s» oʻchirilsinmi? Uni ishlatayotgan budilniklar «Tong»ni chaladi.</string>
+    <string name="sound_device_alarms">Telefon budilnik ovozlari</string>
+    <string name="sound_device_music">Telefondagi musiqa</string>
+    <string name="sound_music_permission">Telefondagi musiqani koʻrish uchun audio fayllarga ruxsat bering.</string>
+    <string name="sound_music_locked_note">Qayta yoqilgandan keyin birinchi qulf ochilgunga qadar musiqa fayllari chalinmaydi; unda «Tong» chalinadi.</string>
+    <string name="sound_open_device">Telefon ovozlarini koʻrsatish</string>
+    <string name="sound_mine_empty">Siz qoʻshgan ovozlar shu yerda chiqadi.</string>
+    <string name="sound_preview">Eshitish</string>
+    <string name="sound_stop_preview">Toʻxtatish</string>
 </resources>
 

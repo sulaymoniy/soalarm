@@ -62,7 +62,6 @@ internal object Defaults {
         m[R.string.sound_done] = "Done"
         m[R.string.sound_cancel] = "Cancel"
         m[R.string.sound_playing] = "Playing"
-        m[R.string.sound_select] = "Select %1\$s"
         m[R.string.common_cancel] = "Cancel"
         m[R.string.common_agree] = "Agree"
         m[R.string.common_ok] = "OK"
@@ -255,10 +254,10 @@ internal object Defaults {
         m[R.string.earned_x] = ", earned %1\$s"
         m[R.string.earned_x_2] = "Earned %1\$s"
         m[R.string.easy] = "Easy"
+        m[R.string.edit_alarm] = "Edit alarm"
     }
 
     private fun part1(m: HashMap<Int, String>) {
-        m[R.string.edit_alarm] = "Edit alarm"
         m[R.string.elevation] = "Elevation"
         m[R.string.elevation_along_the_route] = "Elevation along the route"
         m[R.string.ember] = "Ember"
@@ -458,10 +457,10 @@ internal object Defaults {
         m[R.string.no_good_gps_signal_so_walk] = "No good GPS signal, so walk %1\$s steps instead."
         m[R.string.no_music_app_found] = "No music app found"
         m[R.string.no_rear_camera_was_found] = "No rear camera was found."
+        m[R.string.no_rear_camera_was_found_so] = "No rear camera was found, so solve 3 quick problems instead."
     }
 
     private fun part2(m: HashMap<Int, String>) {
-        m[R.string.no_rear_camera_was_found_so] = "No rear camera was found, so solve 3 quick problems instead."
         m[R.string.no_runs_yet] = "No runs yet."
         m[R.string.no_runs_yet_tap_roger_that] = "No runs yet. Tap ROGER THAT on the Run page."
         m[R.string.no_settings_for_this_one] = "No settings for this one."
@@ -661,10 +660,10 @@ internal object Defaults {
         m[R.string.start] = "Start"
         m[R.string.start_a_run_after_21_00] = "Start a run after 21:00"
         m[R.string.start_a_run_before_7_00] = "Start a run before 7:00"
+        m[R.string.start_a_run_within_30_minutes] = "Start a run within 30 minutes of finishing an alarm"
     }
 
     private fun part3(m: HashMap<Int, String>) {
-        m[R.string.start_a_run_within_30_minutes] = "Start a run within 30 minutes of finishing an alarm"
         m[R.string.start_again_today] = "Start again today."
         m[R.string.start_run] = "Start run"
         m[R.string.step_outside] = "Step outside"
@@ -864,10 +863,10 @@ internal object Defaults {
         m[R.string.unit_h] = "%1\$s h"
         m[R.string.pace_x_minutes_x_per_mile] = "Pace %1\$s minutes %2\$s per mile."
         m[R.string.language] = "Language"
+        m[R.string.language_system] = "System"
     }
 
     private fun part4(m: HashMap<Int, String>) {
-        m[R.string.language_system] = "System"
         m[R.string.backup] = "Backup"
         m[R.string.backup_export] = "Export to file"
         m[R.string.backup_export_desc] = "Save everything to one file: on the phone, Google Drive or anywhere you choose."
@@ -1067,10 +1066,10 @@ internal object Defaults {
         m[R.string.acc_restoring] = "Restoring…"
         m[R.string.acc_not_now] = "Not now"
         m[R.string.acc_restored] = "Your data is back."
+        m[R.string.acc_restore_failed] = "Couldn't restore. Check your connection and try again."
     }
 
     private fun part5(m: HashMap<Int, String>) {
-        m[R.string.acc_restore_failed] = "Couldn't restore. Check your connection and try again."
         m[R.string.acc_no_backup] = "There's no backup in your account yet."
         m[R.string.acc_delete] = "Delete account"
         m[R.string.acc_delete_desc] = "Deletes the account and everything backed up in it."
@@ -1182,5 +1181,31 @@ internal object Defaults {
         m[R.string.sound_section_loud] = "Loud"
         m[R.string.sound_section_phone] = "Phone sounds"
         m[R.string.sound_default_tag] = "default"
+        m[R.string.sound_section_mine] = "My sounds"
+        m[R.string.sound_section_device] = "Device"
+        m[R.string.sound_random] = "Random"
+        m[R.string.sound_random_desc] = "A different sound from this section each time"
+        m[R.string.sound_select] = "Select"
+        m[R.string.sound_add] = "Add sound"
+        m[R.string.sound_add_title] = "New sound"
+        m[R.string.sound_edit_title] = "Edit sound"
+        m[R.string.sound_name] = "Name"
+        m[R.string.sound_group] = "Section"
+        m[R.string.sound_start_at] = "Start at %1\$d s"
+        m[R.string.sound_too_big] = "This file is bigger than 50 MB. Pick a shorter one."
+        m[R.string.sound_unsupported] = "This file can't be played as an alarm. Try an MP3, M4A, OGG or WAV file."
+        m[R.string.sound_adding] = "Adding the sound…"
+        m[R.string.sound_rename] = "Rename"
+        m[R.string.sound_move] = "Move to section"
+        m[R.string.sound_delete] = "Delete"
+        m[R.string.sound_delete_confirm] = "Delete \"%1\$s\"? Alarms that use it will play Dawn."
+        m[R.string.sound_device_alarms] = "Phone alarm sounds"
+        m[R.string.sound_device_music] = "Music on this phone"
+        m[R.string.sound_music_permission] = "Allow access to audio files to see the music on your phone."
+        m[R.string.sound_music_locked_note] = "Music files can't play before the first unlock after a restart; Dawn plays then."
+        m[R.string.sound_open_device] = "Show the phone's sounds"
+        m[R.string.sound_mine_empty] = "Sounds you add appear here."
+        m[R.string.sound_preview] = "Play"
+        m[R.string.sound_stop_preview] = "Stop"
     }
 }
