@@ -77,11 +77,15 @@ object RingSession {
         val extras = RingExtras.load(context, id)
         if (extras.preview || snoozesLeft(context, id, extras) <= 0) return false
         val p = prefs(context)
+        val at = System.currentTimeMillis() + extras.snoozeMinutes.coerceIn(1, 60) * 60_000L
         p.edit {
             putInt("snoozes", snoozesUsed(context, id) + 1)
             putLong("challenge_at", 0L)
+            // AlarmManager forgets the snooze on reboot; this lets RescheduleReceiver bring it back.
+            putLong(SNOOZE_ID, id)
+            putLong(SNOOZE_AT, at)
+            putString(SNOOZE_SOUND, p.getString("sound", null))
         }
-        val at = System.currentTimeMillis() + extras.snoozeMinutes.coerceIn(1, 60) * 60_000L
         scheduleSnooze(context, id, at)
         AlarmService.stopForSnooze(context)
         return true
@@ -89,8 +93,44 @@ object RingSession {
 
     /** The snooze alarm went off: ring the same alarm again, same session. */
     fun onSnoozeFired(context: Context, alarmId: Long) {
+        val p = prefs(context)
+        val sound = p.getString(SNOOZE_SOUND, null) ?: p.getString("sound", null)
+        p.edit { remove(SNOOZE_ID); remove(SNOOZE_AT); remove(SNOOZE_SOUND) }
         val extras = RingExtras.load(context, alarmId)
-        AlarmService.start(context, alarmId, prefs(context).getString("sound", null), extras.label)
+        AlarmService.start(context, alarmId, sound, extras.label)
+    }
+
+    /**
+     * After a reboot or a clock change: a stored snooze rings now if it's due (at most
+     * [maxLateMs] late), otherwise it's armed again. Returns true when it rang. Reads only
+     * device-protected prefs, so it works before the first unlock.
+     */
+    fun resumeSnooze(context: Context, maxLateMs: Long): Boolean {
+        val p = prefs(context)
+        val id = p.getLong(SNOOZE_ID, -1L)
+        val at = p.getLong(SNOOZE_AT, 0L)
+        if (id < 0 || at <= 0) return false
+        val now = System.currentTimeMillis()
+        return when {
+            at > now -> { scheduleSnooze(context, id, at); false }
+            now - at <= maxLateMs -> { onSnoozeFired(context, id); true }
+            else -> { p.edit { remove(SNOOZE_ID); remove(SNOOZE_AT); remove(SNOOZE_SOUND) }; false }
+        }
+    }
+
+    /** Ends the session; a pending snooze of another alarm (one that rang in between) is kept. */
+    private fun endSession(p: android.content.SharedPreferences, alarmId: Long) {
+        val id = p.getLong(SNOOZE_ID, -1L)
+        val at = p.getLong(SNOOZE_AT, 0L)
+        val sound = p.getString(SNOOZE_SOUND, null)
+        p.edit {
+            clear()
+            if (id >= 0 && id != alarmId && at > 0) {
+                putLong(SNOOZE_ID, id)
+                putLong(SNOOZE_AT, at)
+                putString(SNOOZE_SOUND, sound)
+            }
+        }
     }
 
     /**
@@ -125,7 +165,7 @@ object RingSession {
         // no second log, no streak or soap change, and no further check.
         if (WakeCheck.isReRing(context, alarmId)) {
             WakeCheck.clearReRing(context)
-            p.edit { clear() }
+            endSession(p, alarmId)
             return StreakStore.peek(context)
         }
         val sound = p.getString("sound", null)
@@ -150,7 +190,7 @@ object RingSession {
                 challenges = com.sulaymoniy.soalarm.data.ChallengeSteps.encode(RingExtras.load(context, alarmId).steps()),
             ),
         )
-        p.edit { clear() }
+        endSession(p, alarmId)
         // A few minutes from now: "Still awake?"
         val extras = RingExtras.load(context, alarmId)
         WakeCheck.schedule(context, alarmId, extras.wakeCheckMinutes, sound, extras.label)
@@ -190,6 +230,9 @@ object RingSession {
     }
 
     private const val SNOOZE_REQUEST_BIT = 0x40000000L
+    private const val SNOOZE_ID = "snooze_id"
+    private const val SNOOZE_AT = "snooze_at"
+    private const val SNOOZE_SOUND = "snooze_sound"
 
     private fun prefs(context: Context) = DirectBoot.prefs(context, PREFS)
 }

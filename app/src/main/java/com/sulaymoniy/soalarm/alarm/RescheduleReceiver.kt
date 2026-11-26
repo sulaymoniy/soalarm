@@ -20,7 +20,12 @@ class RescheduleReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                if (isBoot) ringInterruptedOrMissed(context)
+                if (isBoot) {
+                    ringInterruptedOrMissed(context)
+                } else {
+                    // Time or time zone changed (or the app was updated): put a pending snooze back.
+                    RingSession.resumeSnooze(context, MISSED_WINDOW_MS)
+                }
                 // Rescheduling reads the database, which is locked until the first unlock.
                 if (isUserUnlocked(context)) AlarmScheduler.rescheduleAll(context)
             } finally {
@@ -32,6 +37,8 @@ class RescheduleReceiver : BroadcastReceiver() {
     private fun ringInterruptedOrMissed(context: Context) {
         // A ring that the reboot interrupted keeps ringing.
         if (RingState.resumeIfInterrupted(context)) return
+        // A snooze that came due while the phone was off rings now; a later one is armed again.
+        if (RingSession.resumeSnooze(context, MISSED_WINDOW_MS)) return
         // Otherwise, an alarm that was due while the phone was off (within the window) rings now.
         val missed = AlarmScheduler.mostRecentMissed(context, MISSED_WINDOW_MS) ?: return
         AlarmService.start(context, missed.id, missed.soundUri, missed.label)
