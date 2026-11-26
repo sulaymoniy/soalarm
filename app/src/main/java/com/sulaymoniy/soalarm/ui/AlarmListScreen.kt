@@ -142,7 +142,7 @@ fun SoAlarmRoot(
         if (!prefs.onboardingDone) {
             if (list.isNotEmpty()) prefs.onboardingDone = true else showIntro = true
         }
-        // People who were already set up see the "Why Solarm" story once after this update.
+        // People who were already set up see the "Why SoAlarm" story once after this update.
         if (prefs.onboardingDone && !prefs.storySeen) showStory = true
     }
     if (showStory) {

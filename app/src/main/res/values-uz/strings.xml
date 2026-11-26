@@ -54,7 +54,7 @@
 
     <string name="admin_warning">Budilniklaringiz oʻchirib tashlashdan himoyalanmaydi.</string>
 
-    <string name="power_guard_description">Solarm bundan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Ekraningizdagi maʼlumotni hech qachon oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.</string>
+    <string name="power_guard_description">SoAlarm bundan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Ekraningizdagi maʼlumotni hech qachon oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.</string>
 
     <string name="reliability_title">Budilnik ishonchliligi</string>
 

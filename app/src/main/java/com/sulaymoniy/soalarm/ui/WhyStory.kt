@@ -75,9 +75,9 @@ import kotlin.math.sin
 private const val PANELS = 4
 
 /**
- * "Why Solarm": four short panels with Bubo (swipe or Next, dots at the bottom, Skip at the
+ * "Why SoAlarm": four short panels with Bubo (swipe or Next, dots at the bottom, Skip at the
  * top). The first page of onboarding ([onboarding] = true: "Let's start") and Settings →
- * About → "Why Solarm" ("Close"). [onDone] runs on Skip or the last button.
+ * About → "Why SoAlarm" ("Close"). [onDone] runs on Skip or the last button.
  */
 @Composable
 fun WhyStory(onboarding: Boolean, onDone: () -> Unit) {

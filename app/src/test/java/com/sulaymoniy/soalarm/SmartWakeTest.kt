@@ -20,7 +20,7 @@ class SmartWakeTest {
     @Test
     fun explanationText() {
         assertEquals(
-            "Waking from light sleep feels easier. With a 20-min window, Solarm may ring between 6:40 and 7:00, but never after 7:00.",
+            "Waking from light sleep feels easier. With a 20-min window, SoAlarm may ring between 6:40 and 7:00, but never after 7:00.",
             SmartWake.explanation(20, "6:40", "7:00"),
         )
     }

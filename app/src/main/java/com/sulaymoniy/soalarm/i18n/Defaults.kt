@@ -55,7 +55,7 @@ internal object Defaults {
     fun plural(id: Int, n: Int): String? = plurals[id]?.let { if (n == 1) it.first else it.second }
 
     private fun part0(m: HashMap<Int, String>) {
-        m[R.string.app_name] = "Solarm"
+        m[R.string.app_name] = "SoAlarm"
         m[R.string.sound_row_title] = "Alarm sound"
         m[R.string.sound_default_name] = "Orkney ({app} default)"
         m[R.string.sound_unknown_name] = "Alarm sound"
@@ -82,7 +82,7 @@ internal object Defaults {
         m[R.string.power_off_step] = "On the next screen, find {app} and turn it on."
         m[R.string.uninstall_off_while_ringing] = "You can't turn this off while an alarm is ringing."
         m[R.string.admin_warning] = "Your alarms won't be protected from uninstall."
-        m[R.string.power_guard_description] = "Solarm uses this only while an alarm is ringing, to close the power menu so you can't switch the phone off instead of waking up. It never reads or collects your screen content, and nothing leaves your phone."
+        m[R.string.power_guard_description] = "SoAlarm uses this only while an alarm is ringing, to close the power menu so you can't switch the phone off instead of waking up. It never reads or collects your screen content, and nothing leaves your phone."
         m[R.string.reliability_title] = "Alarm reliability"
         m[R.string.reliability_intro] = "If an alarm ever doesn't go off, one of these is usually why."
         m[R.string.reliability_fix] = "Fix"

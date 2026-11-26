@@ -1,4 +1,4 @@
-## Why I made Solarm
+## Why I made SoAlarm
 
 As of 14 November 2026, I've used another alarm app for 648 days, and I still haven't become an early bird.
 
@@ -6,7 +6,7 @@ The alarm went off every morning and I turned it off every morning, but the habi
 
 So I decided to build my own alarm, with Claude's help. It's my first app ever.
 
-Solarm has one rule: **to stop the alarm, you have to wash your hand with soap.** Not tap a button or shake the phone. You actually have to get up, walk to the sink, turn on the water and lather up while the camera watches. One hand is enough, so you can hold the phone in the other.
+SoAlarm has one rule: **to stop the alarm, you have to wash your hand with soap.** Not tap a button or shake the phone. You actually have to get up, walk to the sink, turn on the water and lather up while the camera watches. One hand is enough, so you can hold the phone in the other.
 
 By the time you're done, cold water has hit your skin, you're standing up, and you're awake. There's no lying in bed to fake it.
 
