@@ -55,6 +55,8 @@ fun BackupSection() {
     val scope = rememberCoroutineScope()
     var found by remember { mutableStateOf<JSONObject?>(null) }
     var confirmReplace by remember { mutableStateOf(false) }
+    var confirmErase by remember { mutableStateOf(false) }
+    var erasing by remember { mutableStateOf(false) }
 
     fun toast(id: Int) = Toast.makeText(context, str(id), Toast.LENGTH_SHORT).show()
 
@@ -76,6 +78,24 @@ fun BackupSection() {
     ValueRow(str(R.string.backup_import), null, str(R.string.backup_import_desc), onClick = {
         importFrom.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
     })
+    CardDivider()
+    ValueRow(str(R.string.erase_all), null, str(R.string.erase_all_desc), titleColor = Danger, onClick = { confirmErase = true })
+    }
+
+    if (confirmErase) {
+        AlertDialog(
+            onDismissRequest = { if (!erasing) confirmErase = false },
+            title = { Text(str(R.string.erase_all_confirm_title)) },
+            text = { Text(str(R.string.erase_all_confirm)) },
+            confirmButton = {
+                TextButton(enabled = !erasing, onClick = {
+                    erasing = true
+                    // Restarts the app at onboarding when done.
+                    scope.launch { com.sulaymoniy.soalarm.backup.LocalWipe.everything(context) }
+                }) { Text(str(if (erasing) R.string.erasing else R.string.erase_action), color = Danger) }
+            },
+            dismissButton = { TextButton(onClick = { confirmErase = false }, enabled = !erasing) { Text(str(R.string.cancel)) } },
+        )
     }
 
     fun restore(json: JSONObject, replace: Boolean) {

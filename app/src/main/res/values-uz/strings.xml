@@ -2390,5 +2390,11 @@
     <string name="story_lets_start">Boshladik</string>
     <string name="story_stop">Toʻxtat</string>
     <string name="why_app">Nega {app}</string>
+    <string name="erase_all">Telefondagi barcha maʼlumotlarni oʻchirish</string>
+    <string name="erase_all_desc">Budilniklar, yugurishlar, uygʻonishlar, seriya, yutuqlar va sozlamalar</string>
+    <string name="erase_all_confirm_title">Telefondagi hamma narsa oʻchirilsinmi?</string>
+    <string name="erase_all_confirm">Bu telefondagi barcha budilniklar, yugurishlar, uygʻonishlar tarixi, seriya, sovun, yutuqlar va sozlamalar oʻchiriladi va hisobingizdan chiqasiz. Bulutdagi zaxira nusxaga tegilmaydi. Buni qaytarib boʻlmaydi.</string>
+    <string name="erase_action">Oʻchirish</string>
+    <string name="erasing">Oʻchirilmoqda…</string>
 </resources>
 

@@ -1,13 +1,8 @@
 package com.sulaymoniy.soalarm.account
 
 import android.content.Context
-import com.sulaymoniy.soalarm.alarm.AlarmScheduler
-import com.sulaymoniy.soalarm.alarm.DirectBoot
-import com.sulaymoniy.soalarm.backup.LocalBackup
-import com.sulaymoniy.soalarm.data.AlarmDatabase
-import kotlinx.coroutines.Dispatchers
+import com.sulaymoniy.soalarm.backup.LocalWipe
 import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withContext
 
 /** Where deleting the account stopped, so the user knows exactly what is already gone. */
 enum class DeleteStage {
@@ -37,7 +32,8 @@ object AccountDeletion {
         step(DeleteStage.BACKUP) { CloudBackup.deleteAll(uid) }
         step(DeleteStage.ACCOUNT) { user.delete().await() }
         Account.signOut(context)
-        if (wipeLocal) wipe(context)
+        // Erases everything on this phone and restarts the app at onboarding.
+        if (wipeLocal) LocalWipe.everything(context)
     }
 
     private suspend fun step(stage: DeleteStage, block: suspend () -> Unit) {
@@ -48,13 +44,5 @@ object AccountDeletion {
         } catch (e: Throwable) {
             throw AccountDeletionFailed(stage, e)
         }
-    }
-
-    private suspend fun wipe(context: Context) = withContext(Dispatchers.IO) {
-        val db = AlarmDatabase.get(context)
-        db.alarmDao().getAll().forEach { AlarmScheduler.cancel(context, it.id) }
-        db.clearAllTables()
-        context.getSharedPreferences(LocalBackup.SETTINGS, Context.MODE_PRIVATE).edit().clear().commit()
-        LocalBackup.DP_PREFS.forEach { DirectBoot.prefs(context, it).edit().clear().commit() }
     }
 }

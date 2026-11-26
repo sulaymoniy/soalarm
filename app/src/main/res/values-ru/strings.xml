@@ -2506,5 +2506,11 @@
     <string name="story_lets_start">Начнём</string>
     <string name="story_stop">Стоп</string>
     <string name="why_app">Почему {app}</string>
+    <string name="erase_all">Стереть все данные на этом телефоне</string>
+    <string name="erase_all_desc">Будильники, пробежки, подъёмы, серия, достижения и настройки</string>
+    <string name="erase_all_confirm_title">Стереть всё на этом телефоне?</string>
+    <string name="erase_all_confirm">Все будильники, пробежки, история подъёмов, серия, мыло, достижения и настройки на этом телефоне будут удалены, и вы выйдете из аккаунта. Резервная копия в облаке не затрагивается. Это нельзя отменить.</string>
+    <string name="erase_action">Стереть</string>
+    <string name="erasing">Стираем…</string>
 </resources>
 

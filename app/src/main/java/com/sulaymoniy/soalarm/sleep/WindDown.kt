@@ -67,7 +67,7 @@ object WindDown {
         scope.launch { runCatching { plan(app) } }
     }
 
-    private suspend fun plan(context: Context) {
+    internal suspend fun plan(context: Context) {
         val p = Prefs.get(context)
         val am = context.getSystemService(AlarmManager::class.java)
         val op = PendingIntent.getBroadcast(context, REQUEST, Intent(context, WindDownReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

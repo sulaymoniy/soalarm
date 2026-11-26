@@ -2424,5 +2424,11 @@
     <string name="story_lets_start">Let’s start</string>
     <string name="story_stop">Stop</string>
     <string name="why_app">Why {app}</string>
+    <string name="erase_all">Erase all data on this phone</string>
+    <string name="erase_all_desc">Alarms, runs, wake-ups, streak, achievements and settings</string>
+    <string name="erase_all_confirm_title">Erase everything on this phone?</string>
+    <string name="erase_all_confirm">All alarms, runs, wake-up history, streak, soap, achievements and settings on this phone will be deleted, and you\'ll be signed out. Your cloud backup isn\'t touched. This can\'t be undone.</string>
+    <string name="erase_action">Erase</string>
+    <string name="erasing">Erasing…</string>
 </resources>
 

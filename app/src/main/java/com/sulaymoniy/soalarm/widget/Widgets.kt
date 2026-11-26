@@ -84,11 +84,17 @@ object Widgets {
         pending?.cancel()
         pending = scope.launch {
             kotlinx.coroutines.delay(800)
-            runCatching {
-                NextAlarmWidget().updateAll(app)
-                RunWeekWidget().updateAll(app)
-                GoodNightWidget().updateAll(app)
-            }
+            refreshNow(app)
+        }
+    }
+
+    /** Updates the widgets right away (e.g. just before the app restarts after an erase). */
+    suspend fun refreshNow(context: Context) {
+        val app = context.applicationContext
+        runCatching {
+            NextAlarmWidget().updateAll(app)
+            RunWeekWidget().updateAll(app)
+            GoodNightWidget().updateAll(app)
         }
     }
 

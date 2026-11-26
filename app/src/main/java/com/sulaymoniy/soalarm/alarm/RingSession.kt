@@ -205,16 +205,23 @@ object RingSession {
         return result
     }
 
+    private fun snoozeIntent(context: Context, alarmId: Long): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        (alarmId xor SNOOZE_REQUEST_BIT).toInt(),
+        Intent(context, AlarmReceiver::class.java)
+            .setAction(ACTION_SNOOZE_FIRE)
+            .putExtra(EXTRA_ALARM_ID, alarmId),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /** Cancels a pending snooze of [alarmId] (used when all data on the phone is erased). */
+    fun cancelSnooze(context: Context, alarmId: Long) {
+        context.getSystemService(AlarmManager::class.java).cancel(snoozeIntent(context, alarmId))
+    }
+
     private fun scheduleSnooze(context: Context, alarmId: Long, atMillis: Long) {
         val am = context.getSystemService(AlarmManager::class.java)
-        val operation = PendingIntent.getBroadcast(
-            context,
-            (alarmId xor SNOOZE_REQUEST_BIT).toInt(),
-            Intent(context, AlarmReceiver::class.java)
-                .setAction(ACTION_SNOOZE_FIRE)
-                .putExtra(EXTRA_ALARM_ID, alarmId),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        val operation = snoozeIntent(context, alarmId)
         try {
             if (AlarmScheduler.canScheduleExact(context)) {
                 val show = PendingIntent.getActivity(

@@ -96,6 +96,13 @@ object WakeCheck {
         AlarmService.start(context, id, p.getString("sound", null), p.getString("label", null).orEmpty())
     }
 
+    /** Cancels a planned "Still awake?" and its timeout (used when all data on the phone is erased). */
+    fun cancel(context: Context) {
+        val am = context.getSystemService(AlarmManager::class.java)
+        am.cancel(pending(context, ACTION_ASK, REQUEST_ASK))
+        am.cancel(pending(context, ACTION_TIMEOUT, REQUEST_TIMEOUT))
+    }
+
     private fun setExact(context: Context, at: Long, pi: PendingIntent) {
         val am = context.getSystemService(AlarmManager::class.java)
         if (AlarmScheduler.canScheduleExact(context)) {
