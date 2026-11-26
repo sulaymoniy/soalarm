@@ -686,19 +686,11 @@ private fun PowerOffRow(checked: Boolean, onChecked: (Boolean) -> Unit) {
         }
     }
     if (explain) {
-        AlertDialog(
-            onDismissRequest = { explain = false },
-            title = { Text(str(R.string.prevent_power_off)) },
-            text = { Text(str(R.string.while_this_alarm_rings_soalarm_closes)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    explain = false
-                    onChecked(true)
-                    runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                }) { Text(str(R.string.open_accessibility_settings)) }
-            },
-            dismissButton = { TextButton(onClick = { explain = false }) { Text(str(R.string.not_now)) } },
-        )
+        PowerGuardGuide { on ->
+            explain = false
+            refresh++
+            if (on) onChecked(true)
+        }
     }
 }
 

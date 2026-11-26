@@ -271,6 +271,24 @@ private fun PermissionsPage(type: String) {
             }
         }
         if (needs.any { it.first in missing }) Text(str(R.string.onb_perm_warning), color = TextSoft, fontSize = 13.sp)
+        // Optional: the power-off protection, with the same visual guide as in Settings.
+        var guide by remember { mutableStateOf(false) }
+        val powerOn = remember(refresh) { com.sulaymoniy.soalarm.settings.Protection.isPowerGuardServiceEnabled(context) }
+        Row(
+            Modifier.fillMaxWidth().background(CardNavy, RoundedCornerShape(16.dp)).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(str(R.string.prevent_power_off), color = TextMain, fontWeight = FontWeight.SemiBold)
+                Text(str(R.string.pg_optional), color = TextSoft, fontSize = 14.sp)
+            }
+            if (powerOn) {
+                Text("✓", color = FirstLight, fontSize = 24.sp, modifier = Modifier.padding(horizontal = 12.dp))
+            } else {
+                OutlinedButton(onClick = { guide = true }) { Text(str(R.string.pg_set_up), maxLines = 1) }
+            }
+        }
+        if (guide) PowerGuardGuide { guide = false; refresh++ }
     }
 }
 

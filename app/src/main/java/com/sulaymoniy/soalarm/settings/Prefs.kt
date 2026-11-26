@@ -48,6 +48,11 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getInt(KEY_RUNS_PER_WEEK, 3)
         set(value) = sp.edit { putInt(KEY_RUNS_PER_WEEK, value) }
 
+    /** Where the "Prevent power-off" guide was left, so it resumes there. */
+    var powerGuideStep: Int
+        get() = sp.getInt("power_guide_step", 0)
+        set(value) = sp.edit { putInt("power_guide_step", value) }
+
     /** Send crash reports to Crashlytics (crashes only; on by default, Settings → Privacy). */
     var sendCrashReports: Boolean
         get() = sp.getBoolean("send_crash_reports", true)

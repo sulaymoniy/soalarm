@@ -150,7 +150,8 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 ValueRow(
                     stringResource(R.string.settings_power_title),
                     str(if (powerOn) R.string.on_short else R.string.off_2),
-                    stringResource(R.string.settings_power_subtitle),
+                    // Turned on before, but Android switched the service off: say so.
+                    if (prefs.preventPowerOff && !powerOn) str(R.string.pg_off_again) else stringResource(R.string.settings_power_subtitle),
                     leading = { RowIcon(R.drawable.ic_power, Color(0xFFF2A07A)) },
                     onClick = { onPowerToggle(!powerOn) },
                 )
@@ -192,17 +193,8 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
     }
 
     if (showPowerDisclosure) {
-        DisclosureDialog(
-            title = stringResource(R.string.power_disclosure_title),
-            body = str(R.string.power_disclosure_body),
-            confirm = stringResource(R.string.common_agree),
-            onConfirm = {
-                showPowerDisclosure = false
-                prefs.preventPowerOff = true
-                openSettingsScreen(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            },
-            onDismiss = { showPowerDisclosure = false },
-        )
+        // A visual step-by-step guide (it shows what the protection does and asks before opening settings).
+        PowerGuardGuide { showPowerDisclosure = false; refresh++ }
     }
 
     if (showUninstallExplain) {

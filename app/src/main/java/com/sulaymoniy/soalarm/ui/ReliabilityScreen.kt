@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.runtime.mutableStateOf
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -56,7 +57,9 @@ fun ReliabilityScreen(onBack: () -> Unit) {
     var refresh by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
 
-    val items = remember(refresh) { Reliability.items(context, prefs) }
+    var guide by remember { mutableStateOf(false) }
+    val items = remember(refresh) { Reliability.items(context, prefs) { guide = true } }
+    if (guide) PowerGuardGuide { guide = false; refresh++ }
 
     Scaffold(
         topBar = {
@@ -128,7 +131,7 @@ private class ReliabilityItem(
 
 private object Reliability {
 
-    fun items(context: Context, prefs: Prefs): List<ReliabilityItem> = buildList {
+    fun items(context: Context, prefs: Prefs, onPowerGuide: () -> Unit): List<ReliabilityItem> = buildList {
         add(
             ReliabilityItem(
                 title = context.getString(R.string.rel_notifications),
@@ -173,6 +176,15 @@ private object Reliability {
                 ),
             )
         }
+        // Optional: the power-off protection, with the visual guide.
+        add(
+            ReliabilityItem(
+                title = com.sulaymoniy.soalarm.i18n.str(R.string.prevent_power_off),
+                done = com.sulaymoniy.soalarm.settings.Protection.isPowerGuardServiceEnabled(context),
+                steps = com.sulaymoniy.soalarm.i18n.str(R.string.pg_optional),
+                fix = { onPowerGuide() },
+            ),
+        )
     }
 
     /** The app's battery settings, falling back to its app-info page. */
