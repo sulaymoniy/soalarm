@@ -275,6 +275,7 @@ fun AboutSection(onShowIntro: () -> Unit = {}) {
         SettingSheet(str(R.string.credits), null, onDismiss = { credits = false }) {
             Text(str(R.string.maps_openstreetmap_contributors_openstreetmap_or))
             Text(str(R.string.font_barlow_condensed_the_barlow_project))
+            Text(str(R.string.font_cormorant_credit))
             Text(text, color = com.sulaymoniy.soalarm.ui.theme.TextSoft)
         }
     }

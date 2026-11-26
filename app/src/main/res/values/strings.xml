@@ -1161,4 +1161,11 @@
     <string name="tip_code">🏷 Register the code below first</string>
     <string name="demo_wash">One hand is enough</string>
     <string name="tip_camera">✋ One hand is enough · 📷 back camera</string>
+    <string name="time_hours">Hours</string>
+    <string name="time_minutes">Minutes</string>
+    <string name="time_type">Type time</string>
+    <string name="time_change_x">Change %1$s</string>
+    <string name="time_toggle_am_pm">Switch AM/PM</string>
+    <string name="time_set_to">Set to %1$s</string>
+    <string name="font_cormorant_credit">Font: Cormorant Garamond © the Cormorant Project Authors, SIL Open Font License 1.1.</string>
 </resources>

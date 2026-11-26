@@ -1111,5 +1111,12 @@ internal object Defaults {
         m[R.string.tip_code] = "🏷 Register the code below first"
         m[R.string.demo_wash] = "One hand is enough"
         m[R.string.tip_camera] = "✋ One hand is enough · 📷 back camera"
+        m[R.string.time_hours] = "Hours"
+        m[R.string.time_minutes] = "Minutes"
+        m[R.string.time_type] = "Type time"
+        m[R.string.time_change_x] = "Change %1\$s"
+        m[R.string.time_toggle_am_pm] = "Switch AM/PM"
+        m[R.string.time_set_to] = "Set to %1\$s"
+        m[R.string.font_cormorant_credit] = "Font: Cormorant Garamond © the Cormorant Project Authors, SIL Open Font License 1.1."
     }
 }

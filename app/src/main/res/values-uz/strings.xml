@@ -1144,4 +1144,11 @@
     <string name="tip_code">🏷 Avval quyida kodni roʻyxatdan oʻtkazing</string>
     <string name="demo_wash">Bitta qoʻl yetarli</string>
     <string name="tip_camera">✋ Bitta qoʻl yetarli · 📷 orqa kamera</string>
+    <string name="time_hours">Soat</string>
+    <string name="time_minutes">Daqiqa</string>
+    <string name="time_type">Vaqtni yozish</string>
+    <string name="time_change_x">%1$s ni oʻzgartirish</string>
+    <string name="time_toggle_am_pm">AM/PM almashtirish</string>
+    <string name="time_set_to">%1$s ga qoʻyish</string>
+    <string name="font_cormorant_credit">Shrift: Cormorant Garamond © the Cormorant Project Authors, SIL Open Font License 1.1.</string>
 </resources>

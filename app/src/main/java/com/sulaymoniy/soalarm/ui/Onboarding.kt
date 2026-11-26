@@ -39,7 +39,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,6 +66,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.sulaymoniy.soalarm.R
+import com.sulaymoniy.soalarm.alarm.AlarmTime
 import com.sulaymoniy.soalarm.data.Alarm
 import com.sulaymoniy.soalarm.data.Challenge
 import com.sulaymoniy.soalarm.data.ChallengeStep
@@ -280,7 +280,12 @@ private fun FirstAlarm(time: androidx.compose.material3.TimePickerState, days: I
     val locale = LocalConfiguration.current.locales[0]
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(str(R.string.onb_alarm_title), color = TextMain, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
-        TimePicker(state = time)
+        TimeHeader(
+            hour = time.hour,
+            minute = time.minute,
+            ringsIn = AlarmTime.ringsInText(AlarmTime.nextTrigger(Alarm(hour = time.hour, minute = time.minute, days = days))),
+            onChange = { h, m -> time.hour = h; time.minute = m },
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Days.ORDER.forEach { day: DayOfWeek ->
                 val on = Days.has(days, day)

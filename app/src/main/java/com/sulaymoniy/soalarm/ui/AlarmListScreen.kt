@@ -685,6 +685,10 @@ private fun QuickAlarmDialog(onStart: (Int) -> Unit, onDismiss: () -> Unit) {
         title = { Text(str(R.string.quick_alarm)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // The same calm time header, read-only: when it would ring.
+                val minutes = customMinutes ?: QuickAlarm.PRESETS_MINUTES.first()
+                val at = java.time.ZonedDateTime.now().plusMinutes(minutes.toLong())
+                TimeHeader(at.hour, at.minute, AlarmTime.ringsInText(at), onChange = null)
                 Text(str(R.string.rings_once_then_deletes_itself), style = MaterialTheme.typography.bodyMedium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QuickAlarm.PRESETS_MINUTES.forEach { minutes ->

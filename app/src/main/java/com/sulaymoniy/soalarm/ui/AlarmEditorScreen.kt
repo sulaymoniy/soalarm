@@ -66,7 +66,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -389,6 +388,15 @@ fun AlarmEditorScreen(
                 // Room under the last card so nothing hides behind Save.
                 .padding(bottom = 32.dp),
         ) {
+            // The time, large and calm: tap or swipe the numbers, or use the quick chips.
+            TimeHeader(
+                hour = timeState.hour,
+                minute = timeState.minute,
+                ringsIn = AlarmTime.ringsInText(AlarmTime.nextTrigger(draft)),
+                onChange = { h, m -> timeState.hour = h; timeState.minute = m },
+                timeModifier = Modifier.shared("alarm-time-${initial?.id ?: 0L}"),
+            )
+
             // A live preview of the ringing screen; it fades away as the form scrolls up.
             EditorPreview(
                 draft = draft,
@@ -414,24 +422,17 @@ fun AlarmEditorScreen(
                 },
             )
 
-            // Time
-            SectionHeader(str(R.string.time))
-            SettingsCard(Modifier.shared("alarm-time-${initial?.id ?: 0L}")) {
-                Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val waterClock = remember { Prefs.get(context).waterClock }
-                    if (waterClock) {
+            // The optional water-glass time picker (Settings), as a second way to set the time.
+            val waterClock = remember { Prefs.get(context).waterClock }
+            if (waterClock) {
+                SectionHeader(str(R.string.time))
+                SettingsCard {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         WaterClockPicker(timeState.hour, timeState.minute) { h, m ->
                             timeState.hour = h
                             timeState.minute = m
                         }
-                    } else {
-                        TimePicker(state = timeState)
                     }
-                    Text(
-                        AlarmTime.ringsInText(AlarmTime.nextTrigger(draft)),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
             }
 

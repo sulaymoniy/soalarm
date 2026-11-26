@@ -1194,4 +1194,11 @@
     <string name="tip_code">🏷 Сначала сохраните код ниже</string>
     <string name="demo_wash">Достаточно одной руки</string>
     <string name="tip_camera">✋ Достаточно одной руки · 📷 задняя камера</string>
+    <string name="time_hours">Часы</string>
+    <string name="time_minutes">Минуты</string>
+    <string name="time_type">Ввести время</string>
+    <string name="time_change_x">Изменить: %1$s</string>
+    <string name="time_toggle_am_pm">Переключить AM/PM</string>
+    <string name="time_set_to">Установить %1$s</string>
+    <string name="font_cormorant_credit">Шрифт: Cormorant Garamond © the Cormorant Project Authors, SIL Open Font License 1.1.</string>
 </resources>
