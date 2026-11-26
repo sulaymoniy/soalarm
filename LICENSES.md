@@ -26,6 +26,7 @@ them itself the first time the app runs.
 | ROGER THAT jingle (celebrations) | — | Original, synthesized by SoAlarm | 2026-11-26 |
 
 The previous default song, "Orkney", has been removed from the app.
+The same list ships in the app as `app/src/main/assets/sounds/LICENSES.md`; keep both up to date.
 
 ## Other assets
 
