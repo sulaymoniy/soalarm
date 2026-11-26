@@ -263,7 +263,10 @@ private fun RingScreen(
 
     // The alarm's challenges run in order; the alarm stops after the last one.
     val steps = remember { alarmExtras.steps() }
-    var stepIndex by rememberSaveable { mutableIntStateOf(0) }
+    // A reopened ring screen continues at the step the notification shows ("2 of 3").
+    var stepIndex by rememberSaveable {
+        mutableIntStateOf(RingState.step(activity).takeIf { it in steps.indices } ?: 0)
+    }
     val extras = alarmExtras.forStep(steps[stepIndex.coerceIn(0, steps.size - 1)])
     var mode by rememberSaveable { mutableStateOf(RingMode.Intro) }
     var mathReason by rememberSaveable { mutableStateOf<String?>(null) }
