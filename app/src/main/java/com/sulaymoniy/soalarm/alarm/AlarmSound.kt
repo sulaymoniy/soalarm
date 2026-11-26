@@ -11,22 +11,28 @@ import com.sulaymoniy.soalarm.R
 
 /**
  * One choice in the sound picker, and helpers to name a saved choice.
- * A null [uri] means the bundled "Orkney" song (R.raw.orkney).
+ * A null [uri] means SoAlarm's default sound, "Dawn". [section] is set for SoAlarm's own
+ * sounds (null for the phone's sounds and picked songs).
  */
-data class AlarmSoundOption(val title: String, val uri: String?) {
-    /** Stable id for selection/preview state (the real uri, or a marker for Orkney). */
-    val key: String get() = uri ?: ORKNEY_KEY
+data class AlarmSoundOption(
+    val title: String,
+    val uri: String?,
+    val section: com.sulaymoniy.soalarm.sound.synth.Section? = null,
+) {
+    /** Stable id for selection/preview state (the real uri, or a marker for the default). */
+    val key: String get() = uri ?: DEFAULT_KEY
 
     companion object {
-        const val ORKNEY_KEY = "__orkney__"
+        const val DEFAULT_KEY = "__default__"
     }
 }
 
 object AlarmSound {
 
-    /** The name to show for a saved choice. [uri] null = Orkney. Never throws. */
+    /** The name to show for a saved choice. [uri] null = Dawn (the default). Never throws. */
     fun name(context: Context, uri: String?): String {
-        if (uri.isNullOrEmpty()) return com.sulaymoniy.soalarm.i18n.str(R.string.sound_default_name)
+        com.sulaymoniy.soalarm.sound.SoAlarmSounds.songFor(uri)?.let { return com.sulaymoniy.soalarm.sound.SoAlarmSounds.title(it) }
+        if (uri == null) return context.getString(R.string.sound_unknown_name)
         if (isPickedSong(uri)) return songName(context, uri) ?: context.getString(R.string.sound_unknown_name)
         return try {
             RingtoneManager.getRingtone(context, uri.toUri())?.getTitle(context)
@@ -45,10 +51,11 @@ object AlarmSound {
     /**
      * Whether [uri] may be playable before the first unlock after a reboot. Picked songs
      * and files on shared storage can't be read then; built-in ringtones are worth a try
-     * (a failure still falls back to Orkney).
+     * (a failure still falls back to Dawn). SoAlarm's own sounds live in device-protected storage.
      */
     fun readableWhileLocked(uri: String): Boolean =
-        !isPickedSong(uri) && !uri.startsWith("content://media/external")
+        com.sulaymoniy.soalarm.sound.SoAlarmSounds.isBuiltIn(uri) ||
+            (!isPickedSong(uri) && !uri.startsWith("content://media/external"))
 
     /** The file name of a picked song, without its extension. */
     fun songName(context: Context, uri: String): String? = try {
@@ -71,13 +78,14 @@ object AlarmSound {
     }
 
     /**
-     * Orkney first, then the phone's alarm sounds. Reads a cursor, so call it off the
-     * main thread.
+     * SoAlarm's own sounds by section (Default, Calm, Fun, Loud), then the phone's alarm
+     * sounds. Reads a cursor, so call it off the main thread.
      */
     fun options(context: Context): List<AlarmSoundOption> {
-        val list = mutableListOf(
-            AlarmSoundOption(com.sulaymoniy.soalarm.i18n.str(R.string.sound_default_name), null),
-        )
+        val sounds = com.sulaymoniy.soalarm.sound.SoAlarmSounds
+        val list = com.sulaymoniy.soalarm.sound.songs.Catalog.ALARMS.map {
+            AlarmSoundOption(sounds.title(it), sounds.uri(it), it.section)
+        }.toMutableList()
         try {
             val manager = RingtoneManager(context).apply { setType(RingtoneManager.TYPE_ALARM) }
             // Read the title straight from the cursor column; building a Ringtone per row
@@ -89,7 +97,7 @@ object AlarmSound {
                 list += AlarmSoundOption(title, manager.getRingtoneUri(pos).toString())
             }
         } catch (e: Exception) {
-            // A phone with no alarm sounds, or a locked cursor: Orkney alone is fine.
+            // A phone with no alarm sounds, or a locked cursor: SoAlarm's own are enough.
         }
         return list
     }

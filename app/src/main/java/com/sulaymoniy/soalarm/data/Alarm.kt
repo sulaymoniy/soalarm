@@ -21,7 +21,7 @@ data class Alarm(
     val enabled: Boolean = true,
     /**
      * The sound this alarm plays, as a content/resource URI string.
-     * null means the bundled "Orkney" song (R.raw.orkney).
+     * null means SoAlarm's default sound, "Dawn" (synthesized on the phone; see SoAlarmSounds).
      */
     val soundUri: String? = null,
     /** How this alarm is stopped: [Challenge.WASH] (default), [Challenge.MATH] or [Challenge.SCAN]. */

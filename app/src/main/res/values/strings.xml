@@ -8,7 +8,6 @@
 
     <string name="sound_row_title">Alarm sound</string>
 
-    <string name="sound_default_name">Orkney ({app} default)</string>
 
     <string name="sound_unknown_name">Alarm sound</string>
 
@@ -1342,7 +1341,7 @@
 
     <string name="they_run_in_this_order_the">They run in this order. The alarm stops after the last one.</string>
 
-    <string name="this_app_may_lose_access_to">This app may lose access to the song after a restart; Orkney will play then.</string>
+    <string name="this_app_may_lose_access_to">This app may lose access to the song after a restart; Dawn will play then.</string>
 
     <string name="this_month">This month</string>
 
@@ -2430,5 +2429,26 @@
     <string name="erase_all_confirm">All alarms, runs, wake-up history, streak, soap, achievements and settings on this phone will be deleted, and you\'ll be signed out. Your cloud backup isn\'t touched. This can\'t be undone.</string>
     <string name="erase_action">Erase</string>
     <string name="erasing">Erasing…</string>
+    <string name="sound_dawn">Dawn</string>
+    <string name="sound_ripple">Ripple</string>
+    <string name="sound_soap_bubbles">Soap Bubbles</string>
+    <string name="sound_morning_mist">Morning Mist</string>
+    <string name="sound_first_light">First Light</string>
+    <string name="sound_still_water">Still Water</string>
+    <string name="sound_breeze">Breeze</string>
+    <string name="sound_bubo_bounce">Bubo Bounce</string>
+    <string name="sound_rubber_duck">Rubber Duck</string>
+    <string name="sound_soap_disco">Soap Disco</string>
+    <string name="sound_rooster_remix">Rooster Remix</string>
+    <string name="sound_wake_siren">Wake Siren</string>
+    <string name="sound_fire_drill">Fire Drill</string>
+    <string name="sound_alarm_pulse">Alarm Pulse</string>
+    <string name="sound_roger_that">ROGER THAT!</string>
+    <string name="sound_section_default">Default</string>
+    <string name="sound_section_calm">Calm</string>
+    <string name="sound_section_fun">Fun</string>
+    <string name="sound_section_loud">Loud</string>
+    <string name="sound_section_phone">Phone sounds</string>
+    <string name="sound_default_tag">default</string>
 </resources>
 

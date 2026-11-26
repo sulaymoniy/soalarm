@@ -56,7 +56,7 @@ import kotlinx.coroutines.withContext
 /**
  * Pick the sound an alarm plays. Tapping a row selects it and previews it at alarm
  * volume; tapping the playing row again stops it. "Done" returns the chosen URI
- * (null = Orkney); back/cancel keeps the old one.
+ * (null = Dawn, the default); back/cancel keeps the old one.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +65,7 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
     val scope = rememberCoroutineScope()
 
     var options by remember { mutableStateOf<List<AlarmSoundOption>?>(null) }
-    var selectedKey by remember { mutableStateOf(current ?: AlarmSoundOption.ORKNEY_KEY) }
+    var selectedKey by remember { mutableStateOf(current ?: AlarmSoundOption.DEFAULT_KEY) }
     var selectedUri by remember { mutableStateOf(current) }
     var playingKey by remember { mutableStateOf<String?>(null) }
 
@@ -152,15 +152,31 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
                 }
                 HorizontalDivider()
             }
-            val all = listOfNotNull(song) + list.filter { it.key != song?.key }
-            items(all, key = { it.key }) { option ->
-                SoundRow(
-                    title = option.title,
-                    selected = option.key == selectedKey,
-                    playing = option.key == playingKey,
-                    onClick = { onRowTap(option) },
-                )
-                HorizontalDivider()
+            song?.let { picked ->
+                item(key = picked.key) {
+                    SoundRow(picked.title, picked.key == selectedKey, picked.key == playingKey) { onRowTap(picked) }
+                    HorizontalDivider()
+                }
+            }
+            // SoAlarm's own sounds by section, then the phone's alarm sounds.
+            val groups = list.filter { it.key != song?.key }.groupBy { it.section }
+            val order = com.sulaymoniy.soalarm.sound.synth.Section.entries.map<com.sulaymoniy.soalarm.sound.synth.Section, com.sulaymoniy.soalarm.sound.synth.Section?> { it } + null
+            for (section in order) {
+                val rows = groups[section].orEmpty()
+                if (rows.isEmpty()) continue
+                item(key = "header_${section ?: "phone"}") {
+                    Text(
+                        if (section == null) str(R.string.sound_section_phone) else com.sulaymoniy.soalarm.sound.SoAlarmSounds.sectionTitle(section),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 20.dp, top = 18.dp, bottom = 4.dp),
+                    )
+                }
+                items(rows, key = { it.key }) { option ->
+                    val title = if (option.uri == null) "${option.title} (${str(R.string.sound_default_tag)})" else option.title
+                    SoundRow(title, option.key == selectedKey, option.key == playingKey) { onRowTap(option) }
+                    HorizontalDivider()
+                }
             }
         }
     }
@@ -218,12 +234,19 @@ internal class SoundPreview(private val context: Context) {
         stop()
         val created = withContext(Dispatchers.IO) {
             try {
-                val mp = if (uri.isNullOrEmpty()) {
-                    MediaPlayer.create(context, R.raw.orkney, attributes, 0) ?: return@withContext null
+                val own = com.sulaymoniy.soalarm.sound.SoAlarmSounds.songFor(uri)
+                val mp = if (own != null) {
+                    // Made on the phone the first time it's needed (a second or so).
+                    val f = com.sulaymoniy.soalarm.sound.SoAlarmSounds.ensure(context, own) ?: return@withContext null
+                    MediaPlayer().apply {
+                        setAudioAttributes(attributes)
+                        setDataSource(f.path)
+                        prepare()
+                    }
                 } else {
                     MediaPlayer().apply {
                         setAudioAttributes(attributes)
-                        setDataSource(context, uri.toUri())
+                        setDataSource(context, uri!!.toUri())
                         prepare()
                     }
                 }

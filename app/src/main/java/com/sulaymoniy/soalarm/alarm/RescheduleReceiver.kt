@@ -17,6 +17,8 @@ class RescheduleReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val isBoot = intent.action in BOOT_ACTIONS
+        // Device-protected storage, so this works before the first unlock too.
+        com.sulaymoniy.soalarm.sound.SoAlarmSounds.ensureAllAsync(context)
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {

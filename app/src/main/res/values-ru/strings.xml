@@ -4,7 +4,6 @@
 
     <string name="sound_row_title">Звук будильника</string>
 
-    <string name="sound_default_name">Orkney (стандартный {app})</string>
 
     <string name="sound_unknown_name">Звук будильника</string>
 
@@ -1308,7 +1307,7 @@
 
     <string name="they_run_in_this_order_the">Они выполняются по порядку. Будильник выключится после последнего.</string>
 
-    <string name="this_app_may_lose_access_to">После перезапуска приложение может потерять доступ к песне — тогда зазвучит Orkney.</string>
+    <string name="this_app_may_lose_access_to">После перезапуска приложение может потерять доступ к песне — тогда зазвучит «Рассвет».</string>
 
     <string name="this_month">Этот месяц</string>
 
@@ -2512,5 +2511,26 @@
     <string name="erase_all_confirm">Все будильники, пробежки, история подъёмов, серия, мыло, достижения и настройки на этом телефоне будут удалены, и вы выйдете из аккаунта. Резервная копия в облаке не затрагивается. Это нельзя отменить.</string>
     <string name="erase_action">Стереть</string>
     <string name="erasing">Стираем…</string>
+    <string name="sound_dawn">Рассвет</string>
+    <string name="sound_ripple">Рябь</string>
+    <string name="sound_soap_bubbles">Мыльные пузыри</string>
+    <string name="sound_morning_mist">Утренний туман</string>
+    <string name="sound_first_light">Первый луч</string>
+    <string name="sound_still_water">Тихая вода</string>
+    <string name="sound_breeze">Бриз</string>
+    <string name="sound_bubo_bounce">Прыжки Бубо</string>
+    <string name="sound_rubber_duck">Резиновая уточка</string>
+    <string name="sound_soap_disco">Мыльное диско</string>
+    <string name="sound_rooster_remix">Петушиный ремикс</string>
+    <string name="sound_wake_siren">Сирена-будильник</string>
+    <string name="sound_fire_drill">Пожарная тревога</string>
+    <string name="sound_alarm_pulse">Пульс тревоги</string>
+    <string name="sound_roger_that">ROGER THAT!</string>
+    <string name="sound_section_default">Основные</string>
+    <string name="sound_section_calm">Спокойные</string>
+    <string name="sound_section_fun">Весёлые</string>
+    <string name="sound_section_loud">Громкие</string>
+    <string name="sound_section_phone">Звуки телефона</string>
+    <string name="sound_default_tag">по умолчанию</string>
 </resources>
 

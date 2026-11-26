@@ -325,10 +325,12 @@ private fun range(kind: LevelKind, l: Level, next: Level?): String = if (kind ==
 /** A short celebration when a new level is reached (water ripple, steam-style glow). */
 @Composable
 fun LevelUpCelebration(kind: LevelKind, level: Level, onDone: () -> Unit) {
+    val context = LocalContext.current
     val reduce = rememberReduceMotion()
     val haptics = rememberHaptics()
     val grow = remember { Animatable(if (reduce) 1f else 0.3f) }
     LaunchedEffect(Unit) {
+        com.sulaymoniy.soalarm.sound.SoAlarmSounds.playJingle(context)
         if (!reduce) grow.animateTo(1f, tween(700))
         haptics.success()
     }

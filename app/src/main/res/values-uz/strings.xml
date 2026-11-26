@@ -4,7 +4,6 @@
 
     <string name="sound_row_title">Budilnik ovozi</string>
 
-    <string name="sound_default_name">Orkney ({app} standarti)</string>
 
     <string name="sound_unknown_name">Budilnik ovozi</string>
 
@@ -1308,7 +1307,7 @@
 
     <string name="they_run_in_this_order_the">Ular shu tartibda bajariladi. Budilnik oxirgisidan keyin oʻchadi.</string>
 
-    <string name="this_app_may_lose_access_to">Qayta yoqilgandan soʻng ilova qoʻshiqqa kirish huquqini yoʻqotishi mumkin; unda Orkney chalinadi.</string>
+    <string name="this_app_may_lose_access_to">Qayta yoqilgandan soʻng ilova qoʻshiqqa kirish huquqini yoʻqotishi mumkin; unda «Tong» chalinadi.</string>
 
     <string name="this_month">Bu oy</string>
 
@@ -2396,5 +2395,26 @@
     <string name="erase_all_confirm">Bu telefondagi barcha budilniklar, yugurishlar, uygʻonishlar tarixi, seriya, sovun, yutuqlar va sozlamalar oʻchiriladi va hisobingizdan chiqasiz. Bulutdagi zaxira nusxaga tegilmaydi. Buni qaytarib boʻlmaydi.</string>
     <string name="erase_action">Oʻchirish</string>
     <string name="erasing">Oʻchirilmoqda…</string>
+    <string name="sound_dawn">Tong</string>
+    <string name="sound_ripple">Toʻlqincha</string>
+    <string name="sound_soap_bubbles">Sovun pufaklari</string>
+    <string name="sound_morning_mist">Tonggi tuman</string>
+    <string name="sound_first_light">Ilk nur</string>
+    <string name="sound_still_water">Sokin suv</string>
+    <string name="sound_breeze">Shabada</string>
+    <string name="sound_bubo_bounce">Bubo sakrashi</string>
+    <string name="sound_rubber_duck">Rezina oʻrdakcha</string>
+    <string name="sound_soap_disco">Sovun diskosi</string>
+    <string name="sound_rooster_remix">Xoroz remiksi</string>
+    <string name="sound_wake_siren">Uygʻotuvchi sirena</string>
+    <string name="sound_fire_drill">Yongʻin mashqi</string>
+    <string name="sound_alarm_pulse">Signal pulsi</string>
+    <string name="sound_roger_that">ROGER THAT!</string>
+    <string name="sound_section_default">Asosiy</string>
+    <string name="sound_section_calm">Sokin</string>
+    <string name="sound_section_fun">Quvnoq</string>
+    <string name="sound_section_loud">Baland</string>
+    <string name="sound_section_phone">Telefon ovozlari</string>
+    <string name="sound_default_tag">standart</string>
 </resources>
 

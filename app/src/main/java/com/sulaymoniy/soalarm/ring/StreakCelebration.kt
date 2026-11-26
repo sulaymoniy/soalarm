@@ -59,6 +59,7 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
     val logs by remember { com.sulaymoniy.soalarm.data.AlarmDatabase.get(context).wakeLogDao().observeAll() }
         .collectAsState(initial = emptyList())
     LaunchedEffect(Unit) {
+        com.sulaymoniy.soalarm.sound.SoAlarmSounds.playJingle(context)
         delay(3_000)
         ready = true
         delay(6_000)

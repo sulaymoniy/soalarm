@@ -10,7 +10,7 @@ SoAlarm has one rule: **to stop the alarm, you have to wash your hand with soap.
 
 By the time you're done, cold water has hit your skin, you're standing up, and you're awake. There's no lying in bed to fake it.
 
-The alarm plays one song, *Orkney*. It starts quiet and slowly gets louder, so you wake up gently, but there's still only one way to make it stop.
+The alarm plays *Dawn*, a marimba melody SoAlarm synthesizes itself (or one of its 14 other original sounds). It starts quiet and slowly gets louder, so you wake up gently, but there's still only one way to make it stop.
 
 That's the whole idea. I hope it works for you better than everything else worked for me.
 

@@ -27,6 +27,8 @@ class SoAlarmApp : Application() {
         )
         PromiseReminder.schedule(this)
         com.sulaymoniy.soalarm.sleep.NightSounds.install()
+        // SoAlarm's own alarm sounds are made on the phone; any missing one is made now.
+        com.sulaymoniy.soalarm.sound.SoAlarmSounds.ensureAllAsync(this)
         // Optional account and crash reports; started after unlock, never needed by the alarm.
         com.sulaymoniy.soalarm.account.FirebaseBoot.start(this)
     }

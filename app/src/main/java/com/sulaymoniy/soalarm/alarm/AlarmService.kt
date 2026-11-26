@@ -51,6 +51,10 @@ class AlarmService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var player: MediaPlayer? = null
+    /** Plays a SoAlarm sound straight from the synthesizer when its file is missing. */
+    @Volatile private var synth: com.sulaymoniy.soalarm.sound.SoAlarmSounds.LiveSynth? = null
+    @Volatile private var lastVolume = START_VOLUME
+    private var toneJob: Job? = null
     private var fadeJob: Job? = null
     private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -114,6 +118,8 @@ class AlarmService : Service() {
             release()
         }
         player = null
+        synth?.release()
+        synth = null
         vibrator?.cancel()
         focusRequest?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
         wakeLock?.takeIf { it.isHeld }?.release()
@@ -195,14 +201,11 @@ class AlarmService : Service() {
         player = buildPlayer(soundUri, attributes, audioManager)?.apply {
             isLooping = true
             setVolume(START_VOLUME, START_VOLUME)
-            // A song that breaks while playing (file removed, bad codec) switches to Orkney.
+            // A sound that breaks while playing (file removed, bad codec) switches to Dawn.
             setOnErrorListener { mp, _, _ -> onPlaybackError(mp, attributes, audioManager); true }
             start()
         }
-        if (player == null) {
-            Log.e(TAG, "Could not start any alarm sound, using tones")
-            startToneFallback()
-        }
+        if (player == null) startLiveSynth(soundUri, attributes)
 
         // Volume = the alarm's level x gentle fade-in x quieter while a challenge is in progress.
         val level = (extras.volume.coerceIn(10, 100)) / 100f
@@ -215,24 +218,31 @@ class AlarmService : Service() {
                 // Squared curve: our ears hear loudness logarithmically, so this feels like a smooth rise.
                 val fade = START_VOLUME + (1f - START_VOLUME) * progress * progress
                 val volume = level * fade * ChallengeAudio.factor()
+                lastVolume = volume
                 player?.setVolume(volume, volume)
+                synth?.setVolume(volume)
                 delay(200)
             }
         }
     }
 
     /**
-     * Tries the alarm's chosen sound, then the bundled Orkney song, then the phone's
-     * default alarm sound. Returns null only if every one fails, so the alarm is as close
-     * to never-silent as the device allows.
+     * Tries the alarm's chosen sound, then SoAlarm's default (Dawn). Both of SoAlarm's own
+     * sounds come from files made on this phone; when such a file is missing this returns
+     * null and [startLiveSynth] synthesizes the sound instead.
      */
     private fun buildPlayer(soundUri: String?, attributes: AudioAttributes, audioManager: AudioManager): MediaPlayer? {
+        val sounds = com.sulaymoniy.soalarm.sound.SoAlarmSounds
         // Before the first unlock after a reboot, picked songs (and media files) can't be
-        // read yet: go straight to the bundled default instead of waiting for a failure.
+        // read yet: go straight to the default instead of waiting for a failure.
         val locked = getSystemService(UserManager::class.java)?.isUserUnlocked == false
-        if (!soundUri.isNullOrEmpty() && locked && !AlarmSound.readableWhileLocked(soundUri)) {
+        val chosen = sounds.songFor(soundUri)
+        if (chosen != null) {
+            sounds.readyFile(this, chosen)?.let { f -> fromFile(f, attributes)?.let { return it } }
+            if (sounds.readyFile(this, chosen) == null) return null // synthesize it live
+        } else if (locked && !AlarmSound.readableWhileLocked(soundUri!!)) {
             Log.i(TAG, "Phone still locked after reboot: using the default sound")
-        } else if (!soundUri.isNullOrEmpty()) {
+        } else {
             runCatching {
                 MediaPlayer().apply {
                     setAudioAttributes(attributes)
@@ -240,14 +250,47 @@ class AlarmService : Service() {
                     prepare()
                 }
             }.getOrNull()?.let { return it }
-            Log.w(TAG, "Chosen alarm sound failed, falling back to Orkney")
+            Log.w(TAG, "Chosen alarm sound failed, falling back to Dawn")
         }
+        val dawn = com.sulaymoniy.soalarm.sound.songs.Catalog.DEFAULT
+        return sounds.readyFile(this, dawn)?.let { fromFile(it, attributes) }
+    }
 
-        runCatching {
-            MediaPlayer.create(this, R.raw.orkney, attributes, audioManager.generateAudioSessionId())
-        }.getOrNull()?.let { return it }
-        Log.w(TAG, "Orkney failed, falling back to the system default alarm sound")
+    private fun fromFile(f: java.io.File, attributes: AudioAttributes): MediaPlayer? = runCatching {
+        MediaPlayer().apply {
+            setAudioAttributes(attributes)
+            setDataSource(f.path)
+            prepare()
+        }
+    }.getOrNull()
 
+    /**
+     * No playable file: synthesize the chosen SoAlarm sound (or Dawn) right now and loop it.
+     * Beeps cover the second or so that takes, and stay on if synthesis fails, after trying
+     * the phone's own default alarm sound.
+     */
+    private fun startLiveSynth(soundUri: String?, attributes: AudioAttributes) {
+        val song = com.sulaymoniy.soalarm.sound.SoAlarmSounds.songFor(soundUri) ?: com.sulaymoniy.soalarm.sound.songs.Catalog.DEFAULT
+        Log.w(TAG, "No sound file ready, synthesizing ${song.id}")
+        startToneFallback()
+        com.sulaymoniy.soalarm.sound.SoAlarmSounds.startSynth(this, song, attributes) { live ->
+            scope.launch {
+                if (live == null || !isActive) {
+                    live?.release()
+                    if (live == null) systemDefaultPlayer(attributes)?.let { mp ->
+                        toneJob?.cancel()
+                        player = mp.apply { isLooping = true; setVolume(lastVolume, lastVolume); start() }
+                    }
+                    return@launch
+                }
+                toneJob?.cancel()
+                live.setVolume(lastVolume)
+                synth = live
+            }
+        }
+    }
+
+    private fun systemDefaultPlayer(attributes: AudioAttributes): MediaPlayer? {
         val default = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM) ?: return null
         return runCatching {
             MediaPlayer().apply {
@@ -263,16 +306,16 @@ class AlarmService : Service() {
         runCatching { failed.release() }
         player = buildPlayer(null, attributes, audioManager)?.apply {
             isLooping = true
-            setVolume(1f, 1f)
+            setVolume(lastVolume, lastVolume)
             start()
         }
-        if (player == null) startToneFallback()
+        if (player == null) startLiveSynth(null, attributes)
     }
 
     /** Last resort so the alarm is never silent: repeating alarm-stream beeps. */
     private fun startToneFallback() {
         val tone = runCatching { ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME) }.getOrNull() ?: return
-        scope.launch {
+        toneJob = scope.launch {
             try {
                 while (isActive) {
                     tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 1000)

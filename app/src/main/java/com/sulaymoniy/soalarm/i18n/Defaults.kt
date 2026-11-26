@@ -57,7 +57,6 @@ internal object Defaults {
     private fun part0(m: HashMap<Int, String>) {
         m[R.string.app_name] = "SoAlarm"
         m[R.string.sound_row_title] = "Alarm sound"
-        m[R.string.sound_default_name] = "Orkney ({app} default)"
         m[R.string.sound_unknown_name] = "Alarm sound"
         m[R.string.sound_picker_title] = "Alarm sound"
         m[R.string.sound_done] = "Done"
@@ -255,10 +254,10 @@ internal object Defaults {
         m[R.string.earned_2] = "Earned: "
         m[R.string.earned_x] = ", earned %1\$s"
         m[R.string.earned_x_2] = "Earned %1\$s"
+        m[R.string.easy] = "Easy"
     }
 
     private fun part1(m: HashMap<Int, String>) {
-        m[R.string.easy] = "Easy"
         m[R.string.edit_alarm] = "Edit alarm"
         m[R.string.elevation] = "Elevation"
         m[R.string.elevation_along_the_route] = "Elevation along the route"
@@ -458,10 +457,10 @@ internal object Defaults {
         m[R.string.no_alarms_yet] = "No alarms yet"
         m[R.string.no_good_gps_signal_so_walk] = "No good GPS signal, so walk %1\$s steps instead."
         m[R.string.no_music_app_found] = "No music app found"
+        m[R.string.no_rear_camera_was_found] = "No rear camera was found."
     }
 
     private fun part2(m: HashMap<Int, String>) {
-        m[R.string.no_rear_camera_was_found] = "No rear camera was found."
         m[R.string.no_rear_camera_was_found_so] = "No rear camera was found, so solve 3 quick problems instead."
         m[R.string.no_runs_yet] = "No runs yet."
         m[R.string.no_runs_yet_tap_roger_that] = "No runs yet. Tap ROGER THAT on the Run page."
@@ -661,10 +660,10 @@ internal object Defaults {
         m[R.string.stairs_x_up_x_down] = "Stairs: %1\$s up, %2\$s down"
         m[R.string.start] = "Start"
         m[R.string.start_a_run_after_21_00] = "Start a run after 21:00"
+        m[R.string.start_a_run_before_7_00] = "Start a run before 7:00"
     }
 
     private fun part3(m: HashMap<Int, String>) {
-        m[R.string.start_a_run_before_7_00] = "Start a run before 7:00"
         m[R.string.start_a_run_within_30_minutes] = "Start a run within 30 minutes of finishing an alarm"
         m[R.string.start_again_today] = "Start again today."
         m[R.string.start_run] = "Start run"
@@ -718,7 +717,7 @@ internal object Defaults {
         m[R.string.the_wash_check_uses_the_camera] = "The wash check uses the camera. Pictures never leave your phone."
         m[R.string.then_start_good_night] = "Then start Good night"
         m[R.string.they_run_in_this_order_the] = "They run in this order. The alarm stops after the last one."
-        m[R.string.this_app_may_lose_access_to] = "This app may lose access to the song after a restart; Orkney will play then."
+        m[R.string.this_app_may_lose_access_to] = "This app may lose access to the song after a restart; Dawn will play then."
         m[R.string.this_month] = "This month"
         m[R.string.this_phone_has_no_gps] = "This phone has no GPS."
         m[R.string.this_phone_has_no_light_sensor] = "This phone has no light sensor."
@@ -864,10 +863,10 @@ internal object Defaults {
         m[R.string.unit_d] = "%1\$s d"
         m[R.string.unit_h] = "%1\$s h"
         m[R.string.pace_x_minutes_x_per_mile] = "Pace %1\$s minutes %2\$s per mile."
+        m[R.string.language] = "Language"
     }
 
     private fun part4(m: HashMap<Int, String>) {
-        m[R.string.language] = "Language"
         m[R.string.language_system] = "System"
         m[R.string.backup] = "Backup"
         m[R.string.backup_export] = "Export to file"
@@ -887,12 +886,6 @@ internal object Defaults {
         m[R.string.backup_replace] = "Replace"
         m[R.string.backup_replace_confirm_title] = "Replace everything?"
         m[R.string.backup_replace_confirm] = "Your alarms, runs, wake-up history and settings on this phone will be replaced by the file. This can't be undone."
-        m[R.string.erase_all] = "Erase all data on this phone"
-        m[R.string.erase_all_desc] = "Alarms, runs, wake-ups, streak, achievements and settings"
-        m[R.string.erase_all_confirm_title] = "Erase everything on this phone?"
-        m[R.string.erase_all_confirm] = "All alarms, runs, wake-up history, streak, soap, achievements and settings on this phone will be deleted, and you'll be signed out. Your cloud backup isn't touched. This can't be undone."
-        m[R.string.erase_action] = "Erase"
-        m[R.string.erasing] = "Erasing…"
         m[R.string.backup_restored] = "Restored"
         m[R.string.backup_restore_failed] = "Couldn't restore that file"
         m[R.string.share] = "Share"
@@ -1073,10 +1066,10 @@ internal object Defaults {
         m[R.string.acc_restore_action] = "Restore"
         m[R.string.acc_restoring] = "Restoring…"
         m[R.string.acc_not_now] = "Not now"
+        m[R.string.acc_restored] = "Your data is back."
     }
 
     private fun part5(m: HashMap<Int, String>) {
-        m[R.string.acc_restored] = "Your data is back."
         m[R.string.acc_restore_failed] = "Couldn't restore. Check your connection and try again."
         m[R.string.acc_no_backup] = "There's no backup in your account yet."
         m[R.string.acc_delete] = "Delete account"
@@ -1162,5 +1155,32 @@ internal object Defaults {
         m[R.string.story_lets_start] = "Let’s start"
         m[R.string.story_stop] = "Stop"
         m[R.string.why_app] = "Why {app}"
+        m[R.string.erase_all] = "Erase all data on this phone"
+        m[R.string.erase_all_desc] = "Alarms, runs, wake-ups, streak, achievements and settings"
+        m[R.string.erase_all_confirm_title] = "Erase everything on this phone?"
+        m[R.string.erase_all_confirm] = "All alarms, runs, wake-up history, streak, soap, achievements and settings on this phone will be deleted, and you'll be signed out. Your cloud backup isn't touched. This can't be undone."
+        m[R.string.erase_action] = "Erase"
+        m[R.string.erasing] = "Erasing…"
+        m[R.string.sound_dawn] = "Dawn"
+        m[R.string.sound_ripple] = "Ripple"
+        m[R.string.sound_soap_bubbles] = "Soap Bubbles"
+        m[R.string.sound_morning_mist] = "Morning Mist"
+        m[R.string.sound_first_light] = "First Light"
+        m[R.string.sound_still_water] = "Still Water"
+        m[R.string.sound_breeze] = "Breeze"
+        m[R.string.sound_bubo_bounce] = "Bubo Bounce"
+        m[R.string.sound_rubber_duck] = "Rubber Duck"
+        m[R.string.sound_soap_disco] = "Soap Disco"
+        m[R.string.sound_rooster_remix] = "Rooster Remix"
+        m[R.string.sound_wake_siren] = "Wake Siren"
+        m[R.string.sound_fire_drill] = "Fire Drill"
+        m[R.string.sound_alarm_pulse] = "Alarm Pulse"
+        m[R.string.sound_roger_that] = "ROGER THAT!"
+        m[R.string.sound_section_default] = "Default"
+        m[R.string.sound_section_calm] = "Calm"
+        m[R.string.sound_section_fun] = "Fun"
+        m[R.string.sound_section_loud] = "Loud"
+        m[R.string.sound_section_phone] = "Phone sounds"
+        m[R.string.sound_default_tag] = "default"
     }
 }
