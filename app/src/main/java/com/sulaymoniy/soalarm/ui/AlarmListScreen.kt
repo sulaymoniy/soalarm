@@ -212,7 +212,7 @@ fun SoAlarmRoot(
     // --- Permissions: re-checked every time the app comes back to the front. ---
     var refresh by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
-    val missing = remember(refresh) { Permissions.missing(context) }
+    val missing = remember(refresh, alarms) { Permissions.missing(context, Permissions.needsCamera(alarms.orEmpty())) }
 
     var askedAt by remember { mutableLongStateOf(0L) }
     var askCameraNext by remember { mutableStateOf(false) }
@@ -248,8 +248,8 @@ fun SoAlarmRoot(
     }
 
     /** The right moment: right after the first alarm is saved, ask for the two pop-up permissions. */
-    fun askEssentialsAfterSave() {
-        val now = Permissions.missing(context)
+    fun askEssentialsAfterSave(saved: Alarm) {
+        val now = Permissions.missing(context, Permissions.needsCamera(alarms.orEmpty().filter { it.id != saved.id } + saved))
         when {
             Need.Notifications in now -> {
                 askCameraNext = Need.Camera in now
@@ -292,7 +292,7 @@ fun SoAlarmRoot(
                 editingId = null
                 vm.save(alarm) { trigger ->
                     showRingsIn(trigger)
-                    askEssentialsAfterSave()
+                    askEssentialsAfterSave(alarm)
                 }
             },
             onDelete = { alarm ->
@@ -335,9 +335,10 @@ fun SoAlarmRoot(
                 }
             },
             onQuick = { minutes ->
-                vm.save(QuickAlarm.create(minutes)) { trigger ->
+                val quick = QuickAlarm.create(minutes)
+                vm.save(quick) { trigger ->
                     showRingsIn(trigger)
-                    askEssentialsAfterSave()
+                    askEssentialsAfterSave(quick)
                 }
             },
             onEdit = { editingId = it.id },

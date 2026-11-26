@@ -43,7 +43,23 @@ enum class Need(val title: String, val why: String) {
 
 object Permissions {
 
-    fun missing(context: Context): List<Need> = buildList {
+    /** Challenges that use the camera. */
+    private val CAMERA_TYPES = setOf(
+        com.sulaymoniy.soalarm.data.Challenge.WASH,
+        com.sulaymoniy.soalarm.data.Challenge.SCAN,
+        com.sulaymoniy.soalarm.data.Challenge.PUSHUPS,
+        com.sulaymoniy.soalarm.data.Challenge.WATER,
+    )
+
+    /** True if any switched-on alarm in [alarms] runs a camera challenge. */
+    fun needsCamera(alarms: List<com.sulaymoniy.soalarm.data.Alarm>): Boolean =
+        alarms.any { a -> a.enabled && com.sulaymoniy.soalarm.data.ChallengeSteps.of(a).any { it.type in CAMERA_TYPES } }
+
+    /**
+     * What's still missing. The camera is only asked for when an alarm actually uses a camera
+     * challenge ([needsCamera]); its card explains why before the system pop-up.
+     */
+    fun missing(context: Context, needsCamera: Boolean = true): List<Need> = buildList {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !granted(context, Manifest.permission.POST_NOTIFICATIONS)) {
             add(Need.Notifications)
         }
@@ -53,7 +69,7 @@ object Permissions {
         ) {
             add(Need.FullScreen)
         }
-        if (!granted(context, Manifest.permission.CAMERA)) add(Need.Camera)
+        if (needsCamera && !granted(context, Manifest.permission.CAMERA)) add(Need.Camera)
         if (!context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)) {
             add(Need.Battery)
         }
