@@ -2475,5 +2475,7 @@
     <string name="sound_preview">Play</string>
     <string name="sound_stop_preview">Stop</string>
     <string name="acc_err_google_unavailable">Google sign-in didn\'t work on this phone. Make sure a Google account is added in Android Settings, or sign in with email instead.</string>
+    <string name="about_contact">Contact us</string>
+    <string name="email_copied">Email address copied</string>
 </resources>
 

@@ -11,4 +11,7 @@ object Features {
 
     /** The water challenge; when off, alarms that use it ring with "Wash hands" instead. */
     const val WATER_CHALLENGE: Boolean = BuildConfig.WATER_CHALLENGE
+
+    /** Support address, shown in Settings → About and on the store pages. */
+    const val SUPPORT_EMAIL = "soalarmofficial@gmail.com"
 }

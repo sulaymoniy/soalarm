@@ -2557,5 +2557,7 @@
     <string name="sound_preview">Прослушать</string>
     <string name="sound_stop_preview">Остановить</string>
     <string name="acc_err_google_unavailable">Вход через Google на этом телефоне не сработал. Проверьте, что в настройках Android добавлен аккаунт Google, или войдите по email.</string>
+    <string name="about_contact">Связаться с нами</string>
+    <string name="email_copied">Адрес скопирован</string>
 </resources>
 

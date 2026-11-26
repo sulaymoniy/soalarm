@@ -62,5 +62,5 @@ alarm clock, wake up, morning routine, alarm challenge, heavy sleeper, snooze, h
 
 ## Contact details
 
-- Email: SUPPORT_EMAIL (required, shown publicly)
+- Email: soalarmofficial@gmail.com (shown publicly)
 - Privacy policy: https://sulaymoniy.github.io/soalarm/privacy.html

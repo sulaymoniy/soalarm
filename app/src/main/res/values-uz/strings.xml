@@ -2441,5 +2441,7 @@
     <string name="sound_preview">Eshitish</string>
     <string name="sound_stop_preview">Toʻxtatish</string>
     <string name="acc_err_google_unavailable">Bu telefonda Google orqali kirish ishlamadi. Android Sozlamalarida Google hisobi qoʻshilganini tekshiring yoki email orqali kiring.</string>
+    <string name="about_contact">Biz bilan aloqa</string>
+    <string name="email_copied">Email manzili nusxalandi</string>
 </resources>
 

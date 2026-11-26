@@ -32,7 +32,7 @@ Your repo is **private**, and free GitHub Pages only works on public repos. Use 
 4. After a minute, check https://sulaymoniy.github.io/soalarm/privacy.html and https://sulaymoniy.github.io/soalarm/delete-account.html.
 5. When the policy changes, regenerate the pages and upload them again.
 
-- [ ] Replace **SUPPORT_EMAIL** in PRIVACY_POLICY.md, docs/privacy.html, docs/delete-account.html and store/listing-en.md with a real support address (a new Gmail just for SoAlarm is fine). Stores show it publicly.
+- [x] Support email is soalarmofficial@gmail.com (privacy policy, web pages, store listing, Settings → About → Contact). Upload the updated docs/ pages to GitHub Pages again.
 
 ## 5. Samsung Galaxy Store (first)
 

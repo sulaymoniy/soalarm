@@ -272,6 +272,19 @@ fun AboutSection(onShowIntro: () -> Unit = {}) {
         CardDivider()
         ValueRow(str(R.string.why_app), null, onClick = { story = true })
         CardDivider()
+        ValueRow(str(R.string.about_contact), null, com.sulaymoniy.soalarm.Features.SUPPORT_EMAIL, onClick = {
+            val mail = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + com.sulaymoniy.soalarm.Features.SUPPORT_EMAIL))
+                .putExtra(Intent.EXTRA_SUBJECT, "SoAlarm")
+            try {
+                context.startActivity(mail)
+            } catch (_: android.content.ActivityNotFoundException) {
+                // No email app: copy the address instead.
+                context.getSystemService(android.content.ClipboardManager::class.java)
+                    ?.setPrimaryClip(android.content.ClipData.newPlainText("email", com.sulaymoniy.soalarm.Features.SUPPORT_EMAIL))
+                android.widget.Toast.makeText(context, str(R.string.email_copied), android.widget.Toast.LENGTH_SHORT).show()
+            }
+        })
+        CardDivider()
         ValueRow(str(R.string.show_intro_again), null, onClick = onShowIntro)
         CardDivider()
         ValueRow(str(R.string.credits), null, str(R.string.wallpaper_images_nasa_public_domain_and), onClick = { credits = true })

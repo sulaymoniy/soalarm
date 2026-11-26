@@ -88,4 +88,4 @@ If this policy changes, the new version is published here with a new date.
 
 ## Contact
 
-Questions or deletion requests: email **SUPPORT_EMAIL** (the same address shown on SoAlarm's store page).
+Questions or deletion requests: email **soalarmofficial@gmail.com** (the same address shown on SoAlarm's store page).
