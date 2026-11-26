@@ -24,8 +24,6 @@
     <string name="power_disclosure_title">Oʻchirishni taqiqlash</string>
     <string name="power_disclosure_body">{app} Maxsus imkoniyatlar xizmatidan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Boshqa paytda hech narsani oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.\n\nBuni istalgan payt shu yerda yoki Android sozlamalarida oʻchirishingiz mumkin. Quvvat + Ovozni pasaytirish tugmalarini bosib majburiy qayta yoqishni toʻsib boʻlmaydi — telefon qayta yonganda budilnik yana chalinadi.</string>
     <string name="power_off_step">Keyingi ekranda {app} ni toping va yoqing.</string>
-    <string name="uninstall_explain_title">Oʻchirib tashlashni taqiqlash</string>
-    <string name="uninstall_explain_body">Budilnikdan qochish uchun {app} ni oʻchirib tashlamasligingiz uchun ilova “qurilma administratori” boʻlishni soʻraydi. Bu yoqilgan paytda Android ilovani oʻchirishga ruxsat bermaydi. Hech qanday maʼlumot yigʻilmaydi va telefoningizdan chiqmaydi.\n\nOdatdagidek oʻchirish uchun buni istalgan payt shu yerda oʻchiring.</string>
     <string name="uninstall_off_while_ringing">Budilnik chalinayotganda buni oʻchirib boʻlmaydi.</string>
     <string name="admin_warning">Budilniklaringiz oʻchirib tashlashdan himoyalanmaydi.</string>
     <string name="power_guard_description">SoAlarm bundan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Ekraningizdagi maʼlumotni hech qachon oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.</string>
@@ -1168,4 +1166,6 @@
         <item quantity="one">%1$d marta toʻxtatildi</item>
         <item quantity="other">%1$d marta toʻxtatildi</item>
     </plurals>
+    <string name="uninstall_explain_title">Budilnik vaqtida oʻchirishni taqiqlash</string>
+    <string name="uninstall_explain_body">Bu yoqilgan paytda ilovani oʻchirib boʻlmaydi. Oʻchirmoqchi boʻlsangiz, avval buni oʻchiring.</string>
 </resources>

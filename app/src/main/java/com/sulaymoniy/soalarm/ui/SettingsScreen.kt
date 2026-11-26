@@ -201,7 +201,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
         DisclosureDialog(
             title = stringResource(R.string.uninstall_explain_title),
             body = str(R.string.uninstall_explain_body),
-            confirm = stringResource(R.string.common_turn_on),
+            confirm = stringResource(android.R.string.ok),
             onConfirm = {
                 showUninstallExplain = false
                 prefs.preventUninstall = true

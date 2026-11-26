@@ -35,8 +35,6 @@
     <string name="power_off_step">On the next screen, find {app} and turn it on.</string>
 
     <!-- Prevent app uninstall explanation -->
-    <string name="uninstall_explain_title">Prevent app uninstall</string>
-    <string name="uninstall_explain_body">To stop you uninstalling {app} to skip an alarm, {app} asks to be a \"device admin\". While that is on, Android won\'t let the app be uninstalled. No data is collected, and nothing leaves your phone.\n\nTurn it off here any time to uninstall normally.</string>
     <string name="uninstall_off_while_ringing">You can\'t turn this off while an alarm is ringing.</string>
     <string name="admin_warning">Your alarms won\'t be protected from uninstall.</string>
 
@@ -1185,4 +1183,6 @@
         <item quantity="one">Blocked %1$d time</item>
         <item quantity="other">Blocked %1$d times</item>
     </plurals>
+    <string name="uninstall_explain_title">Prevent uninstalling during alarms</string>
+    <string name="uninstall_explain_body">While this is on, the app can’t be uninstalled. Turn it off first if you want to uninstall.</string>
 </resources>

@@ -77,8 +77,6 @@ internal object Defaults {
         m[R.string.power_disclosure_title] = "Prevent power-off"
         m[R.string.power_disclosure_body] = "{app} uses the Accessibility service only while an alarm is ringing, to close the power menu so you can't switch the phone off instead of waking up. It does not read or collect anything otherwise, and nothing leaves your phone.\n\nYou can turn it off any time, here or in Android Settings. Holding Power + Volume Down to force a restart can't be blocked — the alarm rings again after the phone turns back on."
         m[R.string.power_off_step] = "On the next screen, find {app} and turn it on."
-        m[R.string.uninstall_explain_title] = "Prevent app uninstall"
-        m[R.string.uninstall_explain_body] = "To stop you uninstalling {app} to skip an alarm, {app} asks to be a \"device admin\". While that is on, Android won't let the app be uninstalled. No data is collected, and nothing leaves your phone.\n\nTurn it off here any time to uninstall normally."
         m[R.string.uninstall_off_while_ringing] = "You can't turn this off while an alarm is ringing."
         m[R.string.admin_warning] = "Your alarms won't be protected from uninstall."
         m[R.string.power_guard_description] = "SoAlarm uses this only while an alarm is ringing, to close the power menu so you can't switch the phone off instead of waking up. It never reads or collects your screen content, and nothing leaves your phone."
@@ -252,11 +250,11 @@ internal object Defaults {
         m[R.string.early_bird_run] = "Early Bird Run"
         m[R.string.earned] = "Earned"
         m[R.string.earned_2] = "Earned: "
+        m[R.string.earned_x] = ", earned %1\$s"
+        m[R.string.earned_x_2] = "Earned %1\$s"
     }
 
     private fun part1(m: HashMap<Int, String>) {
-        m[R.string.earned_x] = ", earned %1\$s"
-        m[R.string.earned_x_2] = "Earned %1\$s"
         m[R.string.easy] = "Easy"
         m[R.string.edit_alarm] = "Edit alarm"
         m[R.string.elevation] = "Elevation"
@@ -455,11 +453,11 @@ internal object Defaults {
         m[R.string.no_alarm] = "No alarm"
         m[R.string.no_alarm_set] = "No alarm set"
         m[R.string.no_alarms_yet] = "No alarms yet"
+        m[R.string.no_good_gps_signal_so_walk] = "No good GPS signal, so walk %1\$s steps instead."
+        m[R.string.no_music_app_found] = "No music app found"
     }
 
     private fun part2(m: HashMap<Int, String>) {
-        m[R.string.no_good_gps_signal_so_walk] = "No good GPS signal, so walk %1\$s steps instead."
-        m[R.string.no_music_app_found] = "No music app found"
         m[R.string.no_rear_camera_was_found] = "No rear camera was found."
         m[R.string.no_rear_camera_was_found_so] = "No rear camera was found, so solve 3 quick problems instead."
         m[R.string.no_runs_yet] = "No runs yet."
@@ -658,11 +656,11 @@ internal object Defaults {
         m[R.string.stairs] = "Stairs"
         m[R.string.stairs_x] = "Stairs · %1\$s"
         m[R.string.stairs_x_up_x_down] = "Stairs: %1\$s up, %2\$s down"
+        m[R.string.start] = "Start"
+        m[R.string.start_a_run_after_21_00] = "Start a run after 21:00"
     }
 
     private fun part3(m: HashMap<Int, String>) {
-        m[R.string.start] = "Start"
-        m[R.string.start_a_run_after_21_00] = "Start a run after 21:00"
         m[R.string.start_a_run_before_7_00] = "Start a run before 7:00"
         m[R.string.start_a_run_within_30_minutes] = "Start a run within 30 minutes of finishing an alarm"
         m[R.string.start_again_today] = "Start again today."
@@ -861,11 +859,11 @@ internal object Defaults {
         m[R.string.of_x_km_this_month_tap] = "of %1\$s km this month · tap to change"
         m[R.string.of_x_km_this_week_tap] = "of %1\$s km this week · tap to change"
         m[R.string.unit_d] = "%1\$s d"
+        m[R.string.unit_h] = "%1\$s h"
+        m[R.string.pace_x_minutes_x_per_mile] = "Pace %1\$s minutes %2\$s per mile."
     }
 
     private fun part4(m: HashMap<Int, String>) {
-        m[R.string.unit_h] = "%1\$s h"
-        m[R.string.pace_x_minutes_x_per_mile] = "Pace %1\$s minutes %2\$s per mile."
         m[R.string.language] = "Language"
         m[R.string.language_system] = "System"
         m[R.string.backup] = "Backup"
@@ -1064,11 +1062,11 @@ internal object Defaults {
         m[R.string.acc_restore] = "Restore your data"
         m[R.string.acc_restore_desc] = "Bring back what's in your account. Nothing on this phone is deleted."
         m[R.string.acc_restore_found] = "There's a backup from %1\$s (alarms: %2\$d, runs: %3\$d, wake-ups: %4\$d). It will be merged with what's on this phone: where both have the same item, the newer one wins."
+        m[R.string.acc_restore_action] = "Restore"
+        m[R.string.acc_restoring] = "Restoring…"
     }
 
     private fun part5(m: HashMap<Int, String>) {
-        m[R.string.acc_restore_action] = "Restore"
-        m[R.string.acc_restoring] = "Restoring…"
         m[R.string.acc_not_now] = "Not now"
         m[R.string.acc_restored] = "Your data is back."
         m[R.string.acc_restore_failed] = "Couldn't restore. Check your connection and try again."
@@ -1132,5 +1130,7 @@ internal object Defaults {
         m[R.string.po_consent_body] = "{app} uses this only to close the power menu while an alarm is ringing, so you can’t switch the phone off instead of waking up. It doesn’t read your messages, passwords or screen content, and nothing is sent anywhere. You can turn it off any time."
         m[R.string.po_find_samsung] = "Find {app} under Installed apps and turn it on."
         m[R.string.po_find_other] = "Find {app} under Downloaded apps and turn it on."
+        m[R.string.uninstall_explain_title] = "Prevent uninstalling during alarms"
+        m[R.string.uninstall_explain_body] = "While this is on, the app can’t be uninstalled. Turn it off first if you want to uninstall."
     }
 }
