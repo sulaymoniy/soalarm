@@ -946,7 +946,6 @@ internal object Defaults {
         m[R.string.language_desc] = "The app restarts in the new language."
         m[R.string.buddy_honesty_short] = "If you overslept, offer to tell your buddy."
         m[R.string.settings_uninstall_subtitle] = "The app can't be uninstalled until you turn this off."
-        m[R.string.settings_power_subtitle] = "While an alarm rings, the power menu closes so you can't turn the phone off."
         m[R.string.settings_protection_note] = "Off until you turn them on. Nothing leaves your phone."
         m[R.string.settings_reliability_subtitle] = "Check that alarms can ring on time."
         m[R.string.daily] = "Daily"
@@ -1067,10 +1066,10 @@ internal object Defaults {
         m[R.string.acc_restore_found] = "There's a backup from %1\$s (alarms: %2\$d, runs: %3\$d, wake-ups: %4\$d). It will be merged with what's on this phone: where both have the same item, the newer one wins."
         m[R.string.acc_restore_action] = "Restore"
         m[R.string.acc_restoring] = "Restoring…"
+        m[R.string.acc_not_now] = "Not now"
     }
 
     private fun part5(m: HashMap<Int, String>) {
-        m[R.string.acc_not_now] = "Not now"
         m[R.string.acc_restored] = "Your data is back."
         m[R.string.acc_restore_failed] = "Couldn't restore. Check your connection and try again."
         m[R.string.acc_no_backup] = "There's no backup in your account yet."
@@ -1143,5 +1142,11 @@ internal object Defaults {
         m[R.string.po_blocked_title] = "Android blocked it? Allow restricted settings"
         m[R.string.po_blocked_lines] = "1. Open App info\n2. Tap ⋮ at the top right → Allow restricted settings\n3. Come back and turn it on in Accessibility again"
         m[R.string.po_again_title] = "Turn it on in Accessibility again"
+        m[R.string.po_needs_setup] = "Needs setup"
+        m[R.string.po_on_all] = "On · all alarms"
+        m[R.string.po_on_this] = "On · this alarm"
+        m[R.string.po_global_on_sheet] = "Power-off protection is on for all alarms. Change it in Settings."
+        m[R.string.po_open_settings] = "Open settings"
+        m[R.string.settings_power_subtitle] = "Protects all alarms. You can also turn it on for single alarms."
     }
 }

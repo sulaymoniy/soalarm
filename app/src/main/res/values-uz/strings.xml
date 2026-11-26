@@ -1,1191 +1,2386 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="sound_row_title">Budilnik ovozi</string>
-    <string name="sound_default_name">Orkney ({app} standarti)</string>
-    <string name="sound_unknown_name">Budilnik ovozi</string>
-    <string name="sound_picker_title">Budilnik ovozi</string>
-    <string name="sound_done">Tayyor</string>
-    <string name="sound_cancel">Bekor qilish</string>
-    <string name="sound_playing">Chalinmoqda</string>
-    <string name="sound_select">%1$s ni tanlash</string>
-    <string name="common_cancel">Bekor qilish</string>
-    <string name="common_agree">Roziman</string>
-    <string name="common_ok">OK</string>
-    <string name="common_turn_on">Yoqish</string>
-    <string name="common_back">Orqaga</string>
-    <string name="status_on">● Yoqilgan</string>
-    <string name="status_off">Oʻchiq</string>
-    <string name="menu_settings">Sozlamalar</string>
-    <string name="settings_title">Sozlamalar</string>
-    <string name="settings_protection_header">Budilnikni aldashdan himoya</string>
-    <string name="settings_power_title">Oʻchirishni taqiqlash</string>
-    <string name="settings_uninstall_title">Oʻchirib tashlashni taqiqlash</string>
-    <string name="settings_reliability_title">Budilnik ishonchliligi</string>
-    <string name="power_disclosure_title">Oʻchirishni taqiqlash</string>
-    <string name="power_disclosure_body">{app} Maxsus imkoniyatlar xizmatidan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Boshqa paytda hech narsani oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.\n\nBuni istalgan payt shu yerda yoki Android sozlamalarida oʻchirishingiz mumkin. Quvvat + Ovozni pasaytirish tugmalarini bosib majburiy qayta yoqishni toʻsib boʻlmaydi — telefon qayta yonganda budilnik yana chalinadi.</string>
-    <string name="power_off_step">Keyingi ekranda {app} ni toping va yoqing.</string>
-    <string name="uninstall_off_while_ringing">Budilnik chalinayotganda buni oʻchirib boʻlmaydi.</string>
-    <string name="admin_warning">Budilniklaringiz oʻchirib tashlashdan himoyalanmaydi.</string>
-    <string name="power_guard_description">Solarm bundan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Ekraningizdagi maʼlumotni hech qachon oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.</string>
-    <string name="reliability_title">Budilnik ishonchliligi</string>
-    <string name="reliability_intro">Agar budilnik chalinmay qolsa, odatda sababi shulardan biri boʻladi.</string>
-    <string name="reliability_fix">Tuzatish</string>
-    <string name="reliability_mark_done">Bajarildi deb belgilash</string>
-    <string name="rel_notifications">Bildirishnomalarga ruxsat berilgan</string>
-    <string name="rel_exact">Aniq budilniklarga ruxsat berilgan</string>
-    <string name="rel_fullscreen">Toʻliq ekranli budilnikka ruxsat berilgan</string>
-    <string name="rel_battery">Batareya cheklanmagan (budilniklar va ekran oʻchiq yugurish uchun)</string>
-    <string name="rel_samsung_title">{app} ni “Hech qachon uxlamaydigan ilovalar”ga qoʻshing</string>
-    <string name="rel_samsung_steps">Sozlamalar → Batareya → Fonda foydalanish cheklovlari → Hech qachon uxlamaydigan ilovalar → + → {app}. Ilovalar oʻzini qoʻsha olmaydi, shuning uchun buni bir marta qiling.</string>
-    <string name="rel_samsung_button">Batareya sozlamalarini ochish</string>
-    <string name="a_few_minutes_after_your_alarm">Budilnikdan bir necha daqiqa oʻtib {app} hali uygʻoqmisiz deb soʻraydi. Javob bermasangiz, yana chalinadi.</string>
-    <string name="a_few_settings_so_your_alarms">Budilniklar doim chalinishi uchun bir nechta sozlama</string>
-    <string name="a_plain_list_instead_of_floating">Suzib yuruvchi pufakchalar oʻrniga oddiy roʻyxat.</string>
-    <string name="a_trophy_is_waiting_in_achievements">Yutuqlar boʻlimida sizni kubok kutmoqda.</string>
-    <string name="about">Ilova haqida</string>
-    <string name="about_this_chart">Bu grafik haqida</string>
-    <string name="achievements">Yutuqlar</string>
-    <string name="activity">Faollik</string>
-    <string name="activity_permission_is_off_so_steps">Jismoniy faollik ruxsati oʻchiq, shuning uchun qadamlarni sanab boʻlmaydi.</string>
-    <string name="add">Qoʻshish</string>
-    <string name="add_a_challenge">Topshiriq qoʻshish</string>
-    <string name="add_more_to_do_them_one">Ketma-ket bajarish uchun yana qoʻshing.</string>
-    <string name="add_shoes">Krossovka qoʻshish</string>
-    <string name="add_soap">Sovun surting</string>
-    <string name="after_7_hours_of_sleep_you">7+ soat uxlaganingizda topshiriqni %1$s%% tezroq bajarasiz.</string>
-    <string name="after_less_than_7_hours_of">7 soatdan kam uxlaganingizda topshiriqni %1$s%% tezroq bajarasiz.</string>
-    <string name="afternoon">Kunduzgi</string>
-    <string name="alarm">Budilnik</string>
-    <string name="alarm_off_keep_going">Budilnik oʻchdi. Davom etamizmi?</string>
-    <string name="alarm_options">Budilnik amallari</string>
-    <string name="alarm_x">Budilnik %1$s</string>
-    <string name="alarms">Budilniklar</string>
-    <string name="alarms_and_reminders">Budilnik va eslatmalar</string>
-    <string name="all">Hammasi</string>
-    <string name="all_achievements">Barcha yutuqlar</string>
-    <string name="all_time">Butun davr</string>
-    <string name="allow">Ruxsat berish</string>
-    <string name="allow_camera">Kameraga ruxsat berish</string>
-    <string name="allow_location">Joylashuvga ruxsat berish</string>
-    <string name="always_count_steps_treadmill">Doim qadamlarni sanash (yugurish yoʻlakchasi).</string>
-    <string name="always_gps_outdoors">Doim GPS (ochiq havoda).</string>
-    <string name="andromeda">Andromeda</string>
-    <string name="anti_cheat">Aldashdan himoya</string>
-    <string name="asks_for_one_goal_for_tomorrow">Ertangi kun uchun bitta maqsad soʻraydi</string>
-    <string name="asleep">Uyquda</string>
-    <string name="auto">Avto</string>
-    <string name="auto_pause">Avtopauza</string>
-    <string name="auto_paused_start_moving_to_resume">Avtopauza: davom etish uchun harakatlaning</string>
-    <string name="average_pct_2f_pct_s_on" formatted="false">Yugurgan kunlari oʻrtacha %.2f %s</string>
-    <string name="average_x">, oʻrtacha %1$s</string>
-    <string name="avg_pace">Oʻrt. temp</string>
-    <string name="avg_pace_2">Oʻrt. temp</string>
-    <string name="avg_pct_1f" formatted="false">oʻrt. %.1f</string>
-    <string name="avg_sleep">Oʻrtacha uyqu</string>
-    <string name="avg_time_to_wake">Uygʻonishga oʻrtacha vaqt</string>
-    <string name="avg_to_fall_asleep">Uxlab qolishga oʻrtacha</string>
-    <string name="avg_wake_up">Oʻrtacha uygʻonish</string>
-    <string name="back">Orqaga</string>
-    <string name="back_to_hand_washing">Qoʻl yuvishga qaytish</string>
-    <string name="bahamas">Bagama orollari</string>
-    <string name="bar_used_up_new_soap_unlocked">🧼 Sovun tugadi! Yangi sovun ochildi: %1$s</string>
-    <string name="battery_unrestricted">Batareya: cheklovsiz</string>
-    <string name="bedtime">Uxlashga yotish</string>
-    <string name="bedtime_promise_reminder">Kechki vaʼda eslatmasi</string>
-    <string name="best">Eng yaxshi</string>
-    <string name="blue_marble">Moviy marmar</string>
-    <string name="breathe_first">"🫧  Avval nafas oling"</string>
-    <string name="breathe_in">Nafas oling</string>
-    <string name="breathe_out">Nafas chiqaring</string>
-    <string name="breathe_with_the_bubble">Pufakcha bilan birga nafas oling</string>
-    <string name="bright_enough_hold_it">Yetarlicha yorugʻ. Shunday turing…</string>
-    <string name="brightness_x_lux_need_x">Yorugʻlik: %1$s lyuks (kerak: %2$s)</string>
-    <string name="calibrating_stand_still_for_2_s">Sozlanmoqda… 2 soniya qimirlamay turing</string>
-    <string name="calm_most_of_the_night">" Tunning koʻp qismi tinch oʻtdi."</string>
-    <string name="camera">Kamera</string>
-    <string name="camera_access_is_needed_to_scan">Kodni skanerlash uchun kameraga ruxsat kerak.</string>
-    <string name="camera_access_is_off">Kameraga ruxsat oʻchiq.</string>
-    <string name="camera_access_is_off_so_solve">Kameraga ruxsat oʻchiq, shuning uchun 3 ta oson misol yeching.</string>
-    <string name="camera_challenges_need_a_rear_camera">Kamera topshiriqlari uchun orqa kamera kerak.</string>
-    <string name="camera_needed">Kamera kerak</string>
-    <string name="camera_problem">Kamerada muammo</string>
-    <string name="can_t_do_it_right_now">Hozir qila olmaysizmi? Oʻrniga misol yeching.</string>
-    <string name="can_t_do_it_right_now_2">Hozir qila olmaysizmi? Oʻrniga misol yeching</string>
-    <string name="can_t_do_it_right_now_3" formatted="false">Hozir qila olmaysizmi? %d:%02d dan keyin mumkin</string>
-    <string name="can_t_do_it_when_the">Budilnik chalinganda qila olmaysizmi? 3 daqiqadan soʻng misolga oʻtishingiz mumkin.</string>
-    <string name="can_t_find_it_available_in" formatted="false">Topa olmayapsizmi? %d:%02d dan keyin mumkin</string>
-    <string name="can_t_find_it_solve_hard">Topa olmayapsizmi? Qiyin misol yeching</string>
-    <string name="can_t_wash_right_now_solve">Hozir yuva olmaysizmi? Oʻrniga misol yeching</string>
-    <string name="cancel">Bekor qilish</string>
-    <string name="cedar_early_bird">Sadr va erta qush</string>
-    <string name="centre_the_map_on_you">Xaritani joylashuvingizga qaratish</string>
-    <string name="challenge">Topshiriq</string>
-    <string name="challenge_2">" topshirigʻi"</string>
-    <string name="challenge_complete">Topshiriq bajarildi</string>
-    <string name="challenge_lab">Topshiriqlar laboratoriyasi</string>
-    <string name="challenge_test_mode">Topshiriqni sinash rejimi</string>
-    <string name="challenge_x_x_tap_to_change">%1$s-topshiriq: %2$s. Oʻzgartirish uchun bosing.</string>
-    <string name="challenges">Musobaqalar</string>
-    <string name="change_the_dates">Sanalarni oʻzgartirish</string>
-    <string name="change_the_goal">Maqsadni oʻzgartirish</string>
-    <string name="charcoal_focus">Koʻmir va diqqat</string>
-    <string name="check">Tekshirish</string>
-    <string name="citrus_monk_mode">Sitrus va rohib rejimi</string>
-    <string name="clean_hands_50">Toza qoʻllar ×50</string>
-    <string name="clear">Tozalash</string>
-    <string name="close">Yopish</string>
-    <string name="close_menu">Menyuni yopish</string>
-    <string name="closes_the_power_menu_while_this">Bu budilnik chalinayotganda quvvat menyusini yopadi.</string>
-    <string name="coconut_comeback">Kokos va qaytish</string>
-    <string name="code_found">Kod topildi</string>
-    <string name="code_registered_change">Kod saqlandi ✓ · oʻzgartirish</string>
-    <string name="color">Rang</string>
-    <string name="colors">Ranglar</string>
-    <string name="completed">Bajarildi</string>
-    <string name="completed_x">Bajarildi: %1$s</string>
-    <string name="consistency">Barqarorlik</string>
-    <string name="continue_text">Davom etish</string>
-    <string name="copper">Mis</string>
-    <string name="couldn_t_find_the_code_solve">Kodni topa olmadingizmi? Oʻrniga qiyin misol yeching.</string>
-    <string name="couldn_t_open_that_photo">Bu rasmni ochib boʻlmadi</string>
-    <string name="create">Yaratish</string>
-    <string name="create_a_challenge">Musobaqa yaratish</string>
-    <string name="credits">Mualliflar</string>
-    <string name="current">Joriy</string>
-    <string name="curtain_up">Parda ochiladi</string>
-    <string name="daily_report">Kunlik hisobot</string>
-    <string name="dark_outside_wear_something_bright_and">Tashqarida qorongʻimi? Yorqin kiyim kiying va odamlar koʻradigan joyda yuguring.</string>
-    <string name="dates">Sanalar</string>
-    <string name="dawn_patrol">Tong posboni</string>
-    <string name="dawn_runner">Tong yuguruvchisi</string>
-    <string name="daybreak">Tong otishi</string>
-    <string name="deep_blue">Chuqur moviylik</string>
-    <string name="default_gentle_wake_up">Standart yumshoq uygʻonish</string>
-    <string name="default_snooze">Standart kechiktirish</string>
-    <string name="default_sound">Standart ovoz</string>
-    <string name="default_volume">Standart balandlik</string>
-    <string name="delete">Oʻchirish</string>
-    <string name="delete_alarm">Budilnikni oʻchirish</string>
-    <string name="delete_all">Hammasini oʻchirish</string>
-    <string name="delete_run">Yugurishni oʻchirish</string>
-    <string name="delete_this_run">Bu yugurish oʻchirilsinmi?</string>
-    <string name="details">Batafsil</string>
-    <string name="didn_t_catch_that_tap_the">Eshitilmadi. Mikrofonni bosib, yana urinib koʻring.</string>
-    <string name="distance">Masofa</string>
-    <string name="distance_chart_average_pct_1f_pct" formatted="false">Masofa grafigi, oʻrtacha %.1f %s</string>
-    <string name="distance_goal">Masofa maqsadi</string>
-    <string name="distance_per_day">Kunlik masofa</string>
-    <string name="do_the_hand_washing_challenge_50">Qoʻl yuvish topshirigʻini 50 marta bajaring</string>
-    <string name="don_t_skip">Oʻtkazib yubormaslik</string>
-    <string name="done">Tayyor</string>
-    <string name="done_2">Tayyor!</string>
-    <string name="done_3">Bajarildi ✓</string>
-    <string name="done_first_alarm_finished_without_snooze">Bajarildi = birinchi budilnik kechiktirmasdan oʻchirildi. Oʻtkazildi = kechiktirildi yoki tugatilmadi. Kulrang = budilnik yoʻq.</string>
-    <string name="drink_a_glass_of_water">Bir stakan suv iching</string>
-    <string name="drink_it_all">Hammasini iching</string>
-    <string name="drink_some_water">Biroz suv iching</string>
-    <string name="drink_water">Suv ichish</string>
-    <string name="drink_your_water_30_times">Suvingizni 30 marta iching</string>
-    <string name="drop">Tomchi</string>
-    <string name="duplicate_alarm">Budilnikdan nusxa olish</string>
-    <string name="e_g_run_5_km_before">masalan, ishdan oldin 5 km yugurish</string>
-    <string name="e_g_work">masalan, Ish</string>
-    <string name="each_day_your_first_alarm_counts">Har kuni birinchi budilnik hisobga olinadi: seriyani saqlash uchun uning topshirigʻini kechiktirmasdan bajaring. Budilnik yoʻq kunlar seriyani buzmaydi.</string>
-    <string name="each_dot_is_when_you_finished">Har bir nuqta — oʻsha kuni birinchi budilnikni oʻchirgan vaqtingiz. Chiziq — oʻrtacha qiymat.</string>
-    <string name="earliest_wake_up">Eng erta uygʻonish</string>
-    <string name="early_bird">Erta qush</string>
-    <string name="early_bird_run">Erta qush yugurishi</string>
-    <string name="earned">Olingan</string>
-    <string name="earned_2">"Olindi: "</string>
-    <string name="earned_x">, %1$s da olingan</string>
-    <string name="earned_x_2">%1$s da olingan</string>
-    <string name="easy">Oson</string>
-    <string name="edit_alarm">Budilnikni tahrirlash</string>
-    <string name="elevation">Balandlik</string>
-    <string name="elevation_along_the_route">Yoʻnalish boʻylab balandlik</string>
-    <string name="ember">Choʻgʻ</string>
-    <string name="empty">Boʻsh</string>
-    <string name="endless_voyage">Cheksiz sayohat</string>
-    <string name="eucalyptus_clear_head">Evkalipt va tiniq fikr</string>
-    <string name="evening">Kechki</string>
-    <string name="evening_promise_reminder">Kechki vaʼda eslatmasi</string>
-    <string name="every_0_5_km">Har 0,5 km</string>
-    <string name="every_30_finished_alarms_wear_a">Har 30 ta bajarilgan budilnik sovunni tugatadi va yangisini ochadi.</string>
-    <string name="every_day">Har kuni</string>
-    <string name="every_evening_at_x_tap_to">Har kuni kechqurun %1$s da. Vaqtni oʻzgartirish uchun bosing.</string>
-    <string name="every_km">Har km</string>
-    <string name="every_morning_with_an_alarm_in">Oy davomida budilnikli har bir tong kechiktirishsiz (kamida 20 ta)</string>
-    <string name="exit_preview">"✕  Koʻrishdan chiqish"</string>
-    <string name="fallback_math_would_start_now">Zaxira: endi misol boshlanardi</string>
-    <string name="farthest_run">Eng uzun masofa</string>
-    <string name="fast">Tez</string>
-    <string name="fastest">"  ⚡ eng tez"</string>
-    <string name="fastest_10k">Eng tez 10K</string>
-    <string name="fastest_1_km">Eng tez 1 km</string>
-    <string name="fastest_1_km_2">"Eng tez 1 km: "</string>
-    <string name="fastest_1k">Eng tez 1K</string>
-    <string name="fastest_5_km">Eng tez 5 km</string>
-    <string name="fastest_5_km_2">"Eng tez 5 km: "</string>
-    <string name="fastest_5k">Eng tez 5K</string>
-    <string name="fastest_challenge">Eng tez topshiriq</string>
-    <string name="fastest_half_marathon">Eng tez yarim marafon</string>
-    <string name="fastest_marathon">Eng tez marafon</string>
-    <string name="fastest_mile">Eng tez mil</string>
-    <string name="featured_x_x_x">"Asosiy: %1$s. %2$s. %3$s. "</string>
-    <string name="felt_x_of_5">Holat: 5 dan %1$s</string>
-    <string name="fight_for_today">Bugun uchun kurash.</string>
-    <string name="fill_a_glass_to_set_the">Vaqtni belgilash uchun stakanni toʻldiring. Oʻchiq = oddiy soat.</string>
-    <string name="finding_gps">GPS qidirilmoqda…</string>
-    <string name="finding_your_location">Joylashuvingiz aniqlanmoqda…</string>
-    <string name="finish_10_alarms_that_ring_before">10 ta tongda 6:00 dan oldin chalinadigan budilnikni bajaring</string>
-    <string name="finish_a_run_to_earn_your">Birinchi tomchingizni olish uchun yugurishni yakunlang.</string>
-    <string name="finish_an_alarm_4_weekends_in">4 dam olish kuni ketma-ket budilnikni bajaring</string>
-    <string name="finish_the_stairs_challenge_20_times">Zinapoya topshirigʻini 20 marta bajaring</string>
-    <string name="finish_your_first_alarm_without_a">Tongning birinchi budilnikini kechiktirmasdan bajaring</string>
-    <string name="finish_your_first_run">Birinchi yugurishni yakunlang</string>
-    <string name="first_10k">Birinchi 10K</string>
-    <string name="first_1k">Birinchi 1K</string>
-    <string name="first_5k">Birinchi 5K</string>
-    <string name="first_light">Ilk nur</string>
-    <string name="first_morning">Birinchi tong</string>
-    <string name="first_run">Birinchi yugurish</string>
-    <string name="fists_at_dawn">Tongdagi mushtlar</string>
-    <string name="font_barlow_condensed_the_barlow_project">"Shrift: Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1.\n"</string>
-    <string name="for_new_alarms">" · yangi budilniklar uchun"</string>
-    <string name="forest">Oʻrmon</string>
-    <string name="free_run">Erkin yugurish</string>
-    <string name="fresh_air">Toza havo</string>
-    <string name="from_gallery">Galereyadan</string>
-    <string name="full">Toʻla</string>
-    <string name="full_glass">Toʻla stakan</string>
-    <string name="full_screen_alarms">Toʻliq ekranli budilniklar</string>
-    <string name="gallery">Galereya</string>
-    <string name="gentle_wake_up">Yumshoq uygʻonish</string>
-    <string name="getting_gps_ready">GPS tayyorlanmoqda…</string>
-    <string name="glass_x_percent_full">Stakan %1$s foiz toʻla</string>
-    <string name="go">KETDIK!</string>
-    <string name="go_all_the_way_back_down">Oxirigacha pastga tushing.</string>
-    <string name="goal">"Maqsad: "</string>
-    <string name="goal_reached_well_done">Maqsadga yetdingiz. Barakalla.</string>
-    <string name="goal_x_x">Maqsad %1$s %2$s</string>
-    <string name="going_down">Pastga</string>
-    <string name="going_up">Yuqoriga</string>
-    <string name="gold">Oltin</string>
-    <string name="good_morning">Xayrli tong!</string>
-    <string name="good_night">Xayrli tun 🌙</string>
-    <string name="good_night_2">"🌙  Xayrli tun"</string>
-    <string name="good_night_3">Xayrli tun</string>
-    <string name="got_it">Tushunarli</string>
-    <string name="gps_accuracy_x_m">GPS aniqligi: %1$s m</string>
-    <string name="gps_outdoors_steps_indoors_switches_by">Ochiq havoda GPS, ichkarida qadamlar. Yugurish davomida oʻzi almashadi.</string>
-    <string name="gps_signal">"GPS signali: "</string>
-    <string name="gps_steps">"GPS + qadamlar · "</string>
-    <string name="gps_x_m">GPS ±%1$s m</string>
-    <string name="grey_glacier">Grey muzligi</string>
-    <string name="growth">Oʻsish</string>
-    <string name="habit">Odat</string>
-    <string name="half">Yarim</string>
-    <string name="hard">Qiyin</string>
-    <string name="hide">Yashirish</string>
-    <string name="hide_more_options">Qoʻshimchalarni yashirish ▴</string>
-    <string name="hide_the_hidden_ones">Yashirilganlarni berkitish</string>
-    <string name="himalayas">Himolay</string>
-    <string name="history">Tarix</string>
-    <string name="hold">Ushlang</string>
-    <string name="hold_on_a_moment">Bir oz kuting…</string>
-    <string name="hold_the_glass_still">Stakanni qimirlatmay ushlang</string>
-    <string name="hold_to_stop">Toʻxtatish uchun bosib turing</string>
-    <string name="holy_moly">Voy-buy</string>
-    <string name="honey_momentum">Asal va shijoat</string>
-    <string name="hour_earlier">Bir soat oldin</string>
-    <string name="hour_later">Bir soat keyin</string>
-    <string name="hours_minutes">Soat : Daqiqa</string>
-    <string name="hours_of_sleep_per_night_this">Bu hafta har tungi uyqu soatlari</string>
-    <string name="how_did_it_feel">Qanday his qildingiz?</string>
-    <string name="how_long_you_slept_each_night">Bu hafta har tunda qancha uxlaganingiz — harakat va Sleep API asosida.</string>
-    <string name="how_many_snoozes_new_alarms_allow">Yangi budilniklar necha marta kechiktirishga ruxsat beradi (Oʻchiq = umuman yoʻq).</string>
-    <string name="how_sleep_tracking_works">Uyqu kuzatuvi qanday ishlaydi</string>
-    <string name="i_heard_x">Eshitganim: “%1$s”</string>
-    <string name="i_m_awake">Uygʻoqman</string>
-    <string name="i_m_up">Turdim</string>
-    <string name="in_for_4_hold_for_7">4 ga nafas oling, 7 ga ushlang, 8 ga chiqaring.</string>
-    <string name="indoor">"Ichkarida · "</string>
-    <string name="indoor_counting_steps">Ichkarida · qadamlar sanalmoqda</string>
-    <string name="intervals">Intervallar</string>
-    <string name="intervals_done">Intervallar tugadi</string>
-    <string name="intervals_fast_first">Intervallar. Avval tez.</string>
-    <string name="iron_will">Temir iroda</string>
-    <string name="it_only_works_while_a_sleep">" Faqat uyqu seansi (Xayrli tun) yoqilganda ishlaydi."</string>
-    <string name="jar_x_of_x_drops">Banka: %2$s tomchidan %1$s</string>
-    <string name="jupiter">Yupiter</string>
-    <string name="keep_climbing">Yuqoriga intiling.</string>
-    <string name="keep_climbing_the_height_change_isn">Koʻtarilishda davom eting: balandlik farqi hali yetarli emas.</string>
-    <string name="keep_going">Davom eting!</string>
-    <string name="keep_sailing">Suzishda davom eting.</string>
-    <string name="kilometres">Kilometr</string>
-    <string name="kilometres_or_miles_for_distance_and">Masofa va temp uchun kilometr yoki mil.</string>
-    <string name="kilometres_per_day_this_week">Bu hafta kunlik kilometrlar</string>
-    <string name="kilometres_you_ran_each_day_this">Bu hafta har kuni yugurgan kilometrlaringiz.</string>
-    <string name="km">" /km"</string>
-    <string name="km_x">%1$s-km</string>
-    <string name="lake">Koʻl</string>
-    <string name="last_day">Oxirgi kun</string>
-    <string name="lavender_discipline">Lavanda va intizom</string>
-    <string name="legends">Afsonalar</string>
-    <string name="less_precise_on_this_phone_no">Bu telefonda aniqlik pastroq (barometr yoʻq, faqat qadamlar sanaladi).</string>
-    <string name="less_than_a_minute">bir daqiqadan kam</string>
-    <string name="lets_soalarm_ring_at_the_exact">{app} siz tanlagan aniq daqiqada chalinishi uchun.</string>
-    <string name="lets_the_alarm_screen_open_over">Budilnik ekrani qulf ekrani ustida ochilishi uchun.</string>
-    <string name="like_the_toothpaste_in_the_bathroom">masalan, hammomdagi tish pastasi. Budilnikni oʻchirish uchun uni skanerlaysiz.</string>
-    <string name="listening">🎙️ Tinglanmoqda…</string>
-    <string name="location_and_activity_are_both_off">Joylashuv ham, faollik ham oʻchiq, shuning uchun masofani oʻlchab boʻlmaydi. Boshlash uchun ulardan biriga ruxsat bering.</string>
-    <string name="location_is_off">Joylashuv oʻchiq</string>
-    <string name="location_is_off_allow_it_or">Joylashuv oʻchiq. Ruxsat bering yoki kuzatuvni Avto yoki Qadamlar rejimiga oʻtkazing.</string>
-    <string name="location_isn_t_allowed">Joylashuvga ruxsat yoʻq</string>
-    <string name="locked">Yopiq</string>
-    <string name="locked_2">, yopiq</string>
-    <string name="locked_soap">Yopiq sovun</string>
-    <string name="locked_x">, yopiq. %1$s</string>
-    <string name="longest_run">Eng uzun yugurish</string>
-    <string name="longest_run_2">"Eng uzun yugurish: "</string>
-    <string name="longest_streak">Eng uzun seriya</string>
-    <string name="looking_for_gps">GPS qidirilmoqda…</string>
-    <string name="loud_moments_the_optional_sounds_diary">Bu hafta tungi tovushlar kundaligi yozib olgan baland lahzalar (yozuvlar 7 kundan soʻng oʻchiriladi).</string>
-    <string name="map_of_the_route">Yoʻnalish xaritasi</string>
-    <string name="map_of_your_area">Hududingiz xaritasi</string>
-    <string name="map_of_your_area_with_your">Hududingiz xaritasi, joylashuvingiz bilan</string>
-    <string name="maps_openstreetmap_contributors_openstreetmap_or">"Xaritalar: © OpenStreetMap ishtirokchilari (openstreetmap.org/copyright).\n"</string>
-    <string name="matcha_calm_fire">Matcha va sokin olov</string>
-    <string name="math">Misol</string>
-    <string name="math_x">Misol · %1$s</string>
-    <string name="medium">Oʻrtacha</string>
-    <string name="meet_your_weekly_goal_x_weeks">Haftalik maqsadga %1$s hafta ketma-ket erishing</string>
-    <string name="mi">" /mil"</string>
-    <string name="miles">Mil</string>
-    <string name="min_km">Daq / km</string>
-    <string name="min_km_goal">Daq / km (maqsad)</string>
-    <string name="minus">Minus</string>
-    <string name="minute_earlier">Bir daqiqa oldin</string>
-    <string name="minute_later">Bir daqiqa keyin</string>
-    <string name="missed">Oʻtkazildi</string>
-    <string name="month">Oy</string>
-    <string name="monthly">Oylik</string>
-    <string name="more_options">Qoʻshimcha sozlamalar ▾</string>
-    <string name="more_options_2">Qoʻshimcha amallar</string>
-    <string name="morning">Tonggi</string>
-    <string name="morning_star">Tong yulduzi</string>
-    <string name="mornings">Tonglar</string>
-    <string name="mostly_calm_a_few_restless_moments">" Asosan tinch, bir necha bezovta lahza."</string>
-    <string name="nature">Tabiat</string>
-    <string name="needed_to_show_the_alarm_screen">Budilnik chalinganda uning ekranini koʻrsatish uchun kerak.</string>
-    <string name="negative_split">Manfiy split</string>
-    <string name="new_text">Yangi</string>
-    <string name="new_alarm">Yangi budilnik</string>
-    <string name="new_level">Yangi daraja</string>
-    <string name="new_record">"🏅 Yangi rekord! "</string>
-    <string name="new_runs_use_the_shoe_marked">Yangi yugurishlarda “ishlatilmoqda” deb belgilangan krossovka hisobga olinadi. Uni yugurish xulosasida oʻzgartiring.</string>
-    <string name="new_x_earned_x">Yangi: %1$s, %2$s da olingan</string>
-    <string name="next_alarm">"Keyingi budilnik: "</string>
-    <string name="next_alarm_in">"Keyingi budilnikkacha "</string>
-    <string name="night">Tungi</string>
-    <string name="night_details">Tun tafsilotlari</string>
-    <string name="night_owl">Boyqush</string>
-    <string name="night_owl_run">Boyqush yugurishi</string>
-    <string name="night_shift">Tungi smena</string>
-    <string name="night_sounds">Tungi tovushlar</string>
-    <string name="night_sounds_diary">Tungi tovushlar kundaligi</string>
-    <string name="no_alarm">Budilnik yoʻq</string>
-    <string name="no_alarm_set">Budilnik qoʻyilmagan</string>
-    <string name="no_alarms_yet">Hali budilnik yoʻq</string>
-    <string name="no_good_gps_signal_so_walk">GPS signali yaxshi emas, shuning uchun oʻrniga %1$s qadam yuring.</string>
-    <string name="no_music_app_found">Musiqa ilovasi topilmadi</string>
-    <string name="no_rear_camera_was_found">Orqa kamera topilmadi.</string>
-    <string name="no_rear_camera_was_found_so">Orqa kamera topilmadi, shuning uchun 3 ta oson misol yeching.</string>
-    <string name="no_runs_yet">Hali yugurish yoʻq.</string>
-    <string name="no_runs_yet_tap_roger_that">Hali yugurish yoʻq. Yugurish sahifasida ROGER THAT ni bosing.</string>
-    <string name="no_settings_for_this_one">Bunda sozlama yoʻq.</string>
-    <string name="no_sink_nearby_solve_x_harder">Yaqinda rakovina yoʻqmi? Oʻrniga %1$s ta qiyinroq misol yeching.</string>
-    <string name="no_sleep_yet">Hali uyqu maʼlumoti yoʻq</string>
-    <string name="no_snooze">Kechiktirishsiz</string>
-    <string name="no_sounds_noticed">Tovush sezilmadi.</string>
-    <string name="no_wake_ups_yet">Hali uygʻonishlar yoʻq.</string>
-    <string name="none">Yoʻq</string>
-    <string name="none_2">✓ Yoʻq</string>
-    <string name="none_noticed">Sezilmadi.</string>
-    <string name="not_active_yet_allow_soalarm_in">Hali faol emas: Maxsus imkoniyatlar sozlamalarida {app} ga ruxsat bering.</string>
-    <string name="not_finished">Tugatilmagan</string>
-    <string name="not_now">Hozir emas</string>
-    <string name="not_quite_here_is_a_new">Notoʻgʻri. Mana yangisi.</string>
-    <string name="not_quite_tap_the_mic_and">Unchalik emas. Mikrofonni bosib, yana ayting.</string>
-    <string name="not_yet">Hali emas</string>
-    <string name="notifications">Bildirishnomalar</string>
-    <string name="now_come_back_down">Endi pastga qayting</string>
-    <string name="now_drink_it_all">Endi hammasini iching</string>
-    <string name="now_drink_some">Endi biroz iching</string>
-    <string name="ocean">Okean</string>
-    <string name="ocean_mint">Okean yalpizi</string>
-    <string name="of_x">%1$s dan</string>
-    <string name="of_x_m">%1$s m dan</string>
-    <string name="off">, oʻchiq</string>
-    <string name="off_2">Oʻchiq</string>
-    <string name="on">, yoqilgan</string>
-    <string name="on_samsung_also_add_soalarm_to">"\n\nSamsungda {app} ni “Hech qachon uxlamaydigan ilovalar”ga ham qoʻshing (Sozlamalar → Batareya → Fonda foydalanish cheklovlari)."</string>
-    <string name="once">Bir marta</string>
-    <string name="one_goal_for_tomorrow_you_ll">Ertaga uchun bitta maqsad. Budilnik chalinganda uni koʻrasiz.</string>
-    <string name="one_hand_is_enough">Bitta qoʻl kifoya 🖐️</string>
-    <string name="open">Ochish</string>
-    <string name="open_accessibility_settings">Maxsus imkoniyatlar sozlamalarini ochish</string>
-    <string name="open_your_music_app">Musiqa ilovangizni ochish</string>
-    <string name="over_600_km_these_may_be">600 km dan oshdi: ular eskirgan boʻlishi mumkin. Tekshirib koʻring.</string>
-    <string name="pace">Temp</string>
-    <string name="pace_goal">Temp maqsadi</string>
-    <string name="pace_over_the_run">Yugurish davomidagi temp</string>
-    <string name="pace_x_km">Temp %1$s /km</string>
-    <string name="pace_x_minutes_x_per_kilometre">Temp: kilometriga %1$s daqiqa %2$s soniya.</string>
-    <string name="passed">Oʻtdi ✅</string>
-    <string name="passed_2">✅ Oʻtdi</string>
-    <string name="pause">Pauza</string>
-    <string name="pause_the_run_when_you_stop">10 soniya harakatlanmasangiz, yugurish pauzaga qoʻyiladi.</string>
-    <string name="paused">Pauzada</string>
-    <string name="pct_0f_km" formatted="false">%.0f km</string>
-    <string name="pct_0f_km_and_more" formatted="false">%,.0f km va undan koʻp</string>
-    <string name="pct_0f_min" formatted="false">%.0f daq</string>
-    <string name="pct_0f_mornings_and_more" formatted="false">%,.0f tong va undan koʻp</string>
-    <string name="pct_0f_pct_0f_days" formatted="false">%.0f / %.0f kun</string>
-    <string name="pct_0f_pct_0f_mornings" formatted="false">%,.0f – %,.0f tong</string>
-    <string name="pct_0f_pct_0f_runs" formatted="false">%.0f / %.0f yugurish</string>
-    <string name="pct_0f_pct_1f_km" formatted="false">%,.0f – %,.1f km</string>
-    <string name="pct_0f_runs" formatted="false">%.0f ta yugurish</string>
-    <string name="pct_1f_km" formatted="false">%.1f km</string>
-    <string name="pct_1f_pct_0f_km" formatted="false">%.1f / %.0f km</string>
-    <string name="pct_2f_km" formatted="false">%.2f km</string>
-    <string name="pct_2f_mi" formatted="false">%.2f mil</string>
-    <string name="peppermint_pace">Yalpiz va temp</string>
-    <string name="permission_for_x_is_off">%1$s uchun ruxsat oʻchiq.</string>
-    <string name="permission_needed">Ruxsat kerak</string>
-    <string name="personal_records">Shaxsiy rekordlar</string>
-    <string name="pick_a_song">"♪  Qoʻshiq tanlash"</string>
-    <string name="pillars_of_creation">Yaratilish ustunlari</string>
-    <string name="platinum">Platina</string>
-    <string name="play">▶ Ijro</string>
-    <string name="point_the_camera_at_a_barcode">"Kamerani karavotingizdan uzoqroqdagi shtrix yoki QR kodga qarating, "</string>
-    <string name="portal">Portal</string>
-    <string name="prevent_power_off">Oʻchirishni taqiqlash</string>
-    <string name="preview">Koʻrib chiqish</string>
-    <string name="preview_alarm">Budilnikni sinab koʻrish</string>
-    <string name="preview_snooze_isn_t_used">Sinov rejimi: kechiktirish ishlatilmaydi</string>
-    <string name="problem_x_of_x">%2$s tadan %1$s-misol</string>
-    <string name="promise_keeper">Vaʼdaga sodiq</string>
-    <string name="push_ups">Otjimaniya</string>
-    <string name="push_ups_x">Otjimaniya · %1$s</string>
-    <string name="quick_alarm">Tezkor budilnik</string>
-    <string name="rang_x_off_x_x">Chalindi %1$s · oʻchdi %2$s · %3$s</string>
-    <string name="reach_the_top">Choʻqqiga chiq</string>
-    <string name="recent_activity">Soʻnggi faollik</string>
-    <string name="records">Rekordlar</string>
-    <string name="register_a_code">Kodni saqlash</string>
-    <string name="register_a_code_to_save">Saqlash uchun kodni roʻyxatdan oʻtkazing</string>
-    <string name="register_the_code_to_scan">Skanerlanadigan kodni saqlang</string>
-    <string name="reliability">Ishonchlilik</string>
-    <string name="remove">Olib tashlash</string>
-    <string name="rename">Nomini oʻzgartirish</string>
-    <string name="rename_run">Yugurish nomini oʻzgartirish</string>
-    <string name="repeat">Takrorlash</string>
-    <string name="report">Hisobot</string>
-    <string name="rest_days_are_part_of_training">Dam olish kunlari ham mashgʻulotning bir qismi, shuning uchun seriya kunlar emas, haftalar bilan sanaladi.</string>
-    <string name="restless_for_a_good_part_of">" Tunning katta qismi bezovta oʻtdi."</string>
-    <string name="restless_periods">Bezovta davrlar</string>
-    <string name="resume">Davom ettirish</string>
-    <string name="retire">Nafaqaga</string>
-    <string name="retired">Nafaqada</string>
-    <string name="ring_up_to_this_early_during">Yengil uyqu paytida shuncha oldinroq chalinadi (Xayrli tun kerak).</string>
-    <string name="ring_wallpaper">Budilnik fon rasmi</string>
-    <string name="ringing_alarms">Chalinayotgan budilniklar</string>
-    <string name="rings_in">"Chalinishiga "</string>
-    <string name="rings_in_less_than_a_minute">Bir daqiqadan kamroq qoldi</string>
-    <string name="rings_once_then_deletes_itself">Bir marta chalinadi, keyin oʻzi oʻchadi.</string>
-    <string name="rise">Koʻtaril</string>
-    <string name="rise_2">Koʻtaril.</string>
-    <string name="rise_and_win">Tur va yut</string>
-    <string name="rise_to_the_light">Yorugʻlikka koʻtaril.</string>
-    <string name="river">Daryo</string>
-    <string name="roger_that">Roger that!</string>
-    <string name="roger_that_start_the_run">Roger that. Yugurishni boshlash</string>
-    <string name="rose_grit">Atirgul va matonat</string>
-    <string name="round_x_of_x">%2$s raunddan %1$s-raund</string>
-    <string name="rounds">"Raundlar:"</string>
-    <string name="routes_are_stored_only_on_this">Yoʻnalishlar faqat shu telefonda saqlanadi.</string>
-    <string name="routes_are_stored_only_on_this_2">Yoʻnalishlar faqat shu telefonda saqlanadi. Oʻchirish uchun yugurishni oching.</string>
-    <string name="rub_your_hand">Qoʻlingizni ishqalang</string>
-    <string name="run">Yugurish</string>
-    <string name="run_10_km_in_one_go">Bir urinishda 10 km yuguring</string>
-    <string name="run_1_km_in_one_go">Bir urinishda 1 km yuguring</string>
-    <string name="run_21_1_km_in_one">Bir urinishda 21,1 km yuguring</string>
-    <string name="run_5_km_in_one_go">Bir urinishda 5 km yuguring</string>
-    <string name="run_as_you_like">Xohlaganingizcha yuguring</string>
-    <string name="run_complete">Yugurish yakunlandi</string>
-    <string name="run_levels">Yugurish darajalari</string>
-    <string name="run_on_12_different_days">12 xil kunda yuguring</string>
-    <string name="run_settings">Yugurish sozlamalari</string>
-    <string name="run_summary">Yugurish xulosasi</string>
-    <string name="run_the_second_half_faster_than">Ikkinchi yarmini birinchisidan tezroq yuguring (2 km va undan koʻp)</string>
-    <string name="run_x_km_in_one_calendar">Bir kalendar oyida %1$s km yuguring</string>
-    <string name="run_x_km_in_total">Jami %1$s km yuguring</string>
-    <string name="run_x_km_on_a_saturday">Shanba yoki yakshanba kuni %1$s km yuguring</string>
-    <string name="run_x_km_this_month">Bu oy %1$s km yuguring</string>
-    <string name="run_x_km_this_week">Bu hafta %1$s km yuguring</string>
-    <string name="running">Yugurilmoqda</string>
-    <string name="running_in_the_dark">Qorongʻida yugurish</string>
-    <string name="runs">Yugurishlar</string>
-    <string name="save">Saqlash</string>
-    <string name="save_frame">Kadrni saqlash</string>
-    <string name="say_promise">Vaʼdani aytish</string>
-    <string name="say_this_out_loud">Buni ovoz chiqarib ayting:</string>
-    <string name="say_your_promise">Vaʼdangizni ayting</string>
-    <string name="say_your_promise_30_times">Vaʼdangizni 30 marta ayting</string>
-    <string name="say_your_promise_in_the_light">Vaʼdangizni yorugʻda ayting</string>
-    <string name="scan_again">Qayta skanerlash</string>
-    <string name="scan_code">Kodni skanerlash</string>
-    <string name="scan_your_registered_code_to_stop">Budilnikni oʻchirish uchun saqlangan kodni skanerlang</string>
-    <string name="sea">Dengiz</string>
-    <string name="sea_salt_resolve">Dengiz tuzi va qatʼiyat</string>
-    <string name="seconds_left">soniya qoldi</string>
-    <string name="see_the_collection">Toʻplamni koʻrish</string>
-    <string name="settings">Sozlamalar</string>
-    <string name="shoes">Krossovkalar</string>
-    <string name="show">Koʻrsatish</string>
-    <string name="show_a_glass_more_than_half">Yarmidan koʻpi toʻla stakanni koʻrsating</string>
-    <string name="show_hidden_x">Yashirilganlar (%1$s)</string>
-    <string name="show_the_exact_time">Aniq vaqtni koʻrsatish</string>
-    <string name="show_the_summary">Xulosani koʻrsatish</string>
-    <string name="show_your_hand_to_the_camera">Qoʻlingizni kameraga koʻrsating</string>
-    <string name="shown_while_a_run_or_a">Yugurish yoki uyqu seansi davomida koʻrsatiladi</string>
-    <string name="shows_the_alarm_screen_when_an">Budilnik chalinganda uning ekranini koʻrsatadi</string>
-    <string name="silver">Kumush</string>
-    <string name="simple_list">Oddiy roʻyxat</string>
-    <string name="skip_once">Bir marta oʻtkazib yuborish</string>
-    <string name="skip_the_countdown">Sanoqni oʻtkazib yuborish</string>
-    <string name="skipping">"Oʻtkazib yuborilmoqda: "</string>
-    <string name="skipping_next">, keyingisi oʻtkazib yuboriladi</string>
-    <string name="sleep">Uyqu</string>
-    <string name="sleep_per_night">Har tungi uyqu</string>
-    <string name="sleep_tracking_can_t_see_sleep">Uyqu kuzatuvi uyqu bosqichlarini koʻra olmaydi, faqat qonuniyatlarni koʻrsatadi.</string>
-    <string name="sleep_tracking_is_off">Uyqu kuzatuvi oʻchiq</string>
-    <string name="sleep_tracking_is_on_it_ends">Uyqu kuzatuvi yoqilgan. Budilnik oʻchirilganda tugaydi.</string>
-    <string name="sleeping_since_x">%1$s dan beri uxlayapsiz 🌙</string>
-    <string name="sleeping_tap_for_i_m_up">"🌙  Uxlayapsiz… “Turdim” uchun bosing"</string>
-    <string name="smart_wake_for_new_alarms">Yangi budilniklar uchun aqlli uygʻotish</string>
-    <string name="smart_wake_ring_up_to_this">Aqlli uygʻotish: yengil uxlayotgan boʻlsangiz, shuncha daqiqa oldinroq chalinadi</string>
-    <string name="snooze">Kechiktirish</string>
-    <string name="snooze_free_week">Kechiktirishsiz hafta</string>
-    <string name="snoozed">Kechiktirildi</string>
-    <string name="snoozed_for_x_min">%1$s daqiqaga kechiktirildi</string>
-    <string name="soalarm_x">{app} %1$s</string>
-    <string name="soap_collection">Sovun toʻplami</string>
-    <string name="soap_confirmed_now_just_rub">✅ Sovun bor. Endi shunchaki ishqalang.</string>
-    <string name="soap_found_keep_lathering">Sovun topildi, koʻpirtirishda davom eting…</string>
-    <string name="soap_x_x_of_x_washes">Sovun: %1$s, %3$s yuvishdan %2$s tasi ishlatilgan. Sovun toʻplamini ochadi.</string>
-    <string name="solve_a_holy_moly_math_challenge">“Voy-buy” darajali misolni yeching</string>
-    <string name="solve_x_math_problems_to_stop">Budilnikni oʻchirish uchun %1$s ta misol yeching</string>
-    <string name="sound">Ovoz</string>
-    <string name="space">Koinot</string>
-    <string name="speech_recognition_couldn_t_start">Nutqni aniqlash ishga tushmadi.</string>
-    <string name="speech_recognition_isn_t_available_on">Bu telefonda nutqni aniqlash mavjud emas.</string>
-    <string name="splits">Splitlar</string>
-    <string name="spoken_during_a_run">Yugurish davomida aytib turiladi.</string>
-    <string name="stair_climber">Zinapoya ustasi</string>
-    <string name="stairs">Zinapoya</string>
-    <string name="stairs_x">Zinapoya · %1$s</string>
-    <string name="stairs_x_up_x_down">Zinapoya: %1$s yuqoriga, %2$s pastga</string>
-    <string name="start">Boshlash</string>
-    <string name="start_a_run_after_21_00">21:00 dan keyin yugurishni boshlang</string>
-    <string name="start_a_run_before_7_00">7:00 dan oldin yugurishni boshlang</string>
-    <string name="start_a_run_within_30_minutes">Budilnikni oʻchirganingizdan soʻng 30 daqiqa ichida yugurishni boshlang</string>
-    <string name="start_again_today">Bugun qaytadan boshlang.</string>
-    <string name="start_run">Yugurishni boshlash</string>
-    <string name="step_outside">Tashqariga chiqish</string>
-    <string name="step_outside_10_times">Tashqariga 10 marta chiqing</string>
-    <string name="step_through">Ichkariga qadam qoʻy.</string>
-    <string name="steps">Qadamlar</string>
-    <string name="still_awake">Hali uygʻoqmisiz?</string>
-    <string name="stop">Toʻxtatish</string>
-    <string name="stop_2">■ Toʻxtatish</string>
-    <string name="stop_press_and_hold_to_finish">Toʻxtatish. Yugurishni tugatish uchun bosib turing</string>
-    <string name="stop_the_run">Yugurishni toʻxtatish</string>
-    <string name="stops_android_from_putting_soalarm_to">Android {app} ni uxlatib qoʻymasligi uchun, shunda budilniklar oʻtkazib yuborilmaydi.</string>
-    <string name="streak">Seriya</string>
-    <string name="streak_0_days_start_again_today">Seriya 0 kun. Bugun qaytadan boshlang.</string>
-    <string name="stream">Soy</string>
-    <string name="stride_length">Qadam uzunligi</string>
-    <string name="success">Muvaffaqiyat</string>
-    <string name="summit">Choʻqqi</string>
-    <string name="sunrise">Quyosh chiqishi</string>
-    <string name="t_10_runs_within_30_minutes_of">Budilnikdan keyin 30 daqiqa ichida 10 ta yugurish</string>
-    <string name="t_1_2_digit_and">1–2 xonali + va −</string>
-    <string name="t_1_min">&lt; 1 daq</string>
-    <string name="t_1_pct_better_every_day" formatted="false">Har kuni 1% yaxshiroq</string>
-    <string name="t_2_digit_1_digit_exact_3">2 xonali × 1 xonali, qoldiqsiz ÷, 3 xonali ±</string>
-    <string name="t_2_digit_2_digit_3_step">2 xonali × 2 xonali, 3 bosqichli aralash</string>
-    <string name="t_3_2_1_countdown">3-2-1 sanoq</string>
-    <string name="t_3_digit_2_digit_long_squares">3 xonali × 2 xonali, uzun ÷, 50 gacha kvadratlar</string>
-    <string name="t_3_digit_3_digit_a_b">3 xonali × 3 xonali, (a×b)−(c×d), tenglamalar</string>
-    <string name="t_5_runs_that_start_after_20">20:00 dan keyin boshlangan 5 ta yugurish</string>
-    <string name="t_7_days_in_a_row_with">Ketma-ket 7 ta budilnikli tong kechiktirishsiz (budilniksiz kunlar uzmaydi)</string>
-    <string name="t_8_runs_that_start_before_8">8:00 dan oldin boshlangan 8 ta yugurish</string>
-    <string name="tap_and_speak">"🎙️  Bosing va gapiring"</string>
-    <string name="tap_to_add_one_to_stop">"Qoʻshish uchun + ni bosing. Ertalab uni oʻchirish uchun qoʻlingizni sovun bilan yuvasiz: "</string>
-    <string name="tap_to_skip">Oʻtkazib yuborish uchun bosing</string>
-    <string name="tap_within_60_s">60 soniya ichida bosing.</string>
-    <string name="tap_within_60_s_or_your">60 soniya ichida bosing, aks holda budilnik yana chalinadi.</string>
-    <string name="target_x">Maqsad %1$s</string>
-    <string name="test_again">Yana sinash</string>
-    <string name="test_wash_check">Yuvish tekshiruvini sinash</string>
-    <string name="test_wash_check_no_alarm">Yuvish tekshiruvini sinash (budilniksiz)</string>
-    <string name="that_s_a_different_code_find">Bu boshqa kod. Saqlagan kodingizni toping.</string>
-    <string name="the_camera_could_not_start">Kamera ishga tushmadi.</string>
-    <string name="the_camera_could_not_start_so">Kamera ishga tushmadi, shuning uchun 3 ta oson misol yeching.</string>
-    <string name="the_camera_is_not_sending_pictures">Kamera tasvir yubormayapti, shuning uchun 3 ta oson misol yeching.</string>
-    <string name="the_climb">Choʻqqi sari</string>
-    <string name="the_hand_tracker_could_not_start">Qoʻlni kuzatish ishga tushmadi, shuning uchun 3 ta oson misol yeching.</string>
-    <string name="the_night_as_bubbles_x_half">Tun pufakchalarda: %1$s ta yarim soat, %2$s foiz tinch, %3$s tasida tovush bor</string>
-    <string name="the_run_and_its_route_are">Yugurish va uning yoʻnalishi bu telefondan oʻchiriladi. Buni qaytarib boʻlmaydi.</string>
-    <string name="the_show_begins">Tomosha boshlanadi.</string>
-    <string name="the_wash_check_uses_the_camera">Yuvish tekshiruvi kameradan foydalanadi. Rasmlar telefoningizdan chiqmaydi.</string>
-    <string name="then_start_good_night">Keyin Xayrli tun ni boshlash</string>
-    <string name="they_run_in_this_order_the">Ular shu tartibda bajariladi. Budilnik oxirgisidan keyin oʻchadi.</string>
-    <string name="this_app_may_lose_access_to">Qayta yoqilgandan soʻng ilova qoʻshiqqa kirish huquqini yoʻqotishi mumkin; unda Orkney chalinadi.</string>
-    <string name="this_month">Bu oy</string>
-    <string name="this_phone_has_no_gps">Bu telefonda GPS yoʻq.</string>
-    <string name="this_phone_has_no_light_sensor">Bu telefonda yorugʻlik sensori yoʻq.</string>
-    <string name="this_phone_has_no_step_sensor">Bu telefonda qadam sensori yoʻq.</string>
-    <string name="this_run_was_too_short_to">Bu yugurish saqlash uchun juda qisqa edi.</string>
-    <string name="this_week">Bu hafta</string>
-    <string name="this_week_2">"Bu hafta  "</string>
-    <string name="this_week_tap_to_set_a">bu hafta · masofa maqsadini qoʻyish uchun bosing</string>
-    <string name="this_would_have_stopped_the_alarm">Bu budilnikni oʻchirgan boʻlardi.</string>
-    <string name="tide">Toʻlqin</string>
-    <string name="time">Vaqt</string>
-    <string name="to_sense_when_you_sleep_soalarm">"\n\nQachon uxlayotganingizni sezish uchun {app} ga jismoniy faollik ruxsati kerak."</string>
-    <string name="to_track_runs_with_the_screen">Ekran oʻchiq holda yugurishni kuzatish uchun {app} ga fonda ishlashga ruxsat bering.</string>
-    <string name="today_s_promise">Bugungi vaʼda</string>
-    <string name="today_you_promised_x">Bugun vaʼda berdingiz: %1$s</string>
-    <string name="tomorrow_s_promise">Ertangi vaʼda</string>
-    <string name="tomorrow_s_promise_2">"✍️  Ertangi vaʼda"</string>
-    <string name="too_dark_again_keep_the_light">Yana qorongʻi. Chiroqni yoqib qoʻying.</string>
-    <string name="top_level_reached">Eng yuqori darajaga yetdingiz</string>
-    <string name="torres_del_paine">Torres-del-Paine</string>
-    <string name="total_kilometres">Jami kilometr</string>
-    <string name="track_my_sleep">Uyqumni kuzatish</string>
-    <string name="track_with_the_screen_off">Ekran oʻchiq holda kuzatish</string>
-    <string name="tracking">Kuzatuv</string>
-    <string name="trophies">Kuboklar</string>
-    <string name="trophy_x_x">Kubok: %1$s, %2$s</string>
-    <string name="try_a_sensor_or_camera_challenge">Sensor yoki kamera topshirigʻini budilniksiz sinab koʻring.</string>
-    <string name="try_again">Yana urinish</string>
-    <string name="try_the_hand_washing_camera_check">Qoʻl yuvish kamera tekshiruvini sinab koʻring.</string>
-    <string name="turn_on">Yoqish</string>
-    <string name="turn_on_the_light_or_open">Chiroqni yoqing yoki pardalarni oching</string>
-    <string name="twilight">Gʻira-shira</string>
-    <string name="type_a_time">Vaqtni kiritish</string>
-    <string name="type_hours_and_minutes_e_g">Soat va daqiqani kiriting, masalan 045 = 0:45</string>
-    <string name="type_minutes_and_seconds_e_g">Daqiqa va soniyani kiriting, masalan 550 = km ga 5:50</string>
-    <string name="type_the_time">Vaqtni kiriting</string>
-    <string name="underwater_dawn">Suv ostidagi tong</string>
-    <string name="undo">" · Bekor qilish"</string>
-    <string name="undo_skip">Oʻtkazishni bekor qilish</string>
-    <string name="units">Oʻlchov birliklari</string>
-    <string name="use_a_clear_glass_fit_it">Shaffof stakandan foydalaning. Uni ramkaga sigʻdiring: tepada cheti, pastda tubi.</string>
-    <string name="use_a_clear_glass_so_the">Shaffof stakandan foydalaning, shunda suv chizigʻi koʻrinadi. Uni karavot yonida yoki oshxonada saqlang.</string>
-    <string name="use_the_same_glass_as_before">Avvalgi stakandan foydalaning</string>
-    <string name="use_this_code">Shu kodni ishlatish</string>
-    <string name="used_for_indoor_runs_distance_steps">Ichkarida yugurish uchun: masofa = qadamlar × qadam uzunligi.</string>
-    <string name="used_only_while_an_alarm_rings">"Faqat budilnik chalinayotganda, qoʻlingizni sovun bilan yuvayotganingizni tekshirish uchun ishlatiladi "</string>
-    <string name="version">Versiya</string>
-    <string name="very_hard">Juda qiyin</string>
-    <string name="vibrate">Tebranish</string>
-    <string name="view_all">Hammasini koʻrish</string>
-    <string name="view_daily_report">Kunlik hisobotni koʻrish</string>
-    <string name="view_levels">Darajalarni koʻrish</string>
-    <string name="violet">Binafsha</string>
-    <string name="voice_updates">Ovozli xabarlar</string>
-    <string name="volume_rises_slowly_over_this_time">Ovoz shu vaqt ichida asta-sekin balandlashadi.</string>
-    <string name="volume_x_pct_pct">Ovoz balandligi: %1$s%%</string>
-    <string name="waiting_for_a_gps_signal">GPS signali kutilmoqda…</string>
-    <string name="waiting_for_better">" (yaxshirogʻi kutilmoqda)"</string>
-    <string name="wake">Uygʻonish</string>
-    <string name="wake_and_run">Uygʻon va yugur</string>
-    <string name="wake_levels">Uygʻonish darajalari</string>
-    <string name="wake_time">Uygʻonish vaqti</string>
-    <string name="wake_up">Uygʻoning!</string>
-    <string name="wake_up_2">Uygʻonish</string>
-    <string name="wake_up_challenges">Uygʻonish topshiriqlari</string>
-    <string name="wake_up_check">Uygʻoqlikni tekshirish</string>
-    <string name="wake_up_times">Uygʻonish vaqtlari</string>
-    <string name="wake_up_times_this_week">Bu haftadagi uygʻonish vaqtlari</string>
-    <string name="waking_from_light_sleep_feels_easier">Yengil uyqudan uygʻonish osonroq. %1$s daqiqalik oraliqda {app} %2$s va %3$s orasida chalinishi mumkin, lekin hech qachon %4$s dan kech emas.</string>
-    <string name="wallpaper">Fon rasmi</string>
-    <string name="wallpaper_images_nasa_public_domain_and">Fon rasmlari (NASA, ommaviy mulk) va xarita maʼlumotlari © OpenStreetMap ishtirokchilari.</string>
-    <string name="wash_hands">Qoʻl yuvish</string>
-    <string name="wash_your_hand_with_soap_for">Budilnikni oʻchirish uchun qoʻlingizni sovun bilan %1$s soniya yuving</string>
-    <string name="wash_your_hand_with_soap_to">Budilnikni oʻchirish uchun qoʻlingizni sovun bilan yuving</string>
-    <string name="water_clock_time_picker">Suv soati bilan vaqt tanlash</string>
-    <string name="water_clock_x_drag_up_or">Suv soati, %1$s. Soat uchun yuqoriga yoki pastga, daqiqa uchun yon tomonga suring yoki kiritish uchun vaqtni bosing.</string>
-    <string name="water_level_x_percent">Suv sathi %1$s foiz</string>
-    <string name="week">Hafta</string>
-    <string name="weekdays">Ish kunlari</string>
-    <string name="weekend_warrior">Dam olish kuni qahramoni</string>
-    <string name="weekend_x_k">Dam olish kuni %1$sK</string>
-    <string name="weekends">Dam olish kunlari</string>
-    <string name="weekly">Haftalik</string>
-    <string name="what_s_one_thing_you_ll">Ertaga qiladigan bitta ishingiz nima? Budilnik chalinganda uni koʻrasiz.</string>
-    <string name="while_this_alarm_rings_soalarm_closes">Bu budilnik chalinayotganda {app} quvvat menyusini yopadi, shunda qochish uchun telefonni oʻchira olmaysiz. Buning uchun Maxsus imkoniyatlar sozlamalarida bir marta ruxsat berishingiz kerak.</string>
-    <string name="win_the_morning">Tongni yut</string>
-    <string name="without_the_physical_activity_permission_soalarm">Jismoniy faollik ruxsatisiz {app} uyqungizni sezmaydi. Qolgan hamma narsa odatdagidek ishlaydi.</string>
-    <string name="x_by_x_x">%1$s, muddat: %2$s %3$s</string>
-    <string name="x_distance">%1$s masofa</string>
-    <string name="x_h_x_min">%1$s soat %2$s daq</string>
-    <string name="x_kcal_estimate">~%1$s kkal (taxminan)</string>
-    <string name="x_km_between_monday_and_sunday">Dushanbadan yakshanbagacha %1$s km</string>
-    <string name="x_km_in_x">%2$s oyida %1$s km</string>
-    <string name="x_km_total">Jami %1$s km</string>
-    <string name="x_locked">%1$s, yopiq</string>
-    <string name="x_m_climb">" · ↑ %1$s m koʻtarilish"</string>
-    <string name="x_min">%1$s daq</string>
-    <string name="x_month">%1$s oy</string>
-    <string name="x_not_yet">%1$s: hali yoʻq</string>
-    <string name="x_of_x_earned">%2$s tadan %1$s tasi olingan</string>
-    <string name="x_of_x_soaps_current_x">%2$s sovundan %1$s tasi · hozirgisi: %3$s</string>
-    <string name="x_pct_pct_for_new_alarms">%1$s%% · yangi budilniklar uchun</string>
-    <string name="x_percent_done">%1$s foiz bajarildi</string>
-    <string name="x_percent_of_your_goal">Maqsadingizning %1$s foizi</string>
-    <string name="x_push_ups">%1$s ta otjimaniya</string>
-    <string name="x_seconds_one_hand_is_enough">%1$s soniya. Bitta qoʻl kifoya.</string>
-    <string name="x_seconds_pictures_never_leave_your">(%1$s soniya). Rasmlar telefoningizdan chiqmaydi.</string>
-    <string name="x_snooze">"%1$s  Kechiktirish"</string>
-    <string name="x_snooze_free_mornings_in_one">Bir oyda %1$s ta kechiktirishsiz tong</string>
-    <string name="x_solve_math_instead">%1$s Oʻrniga misol yeching.</string>
-    <string name="x_total">"%1$s jami: "</string>
-    <string name="x_unlocked">%1$s, ochilgan</string>
-    <string name="x_use_can_t_do_it">%1$s Ochilganda pastdagi “Hozir qila olmaysizmi?” tugmasidan foydalaning.</string>
-    <string name="x_weeks">%1$s hafta</string>
-    <string name="x_x_run">%1$s, %2$s yugurish</string>
-    <string name="x_x_s_round_x_x">%1$s · %2$s s · raund %3$s/%4$s</string>
-    <string name="x_x_to_x">%3$s gacha %1$s %2$s</string>
-    <string name="x_you_can_switch_to_hard">%1$s Oʻrniga qiyin misolga oʻtishingiz mumkin.</string>
-    <string name="yearly">Yillik</string>
-    <string name="you">Siz</string>
-    <string name="you_ll_say_it_out_loud">Uni ovoz chiqarib aytasiz. %1$s/%2$s</string>
-    <string name="you_re_going_down">Pastga tushyapsiz ↓</string>
-    <string name="you_re_going_up">Yuqoriga chiqyapsiz ↑</string>
-    <string name="you_slept_x_x">Siz %1$s uxladingiz.%2$s</string>
-    <string name="your_best_ever_across_all_runs">Barcha yugurishlar boʻyicha eng yaxshi natijangiz.</string>
-    <string name="your_challenges">Sizning musobaqalaringiz</string>
-    <string name="your_first_alarm_each_day_counts">Har kuni birinchi budilnik hisobga olinadi: uni kechiktirmasdan bajaring.</string>
-    <string name="your_level">, sizning darajangiz</string>
-    <string name="your_photo">Sizning rasmingiz</string>
-    <string name="needs_rear_camera">Orqa kamera kerak</string>
-    <string name="pushup_setup">Telefonni ORQA kamerasi sizga qaragan holda 1–2 m uzoqlikka tiklab qoʻying.</string>
-    <string name="sleep_explanation">Telefoningiz harakat va tovush orqali qachon, qancha va qanchalik bezovta uxlaganingizni oʻlchaydi. U chuqur uyqu yoki REM kabi bosqichlarni koʻra olmaydi — buni faqat tibbiy asboblar qila oladi. Undan tashxis qoʻyish uchun emas, qonuniyatlarni koʻrish uchun foydalaning.</string>
-    <string name="night_sounds_explanation">{app} uxlayotganingizda baland tovushlarni tinglaydi va qisqa yozuvlarni telefoningizda 7 kun saqlaydi. Hech narsa telefoningizdan chiqmaydi.</string>
-    <string name="sec_mornings">Tonglar</string>
-    <string name="sec_monthly_mornings">Oylik tonglar</string>
-    <string name="sec_first_steps">Ilk qadamlar</string>
-    <string name="sec_monthly_distance">Oylik masofa</string>
-    <string name="sec_week_streaks">Haftalik seriyalar</string>
-    <string name="sec_weekend_runs">Dam olish kuni yugurishlari</string>
-    <string name="sec_more">Boshqalar</string>
-    <string name="of_x_km_this_month_tap">bu oy %1$s km dan · oʻzgartirish uchun bosing</string>
-    <string name="of_x_km_this_week_tap">bu hafta %1$s km dan · oʻzgartirish uchun bosing</string>
-    <string name="unit_d">%1$s k</string>
-    <string name="unit_h">%1$s s</string>
-    <string name="pace_x_minutes_x_per_mile">Temp: miliga %1$s daqiqa %2$s soniya.</string>
-    <string name="language">Til</string>
-    <string name="language_system">Tizim tili</string>
-    <plurals name="pl_morning_streak">
-        <item quantity="one">%1$s tonglik seriya</item>
-        <item quantity="other">%1$s tonglik seriya</item>
-    </plurals>
-    <plurals name="pl_clean_mornings_row">
-        <item quantity="one">Ketma-ket %1$s tong kechiktirmasdan uygʻoning</item>
-        <item quantity="other">Ketma-ket %1$s tong kechiktirmasdan uygʻoning</item>
-    </plurals>
-    <plurals name="pl_best_weeks">
-        <item quantity="one">Eng yaxshi: %1$s hafta</item>
-        <item quantity="other">Eng yaxshi: %1$s hafta</item>
-    </plurals>
-    <plurals name="pl_kilometres">
-        <item quantity="one">%1$s kilometr</item>
-        <item quantity="other">%1$s kilometr</item>
-    </plurals>
-    <plurals name="pl_miles">
-        <item quantity="one">%1$s mil</item>
-        <item quantity="other">%1$s mil</item>
-    </plurals>
-    <plurals name="pl_hours">
-        <item quantity="one">%1$s soat</item>
-        <item quantity="other">%1$s soat</item>
-    </plurals>
-    <plurals name="pl_minutes_and">
-        <item quantity="one">%1$s daqiqa %2$s</item>
-        <item quantity="other">%1$s daqiqa %2$s</item>
-    </plurals>
-    <plurals name="pl_minutes">
-        <item quantity="one">%1$s daqiqa</item>
-        <item quantity="other">%1$s daqiqa</item>
-    </plurals>
-    <plurals name="pl_days">
-        <item quantity="one">%1$s kun</item>
-        <item quantity="other">%1$s kun</item>
-    </plurals>
-    <plurals name="pl_times">
-        <item quantity="one">%1$s marta</item>
-        <item quantity="other">%1$s marta</item>
-    </plurals>
-    <plurals name="pl_earned_times_last">
-        <item quantity="one">", %1$s marta olingan, oxirgisi %2$s"</item>
-        <item quantity="other">", %1$s marta olingan, oxirgisi %2$s"</item>
-    </plurals>
-    <plurals name="pl_earned_times_last_dot">
-        <item quantity="one">%1$s marta olingan · oxirgisi %2$s</item>
-        <item quantity="other">%1$s marta olingan · oxirgisi %2$s</item>
-    </plurals>
-    <plurals name="pl_weeks_in_row_runs">
-        <item quantity="one">Ketma-ket %1$s hafta, haftasiga %2$s+ yugurish</item>
-        <item quantity="other">Ketma-ket %1$s hafta, haftasiga %2$s+ yugurish</item>
-    </plurals>
-    <plurals name="pl_sounds_last_night">
-        <item quantity="one">Kecha tunda %1$s ta tovush</item>
-        <item quantity="other">Kecha tunda %1$s ta tovush</item>
-    </plurals>
-    <plurals name="pl_days_left">
-        <item quantity="one">%1$s kun qoldi</item>
-        <item quantity="other">%1$s kun qoldi</item>
-    </plurals>
-    <plurals name="pl_best_streak_days">
-        <item quantity="one">Eng uzun seriya: %1$s kun</item>
-        <item quantity="other">Eng uzun seriya: %1$s kun</item>
-    </plurals>
-    <plurals name="pl_day_streak">
-        <item quantity="one">%1$s kunlik seriya</item>
-        <item quantity="other">%1$s kunlik seriya</item>
-    </plurals>
-    <plurals name="pl_day_streak_label">
-        <item quantity="one">kunlik seriya</item>
-        <item quantity="other">kunlik seriya</item>
-    </plurals>
-    <plurals name="pl_problems">
-        <item quantity="one">%1$s ta misol</item>
-        <item quantity="other">%1$s ta misol</item>
-    </plurals>
-    <plurals name="pl_steps">
-        <item quantity="one">%1$s qadam</item>
-        <item quantity="other">%1$s qadam</item>
-    </plurals>
-    <plurals name="pl_of_steps">
-        <item quantity="one">%1$s qadamdan</item>
-        <item quantity="other">%1$s qadamdan</item>
-    </plurals>
-    <plurals name="pl_walk_up_steps">
-        <item quantity="one">%1$s qadam yuqoriga chiqing</item>
-        <item quantity="other">%1$s qadam yuqoriga chiqing</item>
-    </plurals>
-    <string name="backup">Zaxira nusxa</string>
-    <string name="backup_export">Faylga eksport</string>
-    <string name="backup_export_desc">Hammasini bitta faylga saqlang: telefonga, Google Drive ga yoki istalgan joyga.</string>
-    <string name="backup_share">Zaxira nusxani ulashish</string>
-    <string name="backup_share_desc">Faylni Telegram, Drive yoki boshqa ilovaga yuboring.</string>
-    <string name="backup_import">Fayldan import</string>
-    <string name="backup_import_desc">{app} zaxira faylidan tiklash.</string>
-    <string name="backup_saved">Zaxira nusxa saqlandi</string>
-    <string name="backup_failed">Zaxira nusxani saqlab boʻlmadi</string>
-    <string name="backup_not_valid">Bu {app} zaxira fayli emas.</string>
-    <string name="backup_found">Zaxira nusxa topildi</string>
-    <string name="backup_summary">Budilniklar: %1$s, Yugurishlar: %2$s, Uygʻonishlar: %3$s, Seriya: %4$s kun\nYaratilgan: %5$s</string>
-    <string name="backup_newer">Bu fayl {app} ning yangiroq versiyasida yaratilgan. Baʼzi narsalar tiklanmasligi mumkin; iloji boʻlsa, avval ilovani yangilang.</string>
-    <string name="backup_how">Birlashtirish yetishmaganlarini qoʻshadi va bu yerdagilarni saqlaydi. Almashtirish telefondagi hamma narsani fayldagisiga almashtiradi.</string>
-    <string name="backup_merge">Birlashtirish</string>
-    <string name="backup_replace">Almashtirish</string>
-    <string name="backup_replace_confirm_title">Hammasi almashtirilsinmi?</string>
-    <string name="backup_replace_confirm">Telefoningizdagi budilniklar, yugurishlar, uygʻonishlar tarixi va sozlamalar fayldagisi bilan almashtiriladi. Buni qaytarib boʻlmaydi.</string>
-    <string name="backup_restored">Tiklandi</string>
-    <string name="backup_restore_failed">Bu faylni tiklab boʻlmadi</string>
-    <string name="share">Ulashish</string>
-    <string name="share_story">Stories (9:16)</string>
-    <string name="share_square">Kvadrat (1:1)</string>
-    <string name="share_failed">Rasmni yaratib boʻlmadi</string>
-    <string name="share_wake_level">Uygʻonish darajasi: %1$s</string>
-    <string name="share_achievement">Yutuq</string>
-    <string name="share_run_level">Yugurish darajasi</string>
-    <string name="share_wake_level_short">Uygʻonish darajasi</string>
-    <string name="widget_next_alarm_name">Keyingi budilnik</string>
-    <string name="widget_next_alarm_desc">Keyingi budilnikkacha vaqt — suv stakani koʻrinishida, seriyangiz bilan.</string>
-    <string name="widget_run_week_name">Yugurish haftasi</string>
-    <string name="widget_run_week_desc">Bu haftadagi masofa va yugurishlar, Yugurishni boshlash tugmasi bilan.</string>
-    <string name="widget_good_night_name">Xayrli tun</string>
-    <string name="widget_good_night_desc">Bir bosishda uyqu seansi boshlanadi.</string>
-    <string name="widget_runs_x">Yugurishlar: %1$s</string>
-    <string name="wind_down_title">Uyquga tayyorlanish</string>
-    <string name="wind_down_desc">Keyingi budilnik asosida hisoblangan, uxlashdan oldingi yumshoq eslatma.</string>
-    <string name="wind_down_channel_desc">Uxlashga tayyorlanish haqida sokin kechki eslatma.</string>
-    <string name="wind_down_time">Uyquga tayyorlanish vaqti.</string>
-    <string name="wind_down_if_you_sleep_now">Hozir uxlasangiz, %1$s uxlaysiz.</string>
-    <string name="wind_down_tonight_at">Yoqilgan · bugun %1$s dan</string>
-    <string name="wind_down_sleep_goal">Uyqu maqsadi</string>
-    <string name="wind_down_start_before">Uxlashdan qancha oldin boshlash</string>
-    <string name="wind_down_step">%2$s qadamdan %1$s-qadam</string>
-    <string name="wind_down_next">Keyingisi</string>
-    <string name="wind_down_skip">Oʻtkazib yuborish</string>
-    <string name="wind_down_ready">Telefonni qoʻying, chiroqni oʻchiring.</string>
-    <string name="channel_tracking">Yugurish va uyqu kuzatuvi</string>
-    <string name="buddy_title">Uygʻonish doʻsti</string>
-    <string name="buddy_contact">Doʻst</string>
-    <string name="buddy_pick">Kontaktni tanlang</string>
-    <string name="buddy_send_with">Qaysi ilova orqali</string>
-    <string name="buddy_any_app">Istalgan ilova</string>
-    <string name="buddy_auto">Har tong soʻrash</string>
-    <string name="buddy_auto_desc">Birinchi budilnikdan soʻng bildirishnoma doʻstingizga xabar berishni taklif qiladi.</string>
-    <string name="buddy_honesty">Halollik rejimi</string>
-    <string name="buddy_honesty_desc">Agar budilnik %1$s gacha bajarilmasa, doʻstingizga uxlab qolganingizni aytishni taklif qiladi.</string>
-    <string name="buddy_never_sends">{app} hech narsani oʻzi yubormaydi: xabar matni tayyor holda messenjeringizni ochadi, yuborishni esa siz bosasiz.</string>
-    <string name="buddy_tell">Doʻstimga aytish</string>
-    <string name="buddy_tell_x">%1$s ga aytish</string>
-    <string name="buddy_message_up">%1$s da turdim ✅ %2$s-kun 🔥 — {app}</string>
-    <string name="buddy_message_overslept">Bugun uxlab qoldim 😴 Ertaga yana boshlayman. — {app}</string>
-    <string name="buddy_prompt_up">%1$s ga turganingizni aytasizmi?</string>
-    <string name="buddy_prompt_overslept">%1$s ga uxlab qolganingizni aytasizmi?</string>
-    <string name="soap_in_use">Ishlatilmoqda</string>
-    <plurals name="pl_alarms_finished_soap">
-        <item quantity="one">Jami %1$s ta budilnik bajarildi. Har %2$s tasi sovunni tugatadi va yangisini ochadi.</item>
-        <item quantity="other">Jami %1$s ta budilnik bajarildi. Har %2$s tasi sovunni tugatadi va yangisini ochadi.</item>
-    </plurals>
-    <string name="sec_account_backup">Hisob va zaxira</string>
-    <string name="sec_language_region">Til va hudud</string>
-    <string name="unit_s">%1$s s</string>
-    <string name="unit_m">%1$s m</string>
-    <string name="on_short">Yoqilgan</string>
-    <string name="set_for_new_alarms">Yangi budilniklar uchun.</string>
-    <string name="night_sounds_short">Baland tovushlarning qisqa yozuvlarini 7 kun saqlaydi.</string>
-    <string name="wind_down_goal_desc">Uxlash vaqti = keyingi budilnik minus shu vaqt.</string>
-    <string name="voice_says">Nimani aytish</string>
-    <string name="language_desc">Ilova yangi tilda qayta ochiladi.</string>
-    <string name="buddy_honesty_short">Uxlab qolsangiz, doʻstingizga aytishni taklif qiladi.</string>
-    <string name="settings_uninstall_subtitle">Buni oʻchirmaguningizcha ilovani oʻchirib boʻlmaydi.</string>
-    <string name="settings_power_subtitle">Budilnik chalinayotganda quvvat menyusi yopiladi va telefonni oʻchira olmaysiz.</string>
-    <string name="settings_protection_note">Siz yoqmaguningizcha oʻchiq. Hech narsa telefondan chiqmaydi.</string>
-    <string name="settings_reliability_subtitle">Budilniklar oʻz vaqtida chalinishini tekshiring.</string>
-    <string name="daily">Har kuni</string>
-    <string name="emoji">Emoji</string>
-    <string name="label">Nom</string>
-    <string name="volume">Ovoz balandligi</string>
-    <string name="after_it_rings">Chalingandan keyin</string>
-    <string name="snooze_value">%1$s daq, %2$s×</string>
-    <string name="snooze_desc">Necha marta va qancha vaqtga kechiktirish.</string>
-    <string name="snooze_how_many">Necha marta</string>
-    <string name="snooze_for">Qancha vaqtga</string>
-    <string name="smart_wake">Aqlli uygʻotish</string>
-    <string name="not_active_short">Faol emas</string>
-    <string name="custom_minutes">Boshqa daqiqa</string>
-    <string name="name_optional">Nomi (ixtiyoriy)</string>
-    <string name="note_optional">Izoh (ixtiyoriy)</string>
-    <string name="name_label">Nomi</string>
-    <string name="use_these">Shularni ishlatish</string>
-    <string name="km_goal_hint">Kilometr (boʻsh = maqsadsiz)</string>
-    <string name="number_of_runs">Yugurishlar soni</string>
-    <string name="day_by_day">Kunma-kun</string>
-    <string name="challenges_run_in_order">Topshiriqlar ketma-ket bajariladi. Budilnik oxirgisidan keyin oʻchadi.</string>
-    <string name="needs_one_challenge">Budilnikda kamida bitta topshiriq boʻlishi kerak</string>
-    <string name="choose_a_challenge">Topshiriq tanlang</string>
-    <string name="level">Daraja</string>
-    <string name="promise_hint">Budilnikni oʻchirish uchun uni yorugʻ xonada ovoz chiqarib aytasiz.</string>
-    <string name="promise_light">Chiroq yoqilgan (yoki pardalar ochiq) boʻlishi kerak: gapirishdan oldin telefon yorugʻlikni tekshiradi.</string>
-    <string name="discard_changes">Oʻzgarishlar bekor qilinsinmi?</string>
-    <string name="discard">Bekor qilish</string>
-    <string name="keep_editing">Tahrirlashda davom etish</string>
-    <string name="water_fit_frame">Ramkani stakaningizga moslang</string>
-    <string name="water_hold_still">Qimirlamay turing…</string>
-    <string name="water_drink_now">Endi biroz suv iching</string>
-    <string name="water_show_again">Stakanni yana koʻrsating</string>
-    <string name="water_done">Tayyor 👍</string>
-    <string name="water_step_1">Stakaningizni koʻrsating</string>
-    <string name="water_step_2">Xohlaganingizcha iching, keyin yana koʻrsating</string>
-    <string name="water_fit_frame_photo">Ramkani stakaningizga moslang. Oddiy fon va yaxshi yorugʻlik eng maqbul.</string>
-    <string name="water_take_photo">Rasmga olish</string>
-    <string name="water_drag_line">Chiziqni suv sathiga suring</string>
-    <string name="water_retake">Qayta olish</string>
-    <string name="water_after_photo">Xohlaganingizcha iching, keyin yana rasmga oling.</string>
-    <string name="water_need_water">Chiziqni suvgacha koʻtaring: boshlash uchun stakanda suv boʻlishi kerak.</string>
-    <string name="water_need_lower">Yangi chiziq birinchisidan aniq pastroq boʻlishi kerak (boʻsh boʻlsa, eng pastda).</string>
-    <string name="water_verify_failed">Hmm, suv sathi oʻzgarmaganga oʻxshaydi. Yaxshiroq yorugʻda qayta urinib koʻring.</string>
-    <string name="water_no_glass">Stakan koʻrinmayapti. Yorugʻroq joyda urinib koʻring.</string>
-    <string name="empty_alarms">Hali budilnik yoʻq. Birinchisini qoʻyamiz.</string>
-    <string name="add_alarm">Budilnik qoʻshish</string>
-    <string name="empty_runs">Birinchi yugurishingiz kutmoqda.</string>
-    <string name="empty_sleep">Uyqungizni kuzatish uchun bugun kechqurun Xayrli tun ni bosing.</string>
-    <string name="empty_badges">Birinchi nishoningizgacha bir tong qoldi.</string>
-    <string name="empty_week">Bu hafta hali hech narsa yoʻq.</string>
-    <string name="onb_skip">Oʻtkazib yuborish</string>
-    <string name="onb_tagline">Eʼtiborsiz qoldirib boʻlmaydigan budilnik. Uni haqiqiy ish qilib oʻchirasiz.</string>
-    <string name="onb_pick_title">Birinchi topshiriqni tanlang</string>
-    <string name="onb_pick_hint">Keyin oʻzgartirishingiz yoki yana qoʻshishingiz mumkin.</string>
-    <string name="onb_perm_title">Bir nechta ruxsat</string>
-    <string name="onb_perm_notif">Budilnik koʻrinishi uchun.</string>
-    <string name="onb_perm_exact">Oʻz vaqtida chalinishi uchun.</string>
-    <string name="onb_perm_full">Qulf ekrani ustida koʻrinishi uchun.</string>
-    <string name="onb_perm_camera">Kamera topshirigʻi sizni koʻrishi uchun.</string>
-    <string name="onb_perm_battery">Telefon uni toʻxtatib qoʻymasligi uchun.</string>
-    <string name="onb_perm_warning">Bularsiz budilniklar ishonchli chalinmasligi mumkin. Keyinroq Sozlamalarda ruxsat berishingiz mumkin.</string>
-    <string name="onb_alarm_title">Birinchi budilnikni qoʻying</string>
-    <string name="onb_all_set">Hammasi tayyor!</string>
-    <string name="show_intro_again">Tanishtiruvni qayta koʻrsatish</string>
-    <string name="undo_action">Bekor qilish</string>
-    <string name="alarm_deleted">Budilnik oʻchirildi</string>
-    <string name="run_deleted">Yugurish oʻchirildi</string>
-    <string name="clips_deleted">Tovush yozuvlari oʻchirildi</string>
-    <string name="turn_off">Oʻchirish</string>
-    <string name="preview_promise_placeholder">Bugungi vaʼdangiz</string>
-    <string name="badge_new">YANGI</string>
-    <string name="progress_x_of_y">%1$s / %2$s %3$s</string>
-    <string name="unit_word_km">km</string>
-    <string name="unit_word_runs">yugurish</string>
-    <string name="unit_word_mornings">tong</string>
-    <string name="unit_word_weeks">hafta</string>
-    <string name="unit_word_times">marta</string>
-    <string name="unit_word_days">kun</string>
-    <string name="unit_word_weekends">dam olish kuni</string>
-    <string name="sec_privacy">Maxfiylik</string>
-    <string name="send_crash_reports">Nosozlik hisobotlarini yuborish</string>
-    <string name="send_crash_reports_desc">%1$s ishdan chiqsa, faqat texnik maʼlumotlar (nima buzilgani, telefon modeli, Android versiyasi) tuzatish uchun Firebase Crashlytics’ga yuboriladi. Analitika ham, shaxsiy maʼlumot ham yoʻq.</string>
-    <string name="sec_developer">Dasturchi</string>
-    <string name="test_crash">Sinov nosozligi</string>
-    <string name="test_crash_desc">Ilovani ataylab yopib yuboradi. Qayta oching — hisobot bir necha daqiqada Firebase konsolida chiqadi.</string>
-    <string name="acc_pitch_title">Natijalaringizni saqlash uchun kiring</string>
-    <string name="acc_pitch_body">Budilniklar, seriya, yugurishlar va yutuqlar hisobingizga saqlanadi — yangi telefonda hammasi joyida boʻladi. Budilniklar hisobsiz ham doim ishlaydi.</string>
-    <string name="acc_pitch_short">Ixtiyoriy. Budilniklar hisobsiz ham ishlaydi.</string>
-    <string name="acc_continue_without">Hisobsiz davom etish</string>
-    <string name="acc_google">Google orqali davom etish</string>
-    <string name="acc_or">yoki</string>
-    <string name="acc_email">Email</string>
-    <string name="acc_password">Parol</string>
-    <string name="acc_sign_in">Kirish</string>
-    <string name="acc_create">Hisob yaratish</string>
-    <string name="acc_forgot">Parolni unutdingizmi?</string>
-    <string name="acc_reset_sent">Parolni tiklash havolasi %1$s manziliga yuborildi.</string>
-    <string name="acc_enter_email_first">Avval emailingizni kiriting.</string>
-    <string name="acc_err_wrong_password">Email yoki parol notoʻgʻri.</string>
-    <string name="acc_err_email_in_use">Bu email bilan hisob allaqachon bor. Shunchaki kiring.</string>
-    <string name="acc_err_weak_password">Parol kamida 6 ta belgidan iborat boʻlsin.</string>
-    <string name="acc_err_no_network">Internet yoʻq. Ulanganingizda qayta urinib koʻring.</string>
-    <string name="acc_err_sign_in">Kirib boʻlmadi. Qayta urinib koʻring.</string>
-    <string name="acc_unavailable">Hisoblar hozir mavjud emas. Qolgan hammasi odatdagidek ishlaydi.</string>
-    <string name="acc_sign_out">Chiqish</string>
-    <string name="acc_signed_in_as">%1$s sifatida kirdingiz</string>
-    <string name="acc_backup_now">Hozir saqlash</string>
-    <string name="acc_last_backup">Oxirgi saqlash: %1$s</string>
-    <string name="acc_never_backed_up">Hali saqlanmagan</string>
-    <string name="acc_backing_up">Saqlanmoqda…</string>
-    <string name="acc_backup_queued">Internet paydo boʻlishi bilan saqlanadi.</string>
-    <string name="acc_backup_routes">Yugurish yoʻnalishlarini saqlash</string>
-    <string name="acc_backup_routes_desc">Har bir yugurishning GPS yoʻnalishini ham saqlash. Oʻchiq boʻlsa, faqat masofa, vaqt, temp va boʻlaklar saqlanadi.</string>
-    <string name="acc_restore">Maʼlumotlaringizni tiklash</string>
-    <string name="acc_restore_desc">Hisobingizdagilarni qaytarish. Telefondagi hech narsa oʻchirilmaydi.</string>
-    <string name="acc_restore_found">%1$s dagi zaxira nusxa topildi (budilniklar: %2$d, yugurishlar: %3$d, uygʻonishlar: %4$d). U telefondagilar bilan birlashtiriladi: bir xil narsaning eng yangisi qoladi.</string>
-    <string name="acc_restore_action">Tiklash</string>
-    <string name="acc_restoring">Tiklanmoqda…</string>
-    <string name="acc_not_now">Hozir emas</string>
-    <string name="acc_restored">Maʼlumotlaringiz qaytdi.</string>
-    <string name="acc_restore_failed">Tiklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring.</string>
-    <string name="acc_no_backup">Hisobingizda hali zaxira nusxa yoʻq.</string>
-    <string name="acc_delete">Hisobni oʻchirish</string>
-    <string name="acc_delete_desc">Hisob va undagi barcha zaxira nusxalar oʻchiriladi.</string>
-    <string name="acc_delete_title">Hisobingiz oʻchirilsinmi?</string>
-    <string name="acc_delete_body">Hisobingiz va undagi barcha zaxira nusxalar butunlay oʻchiriladi. Buni qaytarib boʻlmaydi. Telefondagi budilniklar va natijalar, quyidagi belgini qoʻymasangiz, saqlanib qoladi.</string>
-    <string name="acc_delete_wipe">Telefondagi barcha maʼlumotlarni ham oʻchirish</string>
-    <string name="acc_delete_password">Tasdiqlash uchun parolingiz</string>
-    <string name="acc_delete_confirm">Oʻchirish</string>
-    <string name="acc_deleting">Oʻchirilmoqda…</string>
-    <string name="acc_deleted">Hisobingiz oʻchirildi.</string>
-    <string name="acc_delete_failed">Hisobni oʻchirib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.</string>
-    <string name="acc_err_server_setup">Serverda zaxira hali sozlanmagan. Keyinroq qayta urinib koʻring.</string>
-    <string name="acc_err_other_account">Bu boshqa Google hisobi. %1$s ni tanlang.</string>
-    <string name="acc_err_confirm_again">Xavfsizlik uchun bu siz ekaningizni yana bir bor tasdiqlang va qayta urinib koʻring.</string>
-    <string name="acc_err_generic">Nimadir xato ketdi. Qayta urinib koʻring.</string>
-    <string name="acc_backup_failed">Saqlab boʻlmadi: %1$s</string>
-    <string name="acc_delete_failed_backup">Zaxirani oʻchirib boʻlmadi: %1$s Hisobingiz hali bor, zaxiradagi baʼzi maʼlumotlar allaqachon oʻchgan boʻlishi mumkin. Qayta urinib koʻring.</string>
-    <string name="acc_delete_failed_account">Zaxira oʻchirildi, lekin hisobning oʻzini oʻchirib boʻlmadi: %1$s Yakunlash uchun qayta urinib koʻring.</string>
-    <string name="acc_title">Hisob</string>
-    <string name="acc_sign_in_profile">Hisobingizga kiring</string>
-    <string name="acc_backed_up_ago">Saqlangan: %1$s</string>
-    <string name="sec_backup">Zaxira nusxa</string>
-    <plurals name="pl_day_word">
-        <item quantity="one">kun</item>
-        <item quantity="other">kun</item>
-    </plurals>
-    <plurals name="pl_step_word">
-        <item quantity="one">qadam</item>
-        <item quantity="other">qadam</item>
-    </plurals>
-    <string name="acc_just_now">hozirgina</string>
-    <string name="demo_math">Misollarni yeching</string>
-    <string name="demo_scan">Karavotdan uzoqdagi kodni skanerlang</string>
-    <string name="demo_stairs">Zinadan chiqib, qayta tushing</string>
-    <string name="demo_pushups">Telefonni qoʻying va otjimaniya qiling</string>
-    <string name="demo_water">Surat, xohlagancha iching, surat</string>
-    <string name="demo_promise">Chiroqni yoqing, vaʼdangizni ayting</string>
-    <string name="demo_run_start">Tashqarida 50 m yuring</string>
-    <string name="demo_tap_to_start">Boshlash uchun bosing</string>
-    <string name="demo_how">Bu topshiriq qanday ishlaydi</string>
-    <string name="demo_back">Qaytish uchun bosing</string>
-    <string name="tip_clear_glass">🥛 Shaffof stakan ishlating</string>
-    <string name="tip_bright">💡 Kechasi ochroq rangli kiyim kiying</string>
-    <string name="tip_mic">🎙 Mikrofon va yorugʻ xona kerak</string>
-    <string name="tip_gps">📍 Tashqarida yaxshiroq. GPS yoʻqmi? 3 daqiqadan soʻng qadamlar</string>
-    <string name="tip_code">🏷 Avval quyida kodni roʻyxatdan oʻtkazing</string>
-    <string name="demo_wash">Bitta qoʻl yetarli</string>
-    <string name="tip_camera">✋ Bitta qoʻl yetarli · 📷 orqa kamera</string>
-    <string name="time_hours">Soat</string>
-    <string name="time_minutes">Daqiqa</string>
-    <string name="time_type">Vaqtni yozish</string>
-    <string name="time_change_x">%1$s ni oʻzgartirish</string>
-    <string name="time_toggle_am_pm">AM/PM almashtirish</string>
-    <string name="time_set_to">%1$s ga qoʻyish</string>
-    <string name="font_cormorant_credit">Shrift: Cormorant Garamond © the Cormorant Project Authors, SIL Open Font License 1.1.</string>
-    <string name="pg_done_title">Oʻchirishdan himoya yoqildi</string>
-    <string name="pg_off_again">Oʻchiq — qayta yoqish uchun bosing</string>
-    <string name="pg_set_up">Sozlash</string>
-    <string name="pg_optional">Ixtiyoriy: budilnik chalinayotganda quvvat menyusi yopiladi.</string>
-    <string name="po_turn_on_these">Yoqish uchun quyidagilarni yoqing</string>
-    <string name="po_access_title">Maxsus imkoniyatlar</string>
-    <string name="po_consent_title">Maxsus imkoniyatlarga ruxsat berilsinmi?</string>
-    <string name="po_consent_body">{app} bundan faqat budilnik chalinayotganda quvvat menyusini yopish uchun foydalanadi — uygʻonish oʻrniga telefonni oʻchirib boʻlmasin. U xabarlaringiz, parollaringiz yoki ekran mazmunini oʻqimaydi va hech narsa hech qayerga yuborilmaydi. Istalgan vaqtda oʻchirib qoʻyishingiz mumkin.</string>
-    <string name="po_find_samsung">{app} ni “Oʻrnatilgan ilovalar” ichidan topib, yoqing.</string>
-    <string name="po_find_other">{app} ni “Yuklab olingan ilovalar” ichidan topib, yoqing.</string>
-    <plurals name="pl_power_blocked">
-        <item quantity="one">%1$d marta toʻxtatildi</item>
-        <item quantity="other">%1$d marta toʻxtatildi</item>
-    </plurals>
-    <string name="uninstall_explain_title">Budilnik vaqtida oʻchirishni taqiqlash</string>
-    <string name="uninstall_explain_body">Bu yoqilgan paytda ilovani oʻchirib boʻlmaydi. Oʻchirmoqchi boʻlsangiz, avval buni oʻchiring.</string>
-    <string name="material_symbols_credit">Belgilar: Google Material Symbols, Apache License 2.0.</string>
-    <string name="notif_wash">Bir qoʻlingizni %1$d soniya sovun bilan yuving</string>
-    <string name="notif_scan">Saqlangan kodingizni skanerlang</string>
-    <string name="notif_water">Biroz suv iching</string>
-    <string name="notif_promise">Chiroqni yoqing va vaʼdangizni ayting</string>
-    <string name="notif_run_start">Tashqarida 50 m yuring</string>
-    <string name="notif_any">Budilnikni oʻchirish uchun topshiriqni bajaring</string>
-    <string name="notif_step_x_of_y">" · %1$d / %2$d"</string>
-    <plurals name="pl_notif_math">
-        <item quantity="one">%1$d ta misol yeching (%2$s)</item>
-        <item quantity="other">%1$d ta misol yeching (%2$s)</item>
-    </plurals>
-    <plurals name="pl_notif_pushups">
-        <item quantity="one">%1$d marta otjimaniya qiling</item>
-        <item quantity="other">%1$d marta otjimaniya qiling</item>
-    </plurals>
-    <plurals name="pl_notif_stairs">
-        <item quantity="one">%1$d ta zinadan chiqib-tushing</item>
-        <item quantity="other">%1$d ta zinadan chiqib-tushing</item>
-    </plurals>
-    <string name="po_blocked_title">Android toʻsdimi? Cheklangan sozlamalarga ruxsat bering</string>
-    <string name="po_blocked_lines">1. “Ilova haqida”ni oching\n2. Yuqori oʻngdagi ⋮ → “Cheklangan sozlamalarga ruxsat”\n3. Qaytib, Maxsus imkoniyatlarda yana yoqing</string>
-    <string name="po_again_title">Maxsus imkoniyatlarda yana yoqing</string>
-</resources>
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+
+    <string name="sound_row_title">Budilnik ovozi</string>
+
+    <string name="sound_default_name">Orkney ({app} standarti)</string>
+
+    <string name="sound_unknown_name">Budilnik ovozi</string>
+
+    <string name="sound_picker_title">Budilnik ovozi</string>
+
+    <string name="sound_done">Tayyor</string>
+
+    <string name="sound_cancel">Bekor qilish</string>
+
+    <string name="sound_playing">Chalinmoqda</string>
+
+    <string name="sound_select">%1$s ni tanlash</string>
+
+    <string name="common_cancel">Bekor qilish</string>
+
+    <string name="common_agree">Roziman</string>
+
+    <string name="common_ok">OK</string>
+
+    <string name="common_turn_on">Yoqish</string>
+
+    <string name="common_back">Orqaga</string>
+
+    <string name="status_on">● Yoqilgan</string>
+
+    <string name="status_off">Oʻchiq</string>
+
+    <string name="menu_settings">Sozlamalar</string>
+
+    <string name="settings_title">Sozlamalar</string>
+
+    <string name="settings_protection_header">Budilnikni aldashdan himoya</string>
+
+    <string name="settings_power_title">Oʻchirishni taqiqlash</string>
+
+    <string name="settings_uninstall_title">Oʻchirib tashlashni taqiqlash</string>
+
+    <string name="settings_reliability_title">Budilnik ishonchliligi</string>
+
+    <string name="power_disclosure_title">Oʻchirishni taqiqlash</string>
+
+    <string name="power_disclosure_body">{app} Maxsus imkoniyatlar xizmatidan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Boshqa paytda hech narsani oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.\n\nBuni istalgan payt shu yerda yoki Android sozlamalarida oʻchirishingiz mumkin. Quvvat + Ovozni pasaytirish tugmalarini bosib majburiy qayta yoqishni toʻsib boʻlmaydi — telefon qayta yonganda budilnik yana chalinadi.</string>
+
+    <string name="power_off_step">Keyingi ekranda {app} ni toping va yoqing.</string>
+
+    <string name="uninstall_off_while_ringing">Budilnik chalinayotganda buni oʻchirib boʻlmaydi.</string>
+
+    <string name="admin_warning">Budilniklaringiz oʻchirib tashlashdan himoyalanmaydi.</string>
+
+    <string name="power_guard_description">Solarm bundan faqat budilnik chalinayotganda foydalanadi: quvvat menyusini yopadi, shunda uygʻonish oʻrniga telefonni oʻchira olmaysiz. Ekraningizdagi maʼlumotni hech qachon oʻqimaydi va yigʻmaydi, hech narsa telefoningizdan chiqmaydi.</string>
+
+    <string name="reliability_title">Budilnik ishonchliligi</string>
+
+    <string name="reliability_intro">Agar budilnik chalinmay qolsa, odatda sababi shulardan biri boʻladi.</string>
+
+    <string name="reliability_fix">Tuzatish</string>
+
+    <string name="reliability_mark_done">Bajarildi deb belgilash</string>
+
+    <string name="rel_notifications">Bildirishnomalarga ruxsat berilgan</string>
+
+    <string name="rel_exact">Aniq budilniklarga ruxsat berilgan</string>
+
+    <string name="rel_fullscreen">Toʻliq ekranli budilnikka ruxsat berilgan</string>
+
+    <string name="rel_battery">Batareya cheklanmagan (budilniklar va ekran oʻchiq yugurish uchun)</string>
+
+    <string name="rel_samsung_title">{app} ni “Hech qachon uxlamaydigan ilovalar”ga qoʻshing</string>
+
+    <string name="rel_samsung_steps">Sozlamalar → Batareya → Fonda foydalanish cheklovlari → Hech qachon uxlamaydigan ilovalar → + → {app}. Ilovalar oʻzini qoʻsha olmaydi, shuning uchun buni bir marta qiling.</string>
+
+    <string name="rel_samsung_button">Batareya sozlamalarini ochish</string>
+
+    <string name="a_few_minutes_after_your_alarm">Budilnikdan bir necha daqiqa oʻtib {app} hali uygʻoqmisiz deb soʻraydi. Javob bermasangiz, yana chalinadi.</string>
+
+    <string name="a_few_settings_so_your_alarms">Budilniklar doim chalinishi uchun bir nechta sozlama</string>
+
+    <string name="a_plain_list_instead_of_floating">Suzib yuruvchi pufakchalar oʻrniga oddiy roʻyxat.</string>
+
+    <string name="a_trophy_is_waiting_in_achievements">Yutuqlar boʻlimida sizni kubok kutmoqda.</string>
+
+    <string name="about">Ilova haqida</string>
+
+    <string name="about_this_chart">Bu grafik haqida</string>
+
+    <string name="achievements">Yutuqlar</string>
+
+    <string name="activity">Faollik</string>
+
+    <string name="activity_permission_is_off_so_steps">Jismoniy faollik ruxsati oʻchiq, shuning uchun qadamlarni sanab boʻlmaydi.</string>
+
+    <string name="add">Qoʻshish</string>
+
+    <string name="add_a_challenge">Topshiriq qoʻshish</string>
+
+    <string name="add_more_to_do_them_one">Ketma-ket bajarish uchun yana qoʻshing.</string>
+
+    <string name="add_shoes">Krossovka qoʻshish</string>
+
+    <string name="add_soap">Sovun surting</string>
+
+    <string name="after_7_hours_of_sleep_you">7+ soat uxlaganingizda topshiriqni %1$s%% tezroq bajarasiz.</string>
+
+    <string name="after_less_than_7_hours_of">7 soatdan kam uxlaganingizda topshiriqni %1$s%% tezroq bajarasiz.</string>
+
+    <string name="afternoon">Kunduzgi</string>
+
+    <string name="alarm">Budilnik</string>
+
+    <string name="alarm_off_keep_going">Budilnik oʻchdi. Davom etamizmi?</string>
+
+    <string name="alarm_options">Budilnik amallari</string>
+
+    <string name="alarm_x">Budilnik %1$s</string>
+
+    <string name="alarms">Budilniklar</string>
+
+    <string name="alarms_and_reminders">Budilnik va eslatmalar</string>
+
+    <string name="all">Hammasi</string>
+
+    <string name="all_achievements">Barcha yutuqlar</string>
+
+    <string name="all_time">Butun davr</string>
+
+    <string name="allow">Ruxsat berish</string>
+
+    <string name="allow_camera">Kameraga ruxsat berish</string>
+
+    <string name="allow_location">Joylashuvga ruxsat berish</string>
+
+    <string name="always_count_steps_treadmill">Doim qadamlarni sanash (yugurish yoʻlakchasi).</string>
+
+    <string name="always_gps_outdoors">Doim GPS (ochiq havoda).</string>
+
+    <string name="andromeda">Andromeda</string>
+
+    <string name="anti_cheat">Aldashdan himoya</string>
+
+    <string name="asks_for_one_goal_for_tomorrow">Ertangi kun uchun bitta maqsad soʻraydi</string>
+
+    <string name="asleep">Uyquda</string>
+
+    <string name="auto">Avto</string>
+
+    <string name="auto_pause">Avtopauza</string>
+
+    <string name="auto_paused_start_moving_to_resume">Avtopauza: davom etish uchun harakatlaning</string>
+
+    <string name="average_pct_2f_pct_s_on" formatted="false">Yugurgan kunlari oʻrtacha %.2f %s</string>
+
+    <string name="average_x">, oʻrtacha %1$s</string>
+
+    <string name="avg_pace">Oʻrt. temp</string>
+
+    <string name="avg_pace_2">Oʻrt. temp</string>
+
+    <string name="avg_pct_1f" formatted="false">oʻrt. %.1f</string>
+
+    <string name="avg_sleep">Oʻrtacha uyqu</string>
+
+    <string name="avg_time_to_wake">Uygʻonishga oʻrtacha vaqt</string>
+
+    <string name="avg_to_fall_asleep">Uxlab qolishga oʻrtacha</string>
+
+    <string name="avg_wake_up">Oʻrtacha uygʻonish</string>
+
+    <string name="back">Orqaga</string>
+
+    <string name="back_to_hand_washing">Qoʻl yuvishga qaytish</string>
+
+    <string name="bahamas">Bagama orollari</string>
+
+    <string name="bar_used_up_new_soap_unlocked">🧼 Sovun tugadi! Yangi sovun ochildi: %1$s</string>
+
+    <string name="battery_unrestricted">Batareya: cheklovsiz</string>
+
+    <string name="bedtime">Uxlashga yotish</string>
+
+    <string name="bedtime_promise_reminder">Kechki vaʼda eslatmasi</string>
+
+    <string name="best">Eng yaxshi</string>
+
+    <string name="blue_marble">Moviy marmar</string>
+
+    <string name="breathe_first">"🫧  Avval nafas oling"</string>
+
+    <string name="breathe_in">Nafas oling</string>
+
+    <string name="breathe_out">Nafas chiqaring</string>
+
+    <string name="breathe_with_the_bubble">Pufakcha bilan birga nafas oling</string>
+
+    <string name="bright_enough_hold_it">Yetarlicha yorugʻ. Shunday turing…</string>
+
+    <string name="brightness_x_lux_need_x">Yorugʻlik: %1$s lyuks (kerak: %2$s)</string>
+
+    <string name="calibrating_stand_still_for_2_s">Sozlanmoqda… 2 soniya qimirlamay turing</string>
+
+    <string name="calm_most_of_the_night">" Tunning koʻp qismi tinch oʻtdi."</string>
+
+    <string name="camera">Kamera</string>
+
+    <string name="camera_access_is_needed_to_scan">Kodni skanerlash uchun kameraga ruxsat kerak.</string>
+
+    <string name="camera_access_is_off">Kameraga ruxsat oʻchiq.</string>
+
+    <string name="camera_access_is_off_so_solve">Kameraga ruxsat oʻchiq, shuning uchun 3 ta oson misol yeching.</string>
+
+    <string name="camera_challenges_need_a_rear_camera">Kamera topshiriqlari uchun orqa kamera kerak.</string>
+
+    <string name="camera_needed">Kamera kerak</string>
+
+    <string name="camera_problem">Kamerada muammo</string>
+
+    <string name="can_t_do_it_right_now">Hozir qila olmaysizmi? Oʻrniga misol yeching.</string>
+
+    <string name="can_t_do_it_right_now_2">Hozir qila olmaysizmi? Oʻrniga misol yeching</string>
+
+    <string name="can_t_do_it_right_now_3" formatted="false">Hozir qila olmaysizmi? %d:%02d dan keyin mumkin</string>
+
+    <string name="can_t_do_it_when_the">Budilnik chalinganda qila olmaysizmi? 3 daqiqadan soʻng misolga oʻtishingiz mumkin.</string>
+
+    <string name="can_t_find_it_available_in" formatted="false">Topa olmayapsizmi? %d:%02d dan keyin mumkin</string>
+
+    <string name="can_t_find_it_solve_hard">Topa olmayapsizmi? Qiyin misol yeching</string>
+
+    <string name="can_t_wash_right_now_solve">Hozir yuva olmaysizmi? Oʻrniga misol yeching</string>
+
+    <string name="cancel">Bekor qilish</string>
+
+    <string name="cedar_early_bird">Sadr va erta qush</string>
+
+    <string name="centre_the_map_on_you">Xaritani joylashuvingizga qaratish</string>
+
+    <string name="challenge">Topshiriq</string>
+
+    <string name="challenge_2">" topshirigʻi"</string>
+
+    <string name="challenge_complete">Topshiriq bajarildi</string>
+
+    <string name="challenge_lab">Topshiriqlar laboratoriyasi</string>
+
+    <string name="challenge_test_mode">Topshiriqni sinash rejimi</string>
+
+    <string name="challenge_x_x_tap_to_change">%1$s-topshiriq: %2$s. Oʻzgartirish uchun bosing.</string>
+
+    <string name="challenges">Musobaqalar</string>
+
+    <string name="change_the_dates">Sanalarni oʻzgartirish</string>
+
+    <string name="change_the_goal">Maqsadni oʻzgartirish</string>
+
+    <string name="charcoal_focus">Koʻmir va diqqat</string>
+
+    <string name="check">Tekshirish</string>
+
+    <string name="citrus_monk_mode">Sitrus va rohib rejimi</string>
+
+    <string name="clean_hands_50">Toza qoʻllar ×50</string>
+
+    <string name="clear">Tozalash</string>
+
+    <string name="close">Yopish</string>
+
+    <string name="close_menu">Menyuni yopish</string>
+
+    <string name="closes_the_power_menu_while_this">Bu budilnik chalinayotganda quvvat menyusini yopadi.</string>
+
+    <string name="coconut_comeback">Kokos va qaytish</string>
+
+    <string name="code_found">Kod topildi</string>
+
+    <string name="code_registered_change">Kod saqlandi ✓ · oʻzgartirish</string>
+
+    <string name="color">Rang</string>
+
+    <string name="colors">Ranglar</string>
+
+    <string name="completed">Bajarildi</string>
+
+    <string name="completed_x">Bajarildi: %1$s</string>
+
+    <string name="consistency">Barqarorlik</string>
+
+    <string name="continue_text">Davom etish</string>
+
+    <string name="copper">Mis</string>
+
+    <string name="couldn_t_find_the_code_solve">Kodni topa olmadingizmi? Oʻrniga qiyin misol yeching.</string>
+
+    <string name="couldn_t_open_that_photo">Bu rasmni ochib boʻlmadi</string>
+
+    <string name="create">Yaratish</string>
+
+    <string name="create_a_challenge">Musobaqa yaratish</string>
+
+    <string name="credits">Mualliflar</string>
+
+    <string name="current">Joriy</string>
+
+    <string name="curtain_up">Parda ochiladi</string>
+
+    <string name="daily_report">Kunlik hisobot</string>
+
+    <string name="dark_outside_wear_something_bright_and">Tashqarida qorongʻimi? Yorqin kiyim kiying va odamlar koʻradigan joyda yuguring.</string>
+
+    <string name="dates">Sanalar</string>
+
+    <string name="dawn_patrol">Tong posboni</string>
+
+    <string name="dawn_runner">Tong yuguruvchisi</string>
+
+    <string name="daybreak">Tong otishi</string>
+
+    <string name="deep_blue">Chuqur moviylik</string>
+
+    <string name="default_gentle_wake_up">Standart yumshoq uygʻonish</string>
+
+    <string name="default_snooze">Standart kechiktirish</string>
+
+    <string name="default_sound">Standart ovoz</string>
+
+    <string name="default_volume">Standart balandlik</string>
+
+    <string name="delete">Oʻchirish</string>
+
+    <string name="delete_alarm">Budilnikni oʻchirish</string>
+
+    <string name="delete_all">Hammasini oʻchirish</string>
+
+    <string name="delete_run">Yugurishni oʻchirish</string>
+
+    <string name="delete_this_run">Bu yugurish oʻchirilsinmi?</string>
+
+    <string name="details">Batafsil</string>
+
+    <string name="didn_t_catch_that_tap_the">Eshitilmadi. Mikrofonni bosib, yana urinib koʻring.</string>
+
+    <string name="distance">Masofa</string>
+
+    <string name="distance_chart_average_pct_1f_pct" formatted="false">Masofa grafigi, oʻrtacha %.1f %s</string>
+
+    <string name="distance_goal">Masofa maqsadi</string>
+
+    <string name="distance_per_day">Kunlik masofa</string>
+
+    <string name="do_the_hand_washing_challenge_50">Qoʻl yuvish topshirigʻini 50 marta bajaring</string>
+
+    <string name="don_t_skip">Oʻtkazib yubormaslik</string>
+
+    <string name="done">Tayyor</string>
+
+    <string name="done_2">Tayyor!</string>
+
+    <string name="done_3">Bajarildi ✓</string>
+
+    <string name="done_first_alarm_finished_without_snooze">Bajarildi = birinchi budilnik kechiktirmasdan oʻchirildi. Oʻtkazildi = kechiktirildi yoki tugatilmadi. Kulrang = budilnik yoʻq.</string>
+
+    <string name="drink_a_glass_of_water">Bir stakan suv iching</string>
+
+    <string name="drink_it_all">Hammasini iching</string>
+
+    <string name="drink_some_water">Biroz suv iching</string>
+
+    <string name="drink_water">Suv ichish</string>
+
+    <string name="drink_your_water_30_times">Suvingizni 30 marta iching</string>
+
+    <string name="drop">Tomchi</string>
+
+    <string name="duplicate_alarm">Budilnikdan nusxa olish</string>
+
+    <string name="e_g_run_5_km_before">masalan, ishdan oldin 5 km yugurish</string>
+
+    <string name="e_g_work">masalan, Ish</string>
+
+    <string name="each_day_your_first_alarm_counts">Har kuni birinchi budilnik hisobga olinadi: seriyani saqlash uchun uning topshirigʻini kechiktirmasdan bajaring. Budilnik yoʻq kunlar seriyani buzmaydi.</string>
+
+    <string name="each_dot_is_when_you_finished">Har bir nuqta — oʻsha kuni birinchi budilnikni oʻchirgan vaqtingiz. Chiziq — oʻrtacha qiymat.</string>
+
+    <string name="earliest_wake_up">Eng erta uygʻonish</string>
+
+    <string name="early_bird">Erta qush</string>
+
+    <string name="early_bird_run">Erta qush yugurishi</string>
+
+    <string name="earned">Olingan</string>
+
+    <string name="earned_2">"Olindi: "</string>
+
+    <string name="earned_x">, %1$s da olingan</string>
+
+    <string name="earned_x_2">%1$s da olingan</string>
+
+    <string name="easy">Oson</string>
+
+    <string name="edit_alarm">Budilnikni tahrirlash</string>
+
+    <string name="elevation">Balandlik</string>
+
+    <string name="elevation_along_the_route">Yoʻnalish boʻylab balandlik</string>
+
+    <string name="ember">Choʻgʻ</string>
+
+    <string name="empty">Boʻsh</string>
+
+    <string name="endless_voyage">Cheksiz sayohat</string>
+
+    <string name="eucalyptus_clear_head">Evkalipt va tiniq fikr</string>
+
+    <string name="evening">Kechki</string>
+
+    <string name="evening_promise_reminder">Kechki vaʼda eslatmasi</string>
+
+    <string name="every_0_5_km">Har 0,5 km</string>
+
+    <string name="every_30_finished_alarms_wear_a">Har 30 ta bajarilgan budilnik sovunni tugatadi va yangisini ochadi.</string>
+
+    <string name="every_day">Har kuni</string>
+
+    <string name="every_evening_at_x_tap_to">Har kuni kechqurun %1$s da. Vaqtni oʻzgartirish uchun bosing.</string>
+
+    <string name="every_km">Har km</string>
+
+    <string name="every_morning_with_an_alarm_in">Oy davomida budilnikli har bir tong kechiktirishsiz (kamida 20 ta)</string>
+
+    <string name="exit_preview">"✕  Koʻrishdan chiqish"</string>
+
+    <string name="fallback_math_would_start_now">Zaxira: endi misol boshlanardi</string>
+
+    <string name="farthest_run">Eng uzun masofa</string>
+
+    <string name="fast">Tez</string>
+
+    <string name="fastest">"  ⚡ eng tez"</string>
+
+    <string name="fastest_10k">Eng tez 10K</string>
+
+    <string name="fastest_1_km">Eng tez 1 km</string>
+
+    <string name="fastest_1_km_2">"Eng tez 1 km: "</string>
+
+    <string name="fastest_1k">Eng tez 1K</string>
+
+    <string name="fastest_5_km">Eng tez 5 km</string>
+
+    <string name="fastest_5_km_2">"Eng tez 5 km: "</string>
+
+    <string name="fastest_5k">Eng tez 5K</string>
+
+    <string name="fastest_challenge">Eng tez topshiriq</string>
+
+    <string name="fastest_half_marathon">Eng tez yarim marafon</string>
+
+    <string name="fastest_marathon">Eng tez marafon</string>
+
+    <string name="fastest_mile">Eng tez mil</string>
+
+    <string name="featured_x_x_x">"Asosiy: %1$s. %2$s. %3$s. "</string>
+
+    <string name="felt_x_of_5">Holat: 5 dan %1$s</string>
+
+    <string name="fight_for_today">Bugun uchun kurash.</string>
+
+    <string name="fill_a_glass_to_set_the">Vaqtni belgilash uchun stakanni toʻldiring. Oʻchiq = oddiy soat.</string>
+
+    <string name="finding_gps">GPS qidirilmoqda…</string>
+
+    <string name="finding_your_location">Joylashuvingiz aniqlanmoqda…</string>
+
+    <string name="finish_10_alarms_that_ring_before">10 ta tongda 6:00 dan oldin chalinadigan budilnikni bajaring</string>
+
+    <string name="finish_a_run_to_earn_your">Birinchi tomchingizni olish uchun yugurishni yakunlang.</string>
+
+    <string name="finish_an_alarm_4_weekends_in">4 dam olish kuni ketma-ket budilnikni bajaring</string>
+
+    <string name="finish_the_stairs_challenge_20_times">Zinapoya topshirigʻini 20 marta bajaring</string>
+
+    <string name="finish_your_first_alarm_without_a">Tongning birinchi budilnikini kechiktirmasdan bajaring</string>
+
+    <string name="finish_your_first_run">Birinchi yugurishni yakunlang</string>
+
+    <string name="first_10k">Birinchi 10K</string>
+
+    <string name="first_1k">Birinchi 1K</string>
+
+    <string name="first_5k">Birinchi 5K</string>
+
+    <string name="first_light">Ilk nur</string>
+
+    <string name="first_morning">Birinchi tong</string>
+
+    <string name="first_run">Birinchi yugurish</string>
+
+    <string name="fists_at_dawn">Tongdagi mushtlar</string>
+
+    <string name="font_barlow_condensed_the_barlow_project">"Shrift: Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1.\n"</string>
+
+    <string name="for_new_alarms">" · yangi budilniklar uchun"</string>
+
+    <string name="forest">Oʻrmon</string>
+
+    <string name="free_run">Erkin yugurish</string>
+
+    <string name="fresh_air">Toza havo</string>
+
+    <string name="from_gallery">Galereyadan</string>
+
+    <string name="full">Toʻla</string>
+
+    <string name="full_glass">Toʻla stakan</string>
+
+    <string name="full_screen_alarms">Toʻliq ekranli budilniklar</string>
+
+    <string name="gallery">Galereya</string>
+
+    <string name="gentle_wake_up">Yumshoq uygʻonish</string>
+
+    <string name="getting_gps_ready">GPS tayyorlanmoqda…</string>
+
+    <string name="glass_x_percent_full">Stakan %1$s foiz toʻla</string>
+
+    <string name="go">KETDIK!</string>
+
+    <string name="go_all_the_way_back_down">Oxirigacha pastga tushing.</string>
+
+    <string name="goal">"Maqsad: "</string>
+
+    <string name="goal_reached_well_done">Maqsadga yetdingiz. Barakalla.</string>
+
+    <string name="goal_x_x">Maqsad %1$s %2$s</string>
+
+    <string name="going_down">Pastga</string>
+
+    <string name="going_up">Yuqoriga</string>
+
+    <string name="gold">Oltin</string>
+
+    <string name="good_morning">Xayrli tong!</string>
+
+    <string name="good_night">Xayrli tun 🌙</string>
+
+    <string name="good_night_2">"🌙  Xayrli tun"</string>
+
+    <string name="good_night_3">Xayrli tun</string>
+
+    <string name="got_it">Tushunarli</string>
+
+    <string name="gps_accuracy_x_m">GPS aniqligi: %1$s m</string>
+
+    <string name="gps_outdoors_steps_indoors_switches_by">Ochiq havoda GPS, ichkarida qadamlar. Yugurish davomida oʻzi almashadi.</string>
+
+    <string name="gps_signal">"GPS signali: "</string>
+
+    <string name="gps_steps">"GPS + qadamlar · "</string>
+
+    <string name="gps_x_m">GPS ±%1$s m</string>
+
+    <string name="grey_glacier">Grey muzligi</string>
+
+    <string name="growth">Oʻsish</string>
+
+    <string name="habit">Odat</string>
+
+    <string name="half">Yarim</string>
+
+    <string name="hard">Qiyin</string>
+
+    <string name="hide">Yashirish</string>
+
+    <string name="hide_more_options">Qoʻshimchalarni yashirish ▴</string>
+
+    <string name="hide_the_hidden_ones">Yashirilganlarni berkitish</string>
+
+    <string name="himalayas">Himolay</string>
+
+    <string name="history">Tarix</string>
+
+    <string name="hold">Ushlang</string>
+
+    <string name="hold_on_a_moment">Bir oz kuting…</string>
+
+    <string name="hold_the_glass_still">Stakanni qimirlatmay ushlang</string>
+
+    <string name="hold_to_stop">Toʻxtatish uchun bosib turing</string>
+
+    <string name="holy_moly">Voy-buy</string>
+
+    <string name="honey_momentum">Asal va shijoat</string>
+
+    <string name="hour_earlier">Bir soat oldin</string>
+
+    <string name="hour_later">Bir soat keyin</string>
+
+    <string name="hours_minutes">Soat : Daqiqa</string>
+
+    <string name="hours_of_sleep_per_night_this">Bu hafta har tungi uyqu soatlari</string>
+
+    <string name="how_did_it_feel">Qanday his qildingiz?</string>
+
+    <string name="how_long_you_slept_each_night">Bu hafta har tunda qancha uxlaganingiz — harakat va Sleep API asosida.</string>
+
+    <string name="how_many_snoozes_new_alarms_allow">Yangi budilniklar necha marta kechiktirishga ruxsat beradi (Oʻchiq = umuman yoʻq).</string>
+
+    <string name="how_sleep_tracking_works">Uyqu kuzatuvi qanday ishlaydi</string>
+
+    <string name="i_heard_x">Eshitganim: “%1$s”</string>
+
+    <string name="i_m_awake">Uygʻoqman</string>
+
+    <string name="i_m_up">Turdim</string>
+
+    <string name="in_for_4_hold_for_7">4 ga nafas oling, 7 ga ushlang, 8 ga chiqaring.</string>
+
+    <string name="indoor">"Ichkarida · "</string>
+
+    <string name="indoor_counting_steps">Ichkarida · qadamlar sanalmoqda</string>
+
+    <string name="intervals">Intervallar</string>
+
+    <string name="intervals_done">Intervallar tugadi</string>
+
+    <string name="intervals_fast_first">Intervallar. Avval tez.</string>
+
+    <string name="iron_will">Temir iroda</string>
+
+    <string name="it_only_works_while_a_sleep">" Faqat uyqu seansi (Xayrli tun) yoqilganda ishlaydi."</string>
+
+    <string name="jar_x_of_x_drops">Banka: %2$s tomchidan %1$s</string>
+
+    <string name="jupiter">Yupiter</string>
+
+    <string name="keep_climbing">Yuqoriga intiling.</string>
+
+    <string name="keep_climbing_the_height_change_isn">Koʻtarilishda davom eting: balandlik farqi hali yetarli emas.</string>
+
+    <string name="keep_going">Davom eting!</string>
+
+    <string name="keep_sailing">Suzishda davom eting.</string>
+
+    <string name="kilometres">Kilometr</string>
+
+    <string name="kilometres_or_miles_for_distance_and">Masofa va temp uchun kilometr yoki mil.</string>
+
+    <string name="kilometres_per_day_this_week">Bu hafta kunlik kilometrlar</string>
+
+    <string name="kilometres_you_ran_each_day_this">Bu hafta har kuni yugurgan kilometrlaringiz.</string>
+
+    <string name="km">" /km"</string>
+
+    <string name="km_x">%1$s-km</string>
+
+    <string name="lake">Koʻl</string>
+
+    <string name="last_day">Oxirgi kun</string>
+
+    <string name="lavender_discipline">Lavanda va intizom</string>
+
+    <string name="legends">Afsonalar</string>
+
+    <string name="less_precise_on_this_phone_no">Bu telefonda aniqlik pastroq (barometr yoʻq, faqat qadamlar sanaladi).</string>
+
+    <string name="less_than_a_minute">bir daqiqadan kam</string>
+
+    <string name="lets_soalarm_ring_at_the_exact">{app} siz tanlagan aniq daqiqada chalinishi uchun.</string>
+
+    <string name="lets_the_alarm_screen_open_over">Budilnik ekrani qulf ekrani ustida ochilishi uchun.</string>
+
+    <string name="like_the_toothpaste_in_the_bathroom">masalan, hammomdagi tish pastasi. Budilnikni oʻchirish uchun uni skanerlaysiz.</string>
+
+    <string name="listening">🎙️ Tinglanmoqda…</string>
+
+    <string name="location_and_activity_are_both_off">Joylashuv ham, faollik ham oʻchiq, shuning uchun masofani oʻlchab boʻlmaydi. Boshlash uchun ulardan biriga ruxsat bering.</string>
+
+    <string name="location_is_off">Joylashuv oʻchiq</string>
+
+    <string name="location_is_off_allow_it_or">Joylashuv oʻchiq. Ruxsat bering yoki kuzatuvni Avto yoki Qadamlar rejimiga oʻtkazing.</string>
+
+    <string name="location_isn_t_allowed">Joylashuvga ruxsat yoʻq</string>
+
+    <string name="locked">Yopiq</string>
+
+    <string name="locked_2">, yopiq</string>
+
+    <string name="locked_soap">Yopiq sovun</string>
+
+    <string name="locked_x">, yopiq. %1$s</string>
+
+    <string name="longest_run">Eng uzun yugurish</string>
+
+    <string name="longest_run_2">"Eng uzun yugurish: "</string>
+
+    <string name="longest_streak">Eng uzun seriya</string>
+
+    <string name="looking_for_gps">GPS qidirilmoqda…</string>
+
+    <string name="loud_moments_the_optional_sounds_diary">Bu hafta tungi tovushlar kundaligi yozib olgan baland lahzalar (yozuvlar 7 kundan soʻng oʻchiriladi).</string>
+
+    <string name="map_of_the_route">Yoʻnalish xaritasi</string>
+
+    <string name="map_of_your_area">Hududingiz xaritasi</string>
+
+    <string name="map_of_your_area_with_your">Hududingiz xaritasi, joylashuvingiz bilan</string>
+
+    <string name="maps_openstreetmap_contributors_openstreetmap_or">"Xaritalar: © OpenStreetMap ishtirokchilari (openstreetmap.org/copyright).\n"</string>
+
+    <string name="matcha_calm_fire">Matcha va sokin olov</string>
+
+    <string name="math">Misol</string>
+
+    <string name="math_x">Misol · %1$s</string>
+
+    <string name="medium">Oʻrtacha</string>
+
+    <string name="meet_your_weekly_goal_x_weeks">Haftalik maqsadga %1$s hafta ketma-ket erishing</string>
+
+    <string name="mi">" /mil"</string>
+
+    <string name="miles">Mil</string>
+
+    <string name="min_km">Daq / km</string>
+
+    <string name="min_km_goal">Daq / km (maqsad)</string>
+
+    <string name="minus">Minus</string>
+
+    <string name="minute_earlier">Bir daqiqa oldin</string>
+
+    <string name="minute_later">Bir daqiqa keyin</string>
+
+    <string name="missed">Oʻtkazildi</string>
+
+    <string name="month">Oy</string>
+
+    <string name="monthly">Oylik</string>
+
+    <string name="more_options">Qoʻshimcha sozlamalar ▾</string>
+
+    <string name="more_options_2">Qoʻshimcha amallar</string>
+
+    <string name="morning">Tonggi</string>
+
+    <string name="morning_star">Tong yulduzi</string>
+
+    <string name="mornings">Tonglar</string>
+
+    <string name="mostly_calm_a_few_restless_moments">" Asosan tinch, bir necha bezovta lahza."</string>
+
+    <string name="nature">Tabiat</string>
+
+    <string name="needed_to_show_the_alarm_screen">Budilnik chalinganda uning ekranini koʻrsatish uchun kerak.</string>
+
+    <string name="negative_split">Manfiy split</string>
+
+    <string name="new_text">Yangi</string>
+
+    <string name="new_alarm">Yangi budilnik</string>
+
+    <string name="new_level">Yangi daraja</string>
+
+    <string name="new_record">"🏅 Yangi rekord! "</string>
+
+    <string name="new_runs_use_the_shoe_marked">Yangi yugurishlarda “ishlatilmoqda” deb belgilangan krossovka hisobga olinadi. Uni yugurish xulosasida oʻzgartiring.</string>
+
+    <string name="new_x_earned_x">Yangi: %1$s, %2$s da olingan</string>
+
+    <string name="next_alarm">"Keyingi budilnik: "</string>
+
+    <string name="next_alarm_in">"Keyingi budilnikkacha "</string>
+
+    <string name="night">Tungi</string>
+
+    <string name="night_details">Tun tafsilotlari</string>
+
+    <string name="night_owl">Boyqush</string>
+
+    <string name="night_owl_run">Boyqush yugurishi</string>
+
+    <string name="night_shift">Tungi smena</string>
+
+    <string name="night_sounds">Tungi tovushlar</string>
+
+    <string name="night_sounds_diary">Tungi tovushlar kundaligi</string>
+
+    <string name="no_alarm">Budilnik yoʻq</string>
+
+    <string name="no_alarm_set">Budilnik qoʻyilmagan</string>
+
+    <string name="no_alarms_yet">Hali budilnik yoʻq</string>
+
+    <string name="no_good_gps_signal_so_walk">GPS signali yaxshi emas, shuning uchun oʻrniga %1$s qadam yuring.</string>
+
+    <string name="no_music_app_found">Musiqa ilovasi topilmadi</string>
+
+    <string name="no_rear_camera_was_found">Orqa kamera topilmadi.</string>
+
+    <string name="no_rear_camera_was_found_so">Orqa kamera topilmadi, shuning uchun 3 ta oson misol yeching.</string>
+
+    <string name="no_runs_yet">Hali yugurish yoʻq.</string>
+
+    <string name="no_runs_yet_tap_roger_that">Hali yugurish yoʻq. Yugurish sahifasida ROGER THAT ni bosing.</string>
+
+    <string name="no_settings_for_this_one">Bunda sozlama yoʻq.</string>
+
+    <string name="no_sink_nearby_solve_x_harder">Yaqinda rakovina yoʻqmi? Oʻrniga %1$s ta qiyinroq misol yeching.</string>
+
+    <string name="no_sleep_yet">Hali uyqu maʼlumoti yoʻq</string>
+
+    <string name="no_snooze">Kechiktirishsiz</string>
+
+    <string name="no_sounds_noticed">Tovush sezilmadi.</string>
+
+    <string name="no_wake_ups_yet">Hali uygʻonishlar yoʻq.</string>
+
+    <string name="none">Yoʻq</string>
+
+    <string name="none_2">✓ Yoʻq</string>
+
+    <string name="none_noticed">Sezilmadi.</string>
+
+    <string name="not_active_yet_allow_soalarm_in">Hali faol emas: Maxsus imkoniyatlar sozlamalarida {app} ga ruxsat bering.</string>
+
+    <string name="not_finished">Tugatilmagan</string>
+
+    <string name="not_now">Hozir emas</string>
+
+    <string name="not_quite_here_is_a_new">Notoʻgʻri. Mana yangisi.</string>
+
+    <string name="not_quite_tap_the_mic_and">Unchalik emas. Mikrofonni bosib, yana ayting.</string>
+
+    <string name="not_yet">Hali emas</string>
+
+    <string name="notifications">Bildirishnomalar</string>
+
+    <string name="now_come_back_down">Endi pastga qayting</string>
+
+    <string name="now_drink_it_all">Endi hammasini iching</string>
+
+    <string name="now_drink_some">Endi biroz iching</string>
+
+    <string name="ocean">Okean</string>
+
+    <string name="ocean_mint">Okean yalpizi</string>
+
+    <string name="of_x">%1$s dan</string>
+
+    <string name="of_x_m">%1$s m dan</string>
+
+    <string name="off">, oʻchiq</string>
+
+    <string name="off_2">Oʻchiq</string>
+
+    <string name="on">, yoqilgan</string>
+
+    <string name="on_samsung_also_add_soalarm_to">"\n\nSamsungda {app} ni “Hech qachon uxlamaydigan ilovalar”ga ham qoʻshing (Sozlamalar → Batareya → Fonda foydalanish cheklovlari)."</string>
+
+    <string name="once">Bir marta</string>
+
+    <string name="one_goal_for_tomorrow_you_ll">Ertaga uchun bitta maqsad. Budilnik chalinganda uni koʻrasiz.</string>
+
+    <string name="one_hand_is_enough">Bitta qoʻl kifoya 🖐️</string>
+
+    <string name="open">Ochish</string>
+
+    <string name="open_accessibility_settings">Maxsus imkoniyatlar sozlamalarini ochish</string>
+
+    <string name="open_your_music_app">Musiqa ilovangizni ochish</string>
+
+    <string name="over_600_km_these_may_be">600 km dan oshdi: ular eskirgan boʻlishi mumkin. Tekshirib koʻring.</string>
+
+    <string name="pace">Temp</string>
+
+    <string name="pace_goal">Temp maqsadi</string>
+
+    <string name="pace_over_the_run">Yugurish davomidagi temp</string>
+
+    <string name="pace_x_km">Temp %1$s /km</string>
+
+    <string name="pace_x_minutes_x_per_kilometre">Temp: kilometriga %1$s daqiqa %2$s soniya.</string>
+
+    <string name="passed">Oʻtdi ✅</string>
+
+    <string name="passed_2">✅ Oʻtdi</string>
+
+    <string name="pause">Pauza</string>
+
+    <string name="pause_the_run_when_you_stop">10 soniya harakatlanmasangiz, yugurish pauzaga qoʻyiladi.</string>
+
+    <string name="paused">Pauzada</string>
+
+    <string name="pct_0f_km" formatted="false">%.0f km</string>
+
+    <string name="pct_0f_km_and_more" formatted="false">%,.0f km va undan koʻp</string>
+
+    <string name="pct_0f_min" formatted="false">%.0f daq</string>
+
+    <string name="pct_0f_mornings_and_more" formatted="false">%,.0f tong va undan koʻp</string>
+
+    <string name="pct_0f_pct_0f_days" formatted="false">%.0f / %.0f kun</string>
+
+    <string name="pct_0f_pct_0f_mornings" formatted="false">%,.0f – %,.0f tong</string>
+
+    <string name="pct_0f_pct_0f_runs" formatted="false">%.0f / %.0f yugurish</string>
+
+    <string name="pct_0f_pct_1f_km" formatted="false">%,.0f – %,.1f km</string>
+
+    <string name="pct_0f_runs" formatted="false">%.0f ta yugurish</string>
+
+    <string name="pct_1f_km" formatted="false">%.1f km</string>
+
+    <string name="pct_1f_pct_0f_km" formatted="false">%.1f / %.0f km</string>
+
+    <string name="pct_2f_km" formatted="false">%.2f km</string>
+
+    <string name="pct_2f_mi" formatted="false">%.2f mil</string>
+
+    <string name="peppermint_pace">Yalpiz va temp</string>
+
+    <string name="permission_for_x_is_off">%1$s uchun ruxsat oʻchiq.</string>
+
+    <string name="permission_needed">Ruxsat kerak</string>
+
+    <string name="personal_records">Shaxsiy rekordlar</string>
+
+    <string name="pick_a_song">"♪  Qoʻshiq tanlash"</string>
+
+    <string name="pillars_of_creation">Yaratilish ustunlari</string>
+
+    <string name="platinum">Platina</string>
+
+    <string name="play">▶ Ijro</string>
+
+    <string name="point_the_camera_at_a_barcode">"Kamerani karavotingizdan uzoqroqdagi shtrix yoki QR kodga qarating, "</string>
+
+    <string name="portal">Portal</string>
+
+    <string name="prevent_power_off">Oʻchirishni taqiqlash</string>
+
+    <string name="preview">Koʻrib chiqish</string>
+
+    <string name="preview_alarm">Budilnikni sinab koʻrish</string>
+
+    <string name="preview_snooze_isn_t_used">Sinov rejimi: kechiktirish ishlatilmaydi</string>
+
+    <string name="problem_x_of_x">%2$s tadan %1$s-misol</string>
+
+    <string name="promise_keeper">Vaʼdaga sodiq</string>
+
+    <string name="push_ups">Otjimaniya</string>
+
+    <string name="push_ups_x">Otjimaniya · %1$s</string>
+
+    <string name="quick_alarm">Tezkor budilnik</string>
+
+    <string name="rang_x_off_x_x">Chalindi %1$s · oʻchdi %2$s · %3$s</string>
+
+    <string name="reach_the_top">Choʻqqiga chiq</string>
+
+    <string name="recent_activity">Soʻnggi faollik</string>
+
+    <string name="records">Rekordlar</string>
+
+    <string name="register_a_code">Kodni saqlash</string>
+
+    <string name="register_a_code_to_save">Saqlash uchun kodni roʻyxatdan oʻtkazing</string>
+
+    <string name="register_the_code_to_scan">Skanerlanadigan kodni saqlang</string>
+
+    <string name="reliability">Ishonchlilik</string>
+
+    <string name="remove">Olib tashlash</string>
+
+    <string name="rename">Nomini oʻzgartirish</string>
+
+    <string name="rename_run">Yugurish nomini oʻzgartirish</string>
+
+    <string name="repeat">Takrorlash</string>
+
+    <string name="report">Hisobot</string>
+
+    <string name="rest_days_are_part_of_training">Dam olish kunlari ham mashgʻulotning bir qismi, shuning uchun seriya kunlar emas, haftalar bilan sanaladi.</string>
+
+    <string name="restless_for_a_good_part_of">" Tunning katta qismi bezovta oʻtdi."</string>
+
+    <string name="restless_periods">Bezovta davrlar</string>
+
+    <string name="resume">Davom ettirish</string>
+
+    <string name="retire">Nafaqaga</string>
+
+    <string name="retired">Nafaqada</string>
+
+    <string name="ring_up_to_this_early_during">Yengil uyqu paytida shuncha oldinroq chalinadi (Xayrli tun kerak).</string>
+
+    <string name="ring_wallpaper">Budilnik fon rasmi</string>
+
+    <string name="ringing_alarms">Chalinayotgan budilniklar</string>
+
+    <string name="rings_in">"Chalinishiga "</string>
+
+    <string name="rings_in_less_than_a_minute">Bir daqiqadan kamroq qoldi</string>
+
+    <string name="rings_once_then_deletes_itself">Bir marta chalinadi, keyin oʻzi oʻchadi.</string>
+
+    <string name="rise">Koʻtaril</string>
+
+    <string name="rise_2">Koʻtaril.</string>
+
+    <string name="rise_and_win">Tur va yut</string>
+
+    <string name="rise_to_the_light">Yorugʻlikka koʻtaril.</string>
+
+    <string name="river">Daryo</string>
+
+    <string name="roger_that">Roger that!</string>
+
+    <string name="roger_that_start_the_run">Roger that. Yugurishni boshlash</string>
+
+    <string name="rose_grit">Atirgul va matonat</string>
+
+    <string name="round_x_of_x">%2$s raunddan %1$s-raund</string>
+
+    <string name="rounds">"Raundlar:"</string>
+
+    <string name="routes_are_stored_only_on_this">Yoʻnalishlar faqat shu telefonda saqlanadi.</string>
+
+    <string name="routes_are_stored_only_on_this_2">Yoʻnalishlar faqat shu telefonda saqlanadi. Oʻchirish uchun yugurishni oching.</string>
+
+    <string name="rub_your_hand">Qoʻlingizni ishqalang</string>
+
+    <string name="run">Yugurish</string>
+
+    <string name="run_10_km_in_one_go">Bir urinishda 10 km yuguring</string>
+
+    <string name="run_1_km_in_one_go">Bir urinishda 1 km yuguring</string>
+
+    <string name="run_21_1_km_in_one">Bir urinishda 21,1 km yuguring</string>
+
+    <string name="run_5_km_in_one_go">Bir urinishda 5 km yuguring</string>
+
+    <string name="run_as_you_like">Xohlaganingizcha yuguring</string>
+
+    <string name="run_complete">Yugurish yakunlandi</string>
+
+    <string name="run_levels">Yugurish darajalari</string>
+
+    <string name="run_on_12_different_days">12 xil kunda yuguring</string>
+
+    <string name="run_settings">Yugurish sozlamalari</string>
+
+    <string name="run_summary">Yugurish xulosasi</string>
+
+    <string name="run_the_second_half_faster_than">Ikkinchi yarmini birinchisidan tezroq yuguring (2 km va undan koʻp)</string>
+
+    <string name="run_x_km_in_one_calendar">Bir kalendar oyida %1$s km yuguring</string>
+
+    <string name="run_x_km_in_total">Jami %1$s km yuguring</string>
+
+    <string name="run_x_km_on_a_saturday">Shanba yoki yakshanba kuni %1$s km yuguring</string>
+
+    <string name="run_x_km_this_month">Bu oy %1$s km yuguring</string>
+
+    <string name="run_x_km_this_week">Bu hafta %1$s km yuguring</string>
+
+    <string name="running">Yugurilmoqda</string>
+
+    <string name="running_in_the_dark">Qorongʻida yugurish</string>
+
+    <string name="runs">Yugurishlar</string>
+
+    <string name="save">Saqlash</string>
+
+    <string name="save_frame">Kadrni saqlash</string>
+
+    <string name="say_promise">Vaʼdani aytish</string>
+
+    <string name="say_this_out_loud">Buni ovoz chiqarib ayting:</string>
+
+    <string name="say_your_promise">Vaʼdangizni ayting</string>
+
+    <string name="say_your_promise_30_times">Vaʼdangizni 30 marta ayting</string>
+
+    <string name="say_your_promise_in_the_light">Vaʼdangizni yorugʻda ayting</string>
+
+    <string name="scan_again">Qayta skanerlash</string>
+
+    <string name="scan_code">Kodni skanerlash</string>
+
+    <string name="scan_your_registered_code_to_stop">Budilnikni oʻchirish uchun saqlangan kodni skanerlang</string>
+
+    <string name="sea">Dengiz</string>
+
+    <string name="sea_salt_resolve">Dengiz tuzi va qatʼiyat</string>
+
+    <string name="seconds_left">soniya qoldi</string>
+
+    <string name="see_the_collection">Toʻplamni koʻrish</string>
+
+    <string name="settings">Sozlamalar</string>
+
+    <string name="shoes">Krossovkalar</string>
+
+    <string name="show">Koʻrsatish</string>
+
+    <string name="show_a_glass_more_than_half">Yarmidan koʻpi toʻla stakanni koʻrsating</string>
+
+    <string name="show_hidden_x">Yashirilganlar (%1$s)</string>
+
+    <string name="show_the_exact_time">Aniq vaqtni koʻrsatish</string>
+
+    <string name="show_the_summary">Xulosani koʻrsatish</string>
+
+    <string name="show_your_hand_to_the_camera">Qoʻlingizni kameraga koʻrsating</string>
+
+    <string name="shown_while_a_run_or_a">Yugurish yoki uyqu seansi davomida koʻrsatiladi</string>
+
+    <string name="shows_the_alarm_screen_when_an">Budilnik chalinganda uning ekranini koʻrsatadi</string>
+
+    <string name="silver">Kumush</string>
+
+    <string name="simple_list">Oddiy roʻyxat</string>
+
+    <string name="skip_once">Bir marta oʻtkazib yuborish</string>
+
+    <string name="skip_the_countdown">Sanoqni oʻtkazib yuborish</string>
+
+    <string name="skipping">"Oʻtkazib yuborilmoqda: "</string>
+
+    <string name="skipping_next">, keyingisi oʻtkazib yuboriladi</string>
+
+    <string name="sleep">Uyqu</string>
+
+    <string name="sleep_per_night">Har tungi uyqu</string>
+
+    <string name="sleep_tracking_can_t_see_sleep">Uyqu kuzatuvi uyqu bosqichlarini koʻra olmaydi, faqat qonuniyatlarni koʻrsatadi.</string>
+
+    <string name="sleep_tracking_is_off">Uyqu kuzatuvi oʻchiq</string>
+
+    <string name="sleep_tracking_is_on_it_ends">Uyqu kuzatuvi yoqilgan. Budilnik oʻchirilganda tugaydi.</string>
+
+    <string name="sleeping_since_x">%1$s dan beri uxlayapsiz 🌙</string>
+
+    <string name="sleeping_tap_for_i_m_up">"🌙  Uxlayapsiz… “Turdim” uchun bosing"</string>
+
+    <string name="smart_wake_for_new_alarms">Yangi budilniklar uchun aqlli uygʻotish</string>
+
+    <string name="smart_wake_ring_up_to_this">Aqlli uygʻotish: yengil uxlayotgan boʻlsangiz, shuncha daqiqa oldinroq chalinadi</string>
+
+    <string name="snooze">Kechiktirish</string>
+
+    <string name="snooze_free_week">Kechiktirishsiz hafta</string>
+
+    <string name="snoozed">Kechiktirildi</string>
+
+    <string name="snoozed_for_x_min">%1$s daqiqaga kechiktirildi</string>
+
+    <string name="soalarm_x">{app} %1$s</string>
+
+    <string name="soap_collection">Sovun toʻplami</string>
+
+    <string name="soap_confirmed_now_just_rub">✅ Sovun bor. Endi shunchaki ishqalang.</string>
+
+    <string name="soap_found_keep_lathering">Sovun topildi, koʻpirtirishda davom eting…</string>
+
+    <string name="soap_x_x_of_x_washes">Sovun: %1$s, %3$s yuvishdan %2$s tasi ishlatilgan. Sovun toʻplamini ochadi.</string>
+
+    <string name="solve_a_holy_moly_math_challenge">“Voy-buy” darajali misolni yeching</string>
+
+    <string name="solve_x_math_problems_to_stop">Budilnikni oʻchirish uchun %1$s ta misol yeching</string>
+
+    <string name="sound">Ovoz</string>
+
+    <string name="space">Koinot</string>
+
+    <string name="speech_recognition_couldn_t_start">Nutqni aniqlash ishga tushmadi.</string>
+
+    <string name="speech_recognition_isn_t_available_on">Bu telefonda nutqni aniqlash mavjud emas.</string>
+
+    <string name="splits">Splitlar</string>
+
+    <string name="spoken_during_a_run">Yugurish davomida aytib turiladi.</string>
+
+    <string name="stair_climber">Zinapoya ustasi</string>
+
+    <string name="stairs">Zinapoya</string>
+
+    <string name="stairs_x">Zinapoya · %1$s</string>
+
+    <string name="stairs_x_up_x_down">Zinapoya: %1$s yuqoriga, %2$s pastga</string>
+
+    <string name="start">Boshlash</string>
+
+    <string name="start_a_run_after_21_00">21:00 dan keyin yugurishni boshlang</string>
+
+    <string name="start_a_run_before_7_00">7:00 dan oldin yugurishni boshlang</string>
+
+    <string name="start_a_run_within_30_minutes">Budilnikni oʻchirganingizdan soʻng 30 daqiqa ichida yugurishni boshlang</string>
+
+    <string name="start_again_today">Bugun qaytadan boshlang.</string>
+
+    <string name="start_run">Yugurishni boshlash</string>
+
+    <string name="step_outside">Tashqariga chiqish</string>
+
+    <string name="step_outside_10_times">Tashqariga 10 marta chiqing</string>
+
+    <string name="step_through">Ichkariga qadam qoʻy.</string>
+
+    <string name="steps">Qadamlar</string>
+
+    <string name="still_awake">Hali uygʻoqmisiz?</string>
+
+    <string name="stop">Toʻxtatish</string>
+
+    <string name="stop_2">■ Toʻxtatish</string>
+
+    <string name="stop_press_and_hold_to_finish">Toʻxtatish. Yugurishni tugatish uchun bosib turing</string>
+
+    <string name="stop_the_run">Yugurishni toʻxtatish</string>
+
+    <string name="stops_android_from_putting_soalarm_to">Android {app} ni uxlatib qoʻymasligi uchun, shunda budilniklar oʻtkazib yuborilmaydi.</string>
+
+    <string name="streak">Seriya</string>
+
+    <string name="streak_0_days_start_again_today">Seriya 0 kun. Bugun qaytadan boshlang.</string>
+
+    <string name="stream">Soy</string>
+
+    <string name="stride_length">Qadam uzunligi</string>
+
+    <string name="success">Muvaffaqiyat</string>
+
+    <string name="summit">Choʻqqi</string>
+
+    <string name="sunrise">Quyosh chiqishi</string>
+
+    <string name="t_10_runs_within_30_minutes_of">Budilnikdan keyin 30 daqiqa ichida 10 ta yugurish</string>
+
+    <string name="t_1_2_digit_and">1–2 xonali + va −</string>
+
+    <string name="t_1_min">&lt; 1 daq</string>
+
+    <string name="t_1_pct_better_every_day" formatted="false">Har kuni 1% yaxshiroq</string>
+
+    <string name="t_2_digit_1_digit_exact_3">2 xonali × 1 xonali, qoldiqsiz ÷, 3 xonali ±</string>
+
+    <string name="t_2_digit_2_digit_3_step">2 xonali × 2 xonali, 3 bosqichli aralash</string>
+
+    <string name="t_3_2_1_countdown">3-2-1 sanoq</string>
+
+    <string name="t_3_digit_2_digit_long_squares">3 xonali × 2 xonali, uzun ÷, 50 gacha kvadratlar</string>
+
+    <string name="t_3_digit_3_digit_a_b">3 xonali × 3 xonali, (a×b)−(c×d), tenglamalar</string>
+
+    <string name="t_5_runs_that_start_after_20">20:00 dan keyin boshlangan 5 ta yugurish</string>
+
+    <string name="t_7_days_in_a_row_with">Ketma-ket 7 ta budilnikli tong kechiktirishsiz (budilniksiz kunlar uzmaydi)</string>
+
+    <string name="t_8_runs_that_start_before_8">8:00 dan oldin boshlangan 8 ta yugurish</string>
+
+    <string name="tap_and_speak">"🎙️  Bosing va gapiring"</string>
+
+    <string name="tap_to_add_one_to_stop">"Qoʻshish uchun + ni bosing. Ertalab uni oʻchirish uchun qoʻlingizni sovun bilan yuvasiz: "</string>
+
+    <string name="tap_to_skip">Oʻtkazib yuborish uchun bosing</string>
+
+    <string name="tap_within_60_s">60 soniya ichida bosing.</string>
+
+    <string name="tap_within_60_s_or_your">60 soniya ichida bosing, aks holda budilnik yana chalinadi.</string>
+
+    <string name="target_x">Maqsad %1$s</string>
+
+    <string name="test_again">Yana sinash</string>
+
+    <string name="test_wash_check">Yuvish tekshiruvini sinash</string>
+
+    <string name="test_wash_check_no_alarm">Yuvish tekshiruvini sinash (budilniksiz)</string>
+
+    <string name="that_s_a_different_code_find">Bu boshqa kod. Saqlagan kodingizni toping.</string>
+
+    <string name="the_camera_could_not_start">Kamera ishga tushmadi.</string>
+
+    <string name="the_camera_could_not_start_so">Kamera ishga tushmadi, shuning uchun 3 ta oson misol yeching.</string>
+
+    <string name="the_camera_is_not_sending_pictures">Kamera tasvir yubormayapti, shuning uchun 3 ta oson misol yeching.</string>
+
+    <string name="the_climb">Choʻqqi sari</string>
+
+    <string name="the_hand_tracker_could_not_start">Qoʻlni kuzatish ishga tushmadi, shuning uchun 3 ta oson misol yeching.</string>
+
+    <string name="the_night_as_bubbles_x_half">Tun pufakchalarda: %1$s ta yarim soat, %2$s foiz tinch, %3$s tasida tovush bor</string>
+
+    <string name="the_run_and_its_route_are">Yugurish va uning yoʻnalishi bu telefondan oʻchiriladi. Buni qaytarib boʻlmaydi.</string>
+
+    <string name="the_show_begins">Tomosha boshlanadi.</string>
+
+    <string name="the_wash_check_uses_the_camera">Yuvish tekshiruvi kameradan foydalanadi. Rasmlar telefoningizdan chiqmaydi.</string>
+
+    <string name="then_start_good_night">Keyin Xayrli tun ni boshlash</string>
+
+    <string name="they_run_in_this_order_the">Ular shu tartibda bajariladi. Budilnik oxirgisidan keyin oʻchadi.</string>
+
+    <string name="this_app_may_lose_access_to">Qayta yoqilgandan soʻng ilova qoʻshiqqa kirish huquqini yoʻqotishi mumkin; unda Orkney chalinadi.</string>
+
+    <string name="this_month">Bu oy</string>
+
+    <string name="this_phone_has_no_gps">Bu telefonda GPS yoʻq.</string>
+
+    <string name="this_phone_has_no_light_sensor">Bu telefonda yorugʻlik sensori yoʻq.</string>
+
+    <string name="this_phone_has_no_step_sensor">Bu telefonda qadam sensori yoʻq.</string>
+
+    <string name="this_run_was_too_short_to">Bu yugurish saqlash uchun juda qisqa edi.</string>
+
+    <string name="this_week">Bu hafta</string>
+
+    <string name="this_week_2">"Bu hafta  "</string>
+
+    <string name="this_week_tap_to_set_a">bu hafta · masofa maqsadini qoʻyish uchun bosing</string>
+
+    <string name="this_would_have_stopped_the_alarm">Bu budilnikni oʻchirgan boʻlardi.</string>
+
+    <string name="tide">Toʻlqin</string>
+
+    <string name="time">Vaqt</string>
+
+    <string name="to_sense_when_you_sleep_soalarm">"\n\nQachon uxlayotganingizni sezish uchun {app} ga jismoniy faollik ruxsati kerak."</string>
+
+    <string name="to_track_runs_with_the_screen">Ekran oʻchiq holda yugurishni kuzatish uchun {app} ga fonda ishlashga ruxsat bering.</string>
+
+    <string name="today_s_promise">Bugungi vaʼda</string>
+
+    <string name="today_you_promised_x">Bugun vaʼda berdingiz: %1$s</string>
+
+    <string name="tomorrow_s_promise">Ertangi vaʼda</string>
+
+    <string name="tomorrow_s_promise_2">"✍️  Ertangi vaʼda"</string>
+
+    <string name="too_dark_again_keep_the_light">Yana qorongʻi. Chiroqni yoqib qoʻying.</string>
+
+    <string name="top_level_reached">Eng yuqori darajaga yetdingiz</string>
+
+    <string name="torres_del_paine">Torres-del-Paine</string>
+
+    <string name="total_kilometres">Jami kilometr</string>
+
+    <string name="track_my_sleep">Uyqumni kuzatish</string>
+
+    <string name="track_with_the_screen_off">Ekran oʻchiq holda kuzatish</string>
+
+    <string name="tracking">Kuzatuv</string>
+
+    <string name="trophies">Kuboklar</string>
+
+    <string name="trophy_x_x">Kubok: %1$s, %2$s</string>
+
+    <string name="try_a_sensor_or_camera_challenge">Sensor yoki kamera topshirigʻini budilniksiz sinab koʻring.</string>
+
+    <string name="try_again">Yana urinish</string>
+
+    <string name="try_the_hand_washing_camera_check">Qoʻl yuvish kamera tekshiruvini sinab koʻring.</string>
+
+    <string name="turn_on">Yoqish</string>
+
+    <string name="turn_on_the_light_or_open">Chiroqni yoqing yoki pardalarni oching</string>
+
+    <string name="twilight">Gʻira-shira</string>
+
+    <string name="type_a_time">Vaqtni kiritish</string>
+
+    <string name="type_hours_and_minutes_e_g">Soat va daqiqani kiriting, masalan 045 = 0:45</string>
+
+    <string name="type_minutes_and_seconds_e_g">Daqiqa va soniyani kiriting, masalan 550 = km ga 5:50</string>
+
+    <string name="type_the_time">Vaqtni kiriting</string>
+
+    <string name="underwater_dawn">Suv ostidagi tong</string>
+
+    <string name="undo">" · Bekor qilish"</string>
+
+    <string name="undo_skip">Oʻtkazishni bekor qilish</string>
+
+    <string name="units">Oʻlchov birliklari</string>
+
+    <string name="use_a_clear_glass_fit_it">Shaffof stakandan foydalaning. Uni ramkaga sigʻdiring: tepada cheti, pastda tubi.</string>
+
+    <string name="use_a_clear_glass_so_the">Shaffof stakandan foydalaning, shunda suv chizigʻi koʻrinadi. Uni karavot yonida yoki oshxonada saqlang.</string>
+
+    <string name="use_the_same_glass_as_before">Avvalgi stakandan foydalaning</string>
+
+    <string name="use_this_code">Shu kodni ishlatish</string>
+
+    <string name="used_for_indoor_runs_distance_steps">Ichkarida yugurish uchun: masofa = qadamlar × qadam uzunligi.</string>
+
+    <string name="used_only_while_an_alarm_rings">"Faqat budilnik chalinayotganda, qoʻlingizni sovun bilan yuvayotganingizni tekshirish uchun ishlatiladi "</string>
+
+    <string name="version">Versiya</string>
+
+    <string name="very_hard">Juda qiyin</string>
+
+    <string name="vibrate">Tebranish</string>
+
+    <string name="view_all">Hammasini koʻrish</string>
+
+    <string name="view_daily_report">Kunlik hisobotni koʻrish</string>
+
+    <string name="view_levels">Darajalarni koʻrish</string>
+
+    <string name="violet">Binafsha</string>
+
+    <string name="voice_updates">Ovozli xabarlar</string>
+
+    <string name="volume_rises_slowly_over_this_time">Ovoz shu vaqt ichida asta-sekin balandlashadi.</string>
+
+    <string name="volume_x_pct_pct">Ovoz balandligi: %1$s%%</string>
+
+    <string name="waiting_for_a_gps_signal">GPS signali kutilmoqda…</string>
+
+    <string name="waiting_for_better">" (yaxshirogʻi kutilmoqda)"</string>
+
+    <string name="wake">Uygʻonish</string>
+
+    <string name="wake_and_run">Uygʻon va yugur</string>
+
+    <string name="wake_levels">Uygʻonish darajalari</string>
+
+    <string name="wake_time">Uygʻonish vaqti</string>
+
+    <string name="wake_up">Uygʻoning!</string>
+
+    <string name="wake_up_2">Uygʻonish</string>
+
+    <string name="wake_up_challenges">Uygʻonish topshiriqlari</string>
+
+    <string name="wake_up_check">Uygʻoqlikni tekshirish</string>
+
+    <string name="wake_up_times">Uygʻonish vaqtlari</string>
+
+    <string name="wake_up_times_this_week">Bu haftadagi uygʻonish vaqtlari</string>
+
+    <string name="waking_from_light_sleep_feels_easier">Yengil uyqudan uygʻonish osonroq. %1$s daqiqalik oraliqda {app} %2$s va %3$s orasida chalinishi mumkin, lekin hech qachon %4$s dan kech emas.</string>
+
+    <string name="wallpaper">Fon rasmi</string>
+
+    <string name="wallpaper_images_nasa_public_domain_and">Fon rasmlari (NASA, ommaviy mulk) va xarita maʼlumotlari © OpenStreetMap ishtirokchilari.</string>
+
+    <string name="wash_hands">Qoʻl yuvish</string>
+
+    <string name="wash_your_hand_with_soap_for">Budilnikni oʻchirish uchun qoʻlingizni sovun bilan %1$s soniya yuving</string>
+
+    <string name="wash_your_hand_with_soap_to">Budilnikni oʻchirish uchun qoʻlingizni sovun bilan yuving</string>
+
+    <string name="water_clock_time_picker">Suv soati bilan vaqt tanlash</string>
+
+    <string name="water_clock_x_drag_up_or">Suv soati, %1$s. Soat uchun yuqoriga yoki pastga, daqiqa uchun yon tomonga suring yoki kiritish uchun vaqtni bosing.</string>
+
+    <string name="water_level_x_percent">Suv sathi %1$s foiz</string>
+
+    <string name="week">Hafta</string>
+
+    <string name="weekdays">Ish kunlari</string>
+
+    <string name="weekend_warrior">Dam olish kuni qahramoni</string>
+
+    <string name="weekend_x_k">Dam olish kuni %1$sK</string>
+
+    <string name="weekends">Dam olish kunlari</string>
+
+    <string name="weekly">Haftalik</string>
+
+    <string name="what_s_one_thing_you_ll">Ertaga qiladigan bitta ishingiz nima? Budilnik chalinganda uni koʻrasiz.</string>
+
+    <string name="while_this_alarm_rings_soalarm_closes">Bu budilnik chalinayotganda {app} quvvat menyusini yopadi, shunda qochish uchun telefonni oʻchira olmaysiz. Buning uchun Maxsus imkoniyatlar sozlamalarida bir marta ruxsat berishingiz kerak.</string>
+
+    <string name="win_the_morning">Tongni yut</string>
+
+    <string name="without_the_physical_activity_permission_soalarm">Jismoniy faollik ruxsatisiz {app} uyqungizni sezmaydi. Qolgan hamma narsa odatdagidek ishlaydi.</string>
+
+    <string name="x_by_x_x">%1$s, muddat: %2$s %3$s</string>
+
+    <string name="x_distance">%1$s masofa</string>
+
+    <string name="x_h_x_min">%1$s soat %2$s daq</string>
+
+    <string name="x_kcal_estimate">~%1$s kkal (taxminan)</string>
+
+    <string name="x_km_between_monday_and_sunday">Dushanbadan yakshanbagacha %1$s km</string>
+
+    <string name="x_km_in_x">%2$s oyida %1$s km</string>
+
+    <string name="x_km_total">Jami %1$s km</string>
+
+    <string name="x_locked">%1$s, yopiq</string>
+
+    <string name="x_m_climb">" · ↑ %1$s m koʻtarilish"</string>
+
+    <string name="x_min">%1$s daq</string>
+
+    <string name="x_month">%1$s oy</string>
+
+    <string name="x_not_yet">%1$s: hali yoʻq</string>
+
+    <string name="x_of_x_earned">%2$s tadan %1$s tasi olingan</string>
+
+    <string name="x_of_x_soaps_current_x">%2$s sovundan %1$s tasi · hozirgisi: %3$s</string>
+
+    <string name="x_pct_pct_for_new_alarms">%1$s%% · yangi budilniklar uchun</string>
+
+    <string name="x_percent_done">%1$s foiz bajarildi</string>
+
+    <string name="x_percent_of_your_goal">Maqsadingizning %1$s foizi</string>
+
+    <string name="x_push_ups">%1$s ta otjimaniya</string>
+
+    <string name="x_seconds_one_hand_is_enough">%1$s soniya. Bitta qoʻl kifoya.</string>
+
+    <string name="x_seconds_pictures_never_leave_your">(%1$s soniya). Rasmlar telefoningizdan chiqmaydi.</string>
+
+    <string name="x_snooze">"%1$s  Kechiktirish"</string>
+
+    <string name="x_snooze_free_mornings_in_one">Bir oyda %1$s ta kechiktirishsiz tong</string>
+
+    <string name="x_solve_math_instead">%1$s Oʻrniga misol yeching.</string>
+
+    <string name="x_total">"%1$s jami: "</string>
+
+    <string name="x_unlocked">%1$s, ochilgan</string>
+
+    <string name="x_use_can_t_do_it">%1$s Ochilganda pastdagi “Hozir qila olmaysizmi?” tugmasidan foydalaning.</string>
+
+    <string name="x_weeks">%1$s hafta</string>
+
+    <string name="x_x_run">%1$s, %2$s yugurish</string>
+
+    <string name="x_x_s_round_x_x">%1$s · %2$s s · raund %3$s/%4$s</string>
+
+    <string name="x_x_to_x">%3$s gacha %1$s %2$s</string>
+
+    <string name="x_you_can_switch_to_hard">%1$s Oʻrniga qiyin misolga oʻtishingiz mumkin.</string>
+
+    <string name="yearly">Yillik</string>
+
+    <string name="you">Siz</string>
+
+    <string name="you_ll_say_it_out_loud">Uni ovoz chiqarib aytasiz. %1$s/%2$s</string>
+
+    <string name="you_re_going_down">Pastga tushyapsiz ↓</string>
+
+    <string name="you_re_going_up">Yuqoriga chiqyapsiz ↑</string>
+
+    <string name="you_slept_x_x">Siz %1$s uxladingiz.%2$s</string>
+
+    <string name="your_best_ever_across_all_runs">Barcha yugurishlar boʻyicha eng yaxshi natijangiz.</string>
+
+    <string name="your_challenges">Sizning musobaqalaringiz</string>
+
+    <string name="your_first_alarm_each_day_counts">Har kuni birinchi budilnik hisobga olinadi: uni kechiktirmasdan bajaring.</string>
+
+    <string name="your_level">, sizning darajangiz</string>
+
+    <string name="your_photo">Sizning rasmingiz</string>
+
+    <string name="needs_rear_camera">Orqa kamera kerak</string>
+
+    <string name="pushup_setup">Telefonni ORQA kamerasi sizga qaragan holda 1–2 m uzoqlikka tiklab qoʻying.</string>
+
+    <string name="sleep_explanation">Telefoningiz harakat va tovush orqali qachon, qancha va qanchalik bezovta uxlaganingizni oʻlchaydi. U chuqur uyqu yoki REM kabi bosqichlarni koʻra olmaydi — buni faqat tibbiy asboblar qila oladi. Undan tashxis qoʻyish uchun emas, qonuniyatlarni koʻrish uchun foydalaning.</string>
+
+    <string name="night_sounds_explanation">{app} uxlayotganingizda baland tovushlarni tinglaydi va qisqa yozuvlarni telefoningizda 7 kun saqlaydi. Hech narsa telefoningizdan chiqmaydi.</string>
+
+    <string name="sec_mornings">Tonglar</string>
+
+    <string name="sec_monthly_mornings">Oylik tonglar</string>
+
+    <string name="sec_first_steps">Ilk qadamlar</string>
+
+    <string name="sec_monthly_distance">Oylik masofa</string>
+
+    <string name="sec_week_streaks">Haftalik seriyalar</string>
+
+    <string name="sec_weekend_runs">Dam olish kuni yugurishlari</string>
+
+    <string name="sec_more">Boshqalar</string>
+
+    <string name="of_x_km_this_month_tap">bu oy %1$s km dan · oʻzgartirish uchun bosing</string>
+
+    <string name="of_x_km_this_week_tap">bu hafta %1$s km dan · oʻzgartirish uchun bosing</string>
+
+    <string name="unit_d">%1$s k</string>
+
+    <string name="unit_h">%1$s s</string>
+
+    <string name="pace_x_minutes_x_per_mile">Temp: miliga %1$s daqiqa %2$s soniya.</string>
+
+    <string name="language">Til</string>
+
+    <string name="language_system">Tizim tili</string>
+
+    <plurals name="pl_morning_streak">
+
+        <item quantity="one">%1$s tonglik seriya</item>
+
+        <item quantity="other">%1$s tonglik seriya</item>
+
+    </plurals>
+
+    <plurals name="pl_clean_mornings_row">
+
+        <item quantity="one">Ketma-ket %1$s tong kechiktirmasdan uygʻoning</item>
+
+        <item quantity="other">Ketma-ket %1$s tong kechiktirmasdan uygʻoning</item>
+
+    </plurals>
+
+    <plurals name="pl_best_weeks">
+
+        <item quantity="one">Eng yaxshi: %1$s hafta</item>
+
+        <item quantity="other">Eng yaxshi: %1$s hafta</item>
+
+    </plurals>
+
+    <plurals name="pl_kilometres">
+
+        <item quantity="one">%1$s kilometr</item>
+
+        <item quantity="other">%1$s kilometr</item>
+
+    </plurals>
+
+    <plurals name="pl_miles">
+
+        <item quantity="one">%1$s mil</item>
+
+        <item quantity="other">%1$s mil</item>
+
+    </plurals>
+
+    <plurals name="pl_hours">
+
+        <item quantity="one">%1$s soat</item>
+
+        <item quantity="other">%1$s soat</item>
+
+    </plurals>
+
+    <plurals name="pl_minutes_and">
+
+        <item quantity="one">%1$s daqiqa %2$s</item>
+
+        <item quantity="other">%1$s daqiqa %2$s</item>
+
+    </plurals>
+
+    <plurals name="pl_minutes">
+
+        <item quantity="one">%1$s daqiqa</item>
+
+        <item quantity="other">%1$s daqiqa</item>
+
+    </plurals>
+
+    <plurals name="pl_days">
+
+        <item quantity="one">%1$s kun</item>
+
+        <item quantity="other">%1$s kun</item>
+
+    </plurals>
+
+    <plurals name="pl_times">
+
+        <item quantity="one">%1$s marta</item>
+
+        <item quantity="other">%1$s marta</item>
+
+    </plurals>
+
+    <plurals name="pl_earned_times_last">
+
+        <item quantity="one">", %1$s marta olingan, oxirgisi %2$s"</item>
+
+        <item quantity="other">", %1$s marta olingan, oxirgisi %2$s"</item>
+
+    </plurals>
+
+    <plurals name="pl_earned_times_last_dot">
+
+        <item quantity="one">%1$s marta olingan · oxirgisi %2$s</item>
+
+        <item quantity="other">%1$s marta olingan · oxirgisi %2$s</item>
+
+    </plurals>
+
+    <plurals name="pl_weeks_in_row_runs">
+
+        <item quantity="one">Ketma-ket %1$s hafta, haftasiga %2$s+ yugurish</item>
+
+        <item quantity="other">Ketma-ket %1$s hafta, haftasiga %2$s+ yugurish</item>
+
+    </plurals>
+
+    <plurals name="pl_sounds_last_night">
+
+        <item quantity="one">Kecha tunda %1$s ta tovush</item>
+
+        <item quantity="other">Kecha tunda %1$s ta tovush</item>
+
+    </plurals>
+
+    <plurals name="pl_days_left">
+
+        <item quantity="one">%1$s kun qoldi</item>
+
+        <item quantity="other">%1$s kun qoldi</item>
+
+    </plurals>
+
+    <plurals name="pl_best_streak_days">
+
+        <item quantity="one">Eng uzun seriya: %1$s kun</item>
+
+        <item quantity="other">Eng uzun seriya: %1$s kun</item>
+
+    </plurals>
+
+    <plurals name="pl_day_streak">
+
+        <item quantity="one">%1$s kunlik seriya</item>
+
+        <item quantity="other">%1$s kunlik seriya</item>
+
+    </plurals>
+
+    <plurals name="pl_day_streak_label">
+
+        <item quantity="one">kunlik seriya</item>
+
+        <item quantity="other">kunlik seriya</item>
+
+    </plurals>
+
+    <plurals name="pl_problems">
+
+        <item quantity="one">%1$s ta misol</item>
+
+        <item quantity="other">%1$s ta misol</item>
+
+    </plurals>
+
+    <plurals name="pl_steps">
+
+        <item quantity="one">%1$s qadam</item>
+
+        <item quantity="other">%1$s qadam</item>
+
+    </plurals>
+
+    <plurals name="pl_of_steps">
+
+        <item quantity="one">%1$s qadamdan</item>
+
+        <item quantity="other">%1$s qadamdan</item>
+
+    </plurals>
+
+    <plurals name="pl_walk_up_steps">
+
+        <item quantity="one">%1$s qadam yuqoriga chiqing</item>
+
+        <item quantity="other">%1$s qadam yuqoriga chiqing</item>
+
+    </plurals>
+
+    <string name="backup">Zaxira nusxa</string>
+
+    <string name="backup_export">Faylga eksport</string>
+
+    <string name="backup_export_desc">Hammasini bitta faylga saqlang: telefonga, Google Drive ga yoki istalgan joyga.</string>
+
+    <string name="backup_share">Zaxira nusxani ulashish</string>
+
+    <string name="backup_share_desc">Faylni Telegram, Drive yoki boshqa ilovaga yuboring.</string>
+
+    <string name="backup_import">Fayldan import</string>
+
+    <string name="backup_import_desc">{app} zaxira faylidan tiklash.</string>
+
+    <string name="backup_saved">Zaxira nusxa saqlandi</string>
+
+    <string name="backup_failed">Zaxira nusxani saqlab boʻlmadi</string>
+
+    <string name="backup_not_valid">Bu {app} zaxira fayli emas.</string>
+
+    <string name="backup_found">Zaxira nusxa topildi</string>
+
+    <string name="backup_summary">Budilniklar: %1$s, Yugurishlar: %2$s, Uygʻonishlar: %3$s, Seriya: %4$s kun\nYaratilgan: %5$s</string>
+
+    <string name="backup_newer">Bu fayl {app} ning yangiroq versiyasida yaratilgan. Baʼzi narsalar tiklanmasligi mumkin; iloji boʻlsa, avval ilovani yangilang.</string>
+
+    <string name="backup_how">Birlashtirish yetishmaganlarini qoʻshadi va bu yerdagilarni saqlaydi. Almashtirish telefondagi hamma narsani fayldagisiga almashtiradi.</string>
+
+    <string name="backup_merge">Birlashtirish</string>
+
+    <string name="backup_replace">Almashtirish</string>
+
+    <string name="backup_replace_confirm_title">Hammasi almashtirilsinmi?</string>
+
+    <string name="backup_replace_confirm">Telefoningizdagi budilniklar, yugurishlar, uygʻonishlar tarixi va sozlamalar fayldagisi bilan almashtiriladi. Buni qaytarib boʻlmaydi.</string>
+
+    <string name="backup_restored">Tiklandi</string>
+
+    <string name="backup_restore_failed">Bu faylni tiklab boʻlmadi</string>
+
+    <string name="share">Ulashish</string>
+
+    <string name="share_story">Stories (9:16)</string>
+
+    <string name="share_square">Kvadrat (1:1)</string>
+
+    <string name="share_failed">Rasmni yaratib boʻlmadi</string>
+
+    <string name="share_wake_level">Uygʻonish darajasi: %1$s</string>
+
+    <string name="share_achievement">Yutuq</string>
+
+    <string name="share_run_level">Yugurish darajasi</string>
+
+    <string name="share_wake_level_short">Uygʻonish darajasi</string>
+
+    <string name="widget_next_alarm_name">Keyingi budilnik</string>
+
+    <string name="widget_next_alarm_desc">Keyingi budilnikkacha vaqt — suv stakani koʻrinishida, seriyangiz bilan.</string>
+
+    <string name="widget_run_week_name">Yugurish haftasi</string>
+
+    <string name="widget_run_week_desc">Bu haftadagi masofa va yugurishlar, Yugurishni boshlash tugmasi bilan.</string>
+
+    <string name="widget_good_night_name">Xayrli tun</string>
+
+    <string name="widget_good_night_desc">Bir bosishda uyqu seansi boshlanadi.</string>
+
+    <string name="widget_runs_x">Yugurishlar: %1$s</string>
+
+    <string name="wind_down_title">Uyquga tayyorlanish</string>
+
+    <string name="wind_down_desc">Keyingi budilnik asosida hisoblangan, uxlashdan oldingi yumshoq eslatma.</string>
+
+    <string name="wind_down_channel_desc">Uxlashga tayyorlanish haqida sokin kechki eslatma.</string>
+
+    <string name="wind_down_time">Uyquga tayyorlanish vaqti.</string>
+
+    <string name="wind_down_if_you_sleep_now">Hozir uxlasangiz, %1$s uxlaysiz.</string>
+
+    <string name="wind_down_tonight_at">Yoqilgan · bugun %1$s dan</string>
+
+    <string name="wind_down_sleep_goal">Uyqu maqsadi</string>
+
+    <string name="wind_down_start_before">Uxlashdan qancha oldin boshlash</string>
+
+    <string name="wind_down_step">%2$s qadamdan %1$s-qadam</string>
+
+    <string name="wind_down_next">Keyingisi</string>
+
+    <string name="wind_down_skip">Oʻtkazib yuborish</string>
+
+    <string name="wind_down_ready">Telefonni qoʻying, chiroqni oʻchiring.</string>
+
+    <string name="channel_tracking">Yugurish va uyqu kuzatuvi</string>
+
+    <string name="buddy_title">Uygʻonish doʻsti</string>
+
+    <string name="buddy_contact">Doʻst</string>
+
+    <string name="buddy_pick">Kontaktni tanlang</string>
+
+    <string name="buddy_send_with">Qaysi ilova orqali</string>
+
+    <string name="buddy_any_app">Istalgan ilova</string>
+
+    <string name="buddy_auto">Har tong soʻrash</string>
+
+    <string name="buddy_auto_desc">Birinchi budilnikdan soʻng bildirishnoma doʻstingizga xabar berishni taklif qiladi.</string>
+
+    <string name="buddy_honesty">Halollik rejimi</string>
+
+    <string name="buddy_honesty_desc">Agar budilnik %1$s gacha bajarilmasa, doʻstingizga uxlab qolganingizni aytishni taklif qiladi.</string>
+
+    <string name="buddy_never_sends">{app} hech narsani oʻzi yubormaydi: xabar matni tayyor holda messenjeringizni ochadi, yuborishni esa siz bosasiz.</string>
+
+    <string name="buddy_tell">Doʻstimga aytish</string>
+
+    <string name="buddy_tell_x">%1$s ga aytish</string>
+
+    <string name="buddy_message_up">%1$s da turdim ✅ %2$s-kun 🔥 — {app}</string>
+
+    <string name="buddy_message_overslept">Bugun uxlab qoldim 😴 Ertaga yana boshlayman. — {app}</string>
+
+    <string name="buddy_prompt_up">%1$s ga turganingizni aytasizmi?</string>
+
+    <string name="buddy_prompt_overslept">%1$s ga uxlab qolganingizni aytasizmi?</string>
+
+    <string name="soap_in_use">Ishlatilmoqda</string>
+
+    <plurals name="pl_alarms_finished_soap">
+
+        <item quantity="one">Jami %1$s ta budilnik bajarildi. Har %2$s tasi sovunni tugatadi va yangisini ochadi.</item>
+
+        <item quantity="other">Jami %1$s ta budilnik bajarildi. Har %2$s tasi sovunni tugatadi va yangisini ochadi.</item>
+
+    </plurals>
+
+    <string name="sec_account_backup">Hisob va zaxira</string>
+
+    <string name="sec_language_region">Til va hudud</string>
+
+    <string name="unit_s">%1$s s</string>
+
+    <string name="unit_m">%1$s m</string>
+
+    <string name="on_short">Yoqilgan</string>
+
+    <string name="set_for_new_alarms">Yangi budilniklar uchun.</string>
+
+    <string name="night_sounds_short">Baland tovushlarning qisqa yozuvlarini 7 kun saqlaydi.</string>
+
+    <string name="wind_down_goal_desc">Uxlash vaqti = keyingi budilnik minus shu vaqt.</string>
+
+    <string name="voice_says">Nimani aytish</string>
+
+    <string name="language_desc">Ilova yangi tilda qayta ochiladi.</string>
+
+    <string name="buddy_honesty_short">Uxlab qolsangiz, doʻstingizga aytishni taklif qiladi.</string>
+
+    <string name="settings_uninstall_subtitle">Buni oʻchirmaguningizcha ilovani oʻchirib boʻlmaydi.</string>
+
+    <string name="settings_protection_note">Siz yoqmaguningizcha oʻchiq. Hech narsa telefondan chiqmaydi.</string>
+
+    <string name="settings_reliability_subtitle">Budilniklar oʻz vaqtida chalinishini tekshiring.</string>
+
+    <string name="daily">Har kuni</string>
+
+    <string name="emoji">Emoji</string>
+
+    <string name="label">Nom</string>
+
+    <string name="volume">Ovoz balandligi</string>
+
+    <string name="after_it_rings">Chalingandan keyin</string>
+
+    <string name="snooze_value">%1$s daq, %2$s×</string>
+
+    <string name="snooze_desc">Necha marta va qancha vaqtga kechiktirish.</string>
+
+    <string name="snooze_how_many">Necha marta</string>
+
+    <string name="snooze_for">Qancha vaqtga</string>
+
+    <string name="smart_wake">Aqlli uygʻotish</string>
+
+    <string name="not_active_short">Faol emas</string>
+
+    <string name="custom_minutes">Boshqa daqiqa</string>
+
+    <string name="name_optional">Nomi (ixtiyoriy)</string>
+
+    <string name="note_optional">Izoh (ixtiyoriy)</string>
+
+    <string name="name_label">Nomi</string>
+
+    <string name="use_these">Shularni ishlatish</string>
+
+    <string name="km_goal_hint">Kilometr (boʻsh = maqsadsiz)</string>
+
+    <string name="number_of_runs">Yugurishlar soni</string>
+
+    <string name="day_by_day">Kunma-kun</string>
+
+    <string name="challenges_run_in_order">Topshiriqlar ketma-ket bajariladi. Budilnik oxirgisidan keyin oʻchadi.</string>
+
+    <string name="needs_one_challenge">Budilnikda kamida bitta topshiriq boʻlishi kerak</string>
+
+    <string name="choose_a_challenge">Topshiriq tanlang</string>
+
+    <string name="level">Daraja</string>
+
+    <string name="promise_hint">Budilnikni oʻchirish uchun uni yorugʻ xonada ovoz chiqarib aytasiz.</string>
+
+    <string name="promise_light">Chiroq yoqilgan (yoki pardalar ochiq) boʻlishi kerak: gapirishdan oldin telefon yorugʻlikni tekshiradi.</string>
+
+    <string name="discard_changes">Oʻzgarishlar bekor qilinsinmi?</string>
+
+    <string name="discard">Bekor qilish</string>
+
+    <string name="keep_editing">Tahrirlashda davom etish</string>
+
+    <string name="water_fit_frame">Ramkani stakaningizga moslang</string>
+
+    <string name="water_hold_still">Qimirlamay turing…</string>
+
+    <string name="water_drink_now">Endi biroz suv iching</string>
+
+    <string name="water_show_again">Stakanni yana koʻrsating</string>
+
+    <string name="water_done">Tayyor 👍</string>
+
+    <string name="water_step_1">Stakaningizni koʻrsating</string>
+
+    <string name="water_step_2">Xohlaganingizcha iching, keyin yana koʻrsating</string>
+
+    <string name="water_fit_frame_photo">Ramkani stakaningizga moslang. Oddiy fon va yaxshi yorugʻlik eng maqbul.</string>
+
+    <string name="water_take_photo">Rasmga olish</string>
+
+    <string name="water_drag_line">Chiziqni suv sathiga suring</string>
+
+    <string name="water_retake">Qayta olish</string>
+
+    <string name="water_after_photo">Xohlaganingizcha iching, keyin yana rasmga oling.</string>
+
+    <string name="water_need_water">Chiziqni suvgacha koʻtaring: boshlash uchun stakanda suv boʻlishi kerak.</string>
+
+    <string name="water_need_lower">Yangi chiziq birinchisidan aniq pastroq boʻlishi kerak (boʻsh boʻlsa, eng pastda).</string>
+
+    <string name="water_verify_failed">Hmm, suv sathi oʻzgarmaganga oʻxshaydi. Yaxshiroq yorugʻda qayta urinib koʻring.</string>
+
+    <string name="water_no_glass">Stakan koʻrinmayapti. Yorugʻroq joyda urinib koʻring.</string>
+
+    <string name="empty_alarms">Hali budilnik yoʻq. Birinchisini qoʻyamiz.</string>
+
+    <string name="add_alarm">Budilnik qoʻshish</string>
+
+    <string name="empty_runs">Birinchi yugurishingiz kutmoqda.</string>
+
+    <string name="empty_sleep">Uyqungizni kuzatish uchun bugun kechqurun Xayrli tun ni bosing.</string>
+
+    <string name="empty_badges">Birinchi nishoningizgacha bir tong qoldi.</string>
+
+    <string name="empty_week">Bu hafta hali hech narsa yoʻq.</string>
+
+    <string name="onb_skip">Oʻtkazib yuborish</string>
+
+    <string name="onb_tagline">Eʼtiborsiz qoldirib boʻlmaydigan budilnik. Uni haqiqiy ish qilib oʻchirasiz.</string>
+
+    <string name="onb_pick_title">Birinchi topshiriqni tanlang</string>
+
+    <string name="onb_pick_hint">Keyin oʻzgartirishingiz yoki yana qoʻshishingiz mumkin.</string>
+
+    <string name="onb_perm_title">Bir nechta ruxsat</string>
+
+    <string name="onb_perm_notif">Budilnik koʻrinishi uchun.</string>
+
+    <string name="onb_perm_exact">Oʻz vaqtida chalinishi uchun.</string>
+
+    <string name="onb_perm_full">Qulf ekrani ustida koʻrinishi uchun.</string>
+
+    <string name="onb_perm_camera">Kamera topshirigʻi sizni koʻrishi uchun.</string>
+
+    <string name="onb_perm_battery">Telefon uni toʻxtatib qoʻymasligi uchun.</string>
+
+    <string name="onb_perm_warning">Bularsiz budilniklar ishonchli chalinmasligi mumkin. Keyinroq Sozlamalarda ruxsat berishingiz mumkin.</string>
+
+    <string name="onb_alarm_title">Birinchi budilnikni qoʻying</string>
+
+    <string name="onb_all_set">Hammasi tayyor!</string>
+
+    <string name="show_intro_again">Tanishtiruvni qayta koʻrsatish</string>
+
+    <string name="undo_action">Bekor qilish</string>
+
+    <string name="alarm_deleted">Budilnik oʻchirildi</string>
+
+    <string name="run_deleted">Yugurish oʻchirildi</string>
+
+    <string name="clips_deleted">Tovush yozuvlari oʻchirildi</string>
+
+    <string name="turn_off">Oʻchirish</string>
+
+    <string name="preview_promise_placeholder">Bugungi vaʼdangiz</string>
+
+    <string name="badge_new">YANGI</string>
+
+    <string name="progress_x_of_y">%1$s / %2$s %3$s</string>
+
+    <string name="unit_word_km">km</string>
+
+    <string name="unit_word_runs">yugurish</string>
+
+    <string name="unit_word_mornings">tong</string>
+
+    <string name="unit_word_weeks">hafta</string>
+
+    <string name="unit_word_times">marta</string>
+
+    <string name="unit_word_days">kun</string>
+
+    <string name="unit_word_weekends">dam olish kuni</string>
+
+    <string name="sec_privacy">Maxfiylik</string>
+
+    <string name="send_crash_reports">Nosozlik hisobotlarini yuborish</string>
+
+    <string name="send_crash_reports_desc">%1$s ishdan chiqsa, faqat texnik maʼlumotlar (nima buzilgani, telefon modeli, Android versiyasi) tuzatish uchun Firebase Crashlytics’ga yuboriladi. Analitika ham, shaxsiy maʼlumot ham yoʻq.</string>
+
+    <string name="sec_developer">Dasturchi</string>
+
+    <string name="test_crash">Sinov nosozligi</string>
+
+    <string name="test_crash_desc">Ilovani ataylab yopib yuboradi. Qayta oching — hisobot bir necha daqiqada Firebase konsolida chiqadi.</string>
+
+    <string name="acc_pitch_title">Natijalaringizni saqlash uchun kiring</string>
+
+    <string name="acc_pitch_body">Budilniklar, seriya, yugurishlar va yutuqlar hisobingizga saqlanadi — yangi telefonda hammasi joyida boʻladi. Budilniklar hisobsiz ham doim ishlaydi.</string>
+
+    <string name="acc_pitch_short">Ixtiyoriy. Budilniklar hisobsiz ham ishlaydi.</string>
+
+    <string name="acc_continue_without">Hisobsiz davom etish</string>
+
+    <string name="acc_google">Google orqali davom etish</string>
+
+    <string name="acc_or">yoki</string>
+
+    <string name="acc_email">Email</string>
+
+    <string name="acc_password">Parol</string>
+
+    <string name="acc_sign_in">Kirish</string>
+
+    <string name="acc_create">Hisob yaratish</string>
+
+    <string name="acc_forgot">Parolni unutdingizmi?</string>
+
+    <string name="acc_reset_sent">Parolni tiklash havolasi %1$s manziliga yuborildi.</string>
+
+    <string name="acc_enter_email_first">Avval emailingizni kiriting.</string>
+
+    <string name="acc_err_wrong_password">Email yoki parol notoʻgʻri.</string>
+
+    <string name="acc_err_email_in_use">Bu email bilan hisob allaqachon bor. Shunchaki kiring.</string>
+
+    <string name="acc_err_weak_password">Parol kamida 6 ta belgidan iborat boʻlsin.</string>
+
+    <string name="acc_err_no_network">Internet yoʻq. Ulanganingizda qayta urinib koʻring.</string>
+
+    <string name="acc_err_sign_in">Kirib boʻlmadi. Qayta urinib koʻring.</string>
+
+    <string name="acc_unavailable">Hisoblar hozir mavjud emas. Qolgan hammasi odatdagidek ishlaydi.</string>
+
+    <string name="acc_sign_out">Chiqish</string>
+
+    <string name="acc_signed_in_as">%1$s sifatida kirdingiz</string>
+
+    <string name="acc_backup_now">Hozir saqlash</string>
+
+    <string name="acc_last_backup">Oxirgi saqlash: %1$s</string>
+
+    <string name="acc_never_backed_up">Hali saqlanmagan</string>
+
+    <string name="acc_backing_up">Saqlanmoqda…</string>
+
+    <string name="acc_backup_queued">Internet paydo boʻlishi bilan saqlanadi.</string>
+
+    <string name="acc_backup_routes">Yugurish yoʻnalishlarini saqlash</string>
+
+    <string name="acc_backup_routes_desc">Har bir yugurishning GPS yoʻnalishini ham saqlash. Oʻchiq boʻlsa, faqat masofa, vaqt, temp va boʻlaklar saqlanadi.</string>
+
+    <string name="acc_restore">Maʼlumotlaringizni tiklash</string>
+
+    <string name="acc_restore_desc">Hisobingizdagilarni qaytarish. Telefondagi hech narsa oʻchirilmaydi.</string>
+
+    <string name="acc_restore_found">%1$s dagi zaxira nusxa topildi (budilniklar: %2$d, yugurishlar: %3$d, uygʻonishlar: %4$d). U telefondagilar bilan birlashtiriladi: bir xil narsaning eng yangisi qoladi.</string>
+
+    <string name="acc_restore_action">Tiklash</string>
+
+    <string name="acc_restoring">Tiklanmoqda…</string>
+
+    <string name="acc_not_now">Hozir emas</string>
+
+    <string name="acc_restored">Maʼlumotlaringiz qaytdi.</string>
+
+    <string name="acc_restore_failed">Tiklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring.</string>
+
+    <string name="acc_no_backup">Hisobingizda hali zaxira nusxa yoʻq.</string>
+
+    <string name="acc_delete">Hisobni oʻchirish</string>
+
+    <string name="acc_delete_desc">Hisob va undagi barcha zaxira nusxalar oʻchiriladi.</string>
+
+    <string name="acc_delete_title">Hisobingiz oʻchirilsinmi?</string>
+
+    <string name="acc_delete_body">Hisobingiz va undagi barcha zaxira nusxalar butunlay oʻchiriladi. Buni qaytarib boʻlmaydi. Telefondagi budilniklar va natijalar, quyidagi belgini qoʻymasangiz, saqlanib qoladi.</string>
+
+    <string name="acc_delete_wipe">Telefondagi barcha maʼlumotlarni ham oʻchirish</string>
+
+    <string name="acc_delete_password">Tasdiqlash uchun parolingiz</string>
+
+    <string name="acc_delete_confirm">Oʻchirish</string>
+
+    <string name="acc_deleting">Oʻchirilmoqda…</string>
+
+    <string name="acc_deleted">Hisobingiz oʻchirildi.</string>
+
+    <string name="acc_delete_failed">Hisobni oʻchirib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.</string>
+
+    <string name="acc_err_server_setup">Serverda zaxira hali sozlanmagan. Keyinroq qayta urinib koʻring.</string>
+
+    <string name="acc_err_other_account">Bu boshqa Google hisobi. %1$s ni tanlang.</string>
+
+    <string name="acc_err_confirm_again">Xavfsizlik uchun bu siz ekaningizni yana bir bor tasdiqlang va qayta urinib koʻring.</string>
+
+    <string name="acc_err_generic">Nimadir xato ketdi. Qayta urinib koʻring.</string>
+
+    <string name="acc_backup_failed">Saqlab boʻlmadi: %1$s</string>
+
+    <string name="acc_delete_failed_backup">Zaxirani oʻchirib boʻlmadi: %1$s Hisobingiz hali bor, zaxiradagi baʼzi maʼlumotlar allaqachon oʻchgan boʻlishi mumkin. Qayta urinib koʻring.</string>
+
+    <string name="acc_delete_failed_account">Zaxira oʻchirildi, lekin hisobning oʻzini oʻchirib boʻlmadi: %1$s Yakunlash uchun qayta urinib koʻring.</string>
+
+    <string name="acc_title">Hisob</string>
+
+    <string name="acc_sign_in_profile">Hisobingizga kiring</string>
+
+    <string name="acc_backed_up_ago">Saqlangan: %1$s</string>
+
+    <string name="sec_backup">Zaxira nusxa</string>
+
+    <plurals name="pl_day_word">
+
+        <item quantity="one">kun</item>
+
+        <item quantity="other">kun</item>
+
+    </plurals>
+
+    <plurals name="pl_step_word">
+
+        <item quantity="one">qadam</item>
+
+        <item quantity="other">qadam</item>
+
+    </plurals>
+
+    <string name="acc_just_now">hozirgina</string>
+
+    <string name="demo_math">Misollarni yeching</string>
+
+    <string name="demo_scan">Karavotdan uzoqdagi kodni skanerlang</string>
+
+    <string name="demo_stairs">Zinadan chiqib, qayta tushing</string>
+
+    <string name="demo_pushups">Telefonni qoʻying va otjimaniya qiling</string>
+
+    <string name="demo_water">Surat, xohlagancha iching, surat</string>
+
+    <string name="demo_promise">Chiroqni yoqing, vaʼdangizni ayting</string>
+
+    <string name="demo_run_start">Tashqarida 50 m yuring</string>
+
+    <string name="demo_tap_to_start">Boshlash uchun bosing</string>
+
+    <string name="demo_how">Bu topshiriq qanday ishlaydi</string>
+
+    <string name="demo_back">Qaytish uchun bosing</string>
+
+    <string name="tip_clear_glass">🥛 Shaffof stakan ishlating</string>
+
+    <string name="tip_bright">💡 Kechasi ochroq rangli kiyim kiying</string>
+
+    <string name="tip_mic">🎙 Mikrofon va yorugʻ xona kerak</string>
+
+    <string name="tip_gps">📍 Tashqarida yaxshiroq. GPS yoʻqmi? 3 daqiqadan soʻng qadamlar</string>
+
+    <string name="tip_code">🏷 Avval quyida kodni roʻyxatdan oʻtkazing</string>
+
+    <string name="demo_wash">Bitta qoʻl yetarli</string>
+
+    <string name="tip_camera">✋ Bitta qoʻl yetarli · 📷 orqa kamera</string>
+
+    <string name="time_hours">Soat</string>
+
+    <string name="time_minutes">Daqiqa</string>
+
+    <string name="time_type">Vaqtni yozish</string>
+
+    <string name="time_change_x">%1$s ni oʻzgartirish</string>
+
+    <string name="time_toggle_am_pm">AM/PM almashtirish</string>
+
+    <string name="time_set_to">%1$s ga qoʻyish</string>
+
+    <string name="font_cormorant_credit">Shrift: Cormorant Garamond © the Cormorant Project Authors, SIL Open Font License 1.1.</string>
+
+    <string name="pg_done_title">Oʻchirishdan himoya yoqildi</string>
+
+    <string name="pg_off_again">Oʻchiq — qayta yoqish uchun bosing</string>
+
+    <string name="pg_set_up">Sozlash</string>
+
+    <string name="pg_optional">Ixtiyoriy: budilnik chalinayotganda quvvat menyusi yopiladi.</string>
+
+    <string name="po_turn_on_these">Yoqish uchun quyidagilarni yoqing</string>
+
+    <string name="po_access_title">Maxsus imkoniyatlar</string>
+
+    <string name="po_consent_title">Maxsus imkoniyatlarga ruxsat berilsinmi?</string>
+
+    <string name="po_consent_body">{app} bundan faqat budilnik chalinayotganda quvvat menyusini yopish uchun foydalanadi — uygʻonish oʻrniga telefonni oʻchirib boʻlmasin. U xabarlaringiz, parollaringiz yoki ekran mazmunini oʻqimaydi va hech narsa hech qayerga yuborilmaydi. Istalgan vaqtda oʻchirib qoʻyishingiz mumkin.</string>
+
+    <string name="po_find_samsung">{app} ni “Oʻrnatilgan ilovalar” ichidan topib, yoqing.</string>
+
+    <string name="po_find_other">{app} ni “Yuklab olingan ilovalar” ichidan topib, yoqing.</string>
+
+    <plurals name="pl_power_blocked">
+
+        <item quantity="one">%1$d marta toʻxtatildi</item>
+
+        <item quantity="other">%1$d marta toʻxtatildi</item>
+
+    </plurals>
+
+    <string name="uninstall_explain_title">Budilnik vaqtida oʻchirishni taqiqlash</string>
+
+    <string name="uninstall_explain_body">Bu yoqilgan paytda ilovani oʻchirib boʻlmaydi. Oʻchirmoqchi boʻlsangiz, avval buni oʻchiring.</string>
+
+    <string name="material_symbols_credit">Belgilar: Google Material Symbols, Apache License 2.0.</string>
+
+    <string name="notif_wash">Bir qoʻlingizni %1$d soniya sovun bilan yuving</string>
+
+    <string name="notif_scan">Saqlangan kodingizni skanerlang</string>
+
+    <string name="notif_water">Biroz suv iching</string>
+
+    <string name="notif_promise">Chiroqni yoqing va vaʼdangizni ayting</string>
+
+    <string name="notif_run_start">Tashqarida 50 m yuring</string>
+
+    <string name="notif_any">Budilnikni oʻchirish uchun topshiriqni bajaring</string>
+
+    <string name="notif_step_x_of_y">" · %1$d / %2$d"</string>
+
+    <plurals name="pl_notif_math">
+
+        <item quantity="one">%1$d ta misol yeching (%2$s)</item>
+
+        <item quantity="other">%1$d ta misol yeching (%2$s)</item>
+
+    </plurals>
+
+    <plurals name="pl_notif_pushups">
+
+        <item quantity="one">%1$d marta otjimaniya qiling</item>
+
+        <item quantity="other">%1$d marta otjimaniya qiling</item>
+
+    </plurals>
+
+    <plurals name="pl_notif_stairs">
+
+        <item quantity="one">%1$d ta zinadan chiqib-tushing</item>
+
+        <item quantity="other">%1$d ta zinadan chiqib-tushing</item>
+
+    </plurals>
+
+    <string name="po_blocked_title">Android toʻsdimi? Cheklangan sozlamalarga ruxsat bering</string>
+
+    <string name="po_blocked_lines">1. “Ilova haqida”ni oching\n2. Yuqori oʻngdagi ⋮ → “Cheklangan sozlamalarga ruxsat”\n3. Qaytib, Maxsus imkoniyatlarda yana yoqing</string>
+
+    <string name="po_again_title">Maxsus imkoniyatlarda yana yoqing</string>
+
+    <string name="po_needs_setup">Sozlash kerak</string>
+    <string name="po_on_all">Yoqiq · barcha budilniklar</string>
+    <string name="po_on_this">Yoqiq · shu budilnik</string>
+    <string name="po_global_on_sheet">Oʻchirishdan himoya barcha budilniklar uchun yoqilgan. Uni Sozlamalarda oʻzgartiring.</string>
+    <string name="po_open_settings">Sozlamalarni ochish</string>
+    <string name="settings_power_subtitle">Barcha budilniklarni himoya qiladi. Alohida budilniklar uchun ham yoqish mumkin.</string>
+</resources>
+

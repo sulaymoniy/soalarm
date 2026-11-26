@@ -655,41 +655,48 @@ private fun RepeatDays(days: Int, onDays: (Int) -> Unit) {
 
 
 /**
- * "Prevent power-off" for this alarm. Uses the existing PowerGuardService; if its
- * accessibility service isn't on yet, explains why and opens the system setting.
+ * "Prevent power-off" for this alarm, showing the REAL state:
+ * - the accessibility service isn't on → "Needs setup", opens the setup page;
+ * - on in Settings for all alarms → "On · all alarms", a sheet that points to Settings;
+ * - otherwise a per-alarm switch ("On · this alarm" / "Off").
+ * (PowerGuardService protects when the global setting OR this alarm's own switch is on.)
  */
 @Composable
 private fun PowerOffRow(checked: Boolean, onChecked: (Boolean) -> Unit) {
     val context = LocalContext.current
-    var explain by remember { mutableStateOf(false) }
+    val prefs = remember { Prefs.get(context) }
     var open by remember { mutableStateOf(false) }
+    var setup by remember { mutableStateOf(false) }
     var refresh by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
     val serviceOn = remember(refresh) { Protection.isPowerGuardServiceEnabled(context) }
+    val globalOn = remember(refresh) { prefs.preventPowerOff }
     ValueRow(
         str(R.string.prevent_power_off),
         when {
-            !checked -> str(R.string.off_2)
-            !serviceOn -> str(R.string.not_active_short)
-            else -> str(R.string.on_short)
+            !serviceOn -> str(R.string.po_needs_setup)
+            globalOn -> str(R.string.po_on_all)
+            checked -> str(R.string.po_on_this)
+            else -> str(R.string.off_2)
         },
-        onClick = { open = true },
+        onClick = { if (!serviceOn) setup = true else open = true },
     )
     if (open) {
-        SettingSheet(str(R.string.prevent_power_off), str(R.string.closes_the_power_menu_while_this), onDismiss = { open = false }) {
-            SwitchRow(
-                str(R.string.prevent_power_off),
-                checked,
-                { want -> if (want && !serviceOn) explain = true else onChecked(want) },
-                note = if (checked && !serviceOn) str(R.string.not_active_yet_allow_soalarm_in) else null,
-            )
+        if (globalOn) {
+            SettingSheet(str(R.string.prevent_power_off), str(R.string.po_global_on_sheet), onDismiss = { open = false }) {
+                SettingsButton(str(R.string.po_open_settings)) { open = false; setup = true }
+            }
+        } else {
+            SettingSheet(str(R.string.prevent_power_off), str(R.string.closes_the_power_menu_while_this), onDismiss = { open = false }) {
+                SwitchRow(str(R.string.prevent_power_off), checked, onChecked)
+            }
         }
     }
-    if (explain) {
+    if (setup) {
         PowerOffScreen { on ->
-            explain = false
+            setup = false
             refresh++
-            if (on) onChecked(true)
+            if (on && !prefs.preventPowerOff) onChecked(true)
         }
     }
 }

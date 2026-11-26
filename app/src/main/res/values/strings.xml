@@ -1,1208 +1,2420 @@
-<resources>
-    <string name="app_name">Solarm</string>
-
-    <!-- Alarm sound picker -->
-    <string name="sound_row_title">Alarm sound</string>
-    <string name="sound_default_name">Orkney ({app} default)</string>
-    <string name="sound_unknown_name">Alarm sound</string>
-    <string name="sound_picker_title">Alarm sound</string>
-    <string name="sound_done">Done</string>
-    <string name="sound_cancel">Cancel</string>
-    <string name="sound_playing">Playing</string>
-    <string name="sound_select">Select %1$s</string>
-
-    <!-- Common -->
-    <string name="common_cancel">Cancel</string>
-    <string name="common_agree">Agree</string>
-    <string name="common_ok">OK</string>
-    <string name="common_turn_on">Turn on</string>
-    <string name="common_back">Back</string>
-    <string name="status_on">● On</string>
-    <string name="status_off">Off</string>
-
-    <!-- Menu + Settings -->
-    <string name="menu_settings">Settings</string>
-    <string name="settings_title">Settings</string>
-    <string name="settings_protection_header">Alarm cheat prevention</string>
-
-    <string name="settings_power_title">Prevent power-off</string>
-    <string name="settings_uninstall_title">Prevent app uninstall</string>
-    <string name="settings_reliability_title">Alarm reliability</string>
-
-    <!-- Prevent power-off disclosure (shown before the system screen) -->
-    <string name="power_disclosure_title">Prevent power-off</string>
-    <string name="power_disclosure_body">{app} uses the Accessibility service only while an alarm is ringing, to close the power menu so you can\'t switch the phone off instead of waking up. It does not read or collect anything otherwise, and nothing leaves your phone.\n\nYou can turn it off any time, here or in Android Settings. Holding Power + Volume Down to force a restart can\'t be blocked — the alarm rings again after the phone turns back on.</string>
-    <string name="power_off_step">On the next screen, find {app} and turn it on.</string>
-
-    <!-- Prevent app uninstall explanation -->
-    <string name="uninstall_off_while_ringing">You can\'t turn this off while an alarm is ringing.</string>
-    <string name="admin_warning">Your alarms won\'t be protected from uninstall.</string>
-
-    <!-- Accessibility service (shown in Android\'s Accessibility settings) -->
-    <string name="power_guard_description">Solarm uses this only while an alarm is ringing, to close the power menu so you can\'t switch the phone off instead of waking up. It never reads or collects your screen content, and nothing leaves your phone.</string>
-
-    <!-- Alarm reliability checklist -->
-    <string name="reliability_title">Alarm reliability</string>
-    <string name="reliability_intro">If an alarm ever doesn\'t go off, one of these is usually why.</string>
-    <string name="reliability_fix">Fix</string>
-    <string name="reliability_mark_done">Mark done</string>
-    <string name="rel_notifications">Notifications allowed</string>
-    <string name="rel_exact">Exact alarms allowed</string>
-    <string name="rel_fullscreen">Full-screen alarm allowed</string>
-    <string name="rel_battery">Battery not restricted (alarms, and runs with the screen off)</string>
-    <string name="rel_samsung_title">Add {app} to \"Never sleeping apps\"</string>
-    <string name="rel_samsung_steps">Settings → Battery → Background usage limits → Never sleeping apps → + → {app}. Apps can\'t add themselves, so please do this once.</string>
-    <string name="rel_samsung_button">Open battery settings</string>
-
-    <!-- App texts (moved out of the Kotlin code). -->
-    <string name="a_few_minutes_after_your_alarm">A few minutes after your alarm, {app} asks if you\'re still awake. If you don\'t answer, it rings again.</string>
-    <string name="a_few_settings_so_your_alarms">A few settings so your alarms always ring</string>
-    <string name="a_plain_list_instead_of_floating">A plain list instead of floating bubbles.</string>
-    <string name="a_trophy_is_waiting_in_achievements">A trophy is waiting in Achievements.</string>
-    <string name="about">About</string>
-    <string name="about_this_chart">About this chart</string>
-    <string name="achievements">Achievements</string>
-    <string name="activity">Activity</string>
-    <string name="activity_permission_is_off_so_steps">Activity permission is off, so steps can\'t be counted.</string>
-    <string name="add">Add</string>
-    <string name="add_a_challenge">Add a challenge</string>
-    <string name="add_more_to_do_them_one">Add more to do them one after another.</string>
-    <string name="add_shoes">Add shoes</string>
-    <string name="add_soap">Add soap</string>
-    <string name="after_7_hours_of_sleep_you">After 7+ hours of sleep, you finish your challenge %1$s%% faster.</string>
-    <string name="after_less_than_7_hours_of">After less than 7 hours of sleep, you finish your challenge %1$s%% faster.</string>
-    <string name="afternoon">Afternoon</string>
-    <string name="alarm">Alarm</string>
-    <string name="alarm_off_keep_going">Alarm off. Keep going?</string>
-    <string name="alarm_options">Alarm options</string>
-    <string name="alarm_x">Alarm %1$s</string>
-    <string name="alarms">Alarms</string>
-    <string name="alarms_and_reminders">Alarms &amp; reminders</string>
-    <string name="all">All</string>
-    <string name="all_achievements">All achievements</string>
-    <string name="all_time">All time</string>
-    <string name="allow">Allow</string>
-    <string name="allow_camera">Allow camera</string>
-    <string name="allow_location">Allow location</string>
-    <string name="always_count_steps_treadmill">Always count steps (treadmill).</string>
-    <string name="always_gps_outdoors">Always GPS (outdoors).</string>
-    <string name="andromeda">Andromeda</string>
-    <string name="anti_cheat">Anti-cheat</string>
-    <string name="asks_for_one_goal_for_tomorrow">Asks for one goal for tomorrow</string>
-    <string name="asleep">Asleep</string>
-    <string name="auto">Auto</string>
-    <string name="auto_pause">Auto-pause</string>
-    <string name="auto_paused_start_moving_to_resume">Auto-paused: start moving to resume</string>
-    <string name="average_pct_2f_pct_s_on" formatted="false">Average %.2f %s on running days</string>
-    <string name="average_x">, average %1$s</string>
-    <string name="avg_pace">Avg pace</string>
-    <string name="avg_pace_2">Avg. pace</string>
-    <string name="avg_pct_1f" formatted="false">avg %.1f</string>
-    <string name="avg_sleep">Avg sleep</string>
-    <string name="avg_time_to_wake">Avg time to wake</string>
-    <string name="avg_to_fall_asleep">Avg to fall asleep</string>
-    <string name="avg_wake_up">Avg wake-up</string>
-    <string name="back">Back</string>
-    <string name="back_to_hand_washing">Back to hand washing</string>
-    <string name="bahamas">Bahamas</string>
-    <string name="bar_used_up_new_soap_unlocked">🧼 Bar used up! New soap unlocked: %1$s</string>
-    <string name="battery_unrestricted">Battery: unrestricted</string>
-    <string name="bedtime">Bedtime</string>
-    <string name="bedtime_promise_reminder">Bedtime promise reminder</string>
-    <string name="best">Best</string>
-    <string name="blue_marble">Blue Marble</string>
-    <string name="breathe_first">"🫧  Breathe first"</string>
-    <string name="breathe_in">Breathe in</string>
-    <string name="breathe_out">Breathe out</string>
-    <string name="breathe_with_the_bubble">Breathe with the bubble</string>
-    <string name="bright_enough_hold_it">Bright enough. Hold it…</string>
-    <string name="brightness_x_lux_need_x">Brightness: %1$s lux (need %2$s)</string>
-    <string name="calibrating_stand_still_for_2_s">Calibrating… stand still for 2 s</string>
-    <string name="calm_most_of_the_night">" Calm most of the night."</string>
-    <string name="camera">Camera</string>
-    <string name="camera_access_is_needed_to_scan">Camera access is needed to scan a code.</string>
-    <string name="camera_access_is_off">Camera access is off.</string>
-    <string name="camera_access_is_off_so_solve">Camera access is off, so solve 3 quick problems instead.</string>
-    <string name="camera_challenges_need_a_rear_camera">Camera challenges need a rear camera.</string>
-    <string name="camera_needed">Camera needed</string>
-    <string name="camera_problem">Camera problem</string>
-    <string name="can_t_do_it_right_now">Can\'t do it right now? Solve math instead.</string>
-    <string name="can_t_do_it_right_now_2">Can\'t do it right now? Solve math instead</string>
-    <string name="can_t_do_it_right_now_3" formatted="false">Can\'t do it right now? Available in %d:%02d</string>
-    <string name="can_t_do_it_when_the">Can\'t do it when the alarm rings? After 3 minutes you can switch to math.</string>
-    <string name="can_t_find_it_available_in" formatted="false">Can\'t find it? Available in %d:%02d</string>
-    <string name="can_t_find_it_solve_hard">Can\'t find it? Solve hard math</string>
-    <string name="can_t_wash_right_now_solve">Can\'t wash right now? Solve math instead</string>
-    <string name="cancel">Cancel</string>
-    <string name="cedar_early_bird">Cedar Early Bird</string>
-    <string name="centre_the_map_on_you">Centre the map on you</string>
-    <string name="challenge">Challenge</string>
-    <string name="challenge_2">" challenge"</string>
-    <string name="challenge_complete">Challenge complete</string>
-    <string name="challenge_lab">Challenge Lab</string>
-    <string name="challenge_test_mode">Challenge test mode</string>
-    <string name="challenge_x_x_tap_to_change">Challenge %1$s: %2$s. Tap to change.</string>
-    <string name="challenges">Challenges</string>
-    <string name="change_the_dates">Change the dates</string>
-    <string name="change_the_goal">Change the goal</string>
-    <string name="charcoal_focus">Charcoal Focus</string>
-    <string name="check">Check</string>
-    <string name="citrus_monk_mode">Citrus Monk Mode</string>
-    <string name="clean_hands_50">Clean Hands ×50</string>
-    <string name="clear">Clear</string>
-    <string name="close">Close</string>
-    <string name="close_menu">Close menu</string>
-    <string name="closes_the_power_menu_while_this">Closes the power menu while this alarm rings.</string>
-    <string name="coconut_comeback">Coconut Comeback</string>
-    <string name="code_found">Code found</string>
-    <string name="code_registered_change">Code registered ✓ · change</string>
-    <string name="color">Color</string>
-    <string name="colors">Colors</string>
-    <string name="completed">Completed</string>
-    <string name="completed_x">Completed %1$s</string>
-    <string name="consistency">Consistency</string>
-    <string name="continue_text">Continue</string>
-    <string name="copper">Copper</string>
-    <string name="couldn_t_find_the_code_solve">Couldn\'t find the code? Solve hard math instead.</string>
-    <string name="couldn_t_open_that_photo">Couldn\'t open that photo</string>
-    <string name="create">Create</string>
-    <string name="create_a_challenge">Create a challenge</string>
-    <string name="credits">Credits</string>
-    <string name="current">Current</string>
-    <string name="curtain_up">Curtain up</string>
-    <string name="daily_report">Daily report</string>
-    <string name="dark_outside_wear_something_bright_and">Dark outside? Wear something bright and stay where people can see you.</string>
-    <string name="dates">Dates</string>
-    <string name="dawn_patrol">Dawn Patrol</string>
-    <string name="dawn_runner">Dawn Runner</string>
-    <string name="daybreak">Daybreak</string>
-    <string name="deep_blue">Deep Blue</string>
-    <string name="default_gentle_wake_up">Default gentle wake-up</string>
-    <string name="default_snooze">Default snooze</string>
-    <string name="default_sound">Default sound</string>
-    <string name="default_volume">Default volume</string>
-    <string name="delete">Delete</string>
-    <string name="delete_alarm">Delete alarm</string>
-    <string name="delete_all">Delete all</string>
-    <string name="delete_run">Delete run</string>
-    <string name="delete_this_run">Delete this run?</string>
-    <string name="details">Details</string>
-    <string name="didn_t_catch_that_tap_the">Didn\'t catch that. Tap the mic and try again.</string>
-    <string name="distance">Distance</string>
-    <string name="distance_chart_average_pct_1f_pct" formatted="false">Distance chart, average %.1f %s</string>
-    <string name="distance_goal">Distance goal</string>
-    <string name="distance_per_day">Distance per day</string>
-    <string name="do_the_hand_washing_challenge_50">Do the hand-washing challenge 50 times</string>
-    <string name="don_t_skip">Don\'t skip</string>
-    <string name="done">Done</string>
-    <string name="done_2">Done!</string>
-    <string name="done_3">Done ✓</string>
-    <string name="done_first_alarm_finished_without_snooze">Done = first alarm finished without snooze. Missed = snoozed or not finished. Grey = no alarm.</string>
-    <string name="drink_a_glass_of_water">Drink a glass of water</string>
-    <string name="drink_it_all">Drink it all</string>
-    <string name="drink_some_water">Drink some water</string>
-    <string name="drink_water">Drink water</string>
-    <string name="drink_your_water_30_times">Drink your water 30 times</string>
-    <string name="drop">Drop</string>
-    <string name="duplicate_alarm">Duplicate alarm</string>
-    <string name="e_g_run_5_km_before">e.g. Run 5 km before work</string>
-    <string name="e_g_work">e.g. Work</string>
-    <string name="each_day_your_first_alarm_counts">Each day, your first alarm counts: finish its challenge without snoozing to keep the streak. Days with no alarm don\'t break it.</string>
-    <string name="each_dot_is_when_you_finished">Each dot is when you finished your first alarm that day. The line is your average.</string>
-    <string name="earliest_wake_up">Earliest wake-up</string>
-    <string name="early_bird">Early Bird</string>
-    <string name="early_bird_run">Early Bird Run</string>
-    <string name="earned">Earned</string>
-    <string name="earned_2">"Earned: "</string>
-    <string name="earned_x">, earned %1$s</string>
-    <string name="earned_x_2">Earned %1$s</string>
-    <string name="easy">Easy</string>
-    <string name="edit_alarm">Edit alarm</string>
-    <string name="elevation">Elevation</string>
-    <string name="elevation_along_the_route">Elevation along the route</string>
-    <string name="ember">Ember</string>
-    <string name="empty">Empty</string>
-    <string name="endless_voyage">Endless voyage</string>
-    <string name="eucalyptus_clear_head">Eucalyptus Clear Head</string>
-    <string name="evening">Evening</string>
-    <string name="evening_promise_reminder">Evening promise reminder</string>
-    <string name="every_0_5_km">Every 0.5 km</string>
-    <string name="every_30_finished_alarms_wear_a">Every 30 finished alarms wear a soap bar down and unlock a new one.</string>
-    <string name="every_day">Every day</string>
-    <string name="every_evening_at_x_tap_to">Every evening at %1$s. Tap to change the time.</string>
-    <string name="every_km">Every km</string>
-    <string name="every_morning_with_an_alarm_in">Every morning with an alarm in a month snooze-free (at least 20)</string>
-    <string name="exit_preview">"✕  Exit preview"</string>
-    <string name="fallback_math_would_start_now">Fallback: math would start now</string>
-    <string name="farthest_run">Farthest run</string>
-    <string name="fast">Fast</string>
-    <string name="fastest">"  ⚡ fastest"</string>
-    <string name="fastest_10k">Fastest 10K</string>
-    <string name="fastest_1_km">Fastest 1 km</string>
-    <string name="fastest_1_km_2">"Fastest 1 km: "</string>
-    <string name="fastest_1k">Fastest 1K</string>
-    <string name="fastest_5_km">Fastest 5 km</string>
-    <string name="fastest_5_km_2">"Fastest 5 km: "</string>
-    <string name="fastest_5k">Fastest 5K</string>
-    <string name="fastest_challenge">Fastest challenge</string>
-    <string name="fastest_half_marathon">Fastest half marathon</string>
-    <string name="fastest_marathon">Fastest marathon</string>
-    <string name="fastest_mile">Fastest mile</string>
-    <string name="featured_x_x_x">"Featured: %1$s. %2$s. %3$s. "</string>
-    <string name="felt_x_of_5">Felt %1$s of 5</string>
-    <string name="fight_for_today">Fight for today.</string>
-    <string name="fill_a_glass_to_set_the">Fill a glass to set the time. Off = the usual clock.</string>
-    <string name="finding_gps">Finding GPS…</string>
-    <string name="finding_your_location">Finding your location…</string>
-    <string name="finish_10_alarms_that_ring_before">Finish an alarm that rings before 6:00 on 10 mornings</string>
-    <string name="finish_a_run_to_earn_your">Finish a run to earn your first drop.</string>
-    <string name="finish_an_alarm_4_weekends_in">Finish an alarm 4 weekends in a row</string>
-    <string name="finish_the_stairs_challenge_20_times">Finish the stairs challenge 20 times</string>
-    <string name="finish_your_first_alarm_without_a">Finish a morning\'s first alarm without a snooze</string>
-    <string name="finish_your_first_run">Finish your first run</string>
-    <string name="first_10k">First 10K</string>
-    <string name="first_1k">First 1K</string>
-    <string name="first_5k">First 5K</string>
-    <string name="first_light">First Light</string>
-    <string name="first_morning">First Morning</string>
-    <string name="first_run">First Run</string>
-    <string name="fists_at_dawn">Fists at dawn</string>
-    <string name="font_barlow_condensed_the_barlow_project">"Font: Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1.\n"</string>
-    <string name="for_new_alarms">" · for new alarms"</string>
-    <string name="forest">Forest</string>
-    <string name="free_run">Free run</string>
-    <string name="fresh_air">Fresh Air</string>
-    <string name="from_gallery">From gallery</string>
-    <string name="full">Full</string>
-    <string name="full_glass">Full Glass</string>
-    <string name="full_screen_alarms">Full-screen alarms</string>
-    <string name="gallery">Gallery</string>
-    <string name="gentle_wake_up">Gentle wake-up</string>
-    <string name="getting_gps_ready">Getting GPS ready…</string>
-    <string name="glass_x_percent_full">Glass %1$s percent full</string>
-    <string name="go">GO!</string>
-    <string name="go_all_the_way_back_down">Go all the way back down.</string>
-    <string name="goal">"Goal: "</string>
-    <string name="goal_reached_well_done">Goal reached. Well done.</string>
-    <string name="goal_x_x">Goal %1$s %2$s</string>
-    <string name="going_down">Going down</string>
-    <string name="going_up">Going up</string>
-    <string name="gold">Gold</string>
-    <string name="good_morning">Good morning!</string>
-    <string name="good_night">Good night 🌙</string>
-    <string name="good_night_2">"🌙  Good night"</string>
-    <string name="good_night_3">Good night</string>
-    <string name="got_it">Got it</string>
-    <string name="gps_accuracy_x_m">GPS accuracy: %1$s m</string>
-    <string name="gps_outdoors_steps_indoors_switches_by">GPS outdoors, steps indoors. Switches by itself during the run.</string>
-    <string name="gps_signal">"GPS signal: "</string>
-    <string name="gps_steps">"GPS + steps · "</string>
-    <string name="gps_x_m">GPS ±%1$s m</string>
-    <string name="grey_glacier">Grey Glacier</string>
-    <string name="growth">Growth</string>
-    <string name="habit">Habit</string>
-    <string name="half">Half</string>
-    <string name="hard">Hard</string>
-    <string name="hide">Hide</string>
-    <string name="hide_more_options">Hide more options ▴</string>
-    <string name="hide_the_hidden_ones">Hide the hidden ones</string>
-    <string name="himalayas">Himalayas</string>
-    <string name="history">History</string>
-    <string name="hold">Hold</string>
-    <string name="hold_on_a_moment">Hold on a moment…</string>
-    <string name="hold_the_glass_still">Hold the glass still</string>
-    <string name="hold_to_stop">Hold to stop</string>
-    <string name="holy_moly">Holy moly</string>
-    <string name="honey_momentum">Honey Momentum</string>
-    <string name="hour_earlier">Hour earlier</string>
-    <string name="hour_later">Hour later</string>
-    <string name="hours_minutes">Hours : Minutes</string>
-    <string name="hours_of_sleep_per_night_this">Hours of sleep per night this week</string>
-    <string name="how_did_it_feel">How did it feel?</string>
-    <string name="how_long_you_slept_each_night">How long you slept each night this week, from movement and the Sleep API.</string>
-    <string name="how_many_snoozes_new_alarms_allow">How many snoozes new alarms allow (Off = none).</string>
-    <string name="how_sleep_tracking_works">How sleep tracking works</string>
-    <string name="i_heard_x">I heard: “%1$s”</string>
-    <string name="i_m_awake">I\'m awake</string>
-    <string name="i_m_up">I\'m up</string>
-    <string name="in_for_4_hold_for_7">In for 4, hold for 7, out for 8.</string>
-    <string name="indoor">"Indoor · "</string>
-    <string name="indoor_counting_steps">Indoor · counting steps</string>
-    <string name="intervals">Intervals</string>
-    <string name="intervals_done">Intervals done</string>
-    <string name="intervals_fast_first">Intervals. Fast first.</string>
-    <string name="iron_will">Iron Will</string>
-    <string name="it_only_works_while_a_sleep">" It only works while a sleep session (Good night) is on."</string>
-    <string name="jar_x_of_x_drops">Jar %1$s of %2$s drops</string>
-    <string name="jupiter">Jupiter</string>
-    <string name="keep_climbing">Keep climbing.</string>
-    <string name="keep_climbing_the_height_change_isn">Keep climbing: the height change isn\'t enough yet.</string>
-    <string name="keep_going">Keep going!</string>
-    <string name="keep_sailing">Keep sailing.</string>
-    <string name="kilometres">Kilometres</string>
-    <string name="kilometres_or_miles_for_distance_and">Kilometres or miles for distance and pace.</string>
-    <string name="kilometres_per_day_this_week">Kilometres per day this week</string>
-    <string name="kilometres_you_ran_each_day_this">Kilometres you ran each day this week.</string>
-    <string name="km">" /km"</string>
-    <string name="km_x">Km %1$s</string>
-    <string name="lake">Lake</string>
-    <string name="last_day">Last day</string>
-    <string name="lavender_discipline">Lavender Discipline</string>
-    <string name="legends">Legends</string>
-    <string name="less_precise_on_this_phone_no">Less precise on this phone (no barometer, so only steps are counted).</string>
-    <string name="less_than_a_minute">less than a minute</string>
-    <string name="lets_soalarm_ring_at_the_exact">Lets {app} ring at the exact minute you chose.</string>
-    <string name="lets_the_alarm_screen_open_over">Lets the alarm screen open over your lock screen.</string>
-    <string name="like_the_toothpaste_in_the_bathroom">like the toothpaste in the bathroom. You\'ll scan it to stop the alarm.</string>
-    <string name="listening">🎙️ Listening…</string>
-    <string name="location_and_activity_are_both_off">Location and activity are both off, so the run can\'t measure distance. Allow one of them to start.</string>
-    <string name="location_is_off">Location is off</string>
-    <string name="location_is_off_allow_it_or">Location is off. Allow it, or set tracking to Auto or Steps.</string>
-    <string name="location_isn_t_allowed">Location isn\'t allowed</string>
-    <string name="locked">Locked</string>
-    <string name="locked_2">, locked</string>
-    <string name="locked_soap">Locked soap</string>
-    <string name="locked_x">, locked. %1$s</string>
-    <string name="longest_run">Longest run</string>
-    <string name="longest_run_2">"Longest run: "</string>
-    <string name="longest_streak">Longest streak</string>
-    <string name="looking_for_gps">Looking for GPS…</string>
-    <string name="loud_moments_the_optional_sounds_diary">Loud moments the optional sounds diary kept this week (clips are deleted after 7 days).</string>
-    <string name="map_of_the_route">Map of the route</string>
-    <string name="map_of_your_area">Map of your area</string>
-    <string name="map_of_your_area_with_your">Map of your area, with your position</string>
-    <string name="maps_openstreetmap_contributors_openstreetmap_or">"Maps: © OpenStreetMap contributors (openstreetmap.org/copyright).\n"</string>
-    <string name="matcha_calm_fire">Matcha Calm Fire</string>
-    <string name="math">Math</string>
-    <string name="math_x">Math · %1$s</string>
-    <string name="medium">Medium</string>
-    <string name="meet_your_weekly_goal_x_weeks">Meet your weekly goal %1$s weeks in a row</string>
-    <string name="mi">" /mi"</string>
-    <string name="miles">Miles</string>
-    <string name="min_km">Min / km</string>
-    <string name="min_km_goal">Min / km (goal)</string>
-    <string name="minus">Minus</string>
-    <string name="minute_earlier">Minute earlier</string>
-    <string name="minute_later">Minute later</string>
-    <string name="missed">Missed</string>
-    <string name="month">Month</string>
-    <string name="monthly">Monthly</string>
-    <string name="more_options">More options ▾</string>
-    <string name="more_options_2">More options</string>
-    <string name="morning">Morning</string>
-    <string name="morning_star">Morning Star</string>
-    <string name="mornings">Mornings</string>
-    <string name="mostly_calm_a_few_restless_moments">" Mostly calm, a few restless moments."</string>
-    <string name="nature">Nature</string>
-    <string name="needed_to_show_the_alarm_screen">Needed to show the alarm screen when an alarm rings.</string>
-    <string name="negative_split">Negative Split</string>
-    <string name="new_text">New</string>
-    <string name="new_alarm">New alarm</string>
-    <string name="new_level">New level</string>
-    <string name="new_record">"🏅 New record! "</string>
-    <string name="new_runs_use_the_shoe_marked">New runs use the shoe marked “in use”. Change it on a run\'s summary.</string>
-    <string name="new_x_earned_x">New: %1$s, earned %2$s</string>
-    <string name="next_alarm">"Next alarm: "</string>
-    <string name="next_alarm_in">"Next alarm in "</string>
-    <string name="night">Night</string>
-    <string name="night_details">Night details</string>
-    <string name="night_owl">Night Owl</string>
-    <string name="night_owl_run">Night Owl Run</string>
-    <string name="night_shift">Night Shift</string>
-    <string name="night_sounds">Night sounds</string>
-    <string name="night_sounds_diary">Night sounds diary</string>
-    <string name="no_alarm">No alarm</string>
-    <string name="no_alarm_set">No alarm set</string>
-    <string name="no_alarms_yet">No alarms yet</string>
-    <string name="no_good_gps_signal_so_walk">No good GPS signal, so walk %1$s steps instead.</string>
-    <string name="no_music_app_found">No music app found</string>
-    <string name="no_rear_camera_was_found">No rear camera was found.</string>
-    <string name="no_rear_camera_was_found_so">No rear camera was found, so solve 3 quick problems instead.</string>
-    <string name="no_runs_yet">No runs yet.</string>
-    <string name="no_runs_yet_tap_roger_that">No runs yet. Tap ROGER THAT on the Run page.</string>
-    <string name="no_settings_for_this_one">No settings for this one.</string>
-    <string name="no_sink_nearby_solve_x_harder">No sink nearby? Solve %1$s harder problems instead.</string>
-    <string name="no_sleep_yet">No sleep yet</string>
-    <string name="no_snooze">No snooze</string>
-    <string name="no_sounds_noticed">No sounds noticed.</string>
-    <string name="no_wake_ups_yet">No wake-ups yet.</string>
-    <string name="none">None</string>
-    <string name="none_2">✓ None</string>
-    <string name="none_noticed">None noticed.</string>
-    <string name="not_active_yet_allow_soalarm_in">Not active yet: allow {app} in Accessibility settings.</string>
-    <string name="not_finished">Not finished</string>
-    <string name="not_now">Not now</string>
-    <string name="not_quite_here_is_a_new">Not quite. Here is a new one.</string>
-    <string name="not_quite_tap_the_mic_and">Not quite. Tap the mic and say it again.</string>
-    <string name="not_yet">Not yet</string>
-    <string name="notifications">Notifications</string>
-    <string name="now_come_back_down">Now come back down</string>
-    <string name="now_drink_it_all">Now drink it all</string>
-    <string name="now_drink_some">Now drink some</string>
-    <string name="ocean">Ocean</string>
-    <string name="ocean_mint">Ocean Mint</string>
-    <string name="of_x">of %1$s</string>
-    <string name="of_x_m">of %1$s m</string>
-    <string name="off">, off</string>
-    <string name="off_2">Off</string>
-    <string name="on">, on</string>
-    <string name="on_samsung_also_add_soalarm_to">"\n\nOn Samsung, also add {app} to \"Never sleeping apps\" (Settings → Battery → Background usage limits)."</string>
-    <string name="once">Once</string>
-    <string name="one_goal_for_tomorrow_you_ll">One goal for tomorrow. You\'ll see it when your alarm rings.</string>
-    <string name="one_hand_is_enough">One hand is enough 🖐️</string>
-    <string name="open">Open</string>
-    <string name="open_accessibility_settings">Open Accessibility settings</string>
-    <string name="open_your_music_app">Open your music app</string>
-    <string name="over_600_km_these_may_be">Over 600 km: these may be worn out. Time to check them.</string>
-    <string name="pace">Pace</string>
-    <string name="pace_goal">Pace goal</string>
-    <string name="pace_over_the_run">Pace over the run</string>
-    <string name="pace_x_km">Pace %1$s /km</string>
-    <string name="pace_x_minutes_x_per_kilometre">Pace %1$s minutes %2$s per kilometre.</string>
-    <string name="passed">Passed ✅</string>
-    <string name="passed_2">✅ Passed</string>
-    <string name="pause">Pause</string>
-    <string name="pause_the_run_when_you_stop">Pause the run when you stop moving for 10 s.</string>
-    <string name="paused">Paused</string>
-    <string name="pct_0f_km" formatted="false">%.0f km</string>
-    <string name="pct_0f_km_and_more" formatted="false">%,.0f km and more</string>
-    <string name="pct_0f_min" formatted="false">%.0f min</string>
-    <string name="pct_0f_mornings_and_more" formatted="false">%,.0f mornings and more</string>
-    <string name="pct_0f_pct_0f_days" formatted="false">%.0f / %.0f days</string>
-    <string name="pct_0f_pct_0f_mornings" formatted="false">%,.0f – %,.0f mornings</string>
-    <string name="pct_0f_pct_0f_runs" formatted="false">%.0f / %.0f runs</string>
-    <string name="pct_0f_pct_1f_km" formatted="false">%,.0f – %,.1f km</string>
-    <string name="pct_0f_runs" formatted="false">%.0f runs</string>
-    <string name="pct_1f_km" formatted="false">%.1f km</string>
-    <string name="pct_1f_pct_0f_km" formatted="false">%.1f / %.0f km</string>
-    <string name="pct_2f_km" formatted="false">%.2f km</string>
-    <string name="pct_2f_mi" formatted="false">%.2f mi</string>
-    <string name="peppermint_pace">Peppermint Pace</string>
-    <string name="permission_for_x_is_off">Permission for %1$s is off.</string>
-    <string name="permission_needed">Permission needed</string>
-    <string name="personal_records">Personal records</string>
-    <string name="pick_a_song">"♪  Pick a song"</string>
-    <string name="pillars_of_creation">Pillars of Creation</string>
-    <string name="platinum">Platinum</string>
-    <string name="play">▶ Play</string>
-    <string name="point_the_camera_at_a_barcode">"Point the camera at a barcode or QR code somewhere away from your bed, "</string>
-    <string name="portal">Portal</string>
-    <string name="prevent_power_off">Prevent power-off</string>
-    <string name="preview">Preview</string>
-    <string name="preview_alarm">Preview alarm</string>
-    <string name="preview_snooze_isn_t_used">Preview: snooze isn\'t used</string>
-    <string name="problem_x_of_x">Problem %1$s of %2$s</string>
-    <string name="promise_keeper">Promise Keeper</string>
-    <string name="push_ups">Push-ups</string>
-    <string name="push_ups_x">Push-ups · %1$s</string>
-    <string name="quick_alarm">Quick alarm</string>
-    <string name="rang_x_off_x_x">Rang %1$s · off %2$s · %3$s</string>
-    <string name="reach_the_top">Reach the top</string>
-    <string name="recent_activity">Recent activity</string>
-    <string name="records">Records</string>
-    <string name="register_a_code">Register a code</string>
-    <string name="register_a_code_to_save">Register a code to save</string>
-    <string name="register_the_code_to_scan">Register the code to scan</string>
-    <string name="reliability">Reliability</string>
-    <string name="remove">Remove</string>
-    <string name="rename">Rename</string>
-    <string name="rename_run">Rename run</string>
-    <string name="repeat">Repeat</string>
-    <string name="report">Report</string>
-    <string name="rest_days_are_part_of_training">Rest days are part of training, so your streak counts weeks, not days.</string>
-    <string name="restless_for_a_good_part_of">" Restless for a good part of the night."</string>
-    <string name="restless_periods">Restless periods</string>
-    <string name="resume">Resume</string>
-    <string name="retire">Retire</string>
-    <string name="retired">Retired</string>
-    <string name="ring_up_to_this_early_during">Ring up to this early during light sleep (needs Good night).</string>
-    <string name="ring_wallpaper">Ring wallpaper</string>
-    <string name="ringing_alarms">Ringing alarms</string>
-    <string name="rings_in">"Rings in "</string>
-    <string name="rings_in_less_than_a_minute">Rings in less than a minute</string>
-    <string name="rings_once_then_deletes_itself">Rings once, then deletes itself.</string>
-    <string name="rise">Rise</string>
-    <string name="rise_2">Rise.</string>
-    <string name="rise_and_win">Rise and win</string>
-    <string name="rise_to_the_light">Rise to the light.</string>
-    <string name="river">River</string>
-    <string name="roger_that">Roger that!</string>
-    <string name="roger_that_start_the_run">Roger that. Start the run</string>
-    <string name="rose_grit">Rose Grit</string>
-    <string name="round_x_of_x">Round %1$s of %2$s</string>
-    <string name="rounds">Rounds:</string>
-    <string name="routes_are_stored_only_on_this">Routes are stored only on this phone.</string>
-    <string name="routes_are_stored_only_on_this_2">Routes are stored only on this phone. Open a run to delete it.</string>
-    <string name="rub_your_hand">Rub your hand</string>
-    <string name="run">Run</string>
-    <string name="run_10_km_in_one_go">Run 10 km in one go</string>
-    <string name="run_1_km_in_one_go">Run 1 km in one go</string>
-    <string name="run_21_1_km_in_one">Run 21.1 km in one go</string>
-    <string name="run_5_km_in_one_go">Run 5 km in one go</string>
-    <string name="run_as_you_like">Run as you like</string>
-    <string name="run_complete">Run complete</string>
-    <string name="run_levels">Run levels</string>
-    <string name="run_on_12_different_days">Run on 12 different days</string>
-    <string name="run_settings">Run settings</string>
-    <string name="run_summary">Run summary</string>
-    <string name="run_the_second_half_faster_than">Run the second half faster than the first (2 km or more)</string>
-    <string name="run_x_km_in_one_calendar">Run %1$s km in one calendar month</string>
-    <string name="run_x_km_in_total">Run %1$s km in total</string>
-    <string name="run_x_km_on_a_saturday">Run %1$s km on a Saturday or Sunday</string>
-    <string name="run_x_km_this_month">Run %1$s km this month</string>
-    <string name="run_x_km_this_week">Run %1$s km this week</string>
-    <string name="running">Running</string>
-    <string name="running_in_the_dark">Running in the dark</string>
-    <string name="runs">Runs</string>
-    <string name="save">Save</string>
-    <string name="save_frame">Save frame</string>
-    <string name="say_promise">Say promise</string>
-    <string name="say_this_out_loud">Say this out loud:</string>
-    <string name="say_your_promise">Say your promise</string>
-    <string name="say_your_promise_30_times">Say your promise 30 times</string>
-    <string name="say_your_promise_in_the_light">Say your promise in the light</string>
-    <string name="scan_again">Scan again</string>
-    <string name="scan_code">Scan code</string>
-    <string name="scan_your_registered_code_to_stop">Scan your registered code to stop the alarm</string>
-    <string name="sea">Sea</string>
-    <string name="sea_salt_resolve">Sea Salt Resolve</string>
-    <string name="seconds_left">seconds left</string>
-    <string name="see_the_collection">See the collection</string>
-    <string name="settings">Settings</string>
-    <string name="shoes">Shoes</string>
-    <string name="show">Show</string>
-    <string name="show_a_glass_more_than_half">Show a glass more than half full</string>
-    <string name="show_hidden_x">Show hidden (%1$s)</string>
-    <string name="show_the_exact_time">Show the exact time</string>
-    <string name="show_the_summary">Show the summary</string>
-    <string name="show_your_hand_to_the_camera">Show your hand to the camera</string>
-    <string name="shown_while_a_run_or_a">Shown while a run or a sleep session is active</string>
-    <string name="shows_the_alarm_screen_when_an">Shows the alarm screen when an alarm rings</string>
-    <string name="silver">Silver</string>
-    <string name="simple_list">Simple list</string>
-    <string name="skip_once">Skip once</string>
-    <string name="skip_the_countdown">Skip the countdown</string>
-    <string name="skipping">"Skipping "</string>
-    <string name="skipping_next">, skipping next</string>
-    <string name="sleep">Sleep</string>
-    <string name="sleep_per_night">Sleep per night</string>
-    <string name="sleep_tracking_can_t_see_sleep">Sleep tracking can\'t see sleep stages; it shows patterns only.</string>
-    <string name="sleep_tracking_is_off">Sleep tracking is off</string>
-    <string name="sleep_tracking_is_on_it_ends">Sleep tracking is on. It ends when your alarm is dismissed.</string>
-    <string name="sleeping_since_x">Sleeping since %1$s 🌙</string>
-    <string name="sleeping_tap_for_i_m_up">"🌙  Sleeping… tap for \"I\'m up\""</string>
-    <string name="smart_wake_for_new_alarms">Smart wake for new alarms</string>
-    <string name="smart_wake_ring_up_to_this">Smart wake: ring up to this many minutes early if you\'re sleeping lightly</string>
-    <string name="snooze">Snooze</string>
-    <string name="snooze_free_week">Snooze-Free Week</string>
-    <string name="snoozed">Snoozed</string>
-    <string name="snoozed_for_x_min">Snoozed for %1$s min</string>
-    <string name="soalarm_x">{app} %1$s</string>
-    <string name="soap_collection">Soap collection</string>
-    <string name="soap_confirmed_now_just_rub">✅ Soap confirmed. Now just rub.</string>
-    <string name="soap_found_keep_lathering">Soap found, keep lathering…</string>
-    <string name="soap_x_x_of_x_washes">Soap: %1$s, %2$s of %3$s washes used. Opens your soap collection.</string>
-    <string name="solve_a_holy_moly_math_challenge">Solve a Holy moly math challenge</string>
-    <string name="solve_x_math_problems_to_stop">Solve %1$s math problems to stop the alarm</string>
-    <string name="sound">Sound</string>
-    <string name="space">Space</string>
-    <string name="speech_recognition_couldn_t_start">Speech recognition couldn\'t start.</string>
-    <string name="speech_recognition_isn_t_available_on">Speech recognition isn\'t available on this phone.</string>
-    <string name="splits">Splits</string>
-    <string name="spoken_during_a_run">Spoken during a run.</string>
-    <string name="stair_climber">Stair Climber</string>
-    <string name="stairs">Stairs</string>
-    <string name="stairs_x">Stairs · %1$s</string>
-    <string name="stairs_x_up_x_down">Stairs: %1$s up, %2$s down</string>
-    <string name="start">Start</string>
-    <string name="start_a_run_after_21_00">Start a run after 21:00</string>
-    <string name="start_a_run_before_7_00">Start a run before 7:00</string>
-    <string name="start_a_run_within_30_minutes">Start a run within 30 minutes of finishing an alarm</string>
-    <string name="start_again_today">Start again today.</string>
-    <string name="start_run">Start run</string>
-    <string name="step_outside">Step outside</string>
-    <string name="step_outside_10_times">Step outside 10 times</string>
-    <string name="step_through">Step through.</string>
-    <string name="steps">Steps</string>
-    <string name="still_awake">Still awake?</string>
-    <string name="stop">Stop</string>
-    <string name="stop_2">■ Stop</string>
-    <string name="stop_press_and_hold_to_finish">Stop. Press and hold to finish the run</string>
-    <string name="stop_the_run">Stop the run</string>
-    <string name="stops_android_from_putting_soalarm_to">Stops Android from putting {app} to sleep, so alarms aren\'t missed.</string>
-    <string name="streak">Streak</string>
-    <string name="streak_0_days_start_again_today">Streak 0 days. Start again today.</string>
-    <string name="stream">Stream</string>
-    <string name="stride_length">Stride length</string>
-    <string name="success">Success</string>
-    <string name="summit">Summit</string>
-    <string name="sunrise">Sunrise</string>
-    <string name="t_10_runs_within_30_minutes_of">10 runs within 30 minutes of your alarm</string>
-    <string name="t_1_2_digit_and">1–2 digit + and −</string>
-    <string name="t_1_min">&lt; 1 min</string>
-    <string name="t_1_pct_better_every_day" formatted="false">1% better every day</string>
-    <string name="t_2_digit_1_digit_exact_3">2-digit × 1-digit, exact ÷, 3-digit ±</string>
-    <string name="t_2_digit_2_digit_3_step">2-digit × 2-digit, 3-step mixed</string>
-    <string name="t_3_2_1_countdown">3-2-1 countdown</string>
-    <string name="t_3_digit_2_digit_long_squares">3-digit × 2-digit, long ÷, squares up to 50</string>
-    <string name="t_3_digit_3_digit_a_b">3-digit × 3-digit, (a×b)−(c×d), equations</string>
-    <string name="t_5_runs_that_start_after_20">5 runs that start after 20:00</string>
-    <string name="t_7_days_in_a_row_with">7 alarm mornings in a row without a snooze (days with no alarm don\'t break it)</string>
-    <string name="t_8_runs_that_start_before_8">8 runs that start before 8:00</string>
-    <string name="tap_and_speak">"🎙️  Tap and speak"</string>
-    <string name="tap_to_add_one_to_stop">"Tap + to add one. To stop it in the morning, you\'ll wash your hand with soap for "</string>
-    <string name="tap_to_skip">Tap to skip</string>
-    <string name="tap_within_60_s">Tap within 60 s.</string>
-    <string name="tap_within_60_s_or_your">Tap within 60 s, or your alarm rings again.</string>
-    <string name="target_x">Target %1$s</string>
-    <string name="test_again">Test again</string>
-    <string name="test_wash_check">Test wash check</string>
-    <string name="test_wash_check_no_alarm">Test wash check (no alarm)</string>
-    <string name="that_s_a_different_code_find">That\'s a different code. Find the one you registered.</string>
-    <string name="the_camera_could_not_start">The camera could not start.</string>
-    <string name="the_camera_could_not_start_so">The camera could not start, so solve 3 quick problems instead.</string>
-    <string name="the_camera_is_not_sending_pictures">The camera is not sending pictures, so solve 3 quick problems instead.</string>
-    <string name="the_climb">The climb</string>
-    <string name="the_hand_tracker_could_not_start">The hand tracker could not start, so solve 3 quick problems instead.</string>
-    <string name="the_night_as_bubbles_x_half">The night as bubbles: %1$s half hours, %2$s percent calm, %3$s with sounds</string>
-    <string name="the_run_and_its_route_are">The run and its route are removed from this phone. This can\'t be undone.</string>
-    <string name="the_show_begins">The show begins.</string>
-    <string name="the_wash_check_uses_the_camera">The wash check uses the camera. Pictures never leave your phone.</string>
-    <string name="then_start_good_night">Then start Good night</string>
-    <string name="they_run_in_this_order_the">They run in this order. The alarm stops after the last one.</string>
-    <string name="this_app_may_lose_access_to">This app may lose access to the song after a restart; Orkney will play then.</string>
-    <string name="this_month">This month</string>
-    <string name="this_phone_has_no_gps">This phone has no GPS.</string>
-    <string name="this_phone_has_no_light_sensor">This phone has no light sensor.</string>
-    <string name="this_phone_has_no_step_sensor">This phone has no step sensor.</string>
-    <string name="this_run_was_too_short_to">This run was too short to save.</string>
-    <string name="this_week">This week</string>
-    <string name="this_week_2">"This week  "</string>
-    <string name="this_week_tap_to_set_a">this week · tap to set a distance goal</string>
-    <string name="this_would_have_stopped_the_alarm">This would have stopped the alarm.</string>
-    <string name="tide">Tide</string>
-    <string name="time">Time</string>
-    <string name="to_sense_when_you_sleep_soalarm">"\n\nTo sense when you sleep, {app} needs the physical activity permission."</string>
-    <string name="to_track_runs_with_the_screen">To track runs with the screen off, allow {app} to run in the background.</string>
-    <string name="today_s_promise">Today\'s promise</string>
-    <string name="today_you_promised_x">Today you promised: %1$s</string>
-    <string name="tomorrow_s_promise">Tomorrow\'s promise</string>
-    <string name="tomorrow_s_promise_2">"✍️  Tomorrow\'s promise"</string>
-    <string name="too_dark_again_keep_the_light">Too dark again. Keep the light on.</string>
-    <string name="top_level_reached">Top level reached</string>
-    <string name="torres_del_paine">Torres del Paine</string>
-    <string name="total_kilometres">Total kilometres</string>
-    <string name="track_my_sleep">Track my sleep</string>
-    <string name="track_with_the_screen_off">Track with the screen off</string>
-    <string name="tracking">Tracking</string>
-    <string name="trophies">Trophies</string>
-    <string name="trophy_x_x">Trophy: %1$s, %2$s</string>
-    <string name="try_a_sensor_or_camera_challenge">Try a sensor or camera challenge without an alarm.</string>
-    <string name="try_again">Try again</string>
-    <string name="try_the_hand_washing_camera_check">Try the hand-washing camera check.</string>
-    <string name="turn_on">Turn on</string>
-    <string name="turn_on_the_light_or_open">Turn on the light or open the curtains</string>
-    <string name="twilight">Twilight</string>
-    <string name="type_a_time">Type a time</string>
-    <string name="type_hours_and_minutes_e_g">Type hours and minutes, e.g. 045 = 0:45</string>
-    <string name="type_minutes_and_seconds_e_g">Type minutes and seconds, e.g. 550 = 5:50 per km</string>
-    <string name="type_the_time">Type the time</string>
-    <string name="underwater_dawn">Underwater dawn</string>
-    <string name="undo">" · Undo"</string>
-    <string name="undo_skip">Undo skip</string>
-    <string name="units">Units</string>
-    <string name="use_a_clear_glass_fit_it">Use a clear glass. Fit it inside the frame: rim at the top, base at the bottom.</string>
-    <string name="use_a_clear_glass_so_the">Use a clear glass, so the water line is visible. Keep it by your bed or in the kitchen.</string>
-    <string name="use_the_same_glass_as_before">Use the same glass as before</string>
-    <string name="use_this_code">Use this code</string>
-    <string name="used_for_indoor_runs_distance_steps">Used for indoor runs: distance = steps × stride.</string>
-    <string name="used_only_while_an_alarm_rings">"Used only while an alarm rings, to check you\'re washing your hand with soap "</string>
-    <string name="version">Version</string>
-    <string name="very_hard">Very hard</string>
-    <string name="vibrate">Vibrate</string>
-    <string name="view_all">View all</string>
-    <string name="view_daily_report">View daily report</string>
-    <string name="view_levels">View levels</string>
-    <string name="violet">Violet</string>
-    <string name="voice_updates">Voice updates</string>
-    <string name="volume_rises_slowly_over_this_time">Volume rises slowly over this time.</string>
-    <string name="volume_x_pct_pct">Volume: %1$s%%</string>
-    <string name="waiting_for_a_gps_signal">Waiting for a GPS signal…</string>
-    <string name="waiting_for_better">" (waiting for better)"</string>
-    <string name="wake">Wake</string>
-    <string name="wake_and_run">Wake &amp; Run</string>
-    <string name="wake_levels">Wake levels</string>
-    <string name="wake_time">Wake time</string>
-    <string name="wake_up">Wake up!</string>
-    <string name="wake_up_2">Wake up</string>
-    <string name="wake_up_challenges">Wake-up challenges</string>
-    <string name="wake_up_check">Wake-up check</string>
-    <string name="wake_up_times">Wake-up times</string>
-    <string name="wake_up_times_this_week">Wake-up times this week</string>
-    <string name="waking_from_light_sleep_feels_easier">Waking from light sleep feels easier. With a %1$s-min window, {app} may ring between %2$s and %3$s, but never after %4$s.</string>
-    <string name="wallpaper">Wallpaper</string>
-    <string name="wallpaper_images_nasa_public_domain_and">Wallpaper images (NASA, public domain) and map data © OpenStreetMap contributors.</string>
-    <string name="wash_hands">Wash hands</string>
-    <string name="wash_your_hand_with_soap_for">Wash your hand with soap for %1$s seconds to stop the alarm</string>
-    <string name="wash_your_hand_with_soap_to">Wash your hand with soap to stop the alarm</string>
-    <string name="water_clock_time_picker">Water clock time picker</string>
-    <string name="water_clock_x_drag_up_or">Water clock, %1$s. Drag up or down for the hour, sideways for minutes, or tap the time to type it.</string>
-    <string name="water_level_x_percent">Water level %1$s percent</string>
-    <string name="week">Week</string>
-    <string name="weekdays">Weekdays</string>
-    <string name="weekend_warrior">Weekend Warrior</string>
-    <string name="weekend_x_k">Weekend %1$sK</string>
-    <string name="weekends">Weekends</string>
-    <string name="weekly">Weekly</string>
-    <string name="what_s_one_thing_you_ll">What\'s one thing you\'ll do tomorrow? You\'ll see it when your alarm rings.</string>
-    <string name="while_this_alarm_rings_soalarm_closes">While this alarm rings, {app} closes the power menu so you can\'t switch the phone off to escape. You need to allow it once in Accessibility settings.</string>
-    <string name="win_the_morning">Win the morning</string>
-    <string name="without_the_physical_activity_permission_soalarm">Without the physical activity permission {app} can\'t sense your sleep. Everything else works as usual.</string>
-    <string name="x_by_x_x">%1$s by %2$s %3$s</string>
-    <string name="x_distance">%1$s distance</string>
-    <string name="x_h_x_min">%1$s h %2$s min</string>
-    <string name="x_kcal_estimate">~%1$s kcal (estimate)</string>
-    <string name="x_km_between_monday_and_sunday">%1$s km between Monday and Sunday</string>
-    <string name="x_km_in_x">%1$s km in %2$s</string>
-    <string name="x_km_total">%1$s km Total</string>
-    <string name="x_locked">%1$s, locked</string>
-    <string name="x_m_climb">" · ↑ %1$s m climb"</string>
-    <string name="x_min">%1$s min</string>
-    <string name="x_month">%1$s Month</string>
-    <string name="x_not_yet">%1$s: not yet</string>
-    <string name="x_of_x_earned">%1$s of %2$s earned</string>
-    <string name="x_of_x_soaps_current_x">%1$s of %2$s soaps · current: %3$s</string>
-    <string name="x_pct_pct_for_new_alarms">%1$s%% · for new alarms</string>
-    <string name="x_percent_done">%1$s percent done</string>
-    <string name="x_percent_of_your_goal">%1$s percent of your goal</string>
-    <string name="x_push_ups">%1$s push-ups</string>
-    <string name="x_seconds_one_hand_is_enough">%1$s seconds. One hand is enough.</string>
-    <string name="x_seconds_pictures_never_leave_your">(%1$s seconds). Pictures never leave your phone.</string>
-    <string name="x_snooze">"%1$s  Snooze"</string>
-    <string name="x_snooze_free_mornings_in_one">%1$s snooze-free mornings in one month</string>
-    <string name="x_solve_math_instead">%1$s Solve math instead.</string>
-    <string name="x_total">"%1$s total: "</string>
-    <string name="x_unlocked">%1$s, unlocked</string>
-    <string name="x_use_can_t_do_it">%1$s Use \"Can\'t do it right now?\" below when it unlocks.</string>
-    <string name="x_weeks">%1$s Weeks</string>
-    <string name="x_x_run">%1$s %2$s Run</string>
-    <string name="x_x_s_round_x_x">%1$s · %2$s s · round %3$s/%4$s</string>
-    <string name="x_x_to_x">%1$s %2$s to %3$s</string>
-    <string name="x_you_can_switch_to_hard">%1$s You can switch to hard math instead.</string>
-    <string name="yearly">Yearly</string>
-    <string name="you">You</string>
-    <string name="you_ll_say_it_out_loud">You\'ll say it out loud. %1$s/%2$s</string>
-    <string name="you_re_going_down">You\'re going down ↓</string>
-    <string name="you_re_going_up">You\'re going up ↑</string>
-    <string name="you_slept_x_x">You slept %1$s.%2$s</string>
-    <string name="your_best_ever_across_all_runs">Your best ever, across all runs.</string>
-    <string name="your_challenges">Your challenges</string>
-    <string name="your_first_alarm_each_day_counts">Your first alarm each day counts: finish it without snoozing.</string>
-    <string name="your_level">, your level</string>
-    <string name="your_photo">Your photo</string>
-    <string name="needs_rear_camera">Needs a rear camera</string>
-    <string name="pushup_setup">Prop your phone up so the BACK camera faces you, 1–2 m away.</string>
-    <string name="sleep_explanation">Your phone measures when you sleep, how long, and how restless you are, using movement and sound. It can\'t see sleep stages like deep sleep or REM — only medical devices can. Use it to spot patterns, not to diagnose anything.</string>
-    <string name="night_sounds_explanation">{app} listens for loud sounds while you sleep and keeps short clips on your phone for 7 days. Nothing leaves your phone.</string>
-    <string name="sec_mornings">Mornings</string>
-    <string name="sec_monthly_mornings">Monthly mornings</string>
-    <string name="sec_first_steps">First steps</string>
-    <string name="sec_monthly_distance">Monthly distance</string>
-    <string name="sec_week_streaks">Week streaks</string>
-    <string name="sec_weekend_runs">Weekend runs</string>
-    <string name="sec_more">More</string>
-    <string name="of_x_km_this_month_tap">of %1$s km this month · tap to change</string>
-    <string name="of_x_km_this_week_tap">of %1$s km this week · tap to change</string>
-    <string name="unit_d">%1$s d</string>
-    <string name="unit_h">%1$s h</string>
-    <string name="pace_x_minutes_x_per_mile">Pace %1$s minutes %2$s per mile.</string>
-    <plurals name="pl_morning_streak">
-        <item quantity="one">%1$s-Morning Streak</item>
-        <item quantity="other">%1$s-Morning Streak</item>
-    </plurals>
-    <plurals name="pl_clean_mornings_row">
-        <item quantity="one">Wake up clean %1$s morning in a row</item>
-        <item quantity="other">Wake up clean %1$s mornings in a row</item>
-    </plurals>
-    <plurals name="pl_best_weeks">
-        <item quantity="one">Best: %1$s week</item>
-        <item quantity="other">Best: %1$s weeks</item>
-    </plurals>
-    <plurals name="pl_kilometres">
-        <item quantity="one">%1$s kilometre</item>
-        <item quantity="other">%1$s kilometres</item>
-    </plurals>
-    <plurals name="pl_miles">
-        <item quantity="one">%1$s mile</item>
-        <item quantity="other">%1$s miles</item>
-    </plurals>
-    <plurals name="pl_hours">
-        <item quantity="one">%1$s hour</item>
-        <item quantity="other">%1$s hours</item>
-    </plurals>
-    <plurals name="pl_minutes_and">
-        <item quantity="one">%1$s minute %2$s</item>
-        <item quantity="other">%1$s minutes %2$s</item>
-    </plurals>
-    <plurals name="pl_minutes">
-        <item quantity="one">%1$s minute</item>
-        <item quantity="other">%1$s minutes</item>
-    </plurals>
-    <plurals name="pl_days">
-        <item quantity="one">%1$s day</item>
-        <item quantity="other">%1$s days</item>
-    </plurals>
-    <plurals name="pl_times">
-        <item quantity="one">%1$s time</item>
-        <item quantity="other">%1$s times</item>
-    </plurals>
-    <plurals name="pl_earned_times_last">
-        <item quantity="one">", earned %1$s time, last %2$s"</item>
-        <item quantity="other">", earned %1$s times, last %2$s"</item>
-    </plurals>
-    <plurals name="pl_earned_times_last_dot">
-        <item quantity="one">Earned %1$s time · last %2$s</item>
-        <item quantity="other">Earned %1$s times · last %2$s</item>
-    </plurals>
-    <plurals name="pl_weeks_in_row_runs">
-        <item quantity="one">%1$s week in a row with %2$s+ runs</item>
-        <item quantity="other">%1$s weeks in a row with %2$s+ runs</item>
-    </plurals>
-    <plurals name="pl_sounds_last_night">
-        <item quantity="one">%1$s sound last night</item>
-        <item quantity="other">%1$s sounds last night</item>
-    </plurals>
-    <plurals name="pl_days_left">
-        <item quantity="one">%1$s day left</item>
-        <item quantity="other">%1$s days left</item>
-    </plurals>
-    <plurals name="pl_best_streak_days">
-        <item quantity="one">Best streak: %1$s day</item>
-        <item quantity="other">Best streak: %1$s days</item>
-    </plurals>
-    <plurals name="pl_day_streak">
-        <item quantity="one">%1$s day streak</item>
-        <item quantity="other">%1$s day streak</item>
-    </plurals>
-    <plurals name="pl_day_streak_label">
-        <item quantity="one">day streak</item>
-        <item quantity="other">day streak</item>
-    </plurals>
-    <plurals name="pl_problems">
-        <item quantity="one">%1$s problem</item>
-        <item quantity="other">%1$s problems</item>
-    </plurals>
-    <plurals name="pl_steps">
-        <item quantity="one">%1$s step</item>
-        <item quantity="other">%1$s steps</item>
-    </plurals>
-    <plurals name="pl_of_steps">
-        <item quantity="one">of %1$s step</item>
-        <item quantity="other">of %1$s steps</item>
-    </plurals>
-    <plurals name="pl_walk_up_steps">
-        <item quantity="one">Walk up %1$s step</item>
-        <item quantity="other">Walk up %1$s steps</item>
-    </plurals>
-    <string name="language">Language</string>
-    <string name="language_system">System</string>
-    <string name="backup">Backup</string>
-    <string name="backup_export">Export to file</string>
-    <string name="backup_export_desc">Save everything to one file: on the phone, Google Drive or anywhere you choose.</string>
-    <string name="backup_share">Share backup</string>
-    <string name="backup_share_desc">Send the file to Telegram, Drive or another app.</string>
-    <string name="backup_import">Import from file</string>
-    <string name="backup_import_desc">Restore from a {app} backup file.</string>
-    <string name="backup_saved">Backup saved</string>
-    <string name="backup_failed">Couldn\'t save the backup</string>
-    <string name="backup_not_valid">That isn\'t a {app} backup file.</string>
-    <string name="backup_found">Backup found</string>
-    <string name="backup_summary">Alarms: %1$s, Runs: %2$s, Wake-ups: %3$s, Streak: %4$s days\nMade on %5$s</string>
-    <string name="backup_newer">This file was made by a newer {app}. Some things may not come back; update the app first if you can.</string>
-    <string name="backup_how">Merge adds what\'s missing and keeps everything here. Replace swaps everything on this phone for the file.</string>
-    <string name="backup_merge">Merge</string>
-    <string name="backup_replace">Replace</string>
-    <string name="backup_replace_confirm_title">Replace everything?</string>
-    <string name="backup_replace_confirm">Your alarms, runs, wake-up history and settings on this phone will be replaced by the file. This can\'t be undone.</string>
-    <string name="backup_restored">Restored</string>
-    <string name="backup_restore_failed">Couldn\'t restore that file</string>
-    <string name="share">Share</string>
-    <string name="share_story">Story (9:16)</string>
-    <string name="share_square">Square (1:1)</string>
-    <string name="share_failed">Couldn\'t make the image</string>
-    <string name="share_wake_level">Wake level: %1$s</string>
-    <string name="share_achievement">Achievement</string>
-    <string name="share_run_level">Run level</string>
-    <string name="share_wake_level_short">Wake level</string>
-    <string name="widget_next_alarm_name">Next alarm</string>
-    <string name="widget_next_alarm_desc">Time until your next alarm as a glass of water, with your streak.</string>
-    <string name="widget_run_week_name">Run week</string>
-    <string name="widget_run_week_desc">This week\'s distance and runs, with a Start run button.</string>
-    <string name="widget_good_night_name">Good night</string>
-    <string name="widget_good_night_desc">One tap starts your sleep session.</string>
-    <string name="widget_runs_x">Runs: %1$s</string>
-    <string name="wind_down_title">Wind down</string>
-    <string name="wind_down_desc">A gentle reminder before bed, worked out from your next alarm.</string>
-    <string name="wind_down_channel_desc">A quiet evening reminder to get ready for bed.</string>
-    <string name="wind_down_time">Time to wind down.</string>
-    <string name="wind_down_if_you_sleep_now">If you sleep now, you\'ll get %1$s.</string>
-    <string name="wind_down_tonight_at">On · tonight from %1$s</string>
-    <string name="wind_down_sleep_goal">Sleep goal</string>
-    <string name="wind_down_start_before">Start before bedtime</string>
-    <string name="wind_down_step">Step %1$s of %2$s</string>
-    <string name="wind_down_next">Next</string>
-    <string name="wind_down_skip">Skip</string>
-    <string name="wind_down_ready">Phone down, lights off.</string>
-    <string name="channel_tracking">Run and sleep tracking</string>
-    <string name="buddy_title">Wake-up buddy</string>
-    <string name="buddy_contact">Buddy</string>
-    <string name="buddy_pick">Pick a contact</string>
-    <string name="buddy_send_with">Send with</string>
-    <string name="buddy_any_app">Any app</string>
-    <string name="buddy_auto">Ask me every morning</string>
-    <string name="buddy_auto_desc">After your first alarm, a notification offers to tell your buddy.</string>
-    <string name="buddy_honesty">Honesty mode</string>
-    <string name="buddy_honesty_desc">If your alarm isn\'t done by %1$s, offer to tell your buddy you overslept.</string>
-    <string name="buddy_never_sends">{app} never sends anything itself: it opens your messaging app with the text ready, and you tap send.</string>
-    <string name="buddy_tell">Tell my buddy</string>
-    <string name="buddy_tell_x">Tell %1$s</string>
-    <string name="buddy_message_up">Up at %1$s ✅ Day %2$s 🔥 — {app}</string>
-    <string name="buddy_message_overslept">Overslept today 😴 Back at it tomorrow. — {app}</string>
-    <string name="buddy_prompt_up">Tell %1$s you\'re up?</string>
-    <string name="buddy_prompt_overslept">Tell %1$s you overslept?</string>
-    <string name="soap_in_use">In use</string>
-    <plurals name="pl_alarms_finished_soap">
-        <item quantity="one">%1$s alarm finished in total. Every %2$s wear a bar down and unlock a new soap.</item>
-        <item quantity="other">%1$s alarms finished in total. Every %2$s wear a bar down and unlock a new soap.</item>
-    </plurals>
-    <string name="sec_account_backup">Account &amp; backup</string>
-    <string name="sec_language_region">Language &amp; region</string>
-    <string name="unit_s">%1$s s</string>
-    <string name="unit_m">%1$s m</string>
-    <string name="on_short">On</string>
-    <string name="set_for_new_alarms">Used for new alarms.</string>
-    <string name="night_sounds_short">Keeps short clips of loud sounds for 7 days.</string>
-    <string name="wind_down_goal_desc">Bedtime is your next alarm minus this.</string>
-    <string name="voice_says">What to say</string>
-    <string name="language_desc">The app restarts in the new language.</string>
-    <string name="buddy_honesty_short">If you overslept, offer to tell your buddy.</string>
-    <string name="settings_uninstall_subtitle">The app can\'t be uninstalled until you turn this off.</string>
-    <string name="settings_power_subtitle">While an alarm rings, the power menu closes so you can\'t turn the phone off.</string>
-    <string name="settings_protection_note">Off until you turn them on. Nothing leaves your phone.</string>
-    <string name="settings_reliability_subtitle">Check that alarms can ring on time.</string>
-    <string name="daily">Daily</string>
-    <string name="emoji">Emoji</string>
-    <string name="label">Label</string>
-    <string name="volume">Volume</string>
-    <string name="after_it_rings">After it rings</string>
-    <string name="snooze_value">%1$s min, %2$s×</string>
-    <string name="snooze_desc">How many snoozes, and for how long.</string>
-    <string name="snooze_how_many">How many times</string>
-    <string name="snooze_for">For how long</string>
-    <string name="smart_wake">Smart wake</string>
-    <string name="not_active_short">Not active</string>
-    <string name="custom_minutes">Custom minutes</string>
-    <string name="name_optional">Name (optional)</string>
-    <string name="note_optional">Note (optional)</string>
-    <string name="name_label">Name</string>
-    <string name="use_these">Use these</string>
-    <string name="km_goal_hint">Kilometres (empty = no goal)</string>
-    <string name="number_of_runs">Number of runs</string>
-    <string name="day_by_day">Day by day</string>
-    <string name="challenges_run_in_order">Challenges run in order. The alarm stops after the last one.</string>
-    <string name="needs_one_challenge">An alarm needs at least one challenge</string>
-    <string name="choose_a_challenge">Choose a challenge</string>
-    <string name="level">Level</string>
-    <string name="promise_hint">You\'ll say it out loud in a bright room to stop the alarm.</string>
-    <string name="promise_light">The light needs to be on (or the curtains open): the phone checks the brightness before you speak.</string>
-    <string name="discard_changes">Discard your changes?</string>
-    <string name="discard">Discard</string>
-    <string name="keep_editing">Keep editing</string>
-    <string name="water_fit_frame">Fit the frame to your glass</string>
-    <string name="water_hold_still">Hold still…</string>
-    <string name="water_drink_now">Now drink some water</string>
-    <string name="water_show_again">Show the glass again</string>
-    <string name="water_done">Done 👍</string>
-    <string name="water_step_1">Show your glass</string>
-    <string name="water_step_2">Drink as much as you like, then show it again</string>
-    <string name="water_fit_frame_photo">Fit the frame to your glass. Plain background and good light work best.</string>
-    <string name="water_take_photo">Take a photo</string>
-    <string name="water_drag_line">Drag the line to the water level</string>
-    <string name="water_retake">Retake</string>
-    <string name="water_after_photo">Drink as much as you like, then take another photo.</string>
-    <string name="water_need_water">Move the line up to the water: the glass needs some water to start.</string>
-    <string name="water_need_lower">The new line should be clearly lower than the first one (or at the bottom if it\'s empty).</string>
-    <string name="water_verify_failed">Hmm, it doesn\'t look like the water level changed. Try again in better light.</string>
-    <string name="water_no_glass">I can\'t see a glass. Try better light.</string>
-    <string name="empty_alarms">No alarms yet. Let\'s set your first one.</string>
-    <string name="add_alarm">Add alarm</string>
-    <string name="empty_runs">Your first run is waiting.</string>
-    <string name="empty_sleep">Tap Good night tonight to track your sleep.</string>
-    <string name="empty_badges">Your first badge is one morning away.</string>
-    <string name="empty_week">Nothing this week yet.</string>
-    <string name="onb_skip">Skip</string>
-    <string name="onb_tagline">The alarm you can\'t ignore. You turn it off by doing something real.</string>
-    <string name="onb_pick_title">Pick your first challenge</string>
-    <string name="onb_pick_hint">You can change it or add more later.</string>
-    <string name="onb_perm_title">A few permissions</string>
-    <string name="onb_perm_notif">So the alarm can show.</string>
-    <string name="onb_perm_exact">So it rings on time.</string>
-    <string name="onb_perm_full">So it shows over the lock screen.</string>
-    <string name="onb_perm_camera">So the camera challenge can see you.</string>
-    <string name="onb_perm_battery">So the phone doesn\'t stop it.</string>
-    <string name="onb_perm_warning">Without these, alarms may not ring reliably. You can allow them later in Settings.</string>
-    <string name="onb_alarm_title">Set your first alarm</string>
-    <string name="onb_all_set">You\'re all set!</string>
-    <string name="show_intro_again">Show intro again</string>
-    <string name="undo_action">Undo</string>
-    <string name="alarm_deleted">Alarm deleted</string>
-    <string name="run_deleted">Run deleted</string>
-    <string name="clips_deleted">Sound clips deleted</string>
-    <string name="turn_off">Turn off</string>
-    <string name="preview_promise_placeholder">Your promise for today</string>
-    <string name="badge_new">NEW</string>
-    <string name="progress_x_of_y">%1$s / %2$s %3$s</string>
-    <string name="unit_word_km">km</string>
-    <string name="unit_word_runs">runs</string>
-    <string name="unit_word_mornings">mornings</string>
-    <string name="unit_word_weeks">weeks</string>
-    <string name="unit_word_times">times</string>
-    <string name="unit_word_days">days</string>
-    <string name="unit_word_weekends">weekends</string>
-    <string name="sec_privacy">Privacy</string>
-    <string name="send_crash_reports">Send crash reports</string>
-    <string name="send_crash_reports_desc">When %1$s crashes, only the technical details (what broke, phone model, Android version) go to Firebase Crashlytics so it can be fixed. No analytics, no personal data.</string>
-    <string name="sec_developer">Developer</string>
-    <string name="test_crash">Test crash</string>
-    <string name="test_crash_desc">Crashes the app on purpose. Open it again and the report shows up in the Firebase console within a few minutes.</string>
-    <string name="acc_pitch_title">Sign in to back up your progress</string>
-    <string name="acc_pitch_body">Your alarms, streak, runs and achievements are backed up to your account, so a new phone picks up where you left off. Alarms always work without it.</string>
-    <string name="acc_pitch_short">Optional. Alarms always work without an account.</string>
-    <string name="acc_continue_without">Continue without account</string>
-    <string name="acc_google">Continue with Google</string>
-    <string name="acc_or">or</string>
-    <string name="acc_email">Email</string>
-    <string name="acc_password">Password</string>
-    <string name="acc_sign_in">Sign in</string>
-    <string name="acc_create">Create account</string>
-    <string name="acc_forgot">Forgot password?</string>
-    <string name="acc_reset_sent">We sent a link to reset your password to %1$s.</string>
-    <string name="acc_enter_email_first">Enter your email first.</string>
-    <string name="acc_err_wrong_password">Wrong email or password.</string>
-    <string name="acc_err_email_in_use">An account with this email already exists. Sign in instead.</string>
-    <string name="acc_err_weak_password">Use at least 6 characters for the password.</string>
-    <string name="acc_err_no_network">No connection. Try again when you\'re online.</string>
-    <string name="acc_err_sign_in">Couldn\'t sign in. Please try again.</string>
-    <string name="acc_unavailable">Accounts aren\'t available right now. Everything else works as usual.</string>
-    <string name="acc_sign_out">Sign out</string>
-    <string name="acc_signed_in_as">Signed in as %1$s</string>
-    <string name="acc_backup_now">Back up now</string>
-    <string name="acc_last_backup">Last backup: %1$s</string>
-    <string name="acc_never_backed_up">Not backed up yet</string>
-    <string name="acc_backing_up">Backing up…</string>
-    <string name="acc_backup_queued">Backing up as soon as you\'re online.</string>
-    <string name="acc_backup_routes">Back up run routes</string>
-    <string name="acc_backup_routes_desc">Also save each run\'s GPS route. When off, only distance, time, pace and splits are backed up.</string>
-    <string name="acc_restore">Restore your data</string>
-    <string name="acc_restore_desc">Bring back what\'s in your account. Nothing on this phone is deleted.</string>
-    <string name="acc_restore_found">There\'s a backup from %1$s (alarms: %2$d, runs: %3$d, wake-ups: %4$d). It will be merged with what\'s on this phone: where both have the same item, the newer one wins.</string>
-    <string name="acc_restore_action">Restore</string>
-    <string name="acc_restoring">Restoring…</string>
-    <string name="acc_not_now">Not now</string>
-    <string name="acc_restored">Your data is back.</string>
-    <string name="acc_restore_failed">Couldn\'t restore. Check your connection and try again.</string>
-    <string name="acc_no_backup">There\'s no backup in your account yet.</string>
-    <string name="acc_delete">Delete account</string>
-    <string name="acc_delete_desc">Deletes the account and everything backed up in it.</string>
-    <string name="acc_delete_title">Delete your account?</string>
-    <string name="acc_delete_body">Your account and everything backed up in it are deleted for good. This can\'t be undone. Alarms and progress on this phone stay unless you tick the box below.</string>
-    <string name="acc_delete_wipe">Also erase all data on this phone</string>
-    <string name="acc_delete_password">Your password, to confirm</string>
-    <string name="acc_delete_confirm">Delete</string>
-    <string name="acc_deleting">Deleting…</string>
-    <string name="acc_deleted">Your account was deleted.</string>
-    <string name="acc_delete_failed">Couldn\'t delete the account. Check your connection and try again.</string>
-    <string name="acc_err_server_setup">Backup isn\'t set up on the server yet. Please try again later.</string>
-    <string name="acc_err_other_account">That\'s a different Google account. Choose %1$s.</string>
-    <string name="acc_err_confirm_again">For your safety, confirm it\'s you once more, then try again.</string>
-    <string name="acc_err_generic">Something went wrong. Please try again.</string>
-    <string name="acc_backup_failed">Backup failed: %1$s</string>
-    <string name="acc_delete_failed_backup">Couldn\'t delete your backup: %1$s Your account still exists, and some backed-up data may already be gone. Please try again.</string>
-    <string name="acc_delete_failed_account">Your backup was deleted, but the account itself couldn\'t be: %1$s Please try again to finish.</string>
-    <string name="acc_title">Account</string>
-    <string name="acc_sign_in_profile">Sign in to your account</string>
-    <string name="acc_backed_up_ago">Backed up %1$s</string>
-    <string name="sec_backup">Backup</string>
-    <plurals name="pl_day_word">
-        <item quantity="one">day</item>
-        <item quantity="other">days</item>
-    </plurals>
-    <plurals name="pl_step_word">
-        <item quantity="one">step</item>
-        <item quantity="other">steps</item>
-    </plurals>
-    <string name="acc_just_now">just now</string>
-    <string name="demo_math">Solve the sums</string>
-    <string name="demo_scan">Scan your code away from bed</string>
-    <string name="demo_stairs">Walk up the stairs, then down</string>
-    <string name="demo_pushups">Prop the phone, do push-ups</string>
-    <string name="demo_water">Photo, drink any amount, photo</string>
-    <string name="demo_promise">Lights on, say your promise</string>
-    <string name="demo_run_start">Walk 50 m outside</string>
-    <string name="demo_tap_to_start">Tap to start</string>
-    <string name="demo_how">How this challenge works</string>
-    <string name="demo_back">Tap to go back</string>
-    <string name="tip_clear_glass">🥛 Use a clear glass</string>
-    <string name="tip_bright">💡 Wear something bright at night</string>
-    <string name="tip_mic">🎙 Needs the mic and a lit room</string>
-    <string name="tip_gps">📍 Best outside. No GPS? Steps after 3 min</string>
-    <string name="tip_code">🏷 Register the code below first</string>
-    <string name="demo_wash">One hand is enough</string>
-    <string name="tip_camera">✋ One hand is enough · 📷 back camera</string>
-    <string name="time_hours">Hours</string>
-    <string name="time_minutes">Minutes</string>
-    <string name="time_type">Type time</string>
-    <string name="time_change_x">Change %1$s</string>
-    <string name="time_toggle_am_pm">Switch AM/PM</string>
-    <string name="time_set_to">Set to %1$s</string>
-    <string name="font_cormorant_credit">Font: Cormorant Garamond © the Cormorant Project Authors, SIL Open Font License 1.1.</string>
-    <string name="pg_done_title">Power-off protection is on</string>
-    <string name="pg_off_again">Off — tap to turn on again</string>
-    <string name="pg_set_up">Set up</string>
-    <string name="pg_optional">Optional: the power menu closes while an alarm rings.</string>
-    <string name="po_turn_on_these">Turn on these to activate</string>
-    <string name="po_access_title">Accessibility</string>
-    <string name="po_consent_title">Allow accessibility access?</string>
-    <string name="po_consent_body">{app} uses this only to close the power menu while an alarm is ringing, so you can’t switch the phone off instead of waking up. It doesn’t read your messages, passwords or screen content, and nothing is sent anywhere. You can turn it off any time.</string>
-    <string name="po_find_samsung">Find {app} under Installed apps and turn it on.</string>
-    <string name="po_find_other">Find {app} under Downloaded apps and turn it on.</string>
-    <plurals name="pl_power_blocked">
-        <item quantity="one">Blocked %1$d time</item>
-        <item quantity="other">Blocked %1$d times</item>
-    </plurals>
-    <string name="uninstall_explain_title">Prevent uninstalling during alarms</string>
-    <string name="uninstall_explain_body">While this is on, the app can’t be uninstalled. Turn it off first if you want to uninstall.</string>
-    <string name="material_symbols_credit">Icons: Material Symbols by Google, Apache License 2.0.</string>
-    <string name="notif_wash">Wash one hand with soap for %1$d s</string>
-    <string name="notif_scan">Scan your registered code</string>
-    <string name="notif_water">Drink some water</string>
-    <string name="notif_promise">Turn on the light and say your promise</string>
-    <string name="notif_run_start">Walk 50 m outside</string>
-    <string name="notif_any">Complete your challenge to stop the alarm</string>
-    <string name="notif_step_x_of_y">" · %1$d of %2$d"</string>
-    <plurals name="pl_notif_math">
-        <item quantity="one">Solve %1$d math problem (%2$s)</item>
-        <item quantity="other">Solve %1$d math problems (%2$s)</item>
-    </plurals>
-    <plurals name="pl_notif_pushups">
-        <item quantity="one">Do %1$d push-up</item>
-        <item quantity="other">Do %1$d push-ups</item>
-    </plurals>
-    <plurals name="pl_notif_stairs">
-        <item quantity="one">Climb %1$d stair up and down</item>
-        <item quantity="other">Climb %1$d stairs up and down</item>
-    </plurals>
-    <string name="po_blocked_title">Android blocked it? Allow restricted settings</string>
-    <string name="po_blocked_lines">1. Open App info\n2. Tap ⋮ at the top right → Allow restricted settings\n3. Come back and turn it on in Accessibility again</string>
-    <string name="po_again_title">Turn it on in Accessibility again</string>
-</resources>
+<resources>
+
+    <string name="app_name">Solarm</string>
+
+
+
+    <!-- Alarm sound picker -->
+
+    <string name="sound_row_title">Alarm sound</string>
+
+    <string name="sound_default_name">Orkney ({app} default)</string>
+
+    <string name="sound_unknown_name">Alarm sound</string>
+
+    <string name="sound_picker_title">Alarm sound</string>
+
+    <string name="sound_done">Done</string>
+
+    <string name="sound_cancel">Cancel</string>
+
+    <string name="sound_playing">Playing</string>
+
+    <string name="sound_select">Select %1$s</string>
+
+
+
+    <!-- Common -->
+
+    <string name="common_cancel">Cancel</string>
+
+    <string name="common_agree">Agree</string>
+
+    <string name="common_ok">OK</string>
+
+    <string name="common_turn_on">Turn on</string>
+
+    <string name="common_back">Back</string>
+
+    <string name="status_on">● On</string>
+
+    <string name="status_off">Off</string>
+
+
+
+    <!-- Menu + Settings -->
+
+    <string name="menu_settings">Settings</string>
+
+    <string name="settings_title">Settings</string>
+
+    <string name="settings_protection_header">Alarm cheat prevention</string>
+
+
+
+    <string name="settings_power_title">Prevent power-off</string>
+
+    <string name="settings_uninstall_title">Prevent app uninstall</string>
+
+    <string name="settings_reliability_title">Alarm reliability</string>
+
+
+
+    <!-- Prevent power-off disclosure (shown before the system screen) -->
+
+    <string name="power_disclosure_title">Prevent power-off</string>
+
+    <string name="power_disclosure_body">{app} uses the Accessibility service only while an alarm is ringing, to close the power menu so you can\'t switch the phone off instead of waking up. It does not read or collect anything otherwise, and nothing leaves your phone.\n\nYou can turn it off any time, here or in Android Settings. Holding Power + Volume Down to force a restart can\'t be blocked — the alarm rings again after the phone turns back on.</string>
+
+    <string name="power_off_step">On the next screen, find {app} and turn it on.</string>
+
+
+
+    <!-- Prevent app uninstall explanation -->
+
+    <string name="uninstall_off_while_ringing">You can\'t turn this off while an alarm is ringing.</string>
+
+    <string name="admin_warning">Your alarms won\'t be protected from uninstall.</string>
+
+
+
+    <!-- Accessibility service (shown in Android\'s Accessibility settings) -->
+
+    <string name="power_guard_description">Solarm uses this only while an alarm is ringing, to close the power menu so you can\'t switch the phone off instead of waking up. It never reads or collects your screen content, and nothing leaves your phone.</string>
+
+
+
+    <!-- Alarm reliability checklist -->
+
+    <string name="reliability_title">Alarm reliability</string>
+
+    <string name="reliability_intro">If an alarm ever doesn\'t go off, one of these is usually why.</string>
+
+    <string name="reliability_fix">Fix</string>
+
+    <string name="reliability_mark_done">Mark done</string>
+
+    <string name="rel_notifications">Notifications allowed</string>
+
+    <string name="rel_exact">Exact alarms allowed</string>
+
+    <string name="rel_fullscreen">Full-screen alarm allowed</string>
+
+    <string name="rel_battery">Battery not restricted (alarms, and runs with the screen off)</string>
+
+    <string name="rel_samsung_title">Add {app} to \"Never sleeping apps\"</string>
+
+    <string name="rel_samsung_steps">Settings → Battery → Background usage limits → Never sleeping apps → + → {app}. Apps can\'t add themselves, so please do this once.</string>
+
+    <string name="rel_samsung_button">Open battery settings</string>
+
+
+
+    <!-- App texts (moved out of the Kotlin code). -->
+
+    <string name="a_few_minutes_after_your_alarm">A few minutes after your alarm, {app} asks if you\'re still awake. If you don\'t answer, it rings again.</string>
+
+    <string name="a_few_settings_so_your_alarms">A few settings so your alarms always ring</string>
+
+    <string name="a_plain_list_instead_of_floating">A plain list instead of floating bubbles.</string>
+
+    <string name="a_trophy_is_waiting_in_achievements">A trophy is waiting in Achievements.</string>
+
+    <string name="about">About</string>
+
+    <string name="about_this_chart">About this chart</string>
+
+    <string name="achievements">Achievements</string>
+
+    <string name="activity">Activity</string>
+
+    <string name="activity_permission_is_off_so_steps">Activity permission is off, so steps can\'t be counted.</string>
+
+    <string name="add">Add</string>
+
+    <string name="add_a_challenge">Add a challenge</string>
+
+    <string name="add_more_to_do_them_one">Add more to do them one after another.</string>
+
+    <string name="add_shoes">Add shoes</string>
+
+    <string name="add_soap">Add soap</string>
+
+    <string name="after_7_hours_of_sleep_you">After 7+ hours of sleep, you finish your challenge %1$s%% faster.</string>
+
+    <string name="after_less_than_7_hours_of">After less than 7 hours of sleep, you finish your challenge %1$s%% faster.</string>
+
+    <string name="afternoon">Afternoon</string>
+
+    <string name="alarm">Alarm</string>
+
+    <string name="alarm_off_keep_going">Alarm off. Keep going?</string>
+
+    <string name="alarm_options">Alarm options</string>
+
+    <string name="alarm_x">Alarm %1$s</string>
+
+    <string name="alarms">Alarms</string>
+
+    <string name="alarms_and_reminders">Alarms &amp; reminders</string>
+
+    <string name="all">All</string>
+
+    <string name="all_achievements">All achievements</string>
+
+    <string name="all_time">All time</string>
+
+    <string name="allow">Allow</string>
+
+    <string name="allow_camera">Allow camera</string>
+
+    <string name="allow_location">Allow location</string>
+
+    <string name="always_count_steps_treadmill">Always count steps (treadmill).</string>
+
+    <string name="always_gps_outdoors">Always GPS (outdoors).</string>
+
+    <string name="andromeda">Andromeda</string>
+
+    <string name="anti_cheat">Anti-cheat</string>
+
+    <string name="asks_for_one_goal_for_tomorrow">Asks for one goal for tomorrow</string>
+
+    <string name="asleep">Asleep</string>
+
+    <string name="auto">Auto</string>
+
+    <string name="auto_pause">Auto-pause</string>
+
+    <string name="auto_paused_start_moving_to_resume">Auto-paused: start moving to resume</string>
+
+    <string name="average_pct_2f_pct_s_on" formatted="false">Average %.2f %s on running days</string>
+
+    <string name="average_x">, average %1$s</string>
+
+    <string name="avg_pace">Avg pace</string>
+
+    <string name="avg_pace_2">Avg. pace</string>
+
+    <string name="avg_pct_1f" formatted="false">avg %.1f</string>
+
+    <string name="avg_sleep">Avg sleep</string>
+
+    <string name="avg_time_to_wake">Avg time to wake</string>
+
+    <string name="avg_to_fall_asleep">Avg to fall asleep</string>
+
+    <string name="avg_wake_up">Avg wake-up</string>
+
+    <string name="back">Back</string>
+
+    <string name="back_to_hand_washing">Back to hand washing</string>
+
+    <string name="bahamas">Bahamas</string>
+
+    <string name="bar_used_up_new_soap_unlocked">🧼 Bar used up! New soap unlocked: %1$s</string>
+
+    <string name="battery_unrestricted">Battery: unrestricted</string>
+
+    <string name="bedtime">Bedtime</string>
+
+    <string name="bedtime_promise_reminder">Bedtime promise reminder</string>
+
+    <string name="best">Best</string>
+
+    <string name="blue_marble">Blue Marble</string>
+
+    <string name="breathe_first">"🫧  Breathe first"</string>
+
+    <string name="breathe_in">Breathe in</string>
+
+    <string name="breathe_out">Breathe out</string>
+
+    <string name="breathe_with_the_bubble">Breathe with the bubble</string>
+
+    <string name="bright_enough_hold_it">Bright enough. Hold it…</string>
+
+    <string name="brightness_x_lux_need_x">Brightness: %1$s lux (need %2$s)</string>
+
+    <string name="calibrating_stand_still_for_2_s">Calibrating… stand still for 2 s</string>
+
+    <string name="calm_most_of_the_night">" Calm most of the night."</string>
+
+    <string name="camera">Camera</string>
+
+    <string name="camera_access_is_needed_to_scan">Camera access is needed to scan a code.</string>
+
+    <string name="camera_access_is_off">Camera access is off.</string>
+
+    <string name="camera_access_is_off_so_solve">Camera access is off, so solve 3 quick problems instead.</string>
+
+    <string name="camera_challenges_need_a_rear_camera">Camera challenges need a rear camera.</string>
+
+    <string name="camera_needed">Camera needed</string>
+
+    <string name="camera_problem">Camera problem</string>
+
+    <string name="can_t_do_it_right_now">Can\'t do it right now? Solve math instead.</string>
+
+    <string name="can_t_do_it_right_now_2">Can\'t do it right now? Solve math instead</string>
+
+    <string name="can_t_do_it_right_now_3" formatted="false">Can\'t do it right now? Available in %d:%02d</string>
+
+    <string name="can_t_do_it_when_the">Can\'t do it when the alarm rings? After 3 minutes you can switch to math.</string>
+
+    <string name="can_t_find_it_available_in" formatted="false">Can\'t find it? Available in %d:%02d</string>
+
+    <string name="can_t_find_it_solve_hard">Can\'t find it? Solve hard math</string>
+
+    <string name="can_t_wash_right_now_solve">Can\'t wash right now? Solve math instead</string>
+
+    <string name="cancel">Cancel</string>
+
+    <string name="cedar_early_bird">Cedar Early Bird</string>
+
+    <string name="centre_the_map_on_you">Centre the map on you</string>
+
+    <string name="challenge">Challenge</string>
+
+    <string name="challenge_2">" challenge"</string>
+
+    <string name="challenge_complete">Challenge complete</string>
+
+    <string name="challenge_lab">Challenge Lab</string>
+
+    <string name="challenge_test_mode">Challenge test mode</string>
+
+    <string name="challenge_x_x_tap_to_change">Challenge %1$s: %2$s. Tap to change.</string>
+
+    <string name="challenges">Challenges</string>
+
+    <string name="change_the_dates">Change the dates</string>
+
+    <string name="change_the_goal">Change the goal</string>
+
+    <string name="charcoal_focus">Charcoal Focus</string>
+
+    <string name="check">Check</string>
+
+    <string name="citrus_monk_mode">Citrus Monk Mode</string>
+
+    <string name="clean_hands_50">Clean Hands ×50</string>
+
+    <string name="clear">Clear</string>
+
+    <string name="close">Close</string>
+
+    <string name="close_menu">Close menu</string>
+
+    <string name="closes_the_power_menu_while_this">Closes the power menu while this alarm rings.</string>
+
+    <string name="coconut_comeback">Coconut Comeback</string>
+
+    <string name="code_found">Code found</string>
+
+    <string name="code_registered_change">Code registered ✓ · change</string>
+
+    <string name="color">Color</string>
+
+    <string name="colors">Colors</string>
+
+    <string name="completed">Completed</string>
+
+    <string name="completed_x">Completed %1$s</string>
+
+    <string name="consistency">Consistency</string>
+
+    <string name="continue_text">Continue</string>
+
+    <string name="copper">Copper</string>
+
+    <string name="couldn_t_find_the_code_solve">Couldn\'t find the code? Solve hard math instead.</string>
+
+    <string name="couldn_t_open_that_photo">Couldn\'t open that photo</string>
+
+    <string name="create">Create</string>
+
+    <string name="create_a_challenge">Create a challenge</string>
+
+    <string name="credits">Credits</string>
+
+    <string name="current">Current</string>
+
+    <string name="curtain_up">Curtain up</string>
+
+    <string name="daily_report">Daily report</string>
+
+    <string name="dark_outside_wear_something_bright_and">Dark outside? Wear something bright and stay where people can see you.</string>
+
+    <string name="dates">Dates</string>
+
+    <string name="dawn_patrol">Dawn Patrol</string>
+
+    <string name="dawn_runner">Dawn Runner</string>
+
+    <string name="daybreak">Daybreak</string>
+
+    <string name="deep_blue">Deep Blue</string>
+
+    <string name="default_gentle_wake_up">Default gentle wake-up</string>
+
+    <string name="default_snooze">Default snooze</string>
+
+    <string name="default_sound">Default sound</string>
+
+    <string name="default_volume">Default volume</string>
+
+    <string name="delete">Delete</string>
+
+    <string name="delete_alarm">Delete alarm</string>
+
+    <string name="delete_all">Delete all</string>
+
+    <string name="delete_run">Delete run</string>
+
+    <string name="delete_this_run">Delete this run?</string>
+
+    <string name="details">Details</string>
+
+    <string name="didn_t_catch_that_tap_the">Didn\'t catch that. Tap the mic and try again.</string>
+
+    <string name="distance">Distance</string>
+
+    <string name="distance_chart_average_pct_1f_pct" formatted="false">Distance chart, average %.1f %s</string>
+
+    <string name="distance_goal">Distance goal</string>
+
+    <string name="distance_per_day">Distance per day</string>
+
+    <string name="do_the_hand_washing_challenge_50">Do the hand-washing challenge 50 times</string>
+
+    <string name="don_t_skip">Don\'t skip</string>
+
+    <string name="done">Done</string>
+
+    <string name="done_2">Done!</string>
+
+    <string name="done_3">Done ✓</string>
+
+    <string name="done_first_alarm_finished_without_snooze">Done = first alarm finished without snooze. Missed = snoozed or not finished. Grey = no alarm.</string>
+
+    <string name="drink_a_glass_of_water">Drink a glass of water</string>
+
+    <string name="drink_it_all">Drink it all</string>
+
+    <string name="drink_some_water">Drink some water</string>
+
+    <string name="drink_water">Drink water</string>
+
+    <string name="drink_your_water_30_times">Drink your water 30 times</string>
+
+    <string name="drop">Drop</string>
+
+    <string name="duplicate_alarm">Duplicate alarm</string>
+
+    <string name="e_g_run_5_km_before">e.g. Run 5 km before work</string>
+
+    <string name="e_g_work">e.g. Work</string>
+
+    <string name="each_day_your_first_alarm_counts">Each day, your first alarm counts: finish its challenge without snoozing to keep the streak. Days with no alarm don\'t break it.</string>
+
+    <string name="each_dot_is_when_you_finished">Each dot is when you finished your first alarm that day. The line is your average.</string>
+
+    <string name="earliest_wake_up">Earliest wake-up</string>
+
+    <string name="early_bird">Early Bird</string>
+
+    <string name="early_bird_run">Early Bird Run</string>
+
+    <string name="earned">Earned</string>
+
+    <string name="earned_2">"Earned: "</string>
+
+    <string name="earned_x">, earned %1$s</string>
+
+    <string name="earned_x_2">Earned %1$s</string>
+
+    <string name="easy">Easy</string>
+
+    <string name="edit_alarm">Edit alarm</string>
+
+    <string name="elevation">Elevation</string>
+
+    <string name="elevation_along_the_route">Elevation along the route</string>
+
+    <string name="ember">Ember</string>
+
+    <string name="empty">Empty</string>
+
+    <string name="endless_voyage">Endless voyage</string>
+
+    <string name="eucalyptus_clear_head">Eucalyptus Clear Head</string>
+
+    <string name="evening">Evening</string>
+
+    <string name="evening_promise_reminder">Evening promise reminder</string>
+
+    <string name="every_0_5_km">Every 0.5 km</string>
+
+    <string name="every_30_finished_alarms_wear_a">Every 30 finished alarms wear a soap bar down and unlock a new one.</string>
+
+    <string name="every_day">Every day</string>
+
+    <string name="every_evening_at_x_tap_to">Every evening at %1$s. Tap to change the time.</string>
+
+    <string name="every_km">Every km</string>
+
+    <string name="every_morning_with_an_alarm_in">Every morning with an alarm in a month snooze-free (at least 20)</string>
+
+    <string name="exit_preview">"✕  Exit preview"</string>
+
+    <string name="fallback_math_would_start_now">Fallback: math would start now</string>
+
+    <string name="farthest_run">Farthest run</string>
+
+    <string name="fast">Fast</string>
+
+    <string name="fastest">"  ⚡ fastest"</string>
+
+    <string name="fastest_10k">Fastest 10K</string>
+
+    <string name="fastest_1_km">Fastest 1 km</string>
+
+    <string name="fastest_1_km_2">"Fastest 1 km: "</string>
+
+    <string name="fastest_1k">Fastest 1K</string>
+
+    <string name="fastest_5_km">Fastest 5 km</string>
+
+    <string name="fastest_5_km_2">"Fastest 5 km: "</string>
+
+    <string name="fastest_5k">Fastest 5K</string>
+
+    <string name="fastest_challenge">Fastest challenge</string>
+
+    <string name="fastest_half_marathon">Fastest half marathon</string>
+
+    <string name="fastest_marathon">Fastest marathon</string>
+
+    <string name="fastest_mile">Fastest mile</string>
+
+    <string name="featured_x_x_x">"Featured: %1$s. %2$s. %3$s. "</string>
+
+    <string name="felt_x_of_5">Felt %1$s of 5</string>
+
+    <string name="fight_for_today">Fight for today.</string>
+
+    <string name="fill_a_glass_to_set_the">Fill a glass to set the time. Off = the usual clock.</string>
+
+    <string name="finding_gps">Finding GPS…</string>
+
+    <string name="finding_your_location">Finding your location…</string>
+
+    <string name="finish_10_alarms_that_ring_before">Finish an alarm that rings before 6:00 on 10 mornings</string>
+
+    <string name="finish_a_run_to_earn_your">Finish a run to earn your first drop.</string>
+
+    <string name="finish_an_alarm_4_weekends_in">Finish an alarm 4 weekends in a row</string>
+
+    <string name="finish_the_stairs_challenge_20_times">Finish the stairs challenge 20 times</string>
+
+    <string name="finish_your_first_alarm_without_a">Finish a morning\'s first alarm without a snooze</string>
+
+    <string name="finish_your_first_run">Finish your first run</string>
+
+    <string name="first_10k">First 10K</string>
+
+    <string name="first_1k">First 1K</string>
+
+    <string name="first_5k">First 5K</string>
+
+    <string name="first_light">First Light</string>
+
+    <string name="first_morning">First Morning</string>
+
+    <string name="first_run">First Run</string>
+
+    <string name="fists_at_dawn">Fists at dawn</string>
+
+    <string name="font_barlow_condensed_the_barlow_project">"Font: Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1.\n"</string>
+
+    <string name="for_new_alarms">" · for new alarms"</string>
+
+    <string name="forest">Forest</string>
+
+    <string name="free_run">Free run</string>
+
+    <string name="fresh_air">Fresh Air</string>
+
+    <string name="from_gallery">From gallery</string>
+
+    <string name="full">Full</string>
+
+    <string name="full_glass">Full Glass</string>
+
+    <string name="full_screen_alarms">Full-screen alarms</string>
+
+    <string name="gallery">Gallery</string>
+
+    <string name="gentle_wake_up">Gentle wake-up</string>
+
+    <string name="getting_gps_ready">Getting GPS ready…</string>
+
+    <string name="glass_x_percent_full">Glass %1$s percent full</string>
+
+    <string name="go">GO!</string>
+
+    <string name="go_all_the_way_back_down">Go all the way back down.</string>
+
+    <string name="goal">"Goal: "</string>
+
+    <string name="goal_reached_well_done">Goal reached. Well done.</string>
+
+    <string name="goal_x_x">Goal %1$s %2$s</string>
+
+    <string name="going_down">Going down</string>
+
+    <string name="going_up">Going up</string>
+
+    <string name="gold">Gold</string>
+
+    <string name="good_morning">Good morning!</string>
+
+    <string name="good_night">Good night 🌙</string>
+
+    <string name="good_night_2">"🌙  Good night"</string>
+
+    <string name="good_night_3">Good night</string>
+
+    <string name="got_it">Got it</string>
+
+    <string name="gps_accuracy_x_m">GPS accuracy: %1$s m</string>
+
+    <string name="gps_outdoors_steps_indoors_switches_by">GPS outdoors, steps indoors. Switches by itself during the run.</string>
+
+    <string name="gps_signal">"GPS signal: "</string>
+
+    <string name="gps_steps">"GPS + steps · "</string>
+
+    <string name="gps_x_m">GPS ±%1$s m</string>
+
+    <string name="grey_glacier">Grey Glacier</string>
+
+    <string name="growth">Growth</string>
+
+    <string name="habit">Habit</string>
+
+    <string name="half">Half</string>
+
+    <string name="hard">Hard</string>
+
+    <string name="hide">Hide</string>
+
+    <string name="hide_more_options">Hide more options ▴</string>
+
+    <string name="hide_the_hidden_ones">Hide the hidden ones</string>
+
+    <string name="himalayas">Himalayas</string>
+
+    <string name="history">History</string>
+
+    <string name="hold">Hold</string>
+
+    <string name="hold_on_a_moment">Hold on a moment…</string>
+
+    <string name="hold_the_glass_still">Hold the glass still</string>
+
+    <string name="hold_to_stop">Hold to stop</string>
+
+    <string name="holy_moly">Holy moly</string>
+
+    <string name="honey_momentum">Honey Momentum</string>
+
+    <string name="hour_earlier">Hour earlier</string>
+
+    <string name="hour_later">Hour later</string>
+
+    <string name="hours_minutes">Hours : Minutes</string>
+
+    <string name="hours_of_sleep_per_night_this">Hours of sleep per night this week</string>
+
+    <string name="how_did_it_feel">How did it feel?</string>
+
+    <string name="how_long_you_slept_each_night">How long you slept each night this week, from movement and the Sleep API.</string>
+
+    <string name="how_many_snoozes_new_alarms_allow">How many snoozes new alarms allow (Off = none).</string>
+
+    <string name="how_sleep_tracking_works">How sleep tracking works</string>
+
+    <string name="i_heard_x">I heard: “%1$s”</string>
+
+    <string name="i_m_awake">I\'m awake</string>
+
+    <string name="i_m_up">I\'m up</string>
+
+    <string name="in_for_4_hold_for_7">In for 4, hold for 7, out for 8.</string>
+
+    <string name="indoor">"Indoor · "</string>
+
+    <string name="indoor_counting_steps">Indoor · counting steps</string>
+
+    <string name="intervals">Intervals</string>
+
+    <string name="intervals_done">Intervals done</string>
+
+    <string name="intervals_fast_first">Intervals. Fast first.</string>
+
+    <string name="iron_will">Iron Will</string>
+
+    <string name="it_only_works_while_a_sleep">" It only works while a sleep session (Good night) is on."</string>
+
+    <string name="jar_x_of_x_drops">Jar %1$s of %2$s drops</string>
+
+    <string name="jupiter">Jupiter</string>
+
+    <string name="keep_climbing">Keep climbing.</string>
+
+    <string name="keep_climbing_the_height_change_isn">Keep climbing: the height change isn\'t enough yet.</string>
+
+    <string name="keep_going">Keep going!</string>
+
+    <string name="keep_sailing">Keep sailing.</string>
+
+    <string name="kilometres">Kilometres</string>
+
+    <string name="kilometres_or_miles_for_distance_and">Kilometres or miles for distance and pace.</string>
+
+    <string name="kilometres_per_day_this_week">Kilometres per day this week</string>
+
+    <string name="kilometres_you_ran_each_day_this">Kilometres you ran each day this week.</string>
+
+    <string name="km">" /km"</string>
+
+    <string name="km_x">Km %1$s</string>
+
+    <string name="lake">Lake</string>
+
+    <string name="last_day">Last day</string>
+
+    <string name="lavender_discipline">Lavender Discipline</string>
+
+    <string name="legends">Legends</string>
+
+    <string name="less_precise_on_this_phone_no">Less precise on this phone (no barometer, so only steps are counted).</string>
+
+    <string name="less_than_a_minute">less than a minute</string>
+
+    <string name="lets_soalarm_ring_at_the_exact">Lets {app} ring at the exact minute you chose.</string>
+
+    <string name="lets_the_alarm_screen_open_over">Lets the alarm screen open over your lock screen.</string>
+
+    <string name="like_the_toothpaste_in_the_bathroom">like the toothpaste in the bathroom. You\'ll scan it to stop the alarm.</string>
+
+    <string name="listening">🎙️ Listening…</string>
+
+    <string name="location_and_activity_are_both_off">Location and activity are both off, so the run can\'t measure distance. Allow one of them to start.</string>
+
+    <string name="location_is_off">Location is off</string>
+
+    <string name="location_is_off_allow_it_or">Location is off. Allow it, or set tracking to Auto or Steps.</string>
+
+    <string name="location_isn_t_allowed">Location isn\'t allowed</string>
+
+    <string name="locked">Locked</string>
+
+    <string name="locked_2">, locked</string>
+
+    <string name="locked_soap">Locked soap</string>
+
+    <string name="locked_x">, locked. %1$s</string>
+
+    <string name="longest_run">Longest run</string>
+
+    <string name="longest_run_2">"Longest run: "</string>
+
+    <string name="longest_streak">Longest streak</string>
+
+    <string name="looking_for_gps">Looking for GPS…</string>
+
+    <string name="loud_moments_the_optional_sounds_diary">Loud moments the optional sounds diary kept this week (clips are deleted after 7 days).</string>
+
+    <string name="map_of_the_route">Map of the route</string>
+
+    <string name="map_of_your_area">Map of your area</string>
+
+    <string name="map_of_your_area_with_your">Map of your area, with your position</string>
+
+    <string name="maps_openstreetmap_contributors_openstreetmap_or">"Maps: © OpenStreetMap contributors (openstreetmap.org/copyright).\n"</string>
+
+    <string name="matcha_calm_fire">Matcha Calm Fire</string>
+
+    <string name="math">Math</string>
+
+    <string name="math_x">Math · %1$s</string>
+
+    <string name="medium">Medium</string>
+
+    <string name="meet_your_weekly_goal_x_weeks">Meet your weekly goal %1$s weeks in a row</string>
+
+    <string name="mi">" /mi"</string>
+
+    <string name="miles">Miles</string>
+
+    <string name="min_km">Min / km</string>
+
+    <string name="min_km_goal">Min / km (goal)</string>
+
+    <string name="minus">Minus</string>
+
+    <string name="minute_earlier">Minute earlier</string>
+
+    <string name="minute_later">Minute later</string>
+
+    <string name="missed">Missed</string>
+
+    <string name="month">Month</string>
+
+    <string name="monthly">Monthly</string>
+
+    <string name="more_options">More options ▾</string>
+
+    <string name="more_options_2">More options</string>
+
+    <string name="morning">Morning</string>
+
+    <string name="morning_star">Morning Star</string>
+
+    <string name="mornings">Mornings</string>
+
+    <string name="mostly_calm_a_few_restless_moments">" Mostly calm, a few restless moments."</string>
+
+    <string name="nature">Nature</string>
+
+    <string name="needed_to_show_the_alarm_screen">Needed to show the alarm screen when an alarm rings.</string>
+
+    <string name="negative_split">Negative Split</string>
+
+    <string name="new_text">New</string>
+
+    <string name="new_alarm">New alarm</string>
+
+    <string name="new_level">New level</string>
+
+    <string name="new_record">"🏅 New record! "</string>
+
+    <string name="new_runs_use_the_shoe_marked">New runs use the shoe marked “in use”. Change it on a run\'s summary.</string>
+
+    <string name="new_x_earned_x">New: %1$s, earned %2$s</string>
+
+    <string name="next_alarm">"Next alarm: "</string>
+
+    <string name="next_alarm_in">"Next alarm in "</string>
+
+    <string name="night">Night</string>
+
+    <string name="night_details">Night details</string>
+
+    <string name="night_owl">Night Owl</string>
+
+    <string name="night_owl_run">Night Owl Run</string>
+
+    <string name="night_shift">Night Shift</string>
+
+    <string name="night_sounds">Night sounds</string>
+
+    <string name="night_sounds_diary">Night sounds diary</string>
+
+    <string name="no_alarm">No alarm</string>
+
+    <string name="no_alarm_set">No alarm set</string>
+
+    <string name="no_alarms_yet">No alarms yet</string>
+
+    <string name="no_good_gps_signal_so_walk">No good GPS signal, so walk %1$s steps instead.</string>
+
+    <string name="no_music_app_found">No music app found</string>
+
+    <string name="no_rear_camera_was_found">No rear camera was found.</string>
+
+    <string name="no_rear_camera_was_found_so">No rear camera was found, so solve 3 quick problems instead.</string>
+
+    <string name="no_runs_yet">No runs yet.</string>
+
+    <string name="no_runs_yet_tap_roger_that">No runs yet. Tap ROGER THAT on the Run page.</string>
+
+    <string name="no_settings_for_this_one">No settings for this one.</string>
+
+    <string name="no_sink_nearby_solve_x_harder">No sink nearby? Solve %1$s harder problems instead.</string>
+
+    <string name="no_sleep_yet">No sleep yet</string>
+
+    <string name="no_snooze">No snooze</string>
+
+    <string name="no_sounds_noticed">No sounds noticed.</string>
+
+    <string name="no_wake_ups_yet">No wake-ups yet.</string>
+
+    <string name="none">None</string>
+
+    <string name="none_2">✓ None</string>
+
+    <string name="none_noticed">None noticed.</string>
+
+    <string name="not_active_yet_allow_soalarm_in">Not active yet: allow {app} in Accessibility settings.</string>
+
+    <string name="not_finished">Not finished</string>
+
+    <string name="not_now">Not now</string>
+
+    <string name="not_quite_here_is_a_new">Not quite. Here is a new one.</string>
+
+    <string name="not_quite_tap_the_mic_and">Not quite. Tap the mic and say it again.</string>
+
+    <string name="not_yet">Not yet</string>
+
+    <string name="notifications">Notifications</string>
+
+    <string name="now_come_back_down">Now come back down</string>
+
+    <string name="now_drink_it_all">Now drink it all</string>
+
+    <string name="now_drink_some">Now drink some</string>
+
+    <string name="ocean">Ocean</string>
+
+    <string name="ocean_mint">Ocean Mint</string>
+
+    <string name="of_x">of %1$s</string>
+
+    <string name="of_x_m">of %1$s m</string>
+
+    <string name="off">, off</string>
+
+    <string name="off_2">Off</string>
+
+    <string name="on">, on</string>
+
+    <string name="on_samsung_also_add_soalarm_to">"\n\nOn Samsung, also add {app} to \"Never sleeping apps\" (Settings → Battery → Background usage limits)."</string>
+
+    <string name="once">Once</string>
+
+    <string name="one_goal_for_tomorrow_you_ll">One goal for tomorrow. You\'ll see it when your alarm rings.</string>
+
+    <string name="one_hand_is_enough">One hand is enough 🖐️</string>
+
+    <string name="open">Open</string>
+
+    <string name="open_accessibility_settings">Open Accessibility settings</string>
+
+    <string name="open_your_music_app">Open your music app</string>
+
+    <string name="over_600_km_these_may_be">Over 600 km: these may be worn out. Time to check them.</string>
+
+    <string name="pace">Pace</string>
+
+    <string name="pace_goal">Pace goal</string>
+
+    <string name="pace_over_the_run">Pace over the run</string>
+
+    <string name="pace_x_km">Pace %1$s /km</string>
+
+    <string name="pace_x_minutes_x_per_kilometre">Pace %1$s minutes %2$s per kilometre.</string>
+
+    <string name="passed">Passed ✅</string>
+
+    <string name="passed_2">✅ Passed</string>
+
+    <string name="pause">Pause</string>
+
+    <string name="pause_the_run_when_you_stop">Pause the run when you stop moving for 10 s.</string>
+
+    <string name="paused">Paused</string>
+
+    <string name="pct_0f_km" formatted="false">%.0f km</string>
+
+    <string name="pct_0f_km_and_more" formatted="false">%,.0f km and more</string>
+
+    <string name="pct_0f_min" formatted="false">%.0f min</string>
+
+    <string name="pct_0f_mornings_and_more" formatted="false">%,.0f mornings and more</string>
+
+    <string name="pct_0f_pct_0f_days" formatted="false">%.0f / %.0f days</string>
+
+    <string name="pct_0f_pct_0f_mornings" formatted="false">%,.0f – %,.0f mornings</string>
+
+    <string name="pct_0f_pct_0f_runs" formatted="false">%.0f / %.0f runs</string>
+
+    <string name="pct_0f_pct_1f_km" formatted="false">%,.0f – %,.1f km</string>
+
+    <string name="pct_0f_runs" formatted="false">%.0f runs</string>
+
+    <string name="pct_1f_km" formatted="false">%.1f km</string>
+
+    <string name="pct_1f_pct_0f_km" formatted="false">%.1f / %.0f km</string>
+
+    <string name="pct_2f_km" formatted="false">%.2f km</string>
+
+    <string name="pct_2f_mi" formatted="false">%.2f mi</string>
+
+    <string name="peppermint_pace">Peppermint Pace</string>
+
+    <string name="permission_for_x_is_off">Permission for %1$s is off.</string>
+
+    <string name="permission_needed">Permission needed</string>
+
+    <string name="personal_records">Personal records</string>
+
+    <string name="pick_a_song">"♪  Pick a song"</string>
+
+    <string name="pillars_of_creation">Pillars of Creation</string>
+
+    <string name="platinum">Platinum</string>
+
+    <string name="play">▶ Play</string>
+
+    <string name="point_the_camera_at_a_barcode">"Point the camera at a barcode or QR code somewhere away from your bed, "</string>
+
+    <string name="portal">Portal</string>
+
+    <string name="prevent_power_off">Prevent power-off</string>
+
+    <string name="preview">Preview</string>
+
+    <string name="preview_alarm">Preview alarm</string>
+
+    <string name="preview_snooze_isn_t_used">Preview: snooze isn\'t used</string>
+
+    <string name="problem_x_of_x">Problem %1$s of %2$s</string>
+
+    <string name="promise_keeper">Promise Keeper</string>
+
+    <string name="push_ups">Push-ups</string>
+
+    <string name="push_ups_x">Push-ups · %1$s</string>
+
+    <string name="quick_alarm">Quick alarm</string>
+
+    <string name="rang_x_off_x_x">Rang %1$s · off %2$s · %3$s</string>
+
+    <string name="reach_the_top">Reach the top</string>
+
+    <string name="recent_activity">Recent activity</string>
+
+    <string name="records">Records</string>
+
+    <string name="register_a_code">Register a code</string>
+
+    <string name="register_a_code_to_save">Register a code to save</string>
+
+    <string name="register_the_code_to_scan">Register the code to scan</string>
+
+    <string name="reliability">Reliability</string>
+
+    <string name="remove">Remove</string>
+
+    <string name="rename">Rename</string>
+
+    <string name="rename_run">Rename run</string>
+
+    <string name="repeat">Repeat</string>
+
+    <string name="report">Report</string>
+
+    <string name="rest_days_are_part_of_training">Rest days are part of training, so your streak counts weeks, not days.</string>
+
+    <string name="restless_for_a_good_part_of">" Restless for a good part of the night."</string>
+
+    <string name="restless_periods">Restless periods</string>
+
+    <string name="resume">Resume</string>
+
+    <string name="retire">Retire</string>
+
+    <string name="retired">Retired</string>
+
+    <string name="ring_up_to_this_early_during">Ring up to this early during light sleep (needs Good night).</string>
+
+    <string name="ring_wallpaper">Ring wallpaper</string>
+
+    <string name="ringing_alarms">Ringing alarms</string>
+
+    <string name="rings_in">"Rings in "</string>
+
+    <string name="rings_in_less_than_a_minute">Rings in less than a minute</string>
+
+    <string name="rings_once_then_deletes_itself">Rings once, then deletes itself.</string>
+
+    <string name="rise">Rise</string>
+
+    <string name="rise_2">Rise.</string>
+
+    <string name="rise_and_win">Rise and win</string>
+
+    <string name="rise_to_the_light">Rise to the light.</string>
+
+    <string name="river">River</string>
+
+    <string name="roger_that">Roger that!</string>
+
+    <string name="roger_that_start_the_run">Roger that. Start the run</string>
+
+    <string name="rose_grit">Rose Grit</string>
+
+    <string name="round_x_of_x">Round %1$s of %2$s</string>
+
+    <string name="rounds">Rounds:</string>
+
+    <string name="routes_are_stored_only_on_this">Routes are stored only on this phone.</string>
+
+    <string name="routes_are_stored_only_on_this_2">Routes are stored only on this phone. Open a run to delete it.</string>
+
+    <string name="rub_your_hand">Rub your hand</string>
+
+    <string name="run">Run</string>
+
+    <string name="run_10_km_in_one_go">Run 10 km in one go</string>
+
+    <string name="run_1_km_in_one_go">Run 1 km in one go</string>
+
+    <string name="run_21_1_km_in_one">Run 21.1 km in one go</string>
+
+    <string name="run_5_km_in_one_go">Run 5 km in one go</string>
+
+    <string name="run_as_you_like">Run as you like</string>
+
+    <string name="run_complete">Run complete</string>
+
+    <string name="run_levels">Run levels</string>
+
+    <string name="run_on_12_different_days">Run on 12 different days</string>
+
+    <string name="run_settings">Run settings</string>
+
+    <string name="run_summary">Run summary</string>
+
+    <string name="run_the_second_half_faster_than">Run the second half faster than the first (2 km or more)</string>
+
+    <string name="run_x_km_in_one_calendar">Run %1$s km in one calendar month</string>
+
+    <string name="run_x_km_in_total">Run %1$s km in total</string>
+
+    <string name="run_x_km_on_a_saturday">Run %1$s km on a Saturday or Sunday</string>
+
+    <string name="run_x_km_this_month">Run %1$s km this month</string>
+
+    <string name="run_x_km_this_week">Run %1$s km this week</string>
+
+    <string name="running">Running</string>
+
+    <string name="running_in_the_dark">Running in the dark</string>
+
+    <string name="runs">Runs</string>
+
+    <string name="save">Save</string>
+
+    <string name="save_frame">Save frame</string>
+
+    <string name="say_promise">Say promise</string>
+
+    <string name="say_this_out_loud">Say this out loud:</string>
+
+    <string name="say_your_promise">Say your promise</string>
+
+    <string name="say_your_promise_30_times">Say your promise 30 times</string>
+
+    <string name="say_your_promise_in_the_light">Say your promise in the light</string>
+
+    <string name="scan_again">Scan again</string>
+
+    <string name="scan_code">Scan code</string>
+
+    <string name="scan_your_registered_code_to_stop">Scan your registered code to stop the alarm</string>
+
+    <string name="sea">Sea</string>
+
+    <string name="sea_salt_resolve">Sea Salt Resolve</string>
+
+    <string name="seconds_left">seconds left</string>
+
+    <string name="see_the_collection">See the collection</string>
+
+    <string name="settings">Settings</string>
+
+    <string name="shoes">Shoes</string>
+
+    <string name="show">Show</string>
+
+    <string name="show_a_glass_more_than_half">Show a glass more than half full</string>
+
+    <string name="show_hidden_x">Show hidden (%1$s)</string>
+
+    <string name="show_the_exact_time">Show the exact time</string>
+
+    <string name="show_the_summary">Show the summary</string>
+
+    <string name="show_your_hand_to_the_camera">Show your hand to the camera</string>
+
+    <string name="shown_while_a_run_or_a">Shown while a run or a sleep session is active</string>
+
+    <string name="shows_the_alarm_screen_when_an">Shows the alarm screen when an alarm rings</string>
+
+    <string name="silver">Silver</string>
+
+    <string name="simple_list">Simple list</string>
+
+    <string name="skip_once">Skip once</string>
+
+    <string name="skip_the_countdown">Skip the countdown</string>
+
+    <string name="skipping">"Skipping "</string>
+
+    <string name="skipping_next">, skipping next</string>
+
+    <string name="sleep">Sleep</string>
+
+    <string name="sleep_per_night">Sleep per night</string>
+
+    <string name="sleep_tracking_can_t_see_sleep">Sleep tracking can\'t see sleep stages; it shows patterns only.</string>
+
+    <string name="sleep_tracking_is_off">Sleep tracking is off</string>
+
+    <string name="sleep_tracking_is_on_it_ends">Sleep tracking is on. It ends when your alarm is dismissed.</string>
+
+    <string name="sleeping_since_x">Sleeping since %1$s 🌙</string>
+
+    <string name="sleeping_tap_for_i_m_up">"🌙  Sleeping… tap for \"I\'m up\""</string>
+
+    <string name="smart_wake_for_new_alarms">Smart wake for new alarms</string>
+
+    <string name="smart_wake_ring_up_to_this">Smart wake: ring up to this many minutes early if you\'re sleeping lightly</string>
+
+    <string name="snooze">Snooze</string>
+
+    <string name="snooze_free_week">Snooze-Free Week</string>
+
+    <string name="snoozed">Snoozed</string>
+
+    <string name="snoozed_for_x_min">Snoozed for %1$s min</string>
+
+    <string name="soalarm_x">{app} %1$s</string>
+
+    <string name="soap_collection">Soap collection</string>
+
+    <string name="soap_confirmed_now_just_rub">✅ Soap confirmed. Now just rub.</string>
+
+    <string name="soap_found_keep_lathering">Soap found, keep lathering…</string>
+
+    <string name="soap_x_x_of_x_washes">Soap: %1$s, %2$s of %3$s washes used. Opens your soap collection.</string>
+
+    <string name="solve_a_holy_moly_math_challenge">Solve a Holy moly math challenge</string>
+
+    <string name="solve_x_math_problems_to_stop">Solve %1$s math problems to stop the alarm</string>
+
+    <string name="sound">Sound</string>
+
+    <string name="space">Space</string>
+
+    <string name="speech_recognition_couldn_t_start">Speech recognition couldn\'t start.</string>
+
+    <string name="speech_recognition_isn_t_available_on">Speech recognition isn\'t available on this phone.</string>
+
+    <string name="splits">Splits</string>
+
+    <string name="spoken_during_a_run">Spoken during a run.</string>
+
+    <string name="stair_climber">Stair Climber</string>
+
+    <string name="stairs">Stairs</string>
+
+    <string name="stairs_x">Stairs · %1$s</string>
+
+    <string name="stairs_x_up_x_down">Stairs: %1$s up, %2$s down</string>
+
+    <string name="start">Start</string>
+
+    <string name="start_a_run_after_21_00">Start a run after 21:00</string>
+
+    <string name="start_a_run_before_7_00">Start a run before 7:00</string>
+
+    <string name="start_a_run_within_30_minutes">Start a run within 30 minutes of finishing an alarm</string>
+
+    <string name="start_again_today">Start again today.</string>
+
+    <string name="start_run">Start run</string>
+
+    <string name="step_outside">Step outside</string>
+
+    <string name="step_outside_10_times">Step outside 10 times</string>
+
+    <string name="step_through">Step through.</string>
+
+    <string name="steps">Steps</string>
+
+    <string name="still_awake">Still awake?</string>
+
+    <string name="stop">Stop</string>
+
+    <string name="stop_2">■ Stop</string>
+
+    <string name="stop_press_and_hold_to_finish">Stop. Press and hold to finish the run</string>
+
+    <string name="stop_the_run">Stop the run</string>
+
+    <string name="stops_android_from_putting_soalarm_to">Stops Android from putting {app} to sleep, so alarms aren\'t missed.</string>
+
+    <string name="streak">Streak</string>
+
+    <string name="streak_0_days_start_again_today">Streak 0 days. Start again today.</string>
+
+    <string name="stream">Stream</string>
+
+    <string name="stride_length">Stride length</string>
+
+    <string name="success">Success</string>
+
+    <string name="summit">Summit</string>
+
+    <string name="sunrise">Sunrise</string>
+
+    <string name="t_10_runs_within_30_minutes_of">10 runs within 30 minutes of your alarm</string>
+
+    <string name="t_1_2_digit_and">1–2 digit + and −</string>
+
+    <string name="t_1_min">&lt; 1 min</string>
+
+    <string name="t_1_pct_better_every_day" formatted="false">1% better every day</string>
+
+    <string name="t_2_digit_1_digit_exact_3">2-digit × 1-digit, exact ÷, 3-digit ±</string>
+
+    <string name="t_2_digit_2_digit_3_step">2-digit × 2-digit, 3-step mixed</string>
+
+    <string name="t_3_2_1_countdown">3-2-1 countdown</string>
+
+    <string name="t_3_digit_2_digit_long_squares">3-digit × 2-digit, long ÷, squares up to 50</string>
+
+    <string name="t_3_digit_3_digit_a_b">3-digit × 3-digit, (a×b)−(c×d), equations</string>
+
+    <string name="t_5_runs_that_start_after_20">5 runs that start after 20:00</string>
+
+    <string name="t_7_days_in_a_row_with">7 alarm mornings in a row without a snooze (days with no alarm don\'t break it)</string>
+
+    <string name="t_8_runs_that_start_before_8">8 runs that start before 8:00</string>
+
+    <string name="tap_and_speak">"🎙️  Tap and speak"</string>
+
+    <string name="tap_to_add_one_to_stop">"Tap + to add one. To stop it in the morning, you\'ll wash your hand with soap for "</string>
+
+    <string name="tap_to_skip">Tap to skip</string>
+
+    <string name="tap_within_60_s">Tap within 60 s.</string>
+
+    <string name="tap_within_60_s_or_your">Tap within 60 s, or your alarm rings again.</string>
+
+    <string name="target_x">Target %1$s</string>
+
+    <string name="test_again">Test again</string>
+
+    <string name="test_wash_check">Test wash check</string>
+
+    <string name="test_wash_check_no_alarm">Test wash check (no alarm)</string>
+
+    <string name="that_s_a_different_code_find">That\'s a different code. Find the one you registered.</string>
+
+    <string name="the_camera_could_not_start">The camera could not start.</string>
+
+    <string name="the_camera_could_not_start_so">The camera could not start, so solve 3 quick problems instead.</string>
+
+    <string name="the_camera_is_not_sending_pictures">The camera is not sending pictures, so solve 3 quick problems instead.</string>
+
+    <string name="the_climb">The climb</string>
+
+    <string name="the_hand_tracker_could_not_start">The hand tracker could not start, so solve 3 quick problems instead.</string>
+
+    <string name="the_night_as_bubbles_x_half">The night as bubbles: %1$s half hours, %2$s percent calm, %3$s with sounds</string>
+
+    <string name="the_run_and_its_route_are">The run and its route are removed from this phone. This can\'t be undone.</string>
+
+    <string name="the_show_begins">The show begins.</string>
+
+    <string name="the_wash_check_uses_the_camera">The wash check uses the camera. Pictures never leave your phone.</string>
+
+    <string name="then_start_good_night">Then start Good night</string>
+
+    <string name="they_run_in_this_order_the">They run in this order. The alarm stops after the last one.</string>
+
+    <string name="this_app_may_lose_access_to">This app may lose access to the song after a restart; Orkney will play then.</string>
+
+    <string name="this_month">This month</string>
+
+    <string name="this_phone_has_no_gps">This phone has no GPS.</string>
+
+    <string name="this_phone_has_no_light_sensor">This phone has no light sensor.</string>
+
+    <string name="this_phone_has_no_step_sensor">This phone has no step sensor.</string>
+
+    <string name="this_run_was_too_short_to">This run was too short to save.</string>
+
+    <string name="this_week">This week</string>
+
+    <string name="this_week_2">"This week  "</string>
+
+    <string name="this_week_tap_to_set_a">this week · tap to set a distance goal</string>
+
+    <string name="this_would_have_stopped_the_alarm">This would have stopped the alarm.</string>
+
+    <string name="tide">Tide</string>
+
+    <string name="time">Time</string>
+
+    <string name="to_sense_when_you_sleep_soalarm">"\n\nTo sense when you sleep, {app} needs the physical activity permission."</string>
+
+    <string name="to_track_runs_with_the_screen">To track runs with the screen off, allow {app} to run in the background.</string>
+
+    <string name="today_s_promise">Today\'s promise</string>
+
+    <string name="today_you_promised_x">Today you promised: %1$s</string>
+
+    <string name="tomorrow_s_promise">Tomorrow\'s promise</string>
+
+    <string name="tomorrow_s_promise_2">"✍️  Tomorrow\'s promise"</string>
+
+    <string name="too_dark_again_keep_the_light">Too dark again. Keep the light on.</string>
+
+    <string name="top_level_reached">Top level reached</string>
+
+    <string name="torres_del_paine">Torres del Paine</string>
+
+    <string name="total_kilometres">Total kilometres</string>
+
+    <string name="track_my_sleep">Track my sleep</string>
+
+    <string name="track_with_the_screen_off">Track with the screen off</string>
+
+    <string name="tracking">Tracking</string>
+
+    <string name="trophies">Trophies</string>
+
+    <string name="trophy_x_x">Trophy: %1$s, %2$s</string>
+
+    <string name="try_a_sensor_or_camera_challenge">Try a sensor or camera challenge without an alarm.</string>
+
+    <string name="try_again">Try again</string>
+
+    <string name="try_the_hand_washing_camera_check">Try the hand-washing camera check.</string>
+
+    <string name="turn_on">Turn on</string>
+
+    <string name="turn_on_the_light_or_open">Turn on the light or open the curtains</string>
+
+    <string name="twilight">Twilight</string>
+
+    <string name="type_a_time">Type a time</string>
+
+    <string name="type_hours_and_minutes_e_g">Type hours and minutes, e.g. 045 = 0:45</string>
+
+    <string name="type_minutes_and_seconds_e_g">Type minutes and seconds, e.g. 550 = 5:50 per km</string>
+
+    <string name="type_the_time">Type the time</string>
+
+    <string name="underwater_dawn">Underwater dawn</string>
+
+    <string name="undo">" · Undo"</string>
+
+    <string name="undo_skip">Undo skip</string>
+
+    <string name="units">Units</string>
+
+    <string name="use_a_clear_glass_fit_it">Use a clear glass. Fit it inside the frame: rim at the top, base at the bottom.</string>
+
+    <string name="use_a_clear_glass_so_the">Use a clear glass, so the water line is visible. Keep it by your bed or in the kitchen.</string>
+
+    <string name="use_the_same_glass_as_before">Use the same glass as before</string>
+
+    <string name="use_this_code">Use this code</string>
+
+    <string name="used_for_indoor_runs_distance_steps">Used for indoor runs: distance = steps × stride.</string>
+
+    <string name="used_only_while_an_alarm_rings">"Used only while an alarm rings, to check you\'re washing your hand with soap "</string>
+
+    <string name="version">Version</string>
+
+    <string name="very_hard">Very hard</string>
+
+    <string name="vibrate">Vibrate</string>
+
+    <string name="view_all">View all</string>
+
+    <string name="view_daily_report">View daily report</string>
+
+    <string name="view_levels">View levels</string>
+
+    <string name="violet">Violet</string>
+
+    <string name="voice_updates">Voice updates</string>
+
+    <string name="volume_rises_slowly_over_this_time">Volume rises slowly over this time.</string>
+
+    <string name="volume_x_pct_pct">Volume: %1$s%%</string>
+
+    <string name="waiting_for_a_gps_signal">Waiting for a GPS signal…</string>
+
+    <string name="waiting_for_better">" (waiting for better)"</string>
+
+    <string name="wake">Wake</string>
+
+    <string name="wake_and_run">Wake &amp; Run</string>
+
+    <string name="wake_levels">Wake levels</string>
+
+    <string name="wake_time">Wake time</string>
+
+    <string name="wake_up">Wake up!</string>
+
+    <string name="wake_up_2">Wake up</string>
+
+    <string name="wake_up_challenges">Wake-up challenges</string>
+
+    <string name="wake_up_check">Wake-up check</string>
+
+    <string name="wake_up_times">Wake-up times</string>
+
+    <string name="wake_up_times_this_week">Wake-up times this week</string>
+
+    <string name="waking_from_light_sleep_feels_easier">Waking from light sleep feels easier. With a %1$s-min window, {app} may ring between %2$s and %3$s, but never after %4$s.</string>
+
+    <string name="wallpaper">Wallpaper</string>
+
+    <string name="wallpaper_images_nasa_public_domain_and">Wallpaper images (NASA, public domain) and map data © OpenStreetMap contributors.</string>
+
+    <string name="wash_hands">Wash hands</string>
+
+    <string name="wash_your_hand_with_soap_for">Wash your hand with soap for %1$s seconds to stop the alarm</string>
+
+    <string name="wash_your_hand_with_soap_to">Wash your hand with soap to stop the alarm</string>
+
+    <string name="water_clock_time_picker">Water clock time picker</string>
+
+    <string name="water_clock_x_drag_up_or">Water clock, %1$s. Drag up or down for the hour, sideways for minutes, or tap the time to type it.</string>
+
+    <string name="water_level_x_percent">Water level %1$s percent</string>
+
+    <string name="week">Week</string>
+
+    <string name="weekdays">Weekdays</string>
+
+    <string name="weekend_warrior">Weekend Warrior</string>
+
+    <string name="weekend_x_k">Weekend %1$sK</string>
+
+    <string name="weekends">Weekends</string>
+
+    <string name="weekly">Weekly</string>
+
+    <string name="what_s_one_thing_you_ll">What\'s one thing you\'ll do tomorrow? You\'ll see it when your alarm rings.</string>
+
+    <string name="while_this_alarm_rings_soalarm_closes">While this alarm rings, {app} closes the power menu so you can\'t switch the phone off to escape. You need to allow it once in Accessibility settings.</string>
+
+    <string name="win_the_morning">Win the morning</string>
+
+    <string name="without_the_physical_activity_permission_soalarm">Without the physical activity permission {app} can\'t sense your sleep. Everything else works as usual.</string>
+
+    <string name="x_by_x_x">%1$s by %2$s %3$s</string>
+
+    <string name="x_distance">%1$s distance</string>
+
+    <string name="x_h_x_min">%1$s h %2$s min</string>
+
+    <string name="x_kcal_estimate">~%1$s kcal (estimate)</string>
+
+    <string name="x_km_between_monday_and_sunday">%1$s km between Monday and Sunday</string>
+
+    <string name="x_km_in_x">%1$s km in %2$s</string>
+
+    <string name="x_km_total">%1$s km Total</string>
+
+    <string name="x_locked">%1$s, locked</string>
+
+    <string name="x_m_climb">" · ↑ %1$s m climb"</string>
+
+    <string name="x_min">%1$s min</string>
+
+    <string name="x_month">%1$s Month</string>
+
+    <string name="x_not_yet">%1$s: not yet</string>
+
+    <string name="x_of_x_earned">%1$s of %2$s earned</string>
+
+    <string name="x_of_x_soaps_current_x">%1$s of %2$s soaps · current: %3$s</string>
+
+    <string name="x_pct_pct_for_new_alarms">%1$s%% · for new alarms</string>
+
+    <string name="x_percent_done">%1$s percent done</string>
+
+    <string name="x_percent_of_your_goal">%1$s percent of your goal</string>
+
+    <string name="x_push_ups">%1$s push-ups</string>
+
+    <string name="x_seconds_one_hand_is_enough">%1$s seconds. One hand is enough.</string>
+
+    <string name="x_seconds_pictures_never_leave_your">(%1$s seconds). Pictures never leave your phone.</string>
+
+    <string name="x_snooze">"%1$s  Snooze"</string>
+
+    <string name="x_snooze_free_mornings_in_one">%1$s snooze-free mornings in one month</string>
+
+    <string name="x_solve_math_instead">%1$s Solve math instead.</string>
+
+    <string name="x_total">"%1$s total: "</string>
+
+    <string name="x_unlocked">%1$s, unlocked</string>
+
+    <string name="x_use_can_t_do_it">%1$s Use \"Can\'t do it right now?\" below when it unlocks.</string>
+
+    <string name="x_weeks">%1$s Weeks</string>
+
+    <string name="x_x_run">%1$s %2$s Run</string>
+
+    <string name="x_x_s_round_x_x">%1$s · %2$s s · round %3$s/%4$s</string>
+
+    <string name="x_x_to_x">%1$s %2$s to %3$s</string>
+
+    <string name="x_you_can_switch_to_hard">%1$s You can switch to hard math instead.</string>
+
+    <string name="yearly">Yearly</string>
+
+    <string name="you">You</string>
+
+    <string name="you_ll_say_it_out_loud">You\'ll say it out loud. %1$s/%2$s</string>
+
+    <string name="you_re_going_down">You\'re going down ↓</string>
+
+    <string name="you_re_going_up">You\'re going up ↑</string>
+
+    <string name="you_slept_x_x">You slept %1$s.%2$s</string>
+
+    <string name="your_best_ever_across_all_runs">Your best ever, across all runs.</string>
+
+    <string name="your_challenges">Your challenges</string>
+
+    <string name="your_first_alarm_each_day_counts">Your first alarm each day counts: finish it without snoozing.</string>
+
+    <string name="your_level">, your level</string>
+
+    <string name="your_photo">Your photo</string>
+
+    <string name="needs_rear_camera">Needs a rear camera</string>
+
+    <string name="pushup_setup">Prop your phone up so the BACK camera faces you, 1–2 m away.</string>
+
+    <string name="sleep_explanation">Your phone measures when you sleep, how long, and how restless you are, using movement and sound. It can\'t see sleep stages like deep sleep or REM — only medical devices can. Use it to spot patterns, not to diagnose anything.</string>
+
+    <string name="night_sounds_explanation">{app} listens for loud sounds while you sleep and keeps short clips on your phone for 7 days. Nothing leaves your phone.</string>
+
+    <string name="sec_mornings">Mornings</string>
+
+    <string name="sec_monthly_mornings">Monthly mornings</string>
+
+    <string name="sec_first_steps">First steps</string>
+
+    <string name="sec_monthly_distance">Monthly distance</string>
+
+    <string name="sec_week_streaks">Week streaks</string>
+
+    <string name="sec_weekend_runs">Weekend runs</string>
+
+    <string name="sec_more">More</string>
+
+    <string name="of_x_km_this_month_tap">of %1$s km this month · tap to change</string>
+
+    <string name="of_x_km_this_week_tap">of %1$s km this week · tap to change</string>
+
+    <string name="unit_d">%1$s d</string>
+
+    <string name="unit_h">%1$s h</string>
+
+    <string name="pace_x_minutes_x_per_mile">Pace %1$s minutes %2$s per mile.</string>
+
+    <plurals name="pl_morning_streak">
+
+        <item quantity="one">%1$s-Morning Streak</item>
+
+        <item quantity="other">%1$s-Morning Streak</item>
+
+    </plurals>
+
+    <plurals name="pl_clean_mornings_row">
+
+        <item quantity="one">Wake up clean %1$s morning in a row</item>
+
+        <item quantity="other">Wake up clean %1$s mornings in a row</item>
+
+    </plurals>
+
+    <plurals name="pl_best_weeks">
+
+        <item quantity="one">Best: %1$s week</item>
+
+        <item quantity="other">Best: %1$s weeks</item>
+
+    </plurals>
+
+    <plurals name="pl_kilometres">
+
+        <item quantity="one">%1$s kilometre</item>
+
+        <item quantity="other">%1$s kilometres</item>
+
+    </plurals>
+
+    <plurals name="pl_miles">
+
+        <item quantity="one">%1$s mile</item>
+
+        <item quantity="other">%1$s miles</item>
+
+    </plurals>
+
+    <plurals name="pl_hours">
+
+        <item quantity="one">%1$s hour</item>
+
+        <item quantity="other">%1$s hours</item>
+
+    </plurals>
+
+    <plurals name="pl_minutes_and">
+
+        <item quantity="one">%1$s minute %2$s</item>
+
+        <item quantity="other">%1$s minutes %2$s</item>
+
+    </plurals>
+
+    <plurals name="pl_minutes">
+
+        <item quantity="one">%1$s minute</item>
+
+        <item quantity="other">%1$s minutes</item>
+
+    </plurals>
+
+    <plurals name="pl_days">
+
+        <item quantity="one">%1$s day</item>
+
+        <item quantity="other">%1$s days</item>
+
+    </plurals>
+
+    <plurals name="pl_times">
+
+        <item quantity="one">%1$s time</item>
+
+        <item quantity="other">%1$s times</item>
+
+    </plurals>
+
+    <plurals name="pl_earned_times_last">
+
+        <item quantity="one">", earned %1$s time, last %2$s"</item>
+
+        <item quantity="other">", earned %1$s times, last %2$s"</item>
+
+    </plurals>
+
+    <plurals name="pl_earned_times_last_dot">
+
+        <item quantity="one">Earned %1$s time · last %2$s</item>
+
+        <item quantity="other">Earned %1$s times · last %2$s</item>
+
+    </plurals>
+
+    <plurals name="pl_weeks_in_row_runs">
+
+        <item quantity="one">%1$s week in a row with %2$s+ runs</item>
+
+        <item quantity="other">%1$s weeks in a row with %2$s+ runs</item>
+
+    </plurals>
+
+    <plurals name="pl_sounds_last_night">
+
+        <item quantity="one">%1$s sound last night</item>
+
+        <item quantity="other">%1$s sounds last night</item>
+
+    </plurals>
+
+    <plurals name="pl_days_left">
+
+        <item quantity="one">%1$s day left</item>
+
+        <item quantity="other">%1$s days left</item>
+
+    </plurals>
+
+    <plurals name="pl_best_streak_days">
+
+        <item quantity="one">Best streak: %1$s day</item>
+
+        <item quantity="other">Best streak: %1$s days</item>
+
+    </plurals>
+
+    <plurals name="pl_day_streak">
+
+        <item quantity="one">%1$s day streak</item>
+
+        <item quantity="other">%1$s day streak</item>
+
+    </plurals>
+
+    <plurals name="pl_day_streak_label">
+
+        <item quantity="one">day streak</item>
+
+        <item quantity="other">day streak</item>
+
+    </plurals>
+
+    <plurals name="pl_problems">
+
+        <item quantity="one">%1$s problem</item>
+
+        <item quantity="other">%1$s problems</item>
+
+    </plurals>
+
+    <plurals name="pl_steps">
+
+        <item quantity="one">%1$s step</item>
+
+        <item quantity="other">%1$s steps</item>
+
+    </plurals>
+
+    <plurals name="pl_of_steps">
+
+        <item quantity="one">of %1$s step</item>
+
+        <item quantity="other">of %1$s steps</item>
+
+    </plurals>
+
+    <plurals name="pl_walk_up_steps">
+
+        <item quantity="one">Walk up %1$s step</item>
+
+        <item quantity="other">Walk up %1$s steps</item>
+
+    </plurals>
+
+    <string name="language">Language</string>
+
+    <string name="language_system">System</string>
+
+    <string name="backup">Backup</string>
+
+    <string name="backup_export">Export to file</string>
+
+    <string name="backup_export_desc">Save everything to one file: on the phone, Google Drive or anywhere you choose.</string>
+
+    <string name="backup_share">Share backup</string>
+
+    <string name="backup_share_desc">Send the file to Telegram, Drive or another app.</string>
+
+    <string name="backup_import">Import from file</string>
+
+    <string name="backup_import_desc">Restore from a {app} backup file.</string>
+
+    <string name="backup_saved">Backup saved</string>
+
+    <string name="backup_failed">Couldn\'t save the backup</string>
+
+    <string name="backup_not_valid">That isn\'t a {app} backup file.</string>
+
+    <string name="backup_found">Backup found</string>
+
+    <string name="backup_summary">Alarms: %1$s, Runs: %2$s, Wake-ups: %3$s, Streak: %4$s days\nMade on %5$s</string>
+
+    <string name="backup_newer">This file was made by a newer {app}. Some things may not come back; update the app first if you can.</string>
+
+    <string name="backup_how">Merge adds what\'s missing and keeps everything here. Replace swaps everything on this phone for the file.</string>
+
+    <string name="backup_merge">Merge</string>
+
+    <string name="backup_replace">Replace</string>
+
+    <string name="backup_replace_confirm_title">Replace everything?</string>
+
+    <string name="backup_replace_confirm">Your alarms, runs, wake-up history and settings on this phone will be replaced by the file. This can\'t be undone.</string>
+
+    <string name="backup_restored">Restored</string>
+
+    <string name="backup_restore_failed">Couldn\'t restore that file</string>
+
+    <string name="share">Share</string>
+
+    <string name="share_story">Story (9:16)</string>
+
+    <string name="share_square">Square (1:1)</string>
+
+    <string name="share_failed">Couldn\'t make the image</string>
+
+    <string name="share_wake_level">Wake level: %1$s</string>
+
+    <string name="share_achievement">Achievement</string>
+
+    <string name="share_run_level">Run level</string>
+
+    <string name="share_wake_level_short">Wake level</string>
+
+    <string name="widget_next_alarm_name">Next alarm</string>
+
+    <string name="widget_next_alarm_desc">Time until your next alarm as a glass of water, with your streak.</string>
+
+    <string name="widget_run_week_name">Run week</string>
+
+    <string name="widget_run_week_desc">This week\'s distance and runs, with a Start run button.</string>
+
+    <string name="widget_good_night_name">Good night</string>
+
+    <string name="widget_good_night_desc">One tap starts your sleep session.</string>
+
+    <string name="widget_runs_x">Runs: %1$s</string>
+
+    <string name="wind_down_title">Wind down</string>
+
+    <string name="wind_down_desc">A gentle reminder before bed, worked out from your next alarm.</string>
+
+    <string name="wind_down_channel_desc">A quiet evening reminder to get ready for bed.</string>
+
+    <string name="wind_down_time">Time to wind down.</string>
+
+    <string name="wind_down_if_you_sleep_now">If you sleep now, you\'ll get %1$s.</string>
+
+    <string name="wind_down_tonight_at">On · tonight from %1$s</string>
+
+    <string name="wind_down_sleep_goal">Sleep goal</string>
+
+    <string name="wind_down_start_before">Start before bedtime</string>
+
+    <string name="wind_down_step">Step %1$s of %2$s</string>
+
+    <string name="wind_down_next">Next</string>
+
+    <string name="wind_down_skip">Skip</string>
+
+    <string name="wind_down_ready">Phone down, lights off.</string>
+
+    <string name="channel_tracking">Run and sleep tracking</string>
+
+    <string name="buddy_title">Wake-up buddy</string>
+
+    <string name="buddy_contact">Buddy</string>
+
+    <string name="buddy_pick">Pick a contact</string>
+
+    <string name="buddy_send_with">Send with</string>
+
+    <string name="buddy_any_app">Any app</string>
+
+    <string name="buddy_auto">Ask me every morning</string>
+
+    <string name="buddy_auto_desc">After your first alarm, a notification offers to tell your buddy.</string>
+
+    <string name="buddy_honesty">Honesty mode</string>
+
+    <string name="buddy_honesty_desc">If your alarm isn\'t done by %1$s, offer to tell your buddy you overslept.</string>
+
+    <string name="buddy_never_sends">{app} never sends anything itself: it opens your messaging app with the text ready, and you tap send.</string>
+
+    <string name="buddy_tell">Tell my buddy</string>
+
+    <string name="buddy_tell_x">Tell %1$s</string>
+
+    <string name="buddy_message_up">Up at %1$s ✅ Day %2$s 🔥 — {app}</string>
+
+    <string name="buddy_message_overslept">Overslept today 😴 Back at it tomorrow. — {app}</string>
+
+    <string name="buddy_prompt_up">Tell %1$s you\'re up?</string>
+
+    <string name="buddy_prompt_overslept">Tell %1$s you overslept?</string>
+
+    <string name="soap_in_use">In use</string>
+
+    <plurals name="pl_alarms_finished_soap">
+
+        <item quantity="one">%1$s alarm finished in total. Every %2$s wear a bar down and unlock a new soap.</item>
+
+        <item quantity="other">%1$s alarms finished in total. Every %2$s wear a bar down and unlock a new soap.</item>
+
+    </plurals>
+
+    <string name="sec_account_backup">Account &amp; backup</string>
+
+    <string name="sec_language_region">Language &amp; region</string>
+
+    <string name="unit_s">%1$s s</string>
+
+    <string name="unit_m">%1$s m</string>
+
+    <string name="on_short">On</string>
+
+    <string name="set_for_new_alarms">Used for new alarms.</string>
+
+    <string name="night_sounds_short">Keeps short clips of loud sounds for 7 days.</string>
+
+    <string name="wind_down_goal_desc">Bedtime is your next alarm minus this.</string>
+
+    <string name="voice_says">What to say</string>
+
+    <string name="language_desc">The app restarts in the new language.</string>
+
+    <string name="buddy_honesty_short">If you overslept, offer to tell your buddy.</string>
+
+    <string name="settings_uninstall_subtitle">The app can\'t be uninstalled until you turn this off.</string>
+
+    <string name="settings_protection_note">Off until you turn them on. Nothing leaves your phone.</string>
+
+    <string name="settings_reliability_subtitle">Check that alarms can ring on time.</string>
+
+    <string name="daily">Daily</string>
+
+    <string name="emoji">Emoji</string>
+
+    <string name="label">Label</string>
+
+    <string name="volume">Volume</string>
+
+    <string name="after_it_rings">After it rings</string>
+
+    <string name="snooze_value">%1$s min, %2$s×</string>
+
+    <string name="snooze_desc">How many snoozes, and for how long.</string>
+
+    <string name="snooze_how_many">How many times</string>
+
+    <string name="snooze_for">For how long</string>
+
+    <string name="smart_wake">Smart wake</string>
+
+    <string name="not_active_short">Not active</string>
+
+    <string name="custom_minutes">Custom minutes</string>
+
+    <string name="name_optional">Name (optional)</string>
+
+    <string name="note_optional">Note (optional)</string>
+
+    <string name="name_label">Name</string>
+
+    <string name="use_these">Use these</string>
+
+    <string name="km_goal_hint">Kilometres (empty = no goal)</string>
+
+    <string name="number_of_runs">Number of runs</string>
+
+    <string name="day_by_day">Day by day</string>
+
+    <string name="challenges_run_in_order">Challenges run in order. The alarm stops after the last one.</string>
+
+    <string name="needs_one_challenge">An alarm needs at least one challenge</string>
+
+    <string name="choose_a_challenge">Choose a challenge</string>
+
+    <string name="level">Level</string>
+
+    <string name="promise_hint">You\'ll say it out loud in a bright room to stop the alarm.</string>
+
+    <string name="promise_light">The light needs to be on (or the curtains open): the phone checks the brightness before you speak.</string>
+
+    <string name="discard_changes">Discard your changes?</string>
+
+    <string name="discard">Discard</string>
+
+    <string name="keep_editing">Keep editing</string>
+
+    <string name="water_fit_frame">Fit the frame to your glass</string>
+
+    <string name="water_hold_still">Hold still…</string>
+
+    <string name="water_drink_now">Now drink some water</string>
+
+    <string name="water_show_again">Show the glass again</string>
+
+    <string name="water_done">Done 👍</string>
+
+    <string name="water_step_1">Show your glass</string>
+
+    <string name="water_step_2">Drink as much as you like, then show it again</string>
+
+    <string name="water_fit_frame_photo">Fit the frame to your glass. Plain background and good light work best.</string>
+
+    <string name="water_take_photo">Take a photo</string>
+
+    <string name="water_drag_line">Drag the line to the water level</string>
+
+    <string name="water_retake">Retake</string>
+
+    <string name="water_after_photo">Drink as much as you like, then take another photo.</string>
+
+    <string name="water_need_water">Move the line up to the water: the glass needs some water to start.</string>
+
+    <string name="water_need_lower">The new line should be clearly lower than the first one (or at the bottom if it\'s empty).</string>
+
+    <string name="water_verify_failed">Hmm, it doesn\'t look like the water level changed. Try again in better light.</string>
+
+    <string name="water_no_glass">I can\'t see a glass. Try better light.</string>
+
+    <string name="empty_alarms">No alarms yet. Let\'s set your first one.</string>
+
+    <string name="add_alarm">Add alarm</string>
+
+    <string name="empty_runs">Your first run is waiting.</string>
+
+    <string name="empty_sleep">Tap Good night tonight to track your sleep.</string>
+
+    <string name="empty_badges">Your first badge is one morning away.</string>
+
+    <string name="empty_week">Nothing this week yet.</string>
+
+    <string name="onb_skip">Skip</string>
+
+    <string name="onb_tagline">The alarm you can\'t ignore. You turn it off by doing something real.</string>
+
+    <string name="onb_pick_title">Pick your first challenge</string>
+
+    <string name="onb_pick_hint">You can change it or add more later.</string>
+
+    <string name="onb_perm_title">A few permissions</string>
+
+    <string name="onb_perm_notif">So the alarm can show.</string>
+
+    <string name="onb_perm_exact">So it rings on time.</string>
+
+    <string name="onb_perm_full">So it shows over the lock screen.</string>
+
+    <string name="onb_perm_camera">So the camera challenge can see you.</string>
+
+    <string name="onb_perm_battery">So the phone doesn\'t stop it.</string>
+
+    <string name="onb_perm_warning">Without these, alarms may not ring reliably. You can allow them later in Settings.</string>
+
+    <string name="onb_alarm_title">Set your first alarm</string>
+
+    <string name="onb_all_set">You\'re all set!</string>
+
+    <string name="show_intro_again">Show intro again</string>
+
+    <string name="undo_action">Undo</string>
+
+    <string name="alarm_deleted">Alarm deleted</string>
+
+    <string name="run_deleted">Run deleted</string>
+
+    <string name="clips_deleted">Sound clips deleted</string>
+
+    <string name="turn_off">Turn off</string>
+
+    <string name="preview_promise_placeholder">Your promise for today</string>
+
+    <string name="badge_new">NEW</string>
+
+    <string name="progress_x_of_y">%1$s / %2$s %3$s</string>
+
+    <string name="unit_word_km">km</string>
+
+    <string name="unit_word_runs">runs</string>
+
+    <string name="unit_word_mornings">mornings</string>
+
+    <string name="unit_word_weeks">weeks</string>
+
+    <string name="unit_word_times">times</string>
+
+    <string name="unit_word_days">days</string>
+
+    <string name="unit_word_weekends">weekends</string>
+
+    <string name="sec_privacy">Privacy</string>
+
+    <string name="send_crash_reports">Send crash reports</string>
+
+    <string name="send_crash_reports_desc">When %1$s crashes, only the technical details (what broke, phone model, Android version) go to Firebase Crashlytics so it can be fixed. No analytics, no personal data.</string>
+
+    <string name="sec_developer">Developer</string>
+
+    <string name="test_crash">Test crash</string>
+
+    <string name="test_crash_desc">Crashes the app on purpose. Open it again and the report shows up in the Firebase console within a few minutes.</string>
+
+    <string name="acc_pitch_title">Sign in to back up your progress</string>
+
+    <string name="acc_pitch_body">Your alarms, streak, runs and achievements are backed up to your account, so a new phone picks up where you left off. Alarms always work without it.</string>
+
+    <string name="acc_pitch_short">Optional. Alarms always work without an account.</string>
+
+    <string name="acc_continue_without">Continue without account</string>
+
+    <string name="acc_google">Continue with Google</string>
+
+    <string name="acc_or">or</string>
+
+    <string name="acc_email">Email</string>
+
+    <string name="acc_password">Password</string>
+
+    <string name="acc_sign_in">Sign in</string>
+
+    <string name="acc_create">Create account</string>
+
+    <string name="acc_forgot">Forgot password?</string>
+
+    <string name="acc_reset_sent">We sent a link to reset your password to %1$s.</string>
+
+    <string name="acc_enter_email_first">Enter your email first.</string>
+
+    <string name="acc_err_wrong_password">Wrong email or password.</string>
+
+    <string name="acc_err_email_in_use">An account with this email already exists. Sign in instead.</string>
+
+    <string name="acc_err_weak_password">Use at least 6 characters for the password.</string>
+
+    <string name="acc_err_no_network">No connection. Try again when you\'re online.</string>
+
+    <string name="acc_err_sign_in">Couldn\'t sign in. Please try again.</string>
+
+    <string name="acc_unavailable">Accounts aren\'t available right now. Everything else works as usual.</string>
+
+    <string name="acc_sign_out">Sign out</string>
+
+    <string name="acc_signed_in_as">Signed in as %1$s</string>
+
+    <string name="acc_backup_now">Back up now</string>
+
+    <string name="acc_last_backup">Last backup: %1$s</string>
+
+    <string name="acc_never_backed_up">Not backed up yet</string>
+
+    <string name="acc_backing_up">Backing up…</string>
+
+    <string name="acc_backup_queued">Backing up as soon as you\'re online.</string>
+
+    <string name="acc_backup_routes">Back up run routes</string>
+
+    <string name="acc_backup_routes_desc">Also save each run\'s GPS route. When off, only distance, time, pace and splits are backed up.</string>
+
+    <string name="acc_restore">Restore your data</string>
+
+    <string name="acc_restore_desc">Bring back what\'s in your account. Nothing on this phone is deleted.</string>
+
+    <string name="acc_restore_found">There\'s a backup from %1$s (alarms: %2$d, runs: %3$d, wake-ups: %4$d). It will be merged with what\'s on this phone: where both have the same item, the newer one wins.</string>
+
+    <string name="acc_restore_action">Restore</string>
+
+    <string name="acc_restoring">Restoring…</string>
+
+    <string name="acc_not_now">Not now</string>
+
+    <string name="acc_restored">Your data is back.</string>
+
+    <string name="acc_restore_failed">Couldn\'t restore. Check your connection and try again.</string>
+
+    <string name="acc_no_backup">There\'s no backup in your account yet.</string>
+
+    <string name="acc_delete">Delete account</string>
+
+    <string name="acc_delete_desc">Deletes the account and everything backed up in it.</string>
+
+    <string name="acc_delete_title">Delete your account?</string>
+
+    <string name="acc_delete_body">Your account and everything backed up in it are deleted for good. This can\'t be undone. Alarms and progress on this phone stay unless you tick the box below.</string>
+
+    <string name="acc_delete_wipe">Also erase all data on this phone</string>
+
+    <string name="acc_delete_password">Your password, to confirm</string>
+
+    <string name="acc_delete_confirm">Delete</string>
+
+    <string name="acc_deleting">Deleting…</string>
+
+    <string name="acc_deleted">Your account was deleted.</string>
+
+    <string name="acc_delete_failed">Couldn\'t delete the account. Check your connection and try again.</string>
+
+    <string name="acc_err_server_setup">Backup isn\'t set up on the server yet. Please try again later.</string>
+
+    <string name="acc_err_other_account">That\'s a different Google account. Choose %1$s.</string>
+
+    <string name="acc_err_confirm_again">For your safety, confirm it\'s you once more, then try again.</string>
+
+    <string name="acc_err_generic">Something went wrong. Please try again.</string>
+
+    <string name="acc_backup_failed">Backup failed: %1$s</string>
+
+    <string name="acc_delete_failed_backup">Couldn\'t delete your backup: %1$s Your account still exists, and some backed-up data may already be gone. Please try again.</string>
+
+    <string name="acc_delete_failed_account">Your backup was deleted, but the account itself couldn\'t be: %1$s Please try again to finish.</string>
+
+    <string name="acc_title">Account</string>
+
+    <string name="acc_sign_in_profile">Sign in to your account</string>
+
+    <string name="acc_backed_up_ago">Backed up %1$s</string>
+
+    <string name="sec_backup">Backup</string>
+
+    <plurals name="pl_day_word">
+
+        <item quantity="one">day</item>
+
+        <item quantity="other">days</item>
+
+    </plurals>
+
+    <plurals name="pl_step_word">
+
+        <item quantity="one">step</item>
+
+        <item quantity="other">steps</item>
+
+    </plurals>
+
+    <string name="acc_just_now">just now</string>
+
+    <string name="demo_math">Solve the sums</string>
+
+    <string name="demo_scan">Scan your code away from bed</string>
+
+    <string name="demo_stairs">Walk up the stairs, then down</string>
+
+    <string name="demo_pushups">Prop the phone, do push-ups</string>
+
+    <string name="demo_water">Photo, drink any amount, photo</string>
+
+    <string name="demo_promise">Lights on, say your promise</string>
+
+    <string name="demo_run_start">Walk 50 m outside</string>
+
+    <string name="demo_tap_to_start">Tap to start</string>
+
+    <string name="demo_how">How this challenge works</string>
+
+    <string name="demo_back">Tap to go back</string>
+
+    <string name="tip_clear_glass">🥛 Use a clear glass</string>
+
+    <string name="tip_bright">💡 Wear something bright at night</string>
+
+    <string name="tip_mic">🎙 Needs the mic and a lit room</string>
+
+    <string name="tip_gps">📍 Best outside. No GPS? Steps after 3 min</string>
+
+    <string name="tip_code">🏷 Register the code below first</string>
+
+    <string name="demo_wash">One hand is enough</string>
+
+    <string name="tip_camera">✋ One hand is enough · 📷 back camera</string>
+
+    <string name="time_hours">Hours</string>
+
+    <string name="time_minutes">Minutes</string>
+
+    <string name="time_type">Type time</string>
+
+    <string name="time_change_x">Change %1$s</string>
+
+    <string name="time_toggle_am_pm">Switch AM/PM</string>
+
+    <string name="time_set_to">Set to %1$s</string>
+
+    <string name="font_cormorant_credit">Font: Cormorant Garamond © the Cormorant Project Authors, SIL Open Font License 1.1.</string>
+
+    <string name="pg_done_title">Power-off protection is on</string>
+
+    <string name="pg_off_again">Off — tap to turn on again</string>
+
+    <string name="pg_set_up">Set up</string>
+
+    <string name="pg_optional">Optional: the power menu closes while an alarm rings.</string>
+
+    <string name="po_turn_on_these">Turn on these to activate</string>
+
+    <string name="po_access_title">Accessibility</string>
+
+    <string name="po_consent_title">Allow accessibility access?</string>
+
+    <string name="po_consent_body">{app} uses this only to close the power menu while an alarm is ringing, so you can’t switch the phone off instead of waking up. It doesn’t read your messages, passwords or screen content, and nothing is sent anywhere. You can turn it off any time.</string>
+
+    <string name="po_find_samsung">Find {app} under Installed apps and turn it on.</string>
+
+    <string name="po_find_other">Find {app} under Downloaded apps and turn it on.</string>
+
+    <plurals name="pl_power_blocked">
+
+        <item quantity="one">Blocked %1$d time</item>
+
+        <item quantity="other">Blocked %1$d times</item>
+
+    </plurals>
+
+    <string name="uninstall_explain_title">Prevent uninstalling during alarms</string>
+
+    <string name="uninstall_explain_body">While this is on, the app can’t be uninstalled. Turn it off first if you want to uninstall.</string>
+
+    <string name="material_symbols_credit">Icons: Material Symbols by Google, Apache License 2.0.</string>
+
+    <string name="notif_wash">Wash one hand with soap for %1$d s</string>
+
+    <string name="notif_scan">Scan your registered code</string>
+
+    <string name="notif_water">Drink some water</string>
+
+    <string name="notif_promise">Turn on the light and say your promise</string>
+
+    <string name="notif_run_start">Walk 50 m outside</string>
+
+    <string name="notif_any">Complete your challenge to stop the alarm</string>
+
+    <string name="notif_step_x_of_y">" · %1$d of %2$d"</string>
+
+    <plurals name="pl_notif_math">
+
+        <item quantity="one">Solve %1$d math problem (%2$s)</item>
+
+        <item quantity="other">Solve %1$d math problems (%2$s)</item>
+
+    </plurals>
+
+    <plurals name="pl_notif_pushups">
+
+        <item quantity="one">Do %1$d push-up</item>
+
+        <item quantity="other">Do %1$d push-ups</item>
+
+    </plurals>
+
+    <plurals name="pl_notif_stairs">
+
+        <item quantity="one">Climb %1$d stair up and down</item>
+
+        <item quantity="other">Climb %1$d stairs up and down</item>
+
+    </plurals>
+
+    <string name="po_blocked_title">Android blocked it? Allow restricted settings</string>
+
+    <string name="po_blocked_lines">1. Open App info\n2. Tap ⋮ at the top right → Allow restricted settings\n3. Come back and turn it on in Accessibility again</string>
+
+    <string name="po_again_title">Turn it on in Accessibility again</string>
+
+    <string name="po_needs_setup">Needs setup</string>
+    <string name="po_on_all">On · all alarms</string>
+    <string name="po_on_this">On · this alarm</string>
+    <string name="po_global_on_sheet">Power-off protection is on for all alarms. Change it in Settings.</string>
+    <string name="po_open_settings">Open settings</string>
+    <string name="settings_power_subtitle">Protects all alarms. You can also turn it on for single alarms.</string>
+</resources>
+
