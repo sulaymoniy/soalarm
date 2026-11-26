@@ -95,6 +95,8 @@ class AlarmService : Service() {
 
         if (ringingId == null) {
             ringingId = alarmId
+            // The same ring coming back (after a crash or a killed process) keeps its safe mode.
+            RingGuard.onRingStart(this, resumed = RingState.current(this) == alarmId)
             RingState.set(this, alarmId, soundUri, label)
             RingSession.onRingStart(this, alarmId, soundUri)
             ChallengeAudio.reset()
@@ -123,6 +125,7 @@ class AlarmService : Service() {
         synth?.release()
         synth = null
         vibrator?.cancel()
+        RingGuard.onRingEnd(this)
         focusRequest?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
         wakeLock?.takeIf { it.isHeld }?.release()
         RingState.clear(this)
@@ -173,7 +176,7 @@ class AlarmService : Service() {
     /** The first challenge still to do, with its settings, and "· 1 of 3" for several. */
     private fun stopText(alarmId: Long): String {
         val extras = RingExtras.load(this, alarmId)
-        return ChallengeText.notification(extras.steps(), RingState.step(this), extras.mathCount)
+        return ChallengeText.notification(RingGuard.steps(this, extras), RingState.step(this), extras.mathCount)
     }
 
     private fun openRingScreen() {
@@ -189,6 +192,8 @@ class AlarmService : Service() {
     // ---- Sound -------------------------------------------------------------------------------
 
     private fun startSound(soundUri: String?, extras: RingExtras) {
+        // A real alarm can't be turned down while it rings (previews from the editor can).
+        if (!extras.preview) RingGuard.lockVolume(this)
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -226,6 +231,7 @@ class AlarmService : Service() {
                 val fade = START_VOLUME + (1f - START_VOLUME) * progress * progress
                 val volume = level * fade * ChallengeAudio.factor()
                 lastVolume = volume
+                if (!extras.preview) RingGuard.enforce(audioManager)
                 player?.setVolume(volume, volume)
                 synth?.setVolume(volume)
                 delay(200)

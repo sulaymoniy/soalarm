@@ -15,6 +15,12 @@ class SoAlarmApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // First: if the app ever crashes while an alarm rings, the alarm rings again.
+        com.sulaymoniy.soalarm.alarm.RingGuard.install(this)
+        // A crash mid-ring can leave the alarm volume turned up: put the user's back.
+        if (com.sulaymoniy.soalarm.alarm.RingState.current(this) == null) {
+            com.sulaymoniy.soalarm.alarm.RingGuard.restoreVolume(this)
+        }
         com.sulaymoniy.soalarm.i18n.L.init(this)
         createNotificationChannel()
         createReminderChannel()

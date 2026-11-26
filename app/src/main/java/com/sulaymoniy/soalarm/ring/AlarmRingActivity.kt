@@ -220,6 +220,17 @@ class AlarmRingActivity : ComponentActivity() {
         startActivity(intent(this))
     }
 
+    /** Volume keys do nothing while a real alarm rings (previews can be turned down). */
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (!extras.preview && keyCode in VOLUME_KEYS) return true
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        if (!extras.preview && keyCode in VOLUME_KEYS) return true
+        return super.onKeyUp(keyCode, event)
+    }
+
     /** After the alarm is stopped, unlock (if needed) so the user lands on their phone. */
     fun finishAfterSuccess() {
         val keyguard = getSystemService(KeyguardManager::class.java)
@@ -230,6 +241,12 @@ class AlarmRingActivity : ComponentActivity() {
     }
 
     companion object {
+        private val VOLUME_KEYS = setOf(
+            android.view.KeyEvent.KEYCODE_VOLUME_UP,
+            android.view.KeyEvent.KEYCODE_VOLUME_DOWN,
+            android.view.KeyEvent.KEYCODE_VOLUME_MUTE,
+        )
+
         fun intent(context: Context): Intent =
             Intent(context, AlarmRingActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
@@ -262,7 +279,8 @@ private fun RingScreen(
     }
 
     // The alarm's challenges run in order; the alarm stops after the last one.
-    val steps = remember { alarmExtras.steps() }
+    // After a crash during this ring, only math (whatever crashed isn't tried again).
+    val steps = remember { com.sulaymoniy.soalarm.alarm.RingGuard.steps(activity, alarmExtras) }
     // A reopened ring screen continues at the step the notification shows ("2 of 3").
     var stepIndex by rememberSaveable {
         mutableIntStateOf(RingState.step(activity).takeIf { it in steps.indices } ?: 0)
