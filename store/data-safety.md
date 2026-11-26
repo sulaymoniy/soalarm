@@ -1,0 +1,45 @@
+# Data safety answers (Google Play form; also useful for Samsung's privacy questions)
+
+"Collected" in Google's sense means the data leaves the phone (to the developer or a service provider such as Firebase). Things processed only on the phone (camera frames, night-sound clips, speech) are **not** collected.
+
+## Overview questions
+
+| Question | Answer |
+|---|---|
+| Does your app collect or share any of the required user data types? | Yes |
+| Is all of the user data collected by your app encrypted in transit? | Yes (Firebase uses HTTPS/TLS) |
+| Do you provide a way for users to request that their data is deleted? | Yes: in the app (Settings → Account & backup → Delete account) and on the web: https://sulaymoniy.github.io/soalarm/delete-account.html |
+| Is data shared with third parties? | No. Firebase (Google) is a service provider acting for SoAlarm, which Google says is not "sharing" |
+| Account creation | Optional. Users can sign up with Google or with email and password |
+| Delete account URL | https://sulaymoniy.github.io/soalarm/delete-account.html |
+
+## Data types
+
+| Category | Data type | Collected | Shared | Optional? | Processed ephemerally? | Purposes | Notes |
+|---|---|---|---|---|---|---|---|
+| Personal info | Email address | Yes | No | Optional (only if signed in) | No | Account management, App functionality | Firebase Authentication |
+| Personal info | Name | Yes | No | Optional | No | Account management | Only with Google sign-in |
+| Personal info | User IDs | Yes | No | Optional | No | Account management, App functionality | Firebase user ID |
+| Location | Precise location | Yes | No | Optional | No | App functionality | Only run GPS routes, only if "Back up run routes" is on (off by default) |
+| Health and fitness | Fitness info | Yes | No | Optional | No | App functionality | Run distance, time, pace, splits, steps in the backup |
+| Health and fitness | Health info | Yes | No | Optional | No | App functionality | Sleep session summaries in the backup (not medical) |
+| App activity | Other user-generated content | Yes | No | Optional | No | App functionality | Alarms, labels, promises, settings in the backup |
+| App activity | Other actions | Yes | No | Optional | No | App functionality | Wake-up history, streaks, achievements in the backup |
+| App info and performance | Crash logs | Yes | No | Optional (Settings → Privacy → Send crash reports) | No | Analytics | Firebase Crashlytics, used only to fix crashes |
+| App info and performance | Diagnostics | Yes | No | Optional | No | Analytics | Phone model, Android and app version in crash reports |
+| Device or other IDs | Device or other IDs | Yes | No | Optional | No | Analytics | Crashlytics installation ID (random, not the advertising ID) |
+
+## Not collected (answer "No" / leave unchecked)
+
+- Photos and videos: camera frames are checked on the phone and thrown away.
+- Audio: night-sound clips and the promise challenge stay on the phone.
+- Approximate location (only precise, and only for backed-up routes).
+- Financial info, contacts, messages, calendar, web browsing, files and docs, installed apps, search history.
+- Advertising ID: not used.
+
+## Security practices
+
+- Data is encrypted in transit: Yes.
+- Users can request deletion: Yes.
+- Committed to the Play Families policy: No (not a children's app).
+- Independent security review: No.
