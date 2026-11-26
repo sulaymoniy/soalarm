@@ -130,9 +130,15 @@ class AlarmRingActivity : ComponentActivity() {
         extras = RingExtras.load(this, ringId)
 
         // If the ring is stopped some other way (snooze, exit preview), close this screen too.
+        // If another alarm starts ringing (it went off during this one), show its screen instead.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                RingState.ringingId.drop(1).collect { if (it == null && !passed) finish() }
+                RingState.ringingId.drop(1).collect {
+                    when {
+                        it == null && !passed -> finish()
+                        it != null && it != ringId -> recreate()
+                    }
+                }
             }
         }
 
@@ -193,6 +199,14 @@ class AlarmRingActivity : ComponentActivity() {
             )
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    /** Opened again for a different alarm (one that waited for this ring): show that one. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val now = RingState.current(this)
+        if (now != null && now != ringId) recreate()
     }
 
     /** After the alarm is stopped, unlock (if needed) so the user lands on their phone. */

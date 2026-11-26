@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.edit
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -69,6 +70,15 @@ class AlarmService : Service() {
 
         // Sound and label come with the intent, or from the saved ring state after a
         // process restart or reboot. No database read, so this works before the first unlock.
+        // Another alarm is already ringing: ring this one right after it (dismissed or snoozed).
+        // startForeground must still be called, but with the ringing alarm's notification unchanged.
+        val current = ringingId
+        if (current != null && alarmId != current) {
+            PendingRings.add(this, alarmId, intent?.getStringExtra(EXTRA_SOUND_URI), intent?.getStringExtra(EXTRA_LABEL))
+            goForeground(current, RingState.label(this))
+            return START_STICKY
+        }
+
         val soundUri = intent?.getStringExtra(EXTRA_SOUND_URI) ?: RingState.soundUri(this)
         val label = intent?.getStringExtra(EXTRA_LABEL) ?: RingState.label(this)
 
@@ -334,6 +344,12 @@ class AlarmService : Service() {
             ChallengeAudio.reset()
             context.stopService(Intent(context, AlarmService::class.java))
             RingState.clear(context)
+            ringNextPending(context)
+        }
+
+        /** An alarm that went off during the ring that just ended rings now. */
+        private fun ringNextPending(context: Context) {
+            PendingRings.pop(context)?.let { (id, sound, label) -> start(context, id, sound, label) }
         }
 
         fun start(context: Context, alarmId: Long, soundUri: String? = null, label: String? = null) {
@@ -354,6 +370,44 @@ class AlarmService : Service() {
             }
             context.stopService(Intent(context, AlarmService::class.java))
             RingState.clear(context)
+            ringNextPending(context)
         }
+    }
+}
+
+/**
+ * Alarms (or snoozes) that went off while another alarm was ringing. They ring one after
+ * another as soon as the current ring is dismissed or snoozed. Device-protected storage, no
+ * database: works before the first unlock.
+ */
+object PendingRings {
+    private const val PREFS = "pending_rings"
+
+    /** Older than this when its turn comes: dropped (like a missed alarm after a long power-off). */
+    private const val MAX_WAIT_MS = 2 * 60 * 60 * 1000L
+
+    fun add(context: Context, alarmId: Long, soundUri: String?, label: String?) {
+        val o = org.json.JSONObject()
+            .put("id", alarmId)
+            .put("sound", soundUri ?: org.json.JSONObject.NULL)
+            .put("label", label ?: org.json.JSONObject.NULL)
+            .put("at", System.currentTimeMillis())
+        // Keyed by alarm, so the same alarm waiting twice still rings once.
+        DirectBoot.prefs(context, PREFS).edit { putString(alarmId.toString(), o.toString()) }
+    }
+
+    /** The alarm that has waited longest (removed from the queue), or null. */
+    fun pop(context: Context): Triple<Long, String?, String?>? {
+        val p = DirectBoot.prefs(context, PREFS)
+        val now = System.currentTimeMillis()
+        val all = p.all.mapNotNull { (k, v) -> (v as? String)?.let { runCatching { k to org.json.JSONObject(it) }.getOrNull() } }
+        val stale = all.filter { (_, o) -> now - o.optLong("at") > MAX_WAIT_MS }.map { it.first }
+        val next = (all - all.filter { it.first in stale }.toSet()).minByOrNull { it.second.optLong("at") }
+        p.edit {
+            stale.forEach { remove(it) }
+            next?.let { remove(it.first) }
+        }
+        val o = next?.second ?: return null
+        return Triple(o.getLong("id"), if (o.isNull("sound")) null else o.getString("sound"), if (o.isNull("label")) null else o.getString("label"))
     }
 }
