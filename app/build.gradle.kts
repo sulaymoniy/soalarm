@@ -123,6 +123,11 @@ val downloadHandModel = tasks.register("downloadHandModel") {
 }
 tasks.named("preBuild") { dependsOn(downloadHandModel) }
 
+// -PrenderSounds=<folder>: the sounds test also writes every SoAlarm sound there as WAV.
+tasks.withType<Test>().configureEach {
+    providers.gradleProperty("renderSounds").orNull?.let { systemProperty("renderSounds", it) }
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
