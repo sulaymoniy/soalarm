@@ -245,45 +245,23 @@ object RingSession {
 }
 
 /**
- * While a challenge runs the alarm plays more quietly; after [IDLE_MS] without a touch it
- * goes back to full volume. Shared in memory between the ring screen and the service.
+ * The alarm never gets quieter while the user does a challenge (tapping around must not turn
+ * it down). The one exception: while the "Say your promise" check is listening, the alarm is
+ * nearly silent so the microphone can hear the voice. Shared in memory with the ring screen.
  */
 object ChallengeAudio {
-    const val IDLE_MS = 30_000L
-    const val DUCKED = 0.3f
-
-    @Volatile private var active = false
-
-    @Volatile private var lastInputAt = 0L
-
-    fun start() {
-        active = true
-        input()
-    }
-
-    fun input() {
-        lastInputAt = SystemClock.elapsedRealtime()
-    }
-
     @Volatile private var listening = false
 
     fun reset() {
-        active = false
         listening = false
     }
 
-    /** While the speech challenge listens, the alarm is nearly silent so it doesn't drown the voice. */
     fun setListening(on: Boolean) {
         listening = on
-        if (on) input()
     }
 
     /** Multiplier for the alarm volume right now. */
-    fun factor(): Float = when {
-        listening -> LISTENING
-        active && SystemClock.elapsedRealtime() - lastInputAt < IDLE_MS -> DUCKED
-        else -> 1f
-    }
+    fun factor(): Float = if (listening) LISTENING else 1f
 
     private const val LISTENING = 0.05f
 }

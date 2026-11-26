@@ -219,17 +219,22 @@ class AlarmService : Service() {
         }
         if (player == null) startLiveSynth(soundUri, attributes)
 
-        // Volume = the alarm's level x gentle fade-in x quieter while a challenge is in progress.
+        // Volume = the alarm's level x gentle fade-in. It only ever rises: nothing the user does
+        // turns it down (only the speech check's short listening window is quieter).
         val level = (extras.volume.coerceIn(10, 100)) / 100f
         val fadeMs = extras.gentleWakeSeconds.coerceAtLeast(0) * 1000L
         fadeJob = scope.launch {
-            val fadeStart = SystemClock.elapsedRealtime()
+            // Counted from when this ring began, so a ring that comes back after a crash or a
+            // killed process carries on where it was instead of starting quiet again.
+            val fadeStart = SystemClock.elapsedRealtime() - RingState.ringingForMs(this@AlarmService)
+            var peak = 0f
             while (isActive) {
                 val progress = if (fadeMs == 0L) 1f
                 else ((SystemClock.elapsedRealtime() - fadeStart) / fadeMs.toFloat()).coerceIn(0f, 1f)
                 // Squared curve: our ears hear loudness logarithmically, so this feels like a smooth rise.
                 val fade = START_VOLUME + (1f - START_VOLUME) * progress * progress
-                val volume = level * fade * ChallengeAudio.factor()
+                peak = maxOf(peak, level * fade)
+                val volume = peak * ChallengeAudio.factor()
                 lastVolume = volume
                 if (!extras.preview) RingGuard.enforce(audioManager)
                 player?.setVolume(volume, volume)

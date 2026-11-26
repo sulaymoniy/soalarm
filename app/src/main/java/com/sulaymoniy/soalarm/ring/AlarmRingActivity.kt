@@ -151,8 +151,6 @@ class AlarmRingActivity : ComponentActivity() {
                     onChallengeStart = {
                         if (!extras.preview) RingSession.markChallengeStarted(this)
                     },
-                    // The alarm gets quieter only once the challenge itself runs (after its demo).
-                    onChallengeRunning = { ChallengeAudio.start() },
                     onPassed = ::onPassed,
                     onSnooze = ::onSnooze,
                     onExitPreview = ::exitPreview,
@@ -264,7 +262,6 @@ private fun RingScreen(
     snoozesLeft: Int,
     promise: String?,
     onChallengeStart: () -> Unit,
-    onChallengeRunning: () -> Unit,
     onPassed: () -> StreakResult?,
     onSnooze: () -> Unit,
     onExitPreview: () -> Unit,
@@ -311,7 +308,6 @@ private fun RingScreen(
             mode = RingMode.Demo
         } else {
             demoShown = false
-            onChallengeRunning()
             mode = target
         }
     }
@@ -383,7 +379,6 @@ private fun RingScreen(
                     onSnooze = onSnooze,
                 )
                 RingMode.Demo -> ChallengeDemoIntro(extras.challenge, steps[stepIndex.coerceIn(0, steps.size - 1)].amount) {
-                    onChallengeRunning()
                     mode = pendingMode
                 }
                 RingMode.Camera -> HandWashScreen(
@@ -476,15 +471,6 @@ private fun RingScreen(
         Modifier
             .fillMaxSize()
             .background(ChallengeBackground)
-            // Any touch counts as activity: the alarm stays quieter while the user is busy.
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        awaitPointerEvent(PointerEventPass.Initial)
-                        ChallengeAudio.input()
-                    }
-                }
-            },
     ) {
         // "Roger that!" fades the wallpaper, clock and snooze out (~200 ms); the challenge then
         // owns the whole screen on a plain dark background.
