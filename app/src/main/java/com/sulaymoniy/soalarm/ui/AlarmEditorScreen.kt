@@ -54,7 +54,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
@@ -229,6 +228,9 @@ fun AlarmEditorScreen(
     // Challenge screens: "pick", "edit:<index>" or "new:<type>"; [draftStep] is the one being set up.
     var flow by rememberSaveable { mutableStateOf("") }
     var draftStep by rememberSaveable { mutableStateOf("") }
+    // Kept up here, outside the sub-pages below, so closing a challenge's settings (or the
+    // picker) returns to the same place in the form instead of the top.
+    val formScroll = rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) { androidx.compose.foundation.ScrollState(0) }
     val askPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
     if (flow == "pick") {
         BackHandler { flow = "" }
@@ -381,7 +383,6 @@ fun AlarmEditorScreen(
         },
     ) { padding ->
         var sheet by remember { mutableStateOf("") }
-        val formScroll = rememberScrollState()
         val reveal = rememberReveal()
         // Website-style: the big time header scrolls away (its parts fade, the water lags behind)
         // and a compact sticky bar takes over; all driven by the scroll offset, no jumps.
