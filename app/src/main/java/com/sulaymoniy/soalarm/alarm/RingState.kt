@@ -24,6 +24,7 @@ object RingState {
     private const val KEY_SOAPED = "soaped"
     private const val KEY_SOUND = "sound_uri"
     private const val KEY_LABEL = "label"
+    private const val KEY_STEP = "step"
 
     /** Clock changes of less than this don't count as a reboot. */
     private const val BOOT_TOLERANCE_MS = 10 * 60 * 1000L
@@ -46,7 +47,15 @@ object RingState {
             putBoolean(KEY_SOAPED, soaped)
             putString(KEY_SOUND, soundUri)
             putString(KEY_LABEL, label)
+            if (!resumed) putInt(KEY_STEP, 0)
         }
+    }
+
+    /** Which of the alarm's challenges is being done now (0-based), for the notification. */
+    fun step(context: Context): Int = prefs(context).getInt(KEY_STEP, 0)
+
+    fun setStep(context: Context, index: Int) {
+        prefs(context).edit { putInt(KEY_STEP, index) }
     }
 
     fun clear(context: Context) {

@@ -44,6 +44,9 @@ internal object Defaults {
             R.plurals.pl_day_word to ("day" to "days"),
             R.plurals.pl_step_word to ("step" to "steps"),
             R.plurals.pl_power_blocked to ("Blocked %1\$d time" to "Blocked %1\$d times"),
+            R.plurals.pl_notif_math to ("Solve %1\$d math problem (%2\$s)" to "Solve %1\$d math problems (%2\$s)"),
+            R.plurals.pl_notif_pushups to ("Do %1\$d push-up" to "Do %1\$d push-ups"),
+            R.plurals.pl_notif_stairs to ("Climb %1\$d stair up and down" to "Climb %1\$d stairs up and down"),
         )
     }
 
@@ -1133,5 +1136,12 @@ internal object Defaults {
         m[R.string.uninstall_explain_title] = "Prevent uninstalling during alarms"
         m[R.string.uninstall_explain_body] = "While this is on, the app can’t be uninstalled. Turn it off first if you want to uninstall."
         m[R.string.material_symbols_credit] = "Icons: Material Symbols by Google, Apache License 2.0."
+        m[R.string.notif_wash] = "Wash one hand with soap for %1\$d s"
+        m[R.string.notif_scan] = "Scan your registered code"
+        m[R.string.notif_water] = "Drink some water"
+        m[R.string.notif_promise] = "Turn on the light and say your promise"
+        m[R.string.notif_run_start] = "Walk 50 m outside"
+        m[R.string.notif_any] = "Complete your challenge to stop the alarm"
+        m[R.string.notif_step_x_of_y] = " · %1\$d of %2\$d"
     }
 }

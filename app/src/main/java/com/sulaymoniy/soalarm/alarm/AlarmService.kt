@@ -162,15 +162,10 @@ class AlarmService : Service() {
             .build()
     }
 
+    /** The first challenge still to do, with its settings, and "· 1 of 3" for several. */
     private fun stopText(alarmId: Long): String {
         val extras = RingExtras.load(this, alarmId)
-        return if (extras.challenge == Challenge.MATH) {
-            str(R.string.solve_x_math_problems_to_stop, extras.mathCount)
-        } else if (extras.challenge == Challenge.SCAN) {
-            str(R.string.scan_your_registered_code_to_stop)
-        } else {
-            str(R.string.wash_your_hand_with_soap_for, WashConfig.WASH_SECONDS_REQUIRED.toInt())
-        }
+        return ChallengeText.notification(extras.steps(), RingState.step(this), extras.mathCount)
     }
 
     private fun openRingScreen() {

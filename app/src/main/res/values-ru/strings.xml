@@ -1221,4 +1221,29 @@
     <string name="uninstall_explain_title">Запретить удаление во время будильников</string>
     <string name="uninstall_explain_body">Пока это включено, приложение нельзя удалить. Чтобы удалить, сначала выключите это.</string>
     <string name="material_symbols_credit">Значки: Material Symbols от Google, Apache License 2.0.</string>
+    <string name="notif_wash">Помойте одну руку с мылом %1$d с</string>
+    <string name="notif_scan">Отсканируйте сохранённый код</string>
+    <string name="notif_water">Выпейте немного воды</string>
+    <string name="notif_promise">Включите свет и скажите обещание</string>
+    <string name="notif_run_start">Пройдите 50 м на улице</string>
+    <string name="notif_any">Выполните задание, чтобы выключить будильник</string>
+    <string name="notif_step_x_of_y">" · %1$d из %2$d"</string>
+    <plurals name="pl_notif_math">
+        <item quantity="one">Решите %1$d пример (%2$s)</item>
+        <item quantity="few">Решите %1$d примера (%2$s)</item>
+        <item quantity="many">Решите %1$d примеров (%2$s)</item>
+        <item quantity="other">Решите %1$d примера (%2$s)</item>
+    </plurals>
+    <plurals name="pl_notif_pushups">
+        <item quantity="one">Сделайте %1$d отжимание</item>
+        <item quantity="few">Сделайте %1$d отжимания</item>
+        <item quantity="many">Сделайте %1$d отжиманий</item>
+        <item quantity="other">Сделайте %1$d отжимания</item>
+    </plurals>
+    <plurals name="pl_notif_stairs">
+        <item quantity="one">Пройдите %1$d ступеньку вверх и вниз</item>
+        <item quantity="few">Пройдите %1$d ступеньки вверх и вниз</item>
+        <item quantity="many">Пройдите %1$d ступенек вверх и вниз</item>
+        <item quantity="other">Пройдите %1$d ступеньки вверх и вниз</item>
+    </plurals>
 </resources>

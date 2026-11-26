@@ -1186,4 +1186,23 @@
     <string name="uninstall_explain_title">Prevent uninstalling during alarms</string>
     <string name="uninstall_explain_body">While this is on, the app can’t be uninstalled. Turn it off first if you want to uninstall.</string>
     <string name="material_symbols_credit">Icons: Material Symbols by Google, Apache License 2.0.</string>
+    <string name="notif_wash">Wash one hand with soap for %1$d s</string>
+    <string name="notif_scan">Scan your registered code</string>
+    <string name="notif_water">Drink some water</string>
+    <string name="notif_promise">Turn on the light and say your promise</string>
+    <string name="notif_run_start">Walk 50 m outside</string>
+    <string name="notif_any">Complete your challenge to stop the alarm</string>
+    <string name="notif_step_x_of_y">" · %1$d of %2$d"</string>
+    <plurals name="pl_notif_math">
+        <item quantity="one">Solve %1$d math problem (%2$s)</item>
+        <item quantity="other">Solve %1$d math problems (%2$s)</item>
+    </plurals>
+    <plurals name="pl_notif_pushups">
+        <item quantity="one">Do %1$d push-up</item>
+        <item quantity="other">Do %1$d push-ups</item>
+    </plurals>
+    <plurals name="pl_notif_stairs">
+        <item quantity="one">Climb %1$d stair up and down</item>
+        <item quantity="other">Climb %1$d stairs up and down</item>
+    </plurals>
 </resources>

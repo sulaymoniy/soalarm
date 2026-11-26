@@ -317,6 +317,9 @@ private fun RingScreen(
         if (stepIndex < steps.size - 1) {
             haptics.bloop()
             stepIndex++
+            // The notification shows the next challenge ("Do 10 push-ups · 2 of 2").
+            RingState.setStep(activity, stepIndex)
+            RingState.current(activity)?.let { AlarmService.start(activity, it, RingState.soundUri(activity), RingState.label(activity)) }
             startChallenge(alarmExtras.forStep(steps[stepIndex]))
         } else {
             haptics.success()

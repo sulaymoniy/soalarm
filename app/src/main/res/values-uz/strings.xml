@@ -1169,4 +1169,23 @@
     <string name="uninstall_explain_title">Budilnik vaqtida oʻchirishni taqiqlash</string>
     <string name="uninstall_explain_body">Bu yoqilgan paytda ilovani oʻchirib boʻlmaydi. Oʻchirmoqchi boʻlsangiz, avval buni oʻchiring.</string>
     <string name="material_symbols_credit">Belgilar: Google Material Symbols, Apache License 2.0.</string>
+    <string name="notif_wash">Bir qoʻlingizni %1$d soniya sovun bilan yuving</string>
+    <string name="notif_scan">Saqlangan kodingizni skanerlang</string>
+    <string name="notif_water">Biroz suv iching</string>
+    <string name="notif_promise">Chiroqni yoqing va vaʼdangizni ayting</string>
+    <string name="notif_run_start">Tashqarida 50 m yuring</string>
+    <string name="notif_any">Budilnikni oʻchirish uchun topshiriqni bajaring</string>
+    <string name="notif_step_x_of_y">" · %1$d / %2$d"</string>
+    <plurals name="pl_notif_math">
+        <item quantity="one">%1$d ta misol yeching (%2$s)</item>
+        <item quantity="other">%1$d ta misol yeching (%2$s)</item>
+    </plurals>
+    <plurals name="pl_notif_pushups">
+        <item quantity="one">%1$d marta otjimaniya qiling</item>
+        <item quantity="other">%1$d marta otjimaniya qiling</item>
+    </plurals>
+    <plurals name="pl_notif_stairs">
+        <item quantity="one">%1$d ta zinadan chiqib-tushing</item>
+        <item quantity="other">%1$d ta zinadan chiqib-tushing</item>
+    </plurals>
 </resources>
