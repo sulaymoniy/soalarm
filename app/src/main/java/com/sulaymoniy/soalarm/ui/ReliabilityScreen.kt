@@ -59,7 +59,7 @@ fun ReliabilityScreen(onBack: () -> Unit) {
 
     var guide by remember { mutableStateOf(false) }
     val items = remember(refresh) { Reliability.items(context, prefs) { guide = true } }
-    if (guide) PowerGuardGuide { guide = false; refresh++ }
+    if (guide) PowerOffScreen { guide = false; refresh++ }
 
     Scaffold(
         topBar = {

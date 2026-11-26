@@ -288,7 +288,7 @@ private fun PermissionsPage(type: String) {
                 OutlinedButton(onClick = { guide = true }) { Text(str(R.string.pg_set_up), maxLines = 1) }
             }
         }
-        if (guide) PowerGuardGuide { guide = false; refresh++ }
+        if (guide) PowerOffScreen { guide = false; refresh++ }
     }
 }
 

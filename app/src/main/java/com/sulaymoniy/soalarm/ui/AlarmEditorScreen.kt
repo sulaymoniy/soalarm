@@ -686,7 +686,7 @@ private fun PowerOffRow(checked: Boolean, onChecked: (Boolean) -> Unit) {
         }
     }
     if (explain) {
-        PowerGuardGuide { on ->
+        PowerOffScreen { on ->
             explain = false
             refresh++
             if (on) onChecked(true)

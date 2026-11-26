@@ -153,7 +153,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                     // Turned on before, but Android switched the service off: say so.
                     if (prefs.preventPowerOff && !powerOn) str(R.string.pg_off_again) else stringResource(R.string.settings_power_subtitle),
                     leading = { RowIcon(R.drawable.ic_power, Color(0xFFF2A07A)) },
-                    onClick = { onPowerToggle(!powerOn) },
+                    onClick = { showPowerDisclosure = true },
                 )
                 CardDivider()
                 SwitchRow(
@@ -193,8 +193,8 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
     }
 
     if (showPowerDisclosure) {
-        // A visual step-by-step guide (it shows what the protection does and asks before opening settings).
-        PowerGuardGuide { showPowerDisclosure = false; refresh++ }
+        // One page: the switch and a checklist of what to turn on (with the accessibility consent).
+        PowerOffScreen { showPowerDisclosure = false; refresh++ }
     }
 
     if (showUninstallExplain) {
