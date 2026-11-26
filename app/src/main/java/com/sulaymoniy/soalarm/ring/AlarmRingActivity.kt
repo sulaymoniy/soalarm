@@ -324,7 +324,12 @@ private fun RingScreen(
     }
 
     // One challenge done: the next one, or the alarm stops after the last.
-    val pass = {
+    // Counts once per step: some challenges (stairs, run) call onPassed again while their screen
+    // is still shown during the crossfade, which would stop the alarm and log the wake twice.
+    var passedStep by rememberSaveable { mutableIntStateOf(-1) }
+    fun passStep(at: Int) {
+        if (mode == RingMode.Done || at != stepIndex || at <= passedStep) return
+        passedStep = at
         if (stepIndex < steps.size - 1) {
             haptics.bloop()
             stepIndex++
@@ -341,6 +346,9 @@ private fun RingScreen(
 
     @Composable
     fun RingContent(m: RingMode) {
+        // The step this screen belongs to, so a late call from an old screen is ignored.
+        val at = stepIndex
+        val pass: () -> Unit = { passStep(at) }
         when (m) {
 
                 RingMode.Intro -> RingIntro(
