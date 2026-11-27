@@ -7,6 +7,7 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.EmailAuthProvider
@@ -61,11 +62,20 @@ object Account {
      * [expectedEmail] rejects any other account with [WrongGoogleAccount].
      */
     suspend fun googleCredential(context: Context, authorizedOnly: Boolean = false, expectedEmail: String? = null): AuthCredential {
-        val option = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(authorizedOnly)
-            .setServerClientId(context.getString(R.string.default_web_client_id))
-            .setAutoSelectEnabled(authorizedOnly)
-            .build()
+        val clientId = context.getString(R.string.default_web_client_id)
+        // The "Continue with Google" button uses the Sign in with Google option: it always shows
+        // the account chooser. The One Tap option hides itself for a while after the chooser is
+        // closed (cooldown) and then fails with "no credentials", so it's only used to confirm
+        // the already signed-in account.
+        val option = if (authorizedOnly) {
+            GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(true)
+                .setServerClientId(clientId)
+                .setAutoSelectEnabled(true)
+                .build()
+        } else {
+            GetSignInWithGoogleOption.Builder(clientId).build()
+        }
         val response = try {
             CredentialManager.create(context).getCredential(context, GetCredentialRequest.Builder().addCredentialOption(option).build())
         } catch (e: GetCredentialCancellationException) {
