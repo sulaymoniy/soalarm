@@ -2443,5 +2443,7 @@
     <string name="acc_err_google_unavailable">Bu telefonda Google orqali kirish ishlamadi. Android Sozlamalarida Google hisobi qoʻshilganini tekshiring yoki email orqali kiring.</string>
     <string name="about_contact">Biz bilan aloqa</string>
     <string name="email_copied">Email manzili nusxalandi</string>
+    <string name="channel_alarm_open">Jiringlayotgan budilnik (ekran ochiq)</string>
+    <string name="channel_alarm_open_desc">Budilnik ekrani ochiq paytda jimgina koʻrsatiladi, shunda topshiriqni hech narsa toʻsmaydi.</string>
 </resources>
 

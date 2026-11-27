@@ -915,6 +915,8 @@ internal object Defaults {
         m[R.string.wind_down_skip] = "Skip"
         m[R.string.wind_down_ready] = "Phone down, lights off."
         m[R.string.channel_tracking] = "Run and sleep tracking"
+        m[R.string.channel_alarm_open] = "Ringing alarm (screen open)"
+        m[R.string.channel_alarm_open_desc] = "Shown quietly while the alarm screen is open, so nothing covers the challenge."
         m[R.string.buddy_title] = "Wake-up buddy"
         m[R.string.buddy_contact] = "Buddy"
         m[R.string.buddy_pick] = "Pick a contact"

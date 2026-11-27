@@ -31,6 +31,12 @@ class SoAlarmApp : Application() {
                 description = str(R.string.shown_while_a_run_or_a)
             },
         )
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL_ALARM_OPEN, str(R.string.channel_alarm_open), NotificationManager.IMPORTANCE_LOW).apply {
+                description = str(R.string.channel_alarm_open_desc)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            },
+        )
         PromiseReminder.schedule(this)
         com.sulaymoniy.soalarm.sleep.NightSounds.install()
         // SoAlarm's own alarm sounds are made on the phone; any missing one is made now.
@@ -66,6 +72,8 @@ class SoAlarmApp : Application() {
 
     companion object {
         const val CHANNEL_ALARM = "ringing_alarms"
+        /** The same ring while its screen is open: low importance, so no banner over the challenge. */
+        const val CHANNEL_ALARM_OPEN = "ringing_alarm_open"
         const val CHANNEL_REMINDER = "promise_reminder"
         const val CHANNEL_RUN = "tracking"
     }

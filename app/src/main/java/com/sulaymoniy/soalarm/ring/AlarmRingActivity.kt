@@ -199,6 +199,17 @@ class AlarmRingActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
+    override fun onResume() {
+        super.onResume()
+        AlarmService.onRingScreenShown(this, true)
+    }
+
+    // onStop, not onPause: a permission dialog over the screen still counts as open.
+    override fun onStop() {
+        AlarmService.onRingScreenShown(this, false)
+        super.onStop()
+    }
+
     /** Opened again for a different alarm (one that waited for this ring): show that one. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

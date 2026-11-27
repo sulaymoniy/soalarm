@@ -115,6 +115,7 @@ class AlarmService : Service() {
     }
 
     override fun onDestroy() {
+        if (instance === this) instance = null
         scope.cancel()
         fadeJob = null
         player?.run {
@@ -134,6 +135,16 @@ class AlarmService : Service() {
 
     // ---- Foreground notification -----------------------------------------------------------
 
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+    }
+
+    /**
+     * The ongoing notification. While the ring screen is open it's a quiet one under its own
+     * id: switching ids makes Android remove the alarm notification together with its
+     * heads-up banner, which would otherwise stay over the top of the challenge.
+     */
     private fun goForeground(alarmId: Long, label: String): Boolean {
         val type = when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ->
@@ -142,41 +153,19 @@ class AlarmService : Service() {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
             else -> 0
         }
+        val open = ringScreenShown
         return try {
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(alarmId, label), type)
+            ServiceCompat.startForeground(
+                this,
+                if (open) OPEN_NOTIFICATION_ID else NOTIFICATION_ID,
+                notification(this, alarmId, label, open),
+                type,
+            )
             true
         } catch (e: Exception) {
             Log.e(TAG, "Could not start foreground service", e)
             false
         }
-    }
-
-    private fun buildNotification(alarmId: Long, label: String): Notification {
-        val ringScreen = PendingIntent.getActivity(
-            this,
-            alarmId.toInt(),
-            AlarmRingActivity.intent(this),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-        return NotificationCompat.Builder(this, SoAlarmApp.CHANNEL_ALARM)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(label.ifBlank { str(R.string.wake_up) })
-            .setContentText(stopText(alarmId))
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setOngoing(true)
-            .setAutoCancel(false)
-            .setContentIntent(ringScreen)
-            .setFullScreenIntent(ringScreen, true)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .build()
-    }
-
-    /** The first challenge still to do, with its settings, and "· 1 of 3" for several. */
-    private fun stopText(alarmId: Long): String {
-        val extras = RingExtras.load(this, alarmId)
-        return ChallengeText.notification(RingGuard.steps(this, extras), RingState.step(this), extras.mathCount)
     }
 
     private fun openRingScreen() {
@@ -393,6 +382,52 @@ class AlarmService : Service() {
         private const val EXTRA_SOUND_URI = "sound_uri"
         private const val EXTRA_LABEL = "label"
         private const val NOTIFICATION_ID = 1001
+
+        private const val OPEN_NOTIFICATION_ID = 1002
+
+        /** True while the ring screen is in front (see [goForeground]). */
+        @Volatile private var ringScreenShown = false
+        @Volatile private var instance: AlarmService? = null
+
+        /** The ring screen came to the front ([shown]) or left it. Main thread. */
+        fun onRingScreenShown(context: Context, shown: Boolean) {
+            if (ringScreenShown == shown) return
+            ringScreenShown = shown
+            val svc = instance ?: return
+            val id = RingState.current(svc) ?: return
+            svc.goForeground(id, RingState.label(svc))
+        }
+
+        internal fun notification(context: Context, alarmId: Long, label: String, screenOpen: Boolean): Notification {
+            val ringScreen = PendingIntent.getActivity(
+                context,
+                alarmId.toInt(),
+                AlarmRingActivity.intent(context),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val builder = NotificationCompat.Builder(context, if (screenOpen) SoAlarmApp.CHANNEL_ALARM_OPEN else SoAlarmApp.CHANNEL_ALARM)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(label.ifBlank { str(R.string.wake_up) })
+                .setContentText(stopText(context, alarmId))
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setOngoing(true)
+                .setAutoCancel(false)
+                // Updates (the next challenge, "2 of 2") change the text without a new banner.
+                .setOnlyAlertOnce(true)
+                .setContentIntent(ringScreen)
+                .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            if (!screenOpen) builder.setFullScreenIntent(ringScreen, true)
+            return builder.build()
+        }
+
+        /** The first challenge still to do, with its settings, and "· 1 of 3" for several. */
+        private fun stopText(context: Context, alarmId: Long): String {
+            val extras = RingExtras.load(context, alarmId)
+            return ChallengeText.notification(RingGuard.steps(context, extras), RingState.step(context), extras.mathCount)
+        }
+
 
         /** Volume starts at 5 % and rises to 100 % over 60 seconds. */
         private const val START_VOLUME = 0.05f

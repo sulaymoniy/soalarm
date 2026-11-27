@@ -2477,5 +2477,7 @@
     <string name="acc_err_google_unavailable">Google sign-in didn\'t work on this phone. Make sure a Google account is added in Android Settings, or sign in with email instead.</string>
     <string name="about_contact">Contact us</string>
     <string name="email_copied">Email address copied</string>
+    <string name="channel_alarm_open">Ringing alarm (screen open)</string>
+    <string name="channel_alarm_open_desc">Shown quietly while the alarm screen is open, so nothing covers the challenge.</string>
 </resources>
 
