@@ -498,6 +498,8 @@ private fun RingScreen(
             .fillMaxSize()
             .background(ChallengeBackground)
     ) {
+        // The grace countdown gets its own strip above the challenge (never over its title).
+        if (inChallenge) GraceBar()
         // "Roger that!" fades the wallpaper, clock and snooze out (~200 ms); the challenge then
         // owns the whole screen on a plain dark background.
         Crossfade(targetState = mode, animationSpec = tween(200), modifier = Modifier.weight(1f).fillMaxWidth(), label = "ring") { shown ->
@@ -516,7 +518,6 @@ private fun RingScreen(
                     if (helpOpen && shown != RingMode.Demo) {
                         DemoHelpOverlay(extras.challenge, steps[stepIndex.coerceIn(0, steps.size - 1)].amount) { helpOpen = false }
                     }
-                    GraceBar(Modifier.align(Alignment.TopCenter))
                 }
             }
           }
@@ -540,7 +541,7 @@ private fun GraceBar(modifier: Modifier = Modifier) {
             kotlinx.coroutines.delay(100)
         }
     }
-    Column(modifier.fillMaxWidth().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.fillMaxWidth().background(ChallengeBackground).safeDrawingPadding().padding(horizontal = 16.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(4.dp).background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(2.dp))) {
             Box(Modifier.fillMaxWidth(left).height(4.dp).background(Color(0xFFF2B48C), RoundedCornerShape(2.dp)))
         }
