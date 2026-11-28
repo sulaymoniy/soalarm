@@ -183,6 +183,14 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
         }
     }
 
+    // Free plan: built-in Fun and Loud sounds (and their Random) open the paywall; preview stays free.
+    val pro = com.sulaymoniy.soalarm.pro.rememberPro()
+    fun choose(row: SoundRowData) {
+        val locked = row.user == null && row.group != SoundGroup.DEVICE && row.group != SoundGroup.MINE &&
+            com.sulaymoniy.soalarm.pro.ProFeatures.soundGroupLocked(row.group, pro)
+        if (locked) com.sulaymoniy.soalarm.pro.Paywall.open() else selected = row.uri
+    }
+
     // The list: header, Random, then the sounds of each section.
     val groups = SoundGroup.entries
     val rowsBy: Map<SoundGroup, List<SoundRowData>> = remember(userItems, ringtones, music) {
@@ -287,14 +295,14 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
                     // Random: a different sound from this section at every ring.
                     val r = SoundRowData("random_$g", str(R.string.sound_random), SoundChoice.randomUri(g), g, random = true)
                     item(key = r.key) {
-                        SoundRow(r, selected == r.uri, playingKey == r.key, subtitle = str(R.string.sound_random_desc), onSelect = { selected = r.uri }, onPreview = { togglePreview(r) })
+                        SoundRow(r, selected == r.uri, playingKey == r.key, subtitle = str(R.string.sound_random_desc), onSelect = { choose(r) }, onPreview = { togglePreview(r) })
                     }
                     items(rows, key = { it.key }) { row ->
                         var menu by remember { mutableStateOf(false) }
                         Box {
                             SoundRow(
                                 row, keyOf(selected) == row.key, playingKey == row.key,
-                                onSelect = { selected = row.uri },
+                                onSelect = { choose(row) },
                                 onPreview = { togglePreview(row) },
                                 onLongClick = row.user?.let { { menu = true } },
                             )
@@ -406,6 +414,7 @@ private fun SectionTitle(g: SoundGroup) {
         Icon(painterResource(GROUP_ICON.getValue(g)), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(8.dp))
         Text(AlarmSound.groupTitle(g), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        if (com.sulaymoniy.soalarm.pro.ProFeatures.soundGroupLocked(g, com.sulaymoniy.soalarm.pro.rememberPro())) com.sulaymoniy.soalarm.pro.ProBadge(Modifier.padding(start = 8.dp))
     }
 }
 

@@ -130,6 +130,8 @@ fun SleepSection(prefs: Prefs, onWindDown: () -> Unit) {
         SwitchRow(str(R.string.night_sounds_diary), sounds, { want ->
             when {
                 !want -> { prefs.nightSounds = false; sounds = false }
+                // The night sounds diary is Pro.
+                !com.sulaymoniy.soalarm.pro.ProStatus.isPro(context) -> com.sulaymoniy.soalarm.pro.Paywall.open()
                 Permissions.granted(context, Manifest.permission.RECORD_AUDIO) -> { prefs.nightSounds = true; sounds = true }
                 else -> askMic.launch(Manifest.permission.RECORD_AUDIO)
             }

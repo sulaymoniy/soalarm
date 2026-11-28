@@ -130,7 +130,10 @@ class AlarmRingActivity : ComponentActivity() {
             return
         }
         ringId = RingState.current(this) ?: -1L
-        extras = RingExtras.load(this, ringId)
+        extras = RingExtras.load(this, ringId).let {
+            // Free plan: a Pro wallpaper realm shows the plain background.
+            it.copy(wallpaperType = com.sulaymoniy.soalarm.pro.ProFeatures.wallpaperFor(it.wallpaperType, com.sulaymoniy.soalarm.pro.ProStatus.isPro(this)))
+        }
 
         // If the ring is stopped some other way (snooze, exit preview), close this screen too.
         // If another alarm starts ringing (it went off during this one), show its screen instead.

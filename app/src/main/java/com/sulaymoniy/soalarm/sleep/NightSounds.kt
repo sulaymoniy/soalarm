@@ -117,7 +117,7 @@ object NightSounds {
     @Volatile private var thread: Thread? = null
 
     fun enabled(context: Context): Boolean =
-        Prefs.get(context).nightSounds &&
+        Prefs.get(context).nightSounds && com.sulaymoniy.soalarm.pro.ProStatus.isPro(context) &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     /** Hook into the sleep service. Called once from the Application. */

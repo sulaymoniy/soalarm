@@ -72,7 +72,9 @@ object RingGuard {
 
     /** The challenges for this ring: the alarm's own, or math alone in safe mode (screen and notification agree). */
     fun steps(context: Context, extras: RingExtras): List<com.sulaymoniy.soalarm.data.ChallengeStep> =
-        if (safeMode(context)) listOf(com.sulaymoniy.soalarm.data.ChallengeStep(com.sulaymoniy.soalarm.data.Challenge.MATH, 1)) else extras.steps()
+        if (safeMode(context)) listOf(com.sulaymoniy.soalarm.data.ChallengeStep(com.sulaymoniy.soalarm.data.Challenge.MATH, 1))
+        // Free plan: the first free challenge (math if there is none); never a locked screen.
+        else com.sulaymoniy.soalarm.pro.ProFeatures.allowedSteps(extras.steps(), com.sulaymoniy.soalarm.pro.ProStatus.isPro(context))
 
     /** A new ring starts without safe mode; the same ring coming back keeps it. */
     fun onRingStart(context: Context, resumed: Boolean) {

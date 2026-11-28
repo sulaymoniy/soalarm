@@ -119,9 +119,15 @@ fun WallpaperPickerScreen(current: WallpaperChoice, onDone: (WallpaperChoice) ->
                     }
                 }
             }
+            val pro = com.sulaymoniy.soalarm.pro.rememberPro()
             PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 16.dp) {
                 Wallpapers.TABS.forEachIndexed { i, realm ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = { FitText(realm.title, maxSize = 14.sp, minSize = 10.sp) })
+                    Tab(selected = tab == i, onClick = { tab = i }, text = {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            FitText(realm.title, maxSize = 14.sp, minSize = 10.sp)
+                            if (com.sulaymoniy.soalarm.pro.ProFeatures.realmLocked(realm.name, pro)) com.sulaymoniy.soalarm.pro.ProBadge(Modifier.padding(start = 4.dp))
+                        }
+                    })
                 }
             }
             val realm = Wallpapers.TABS[tab]
@@ -143,7 +149,10 @@ fun WallpaperPickerScreen(current: WallpaperChoice, onDone: (WallpaperChoice) ->
                     Thumb(
                         selected = type == realm.name && id == itemId,
                         title = title,
-                        onClick = { type = realm.name; id = itemId; uri = null },
+                        onClick = {
+                            // Free plan: Space (and your own photo) only; other realms open the paywall.
+                            if (com.sulaymoniy.soalarm.pro.ProFeatures.realmLocked(realm.name, pro)) com.sulaymoniy.soalarm.pro.Paywall.open() else { type = realm.name; id = itemId; uri = null }
+                        },
                     ) {
                         Wallpaper(realm.name, itemId, null, thumbnail = true)
                     }

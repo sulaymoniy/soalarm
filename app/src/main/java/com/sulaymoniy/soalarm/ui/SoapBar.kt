@@ -68,8 +68,11 @@ fun SoapCollectionDialog(total: Int, onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val pro = com.sulaymoniy.soalarm.pro.rememberPro()
                     SoapStore.CATALOG.forEachIndexed { i, soap ->
-                        val open = i < unlocked
+                        // Free plan: the starter set; the rest show "PRO".
+                        val proLocked = com.sulaymoniy.soalarm.pro.ProFeatures.soapLocked(i, pro)
+                        val open = i < unlocked && !proLocked
                         Column(
                             Modifier
                                 .width(76.dp)
@@ -91,6 +94,7 @@ fun SoapCollectionDialog(total: Int, onDismiss: () -> Unit) {
                                 foam = inUse,
                                 modifier = Modifier.clearAndSetSemantics { },
                             )
+                            if (proLocked) com.sulaymoniy.soalarm.pro.ProBadge()
                             Text(
                                 if (open) soap.name else "???",
                                 style = MaterialTheme.typography.labelSmall,

@@ -193,7 +193,7 @@ object RingSession {
         endSession(p, alarmId)
         // A few minutes from now: "Still awake?"
         val extras = RingExtras.load(context, alarmId)
-        WakeCheck.schedule(context, alarmId, extras.wakeCheckMinutes, sound, extras.label)
+        WakeCheck.schedule(context, alarmId, com.sulaymoniy.soalarm.pro.ProFeatures.minutesFor(extras.wakeCheckMinutes, com.sulaymoniy.soalarm.pro.ProStatus.isPro(context)), sound, extras.label)
         // Dismissing the alarm ends the night's sleep session.
         com.sulaymoniy.soalarm.sleep.SleepService.stop(context)
         // The soap wears down with every completed alarm, snoozed or not.

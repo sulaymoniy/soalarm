@@ -241,6 +241,10 @@ fun AlarmEditorScreen(
             types = types,
             unavailable = { Challenges.byType(it)?.unavailableReason(context) },
             onPick = { type ->
+                if (com.sulaymoniy.soalarm.pro.ProFeatures.challengeLocked(type, com.sulaymoniy.soalarm.pro.ProStatus.isPro(context))) {
+                    com.sulaymoniy.soalarm.pro.Paywall.open()
+                    return@ChallengePickerScreen
+                }
                 Challenges.byType(type)?.missingPermissions(context)?.takeIf { it.isNotEmpty() }?.let { askPermissions.launch(it.toTypedArray()) }
                 if (type == Challenge.WASH && !Permissions.granted(context, android.Manifest.permission.CAMERA)) askPermissions.launch(arrayOf(android.Manifest.permission.CAMERA))
                 draftStep = ChallengeSteps.encode(listOf(ChallengeStep(type, ChallengeSteps.defaultAmount(type))))
@@ -325,6 +329,7 @@ fun AlarmEditorScreen(
         if (sameSchedule) a else a.copy(skipNextUntil = 0)
     }
     val haptics = rememberHaptics()
+    val pro = com.sulaymoniy.soalarm.pro.rememberPro()
     val needsCode = steps.any { it.type == Challenge.SCAN } && scanCode.isNullOrEmpty()
     val canSave = steps.isNotEmpty() && !needsCode
 
@@ -450,6 +455,13 @@ fun AlarmEditorScreen(
             SettingsCard(Modifier.revealOnScroll(reveal)) { Box(Modifier.padding(12.dp)) { RepeatDays(days) { days = it } } }
 
             // Wake-up challenges: the row of tiles.
+            // Free plan, alarm set up with Pro options: say how it will ring.
+            if (!pro && com.sulaymoniy.soalarm.pro.ProFeatures.usesPro(steps, wakeCheck, smartWake, soundUri)) {
+                Text(
+                    str(R.string.pro_editor_note), color = TextSoft, fontSize = 13.sp,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp).clickable { com.sulaymoniy.soalarm.pro.Paywall.open() },
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SectionHeader(str(R.string.wake_up_challenges), Modifier.weight(1f).revealOnScroll(reveal))
                 Text("${steps.size}/${ChallengeSteps.MAX}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(end = 20.dp, top = 14.dp))
@@ -458,7 +470,9 @@ fun AlarmEditorScreen(
                 ChallengeSlots(
                     steps = steps,
                     onOpen = { i -> draftStep = ""; flow = "edit:$i" },
-                    onAdd = { flow = "pick" },
+                    // Free plan: one challenge per alarm; more slots open the paywall.
+                    onAdd = { if (!pro && steps.size >= com.sulaymoniy.soalarm.pro.ProFeatures.FREE_CHALLENGE_SLOTS) com.sulaymoniy.soalarm.pro.Paywall.open() else flow = "pick" },
+                    lockedFrom = if (pro) Int.MAX_VALUE else com.sulaymoniy.soalarm.pro.ProFeatures.FREE_CHALLENGE_SLOTS,
                     onRemove = { i ->
                         if (steps.size <= 1) {
                             android.widget.Toast.makeText(context, str(R.string.needs_one_challenge), android.widget.Toast.LENGTH_SHORT).show()
@@ -472,7 +486,11 @@ fun AlarmEditorScreen(
             // Wake-up check, prevent power-off
             SectionHeader(str(R.string.after_it_rings), Modifier.revealOnScroll(reveal))
             SettingsCard(Modifier.revealOnScroll(reveal)) {
-                ValueRow(str(R.string.wake_up_check), offOr(wakeCheck) { str(R.string.x_min, it) }, onClick = { sheet = "check" })
+                ValueRow(
+                    str(R.string.wake_up_check),
+                    if (pro) offOr(wakeCheck) { str(R.string.x_min, it) } else str(R.string.pro_badge),
+                    onClick = { if (pro) sheet = "check" else com.sulaymoniy.soalarm.pro.Paywall.open() },
+                )
                 if (com.sulaymoniy.soalarm.Features.PROTECTIONS) {
                     CardDivider()
                     PowerOffRow(checked = powerOff, onChecked = { powerOff = it })
@@ -570,7 +588,11 @@ fun AlarmEditorScreen(
                     }
                 }
                 CardDivider()
-                ValueRow(str(R.string.smart_wake), offOr(smartWake) { str(R.string.x_min, it) }, onClick = { sheet = "smart" })
+                ValueRow(
+                    str(R.string.smart_wake),
+                    if (pro) offOr(smartWake) { str(R.string.x_min, it) } else str(R.string.pro_badge),
+                    onClick = { if (pro) sheet = "smart" else com.sulaymoniy.soalarm.pro.Paywall.open() },
+                )
                 if (initial != null) {
                     CardDivider()
                     ValueRow(str(R.string.delete_alarm), null, titleColor = Danger, chevron = false, onClick = { onDelete(initial) })

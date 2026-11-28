@@ -91,7 +91,14 @@ fun challengeTip(context: android.content.Context, type: String): String? = when
  * small ×, empty ones a big "+". They fit the width (scrolling only on very narrow screens).
  */
 @Composable
-fun ChallengeSlots(steps: List<ChallengeStep>, onOpen: (Int) -> Unit, onAdd: () -> Unit, onRemove: (Int) -> Unit) {
+fun ChallengeSlots(
+    steps: List<ChallengeStep>,
+    onOpen: (Int) -> Unit,
+    onAdd: () -> Unit,
+    onRemove: (Int) -> Unit,
+    /** Empty slots from this index on show "PRO" (free plan: one challenge). */
+    lockedFrom: Int = Int.MAX_VALUE,
+) {
     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val gap = 8.dp
@@ -104,7 +111,7 @@ fun ChallengeSlots(steps: List<ChallengeStep>, onOpen: (Int) -> Unit, onAdd: () 
                 for (i in 0 until ChallengeSteps.MAX) {
                     val step = steps.getOrNull(i)
                     if (step != null) FilledSlot(step, i, tile, onOpen = { onOpen(i) }, onRemove = { onRemove(i) })
-                    else EmptySlot(tile, onClick = onAdd)
+                    else EmptySlot(tile, locked = i >= lockedFrom, onClick = onAdd)
                 }
             }
         }
@@ -148,7 +155,7 @@ private fun FilledSlot(step: ChallengeStep, index: Int, size: androidx.compose.u
 }
 
 @Composable
-private fun EmptySlot(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+private fun EmptySlot(size: androidx.compose.ui.unit.Dp, locked: Boolean = false, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
@@ -156,7 +163,10 @@ private fun EmptySlot(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
         border = BorderStroke(1.dp, DividerNavy),
         modifier = Modifier.size(size).semantics { contentDescription = str(R.string.add_a_challenge) },
     ) {
-        Box(contentAlignment = Alignment.Center) { Text("+", fontSize = (size.value * 0.42f).sp, color = TextSoft) }
+        Box(contentAlignment = Alignment.Center) {
+            Text("+", fontSize = (size.value * 0.42f).sp, color = TextSoft)
+            if (locked) com.sulaymoniy.soalarm.pro.ProBadge(Modifier.align(Alignment.TopEnd).padding(4.dp))
+        }
     }
 }
 
@@ -195,7 +205,10 @@ fun ChallengePickerScreen(types: List<String>, unavailable: (String) -> String?,
                     Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         // Only the tiles on screen are composed, so only they animate.
                         ChallengeDemo(type, 104.dp, caption = false, modifier = if (reason == null) Modifier else Modifier.alpha(0.4f))
-                        Text(ChallengeSteps.title(type), color = if (reason == null) TextMain else TextSoft, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(ChallengeSteps.title(type), color = if (reason == null) TextMain else TextSoft, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            if (com.sulaymoniy.soalarm.pro.ProFeatures.challengeLocked(type, com.sulaymoniy.soalarm.pro.rememberPro())) com.sulaymoniy.soalarm.pro.ProBadge(Modifier.padding(start = 6.dp))
+                        }
                         Text(reason ?: demoCaption(type), color = TextSoft, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }

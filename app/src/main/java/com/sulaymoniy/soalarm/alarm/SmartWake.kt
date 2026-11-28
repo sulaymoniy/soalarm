@@ -45,6 +45,8 @@ object SmartWake {
     fun schedule(context: Context, alarm: Alarm, triggerMillis: Long) {
         cancel(context, alarm.id)
         if (alarm.smartWakeMinutes <= 0) return
+        // Smart wake is Pro; without it the alarm rings at its set time as usual.
+        if (!com.sulaymoniy.soalarm.pro.ProStatus.isPro(context)) return
         val start = triggerMillis - alarm.smartWakeMinutes * 60_000L
         if (start <= System.currentTimeMillis()) return
         val am = context.getSystemService(AlarmManager::class.java)

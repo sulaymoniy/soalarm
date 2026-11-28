@@ -184,7 +184,9 @@ class AlarmService : Service() {
 
     // ---- Sound -------------------------------------------------------------------------------
 
-    private fun startSound(soundUri: String?, extras: RingExtras) {
+    private fun startSound(chosenSound: String?, extras: RingExtras) {
+        // Free plan: a Fun or Loud sound plays Dawn instead (it always rings).
+        val soundUri = com.sulaymoniy.soalarm.pro.ProFeatures.soundFor(chosenSound, com.sulaymoniy.soalarm.pro.ProStatus.isPro(this))
         // A real alarm can't be turned down while it rings (previews from the editor can).
         if (!extras.preview) RingGuard.lockVolume(this)
         val attributes = AudioAttributes.Builder()
