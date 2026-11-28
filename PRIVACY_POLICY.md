@@ -1,8 +1,8 @@
 # SoAlarm Privacy Policy
 
-_Last updated: November 26, 2026_
+_Last updated: November 28, 2026_
 
-SoAlarm is an alarm clock with wake-up challenges, runs and sleep tools. It works fully on your phone, without an account. An account is **optional** and is only used to back up your progress. SoAlarm shows no ads, sells no data and has no usage analytics (only crash reports, which you can turn off).
+SoAlarm is an alarm clock with wake-up challenges, runs and sleep tools. It works fully on your phone, without an account. An account is **optional** and is only used to back up your progress. SoAlarm sells no data and has no usage analytics (only crash reports, which you can turn off). The free version may show a small ad on a few screens (see Ads below); SoAlarm Pro has no ads.
 
 ## In short
 
@@ -14,6 +14,7 @@ SoAlarm is an alarm clock with wake-up challenges, runs and sleep tools. It work
 | Camera frames | Checked on the phone and thrown away. Never saved, never uploaded |
 | Night-sound audio clips | Stay on your phone. Never uploaded, not even in a backup |
 | GPS routes of your runs | Stay on your phone, unless you turn on "Back up run routes" |
+| Advertising ID, IP address, device and ad-interaction info | Google AdMob, only in the free version when it shows ads |
 
 ## Stored only on your phone
 
@@ -60,6 +61,15 @@ When SoAlarm crashes, it sends a crash report: where in the code it went wrong, 
 
 Crash reports are on by default. Turn them off in **Settings → Privacy → Send crash reports**.
 
+## Ads (Google AdMob, free version only)
+
+When the free version shows ads, they come from **Google AdMob**. There is one small banner at the end of the alarm list, the report and the run history, and nowhere else: never while an alarm rings, during a challenge, on the lock screen or in the first-time setup. There are no pop-up or full-screen ads. **SoAlarm Pro has no ads.**
+
+To show and measure ads and to prevent fraud, AdMob collects your phone's **advertising ID**, your **IP address** (which gives a rough location), basic device information (model, Android version, language) and how you interact with the ads. SoAlarm itself sends AdMob nothing you created: no alarms, runs, sleep, camera, microphone or location data. See [how Google uses data from apps that use its services](https://policies.google.com/technologies/partner-sites).
+
+- **In the EEA, the UK and Switzerland**, SoAlarm asks for your consent with Google's consent form before any ad loads. You can change your choice at any time in **Settings → Privacy → Ad privacy choices**.
+- **Everywhere:** you can reset or delete your advertising ID in Android Settings → Google → Ads (or Settings → Privacy → Ads), and opt out of personalised ads there.
+
 ## Wake-up buddy
 
 If you set up a wake-up buddy, SoAlarm only prepares a message in the messaging app you choose. Nothing is sent unless you tap Send there.
@@ -70,6 +80,7 @@ If you set up a wake-up buddy, SoAlarm only prepares a message in the messaging 
 - **Only the backup:** sign out, or delete the account as above.
 - **Data on the phone:** uninstall SoAlarm, or go to Android Settings → Apps → SoAlarm → Storage → Clear data.
 - **Crash reports:** turn them off in Settings → Privacy. Reports already sent are deleted automatically after about 90 days.
+- **Ads:** reset or delete your advertising ID in Android settings (see Ads above); Google handles AdMob data under its own policy.
 
 ## The APK shared outside the stores
 

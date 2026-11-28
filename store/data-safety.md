@@ -35,7 +35,24 @@
 - Audio: night-sound clips and the promise challenge stay on the phone.
 - Approximate location (only precise, and only for backed-up routes).
 - Financial info, contacts, messages, calendar, web browsing, files and docs, installed apps, search history.
-- Advertising ID: not used.
+- Advertising ID: not used (until ads are turned on; see below).
+
+## When ads are turned on (a build made with `-Pads=true`)
+
+The answers above are for builds **without** ads (every build so far). Before uploading the first build with ads, change the form like this (these are what Google AdMob collects; see Google's "Data disclosure" page for the AdMob SDK):
+
+| Category | Data type | Collected | Shared | Optional? | Purposes |
+|---|---|---|---|---|---|
+| Location | Approximate location | Yes | Yes | No | Advertising or marketing, Fraud prevention (from the IP address) |
+| App activity | App interactions | Yes | Yes | No | Advertising or marketing, Analytics |
+| App info and performance | Diagnostics | Yes | Yes | No | Advertising or marketing, Analytics, Fraud prevention |
+| Device or other IDs | Device or other IDs | Yes | Yes | No | Advertising or marketing, Analytics, Fraud prevention (the advertising ID) |
+
+- Overview: "Is data shared with third parties?" → **Yes** (Google AdMob).
+- Play Console → App content → **Ads: "Yes, my app contains ads"**.
+- Play Console → App content → **Advertising ID**: "Yes", purposes Advertising or marketing, Analytics (the ads SDK adds the `AD_ID` permission).
+- Not for children: keep the target audience 13+, so AdMob may show normal ads.
+- Publish the updated privacy policy (docs/privacy.html) before the build goes live.
 
 ## Security practices
 

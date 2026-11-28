@@ -107,7 +107,10 @@ fun PaywallScreen(onClose: () -> Unit) {
                 }
                 Spacer(Modifier.height(18.dp))
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (f in listOf(R.string.pro_f_challenges, R.string.pro_f_chain, R.string.pro_f_check, R.string.pro_f_sounds, R.string.pro_f_looks, R.string.pro_f_night)) {
+                    // "No ads" only in builds that show ads.
+                    val features = listOf(R.string.pro_f_challenges, R.string.pro_f_chain, R.string.pro_f_check, R.string.pro_f_sounds, R.string.pro_f_looks, R.string.pro_f_night) +
+                        (if (com.sulaymoniy.soalarm.BuildConfig.ADS) listOf(R.string.pro_f_no_ads) else emptyList())
+                    for (f in features) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("✓", color = Peach, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.width(12.dp))

@@ -2,6 +2,7 @@ package com.sulaymoniy.soalarm.ui
 
 import android.content.pm.ApplicationInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,15 @@ fun PrivacySection(prefs: Prefs) {
             prefs.sendCrashReports = it
             FirebaseBoot.setCrashReports(it)
         }, str(R.string.send_crash_reports_desc, str(R.string.app_name)))
+        // Builds with ads, where the consent law applies (EEA, UK...): change ad consent at any time.
+        val adChoices by com.sulaymoniy.soalarm.ads.AdsImpl.privacyOptionsRequired.collectAsState()
+        val activity = androidx.activity.compose.LocalActivity.current
+        if (adChoices && activity != null) {
+            CardDivider()
+            ValueRow(str(R.string.ads_privacy_choices), null, str(R.string.ads_privacy_choices_desc), onClick = {
+                com.sulaymoniy.soalarm.ads.AdsImpl.showPrivacyOptions(activity)
+            })
+        }
     }
 }
 
