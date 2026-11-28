@@ -2470,5 +2470,9 @@
     <string name="pro_badge">PRO</string>
     <string name="pro_editor_note">Bu yerdagi baʼzi sozlamalar SoAlarm Pro talab qiladi. Bepul rejada budilnik baribir chaladi, birinchi bepul vazifasi bilan.</string>
     <string name="dev_simulate_free">Bepul rejani sinash</string>
+    <string name="ads_remove_with_pro">SoAlarm Pro bilan reklamasiz</string>
+    <string name="ads_privacy_choices">Reklama sozlamalari</string>
+    <string name="ads_privacy_choices_desc">Reklama nimadan foydalanishini oʻzgartirish</string>
+    <string name="pro_f_no_ads">Reklamasiz</string>
 </resources>
 

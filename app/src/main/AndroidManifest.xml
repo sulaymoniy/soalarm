@@ -247,5 +247,9 @@
         <meta-data
             android:name="firebase_analytics_collection_deactivated"
             android:value="true" />
+        <!-- AdMob app ID (Google's test ID unless the build passes the real one). Only read in builds with ads. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${adMobAppId}" />
     </application>
 </manifest>

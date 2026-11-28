@@ -21,6 +21,9 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+// -Pads=true: a build with ads (AdMob). Store builds stay without ads until the owner turns them on.
+val adsOn = (project.findProperty("ads") ?: "false").toString().toBoolean()
+
 android {
     namespace = "com.sulaymoniy.soalarm"
     compileSdk {
@@ -38,6 +41,13 @@ android {
         // Beta: every tester has SoAlarm Pro. Turned off for store builds once Play Billing is
         // connected. -PbetaAllPro=false builds a free-plan APK to try the locks.
         buildConfigField("boolean", "BETA_ALL_PRO", (project.findProperty("betaAllPro") ?: "true").toString())
+        // Ads (AdMob): OFF unless built with -Pads=true. Off, the ads SDK isn't even in the app.
+        // Google's TEST IDs by default; the real ones are passed as properties (store/ADMOB_SETUP.md).
+        buildConfigField("boolean", "ADS", adsOn.toString())
+        buildConfigField("String", "AD_UNIT_BANNER", "\"${project.findProperty("adUnitBanner") ?: "ca-app-pub-3940256099942544/9214589741"}\"")
+        // Testing the consent form outside the EEA: -PadsEeaDevice=<hashed id from logcat>.
+        buildConfigField("String", "ADS_EEA_TEST_DEVICE", "\"${project.findProperty("adsEeaDevice") ?: ""}\"")
+        manifestPlaceholders["adMobAppId"] = (project.findProperty("adMobAppId") ?: "ca-app-pub-3940256099942544~3347511713").toString()
     }
 
     signingConfigs {
@@ -102,6 +112,8 @@ android {
             isUniversalApk = true
         }
     }
+    // The real ads code, or a stand-in that shows nothing.
+    sourceSets.getByName("main").kotlin.srcDir(if (adsOn) "src/ads/java" else "src/noads/java")
     androidResources {
         // MediaPipe reads the model straight from the APK, so keep it uncompressed.
         noCompress += "task"
@@ -170,6 +182,10 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    if (adsOn) {
+        implementation(libs.play.services.ads)
+        implementation(libs.ump)
+    }
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

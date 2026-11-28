@@ -2504,5 +2504,9 @@
     <string name="pro_badge">PRO</string>
     <string name="pro_editor_note">Some options here need SoAlarm Pro. On the free plan this alarm still rings, with its first free challenge.</string>
     <string name="dev_simulate_free">Simulate free plan</string>
+    <string name="ads_remove_with_pro">Remove ads with SoAlarm Pro</string>
+    <string name="ads_privacy_choices">Ad privacy choices</string>
+    <string name="ads_privacy_choices_desc">Change what the ads may use</string>
+    <string name="pro_f_no_ads">No ads</string>
 </resources>
 

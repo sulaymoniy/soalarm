@@ -2586,5 +2586,9 @@
     <string name="pro_badge">PRO</string>
     <string name="pro_editor_note">Некоторые настройки здесь требуют SoAlarm Pro. На бесплатном плане будильник всё равно зазвонит — с первым бесплатным заданием.</string>
     <string name="dev_simulate_free">Имитировать бесплатный план</string>
+    <string name="ads_remove_with_pro">Убрать рекламу с SoAlarm Pro</string>
+    <string name="ads_privacy_choices">Настройки рекламы</string>
+    <string name="ads_privacy_choices_desc">Изменить, что может использовать реклама</string>
+    <string name="pro_f_no_ads">Без рекламы</string>
 </resources>
 
