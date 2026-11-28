@@ -146,6 +146,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 .padding(bottom = 32.dp),
         ) {
             ProfileCard(onOpenAccount = { sub = "account" })
+            WhyStoryRow()
             // Only in the "full" APK; the store build has no accessibility service or device admin.
             if (com.sulaymoniy.soalarm.Features.PROTECTIONS) {
             SettingsCard {

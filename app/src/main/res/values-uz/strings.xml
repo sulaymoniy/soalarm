@@ -2447,5 +2447,6 @@
     <string name="channel_alarm_open_desc">Budilnik ekrani ochiq paytda jimgina koʻrsatiladi, shunda topshiriqni hech narsa toʻsmaydi.</string>
     <string name="grace_keep_going">Davom eting, aks holda budilnik yana chaladi</string>
     <string name="grace_no_more_breaks">Boshqa tanaffus yoʻq. Budilnik siz tugatmaguningizcha chalinadi.</string>
+    <string name="why_app_subtitle">Ilova ortidagi hikoya</string>
 </resources>
 

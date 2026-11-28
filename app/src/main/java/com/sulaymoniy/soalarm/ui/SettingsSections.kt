@@ -259,18 +259,34 @@ fun LanguageSection() {
     }
 }
 
+/** "Why SoAlarm": a row right under the profile card that opens the story. */
+@Composable
+fun WhyStoryRow() {
+    var story by remember { mutableStateOf(false) }
+    SettingsCard {
+        ValueRow(
+            str(R.string.why_app), null, str(R.string.why_app_subtitle),
+            leading = { Bubo(BuboMood.HAPPY, androidx.compose.ui.unit.Dp(34f), animate = false) },
+            onClick = { story = true },
+        )
+    }
+    if (story) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { story = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) { NoSharedTransitions { WhyStory(onboarding = false) { story = false } } }
+    }
+}
+
 /** About: version and credits. */
 @Composable
 fun AboutSection(onShowIntro: () -> Unit = {}) {
     val context = LocalContext.current
     var credits by remember { mutableStateOf(false) }
-    var story by remember { mutableStateOf(false) }
     val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?" }
     SectionHeader(str(R.string.about), sticker = SettingsSticker.ABOUT)
     SettingsCard {
         ValueRow(str(R.string.version), version)
-        CardDivider()
-        ValueRow(str(R.string.why_app), null, onClick = { story = true })
         CardDivider()
         ValueRow(str(R.string.about_contact), null, com.sulaymoniy.soalarm.Features.SUPPORT_EMAIL, onClick = {
             val mail = Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + com.sulaymoniy.soalarm.Features.SUPPORT_EMAIL))
@@ -288,12 +304,6 @@ fun AboutSection(onShowIntro: () -> Unit = {}) {
         ValueRow(str(R.string.show_intro_again), null, onClick = onShowIntro)
         CardDivider()
         ValueRow(str(R.string.credits), null, str(R.string.wallpaper_images_nasa_public_domain_and), onClick = { credits = true })
-    }
-    if (story) {
-        androidx.compose.ui.window.Dialog(
-            onDismissRequest = { story = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-        ) { NoSharedTransitions { WhyStory(onboarding = false) { story = false } } }
     }
     if (credits) {
         val text = remember { runCatching { context.assets.open("wallpapers/CREDITS.md").bufferedReader().readText() }.getOrDefault("") }

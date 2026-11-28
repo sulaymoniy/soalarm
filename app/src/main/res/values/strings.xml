@@ -2481,5 +2481,6 @@
     <string name="channel_alarm_open_desc">Shown quietly while the alarm screen is open, so nothing covers the challenge.</string>
     <string name="grace_keep_going">Keep going, or the alarm rings again</string>
     <string name="grace_no_more_breaks">No more breaks. The alarm plays until you finish.</string>
+    <string name="why_app_subtitle">The story behind the app</string>
 </resources>
 
