@@ -119,11 +119,12 @@ fun OnboardingScreen(onFinish: (Alarm?) -> Unit) {
                 hour = time.hour,
                 minute = time.minute,
                 days = days,
-                soundUri = prefs.defaultSoundUri,
+                // Free plan: a new alarm starts without the Pro defaults (they would not ring anyway).
+                soundUri = com.sulaymoniy.soalarm.pro.ProFeatures.soundFor(prefs.defaultSoundUri, com.sulaymoniy.soalarm.pro.ProStatus.isPro(context)),
                 volume = prefs.defaultVolume,
                 snoozeMaxCount = prefs.defaultSnoozeMax,
                 gentleWakeSeconds = prefs.defaultGentle,
-                smartWakeMinutes = prefs.defaultSmartWake,
+                smartWakeMinutes = com.sulaymoniy.soalarm.pro.ProFeatures.minutesFor(prefs.defaultSmartWake, com.sulaymoniy.soalarm.pro.ProStatus.isPro(context)),
                 challenges = ChallengeSteps.encode(listOf(step)),
                 challengeType = type,
             ),
@@ -209,6 +210,8 @@ private fun PickChallenge(selected: String, onPick: (String) -> Unit) {
     val types = remember {
         (listOf(Challenge.MATH, Challenge.WASH, Challenge.SCAN) + Challenges.NEW.filterNot { it.hiddenOn(context) }.map { it.type })
             .filter { rear || it !in CAMERA_TYPES }
+            // Free plan: the first alarm offers only free challenges (no paywall on day one).
+            .filterNot { com.sulaymoniy.soalarm.pro.ProFeatures.challengeLocked(it, com.sulaymoniy.soalarm.pro.ProStatus.isPro(context)) }
     }
     Column(Modifier.fillMaxSize().padding(top = 16.dp)) {
         Text(str(R.string.onb_pick_title), color = TextMain, fontSize = 26.sp, fontWeight = FontWeight.Bold)

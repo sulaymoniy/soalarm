@@ -164,8 +164,9 @@ private fun EmptySlot(size: androidx.compose.ui.unit.Dp, locked: Boolean = false
         modifier = Modifier.size(size).semantics { contentDescription = str(R.string.add_a_challenge) },
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Text("+", fontSize = (size.value * 0.42f).sp, color = TextSoft)
-            if (locked) com.sulaymoniy.soalarm.pro.ProBadge(Modifier.align(Alignment.TopEnd).padding(4.dp))
+            // Free plan: a locked slot shows the PRO badge in place of the plus.
+            if (locked) com.sulaymoniy.soalarm.pro.ProBadge()
+            else Text("+", fontSize = (size.value * 0.42f).sp, color = TextSoft)
         }
     }
 }

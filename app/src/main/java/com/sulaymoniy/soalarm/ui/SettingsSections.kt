@@ -137,7 +137,12 @@ fun SleepSection(prefs: Prefs, onWindDown: () -> Unit) {
             }
         }, str(R.string.night_sounds_short))
         CardDivider()
-        ValueRow(str(R.string.smart_wake_for_new_alarms), offOr(smart, ::mins), onClick = { sheet = "smart" })
+        // Smart wake is Pro: the free plan shows the badge and opens the paywall.
+        val pro = com.sulaymoniy.soalarm.pro.ProStatus.isPro(context)
+        ValueRow(
+            str(R.string.smart_wake_for_new_alarms), if (pro) offOr(smart, ::mins) else str(R.string.pro_badge),
+            onClick = { if (pro) sheet = "smart" else com.sulaymoniy.soalarm.pro.Paywall.open() },
+        )
         CardDivider()
         ValueRow(str(R.string.bedtime_promise_reminder), if (remind) AlarmTime.formatTime(context, time.hour, time.minute) else str(R.string.off_2), onClick = { sheet = "remind" })
         CardDivider()

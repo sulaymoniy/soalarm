@@ -136,11 +136,12 @@ fun AlarmEditorScreen(
         Alarm(
             hour = it.hour,
             minute = 0,
-            soundUri = prefs.defaultSoundUri,
+            // Free plan: a new alarm starts without the Pro defaults (they would not ring anyway).
+            soundUri = com.sulaymoniy.soalarm.pro.ProFeatures.soundFor(prefs.defaultSoundUri, com.sulaymoniy.soalarm.pro.ProStatus.isPro(context)),
             volume = prefs.defaultVolume,
             snoozeMaxCount = prefs.defaultSnoozeMax,
             gentleWakeSeconds = prefs.defaultGentle,
-            smartWakeMinutes = prefs.defaultSmartWake,
+            smartWakeMinutes = com.sulaymoniy.soalarm.pro.ProFeatures.minutesFor(prefs.defaultSmartWake, com.sulaymoniy.soalarm.pro.ProStatus.isPro(context)),
         )
     }
     val timeState = rememberTimePickerState(
