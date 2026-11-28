@@ -915,8 +915,6 @@ internal object Defaults {
         m[R.string.wind_down_skip] = "Skip"
         m[R.string.wind_down_ready] = "Phone down, lights off."
         m[R.string.channel_tracking] = "Run and sleep tracking"
-        m[R.string.channel_alarm_open] = "Ringing alarm (screen open)"
-        m[R.string.channel_alarm_open_desc] = "Shown quietly while the alarm screen is open, so nothing covers the challenge."
         m[R.string.buddy_title] = "Wake-up buddy"
         m[R.string.buddy_contact] = "Buddy"
         m[R.string.buddy_pick] = "Pick a contact"
@@ -1212,5 +1210,9 @@ internal object Defaults {
         m[R.string.acc_err_google_unavailable] = "Google sign-in didn't work on this phone. Make sure a Google account is added in Android Settings, or sign in with email instead."
         m[R.string.about_contact] = "Contact us"
         m[R.string.email_copied] = "Email address copied"
+        m[R.string.channel_alarm_open] = "Ringing alarm (screen open)"
+        m[R.string.channel_alarm_open_desc] = "Shown quietly while the alarm screen is open, so nothing covers the challenge."
+        m[R.string.grace_keep_going] = "Keep going, or the alarm rings again"
+        m[R.string.grace_no_more_breaks] = "No more breaks. The alarm plays until you finish."
     }
 }

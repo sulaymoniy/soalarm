@@ -95,12 +95,15 @@ class AlarmService : Service() {
 
         if (ringingId == null) {
             ringingId = alarmId
-            // The same ring coming back (after a crash or a killed process) keeps its safe mode.
-            RingGuard.onRingStart(this, resumed = RingState.current(this) == alarmId)
+            // The same ring coming back (after a crash or a killed process) keeps its safe mode
+            // and its "Roger that" breaks used so far.
+            val resumed = RingState.current(this) == alarmId
+            RingGuard.onRingStart(this, resumed)
             RingState.set(this, alarmId, soundUri, label)
             RingSession.onRingStart(this, alarmId, soundUri)
             ChallengeAudio.reset()
             val extras = RingExtras.load(this, alarmId)
+            RingFlow.start(this, extras.snoozeMaxCount, resumed)
             if (extras.quick) {
                 // Quick alarms delete themselves once they have rung.
                 QuickAlarm.markRang(this, alarmId)
@@ -127,6 +130,7 @@ class AlarmService : Service() {
         synth = null
         vibrator?.cancel()
         RingGuard.onRingEnd(this)
+        RingFlow.clear(this)
         focusRequest?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
         wakeLock?.takeIf { it.isHeld }?.release()
         RingState.clear(this)
@@ -217,13 +221,24 @@ class AlarmService : Service() {
             // killed process carries on where it was instead of starting quiet again.
             val fadeStart = SystemClock.elapsedRealtime() - RingState.ringingForMs(this@AlarmService)
             var peak = 0f
+            var vibrating = extras.vibrate
             while (isActive) {
+                // "Roger that" grace timer: silent during a break, rings again when it runs out.
+                RingFlow.tick(this@AlarmService)
+                val grace = RingFlow.state.value
                 val progress = if (fadeMs == 0L) 1f
                 else ((SystemClock.elapsedRealtime() - fadeStart) / fadeMs.toFloat()).coerceIn(0f, 1f)
                 // Squared curve: our ears hear loudness logarithmically, so this feels like a smooth rise.
                 val fade = START_VOLUME + (1f - START_VOLUME) * progress * progress
                 peak = maxOf(peak, level * fade)
-                val volume = peak * ChallengeAudio.factor()
+                // The gentle rise only before the first break; after a timeout it's straight back to full.
+                val full = if (grace.timeouts > 0) level else peak
+                val volume = full * RingFlow.volume() * ChallengeAudio.factor()
+                val shouldVibrate = extras.vibrate && RingFlow.vibrates()
+                if (shouldVibrate != vibrating) {
+                    vibrating = shouldVibrate
+                    if (shouldVibrate) startVibration() else vibrator?.cancel()
+                }
                 lastVolume = volume
                 if (!extras.preview) RingGuard.enforce(audioManager)
                 player?.setVolume(volume, volume)

@@ -207,7 +207,11 @@ object WaterChallenge : ChallengeKind {
                         )
                         LiveFrame(frame, walls, steps.beforeLevel, movable = stage == 0) { frame = it; frameRef.set(it) }
                     } else {
-                        PhotoOverlay(shot, frame, walls, level, steps.beforeLevel, if (testMode) suggested else null) { level = it }
+                        PhotoOverlay(shot, frame, walls, level, steps.beforeLevel, if (testMode) suggested else null) {
+                            // Grace timer: touching the glass is activity.
+                            com.sulaymoniy.soalarm.alarm.RingFlow.activity()
+                            level = it
+                        }
                     }
                 }
             },

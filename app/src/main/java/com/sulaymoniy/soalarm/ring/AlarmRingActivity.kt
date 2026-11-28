@@ -1,5 +1,7 @@
 package com.sulaymoniy.soalarm.ring
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.sulaymoniy.soalarm.ui.DemoKind
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.i18n.str
@@ -306,6 +308,16 @@ private fun RingScreen(
     // No way back out of the alarm screen.
     BackHandler(enabled = true) {}
 
+    // "Roger that" grace timer: when a silent break runs out, the alarm rings again and the
+    // ringing screen comes back (the step reached so far is kept).
+    val grace by com.sulaymoniy.soalarm.alarm.RingFlow.state.collectAsState()
+    LaunchedEffect(grace.phase, grace.timeouts) {
+        if (grace.phase == com.sulaymoniy.soalarm.alarm.RingPhase.RINGING && mode != RingMode.Intro && mode != RingMode.Done) {
+            helpOpen = false
+            mode = RingMode.Intro
+        }
+    }
+
     val haptics = rememberHaptics()
 
     /** The challenge's own screen; first its demo (the first 3 times for each type). */
@@ -383,13 +395,16 @@ private fun RingScreen(
                     extras = extras,
                     promise = promise,
                     snoozesLeft = snoozesLeft,
+                    notice = if (com.sulaymoniy.soalarm.alarm.RingFlow.noMoreBreaks()) str(R.string.grace_no_more_breaks) else null,
                     onRoger = {
+                        com.sulaymoniy.soalarm.alarm.RingFlow.roger(activity)
                         onChallengeStart()
                         startChallenge(extras)
                     },
                     onSnooze = onSnooze,
                 )
                 RingMode.Demo -> ChallengeDemoIntro(extras.challenge, steps[stepIndex.coerceIn(0, steps.size - 1)].amount) {
+                    com.sulaymoniy.soalarm.alarm.RingFlow.activity()
                     mode = pendingMode
                 }
                 RingMode.Camera -> HandWashScreen(
@@ -501,6 +516,7 @@ private fun RingScreen(
                     if (helpOpen && shown != RingMode.Demo) {
                         DemoHelpOverlay(extras.challenge, steps[stepIndex.coerceIn(0, steps.size - 1)].amount) { helpOpen = false }
                     }
+                    GraceBar(Modifier.align(Alignment.TopCenter))
                 }
             }
           }
@@ -509,6 +525,31 @@ private fun RingScreen(
     }
 }
 
+
+/**
+ * The thin countdown at the top of a challenge: how long until the alarm rings again (break), or
+ * until it's back to full volume (no more breaks). Activity in the challenge refills it.
+ */
+@Composable
+private fun GraceBar(modifier: Modifier = Modifier) {
+    val grace by com.sulaymoniy.soalarm.alarm.RingFlow.state.collectAsState()
+    if (grace.phase == com.sulaymoniy.soalarm.alarm.RingPhase.RINGING) return
+    val left by androidx.compose.runtime.produceState(com.sulaymoniy.soalarm.alarm.RingFlow.remaining(), grace) {
+        while (true) {
+            value = com.sulaymoniy.soalarm.alarm.RingFlow.remaining()
+            kotlinx.coroutines.delay(100)
+        }
+    }
+    Column(modifier.fillMaxWidth().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth().height(4.dp).background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(2.dp))) {
+            Box(Modifier.fillMaxWidth(left).height(4.dp).background(Color(0xFFF2B48C), RoundedCornerShape(2.dp)))
+        }
+        Text(
+            str(if (grace.phase == com.sulaymoniy.soalarm.alarm.RingPhase.QUIET) R.string.grace_no_more_breaks else R.string.grace_keep_going),
+            color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp),
+        )
+    }
+}
 
 /** Date, big clock, label, promise, "Roger that!" and snooze, over the wallpaper. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -519,6 +560,8 @@ internal fun RingIntro(
     snoozesLeft: Int,
     onRoger: () -> Unit,
     onSnooze: () -> Unit,
+    /** Shown above "Roger that!" (no more breaks left). */
+    notice: String? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
         // Wallpaper (or the default gradient), with a dark scrim so the text stays readable.
@@ -562,6 +605,13 @@ internal fun RingIntro(
                 }
             }
             Spacer(Modifier.weight(1f))
+            notice?.let {
+                Text(
+                    it, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                )
+            }
             Button(
                 onClick = onRoger,
                 colors = ButtonDefaults.buttonColors(containerColor = Navy, contentColor = Color.White),

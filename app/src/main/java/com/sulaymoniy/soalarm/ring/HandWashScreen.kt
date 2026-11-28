@@ -128,7 +128,12 @@ fun HandWashScreen(
                 debug = testMode,
                 // During a real alarm, a confirmed soap check survives the screen being recreated.
                 initiallySoaped = !testMode && RingState.isSoaped(context),
-                onState = { stateFlow.value = it },
+                onState = { s ->
+                    // Grace timer: a hand in the frame, or washing progress, is activity.
+                    val before = stateFlow.value
+                    if (s.hint != WashHint.ShowHand || s.washSeconds > before.washSeconds) com.sulaymoniy.soalarm.alarm.RingFlow.activity()
+                    stateFlow.value = s
+                },
                 onSoaped = { if (!testMode) RingState.markSoaped(context) },
                 onDebugFrame = if (testMode) ({ debugFlow.value = it }) else null,
                 onSaved = if (testMode) {

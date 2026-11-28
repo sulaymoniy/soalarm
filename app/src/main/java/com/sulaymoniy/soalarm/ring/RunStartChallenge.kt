@@ -100,6 +100,8 @@ object RunStartChallenge : ChallengeKind {
                 val lm = context.getSystemService(LocationManager::class.java)
                 val listener = LocationListener { loc ->
                     checker.onFix(loc.latitude, loc.longitude, loc.accuracy)
+                    // Grace timer: distance increasing is activity.
+                    if (checker.distanceM > distance + 1.0) com.sulaymoniy.soalarm.alarm.RingFlow.activity()
                     distance = checker.distanceM
                     accuracy = loc.accuracy
                     hasStart = checker.start != null
@@ -124,6 +126,8 @@ object RunStartChallenge : ChallengeKind {
                 val listener = object : SensorEventListener {
                     override fun onSensorChanged(event: SensorEvent) {
                         steps++
+                        // Grace timer: a step is activity.
+                        com.sulaymoniy.soalarm.alarm.RingFlow.activity()
                         if (steps >= FALLBACK_STEPS) currentOnPassed()
                     }
 

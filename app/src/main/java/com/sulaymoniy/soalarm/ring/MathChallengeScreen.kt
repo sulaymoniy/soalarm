@@ -164,6 +164,8 @@ private fun MathCard(
             }
             Keypad(
                 onKey = { key ->
+                    // Grace timer: a keypad tap is activity.
+                    com.sulaymoniy.soalarm.alarm.RingFlow.activity()
                     onAnswer(
                         when (key) {
                             "⌫" -> answer.dropLast(1)

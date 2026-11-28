@@ -75,7 +75,11 @@ object StairsChallenge : ChallengeKind {
             val listener = object : SensorEventListener {
                 override fun onSensorChanged(event: SensorEvent) {
                     when (event.sensor.type) {
-                        Sensor.TYPE_STEP_DETECTOR -> tracker.onStep()
+                        Sensor.TYPE_STEP_DETECTOR -> {
+                            tracker.onStep()
+                            // Grace timer: a step is activity.
+                            com.sulaymoniy.soalarm.alarm.RingFlow.activity()
+                        }
                         Sensor.TYPE_PRESSURE -> {
                             lastHPa = event.values[0].toDouble()
                             tracker.onPressure(lastHPa, SystemClock.elapsedRealtime())

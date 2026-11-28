@@ -2561,5 +2561,7 @@
     <string name="email_copied">Адрес скопирован</string>
     <string name="channel_alarm_open">Звонящий будильник (экран открыт)</string>
     <string name="channel_alarm_open_desc">Показывается тихо, пока открыт экран будильника, чтобы ничто не закрывало задание.</string>
+    <string name="grace_keep_going">Продолжайте, иначе будильник зазвонит снова</string>
+    <string name="grace_no_more_breaks">Перерывов больше нет. Будильник играет, пока вы не закончите.</string>
 </resources>
 

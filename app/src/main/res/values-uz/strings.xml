@@ -2445,5 +2445,7 @@
     <string name="email_copied">Email manzili nusxalandi</string>
     <string name="channel_alarm_open">Jiringlayotgan budilnik (ekran ochiq)</string>
     <string name="channel_alarm_open_desc">Budilnik ekrani ochiq paytda jimgina koʻrsatiladi, shunda topshiriqni hech narsa toʻsmaydi.</string>
+    <string name="grace_keep_going">Davom eting, aks holda budilnik yana chaladi</string>
+    <string name="grace_no_more_breaks">Boshqa tanaffus yoʻq. Budilnik siz tugatmaguningizcha chalinadi.</string>
 </resources>
 

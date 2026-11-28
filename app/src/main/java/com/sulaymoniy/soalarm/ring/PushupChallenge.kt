@@ -168,6 +168,8 @@ object PushupChallenge : ChallengeKind {
                                             .associate { it.landmarkType to Offset(it.position.x / w, it.position.y / h) }
                                         skeleton = if (points.isEmpty()) null else Skeleton(points, w, h)
                                         counter.onAngle(elbowAngle(pose), time)
+                                        // Grace timer: a person in pose, or a rep, is activity.
+                                        if (points.isNotEmpty() || counter.count > count) com.sulaymoniy.soalarm.alarm.RingFlow.activity()
                                         count = counter.count
                                     }
                                     .addOnCompleteListener { proxy.close() }

@@ -62,10 +62,30 @@ fun ScanChallengeScreen(expected: String, onPassed: () -> Unit, onFallback: () -
     }
     val fallbackReady = cameraError != null || elapsed >= SCAN_FALLBACK_MS
 
+    // Grace timer: the phone moving (carried to the code) is activity too.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val sm = context.getSystemService(android.hardware.SensorManager::class.java)
+        val listener = object : android.hardware.SensorEventListener {
+            override fun onSensorChanged(event: android.hardware.SensorEvent) {
+                val v = event.values
+                val g = kotlin.math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+                if (kotlin.math.abs(g - android.hardware.SensorManager.GRAVITY_EARTH) > 1.5f) com.sulaymoniy.soalarm.alarm.RingFlow.activity()
+            }
+
+            override fun onAccuracyChanged(sensor: android.hardware.Sensor?, accuracy: Int) = Unit
+        }
+        sm?.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)?.let {
+            sm.registerListener(listener, it, android.hardware.SensorManager.SENSOR_DELAY_NORMAL)
+        }
+        onDispose { sm?.unregisterListener(listener) }
+    }
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (cameraError == null) {
             CodeScannerView(
                 onCode = { code ->
+                    // Grace timer: any code-like pattern in view is activity.
+                    com.sulaymoniy.soalarm.alarm.RingFlow.activity()
                     if (done) return@CodeScannerView
                     if (code == expected) {
                         done = true
