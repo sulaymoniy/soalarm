@@ -33,4 +33,5 @@ app/debug/
 
 # --- Hand model: downloaded automatically on the first build ---
 app/src/main/assets/hand_landmarker.task
+app/src/main/assets/pose_landmarker_lite.task
 app/src/main/assets/*.part

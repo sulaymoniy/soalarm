@@ -312,6 +312,7 @@ fun AboutSection(onShowIntro: () -> Unit = {}) {
             Text(str(R.string.font_barlow_condensed_the_barlow_project))
             Text(str(R.string.font_cormorant_credit))
             Text(str(R.string.material_symbols_credit))
+            Text(str(R.string.ml_models_credit))
             Text(text, color = com.sulaymoniy.soalarm.ui.theme.TextSoft)
         }
     }

@@ -2564,5 +2564,6 @@
     <string name="grace_keep_going">Продолжайте, иначе будильник зазвонит снова</string>
     <string name="grace_no_more_breaks">Перерывов больше нет. Будильник играет, пока вы не закончите.</string>
     <string name="why_app_subtitle">История создания приложения</string>
+    <string name="ml_models_credit">Модели рук и позы: Google MediaPipe, Apache License 2.0. Сканирование кодов: Google ML Kit.</string>
 </resources>
 

@@ -31,3 +31,7 @@ The same list ships in the app as `app/src/main/assets/sounds/LICENSES.md`; keep
 ## Other assets
 
 See Settings → About → Credits in the app (wallpapers, map data, fonts, Material Symbols icons).
+
+On-device models (downloaded by the build from Google's model storage, not committed):
+- `hand_landmarker.task`, `pose_landmarker_lite.task`: Google MediaPipe, Apache License 2.0.
+- Barcode model: Google ML Kit (bundled with the library), under the ML Kit terms.

@@ -2448,5 +2448,6 @@
     <string name="grace_keep_going">Davom eting, aks holda budilnik yana chaladi</string>
     <string name="grace_no_more_breaks">Boshqa tanaffus yoʻq. Budilnik siz tugatmaguningizcha chalinadi.</string>
     <string name="why_app_subtitle">Ilova ortidagi hikoya</string>
+    <string name="ml_models_credit">Qoʻl va tana modellari: Google MediaPipe, Apache License 2.0. Kod skanerlash: Google ML Kit.</string>
 </resources>
 

@@ -86,6 +86,19 @@ android {
             buildConfigField("boolean", "WATER_CHALLENGE", "true")
         }
     }
+    // Release APKs: one per ABI (each phone gets only its own native code) plus a universal one.
+    // The AAB for Google Play splits by itself. Debug builds stay a single APK.
+    splits {
+        abi {
+            // Not together with a bundle task: AGP can't make split APKs and an AAB in one run.
+            isEnable = gradle.startParameter.taskNames.let { t ->
+                t.any { it.contains("Release") && it.contains("assemble") } && t.none { it.contains("bundle", ignoreCase = true) }
+            }
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = true
+        }
+    }
     androidResources {
         // MediaPipe reads the model straight from the APK, so keep it uncompressed.
         noCompress += "task"
@@ -121,7 +134,32 @@ val downloadHandModel = tasks.register("downloadHandModel") {
         if (!tmp.renameTo(out)) error("Could not save $out")
     }
 }
-tasks.named("preBuild") { dependsOn(downloadHandModel) }
+// Pose model for push-ups (MediaPipe, Apache 2.0), downloaded the same way.
+val poseModelUrl =
+    "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task"
+val poseModelFile = layout.projectDirectory.file("src/main/assets/pose_landmarker_lite.task")
+
+val downloadPoseModel = tasks.register("downloadPoseModel") {
+    description = "Downloads the MediaPipe pose landmarker model into src/main/assets."
+    val modelUrl = poseModelUrl
+    val target = poseModelFile
+    outputs.file(target)
+    onlyIf { !target.asFile.exists() }
+    doLast {
+        val out = target.asFile
+        out.parentFile.mkdirs()
+        val tmp = File(out.parentFile, out.name + ".part")
+        val input = URI(modelUrl).toURL().openStream()
+        try {
+            Files.copy(input, tmp.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            input.close()
+        }
+        check(tmp.length() > 1_000_000) { "Pose model download looks incomplete. Try building again." }
+        if (!tmp.renameTo(out)) error("Could not save $out")
+    }
+}
+tasks.named("preBuild") { dependsOn(downloadHandModel, downloadPoseModel) }
 
 // -PrenderSounds=<folder>: the sounds test also writes every SoAlarm sound there as WAV.
 tasks.withType<Test>().configureEach {
@@ -150,8 +188,8 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.mlkit.barcode.scanning)
-    implementation(libs.mlkit.pose.detection)
-    implementation(libs.mlkit.image.labeling)
+    // Only the water challenge uses image labeling, and only the full APK has it.
+    "fullImplementation"(libs.mlkit.image.labeling)
     implementation(libs.osmdroid.android)
     implementation(libs.play.services.location)
     implementation(libs.androidx.glance.appwidget)

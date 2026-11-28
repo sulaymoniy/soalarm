@@ -2482,5 +2482,6 @@
     <string name="grace_keep_going">Keep going, or the alarm rings again</string>
     <string name="grace_no_more_breaks">No more breaks. The alarm plays until you finish.</string>
     <string name="why_app_subtitle">The story behind the app</string>
+    <string name="ml_models_credit">Hand and pose models: Google MediaPipe, Apache License 2.0. Code scanning: Google ML Kit.</string>
 </resources>
 

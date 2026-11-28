@@ -43,11 +43,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.pose.Pose
-import com.google.mlkit.vision.pose.PoseDetection
-import com.google.mlkit.vision.pose.PoseLandmark
-import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
+import android.graphics.Bitmap
+import android.graphics.Matrix
+import com.google.mediapipe.framework.image.BitmapImageBuilder
+import com.google.mediapipe.tasks.components.containers.NormalizedLandmark
+import com.google.mediapipe.tasks.core.BaseOptions
+import com.google.mediapipe.tasks.core.Delegate
+import com.google.mediapipe.tasks.vision.core.RunningMode
+import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 import com.sulaymoniy.soalarm.alarm.RingExtras
 import com.sulaymoniy.soalarm.data.Challenge
 import kotlinx.coroutines.delay
@@ -72,29 +75,54 @@ object PushupChallenge : ChallengeKind {
     /** Pose points in upright-image fractions (0..1), plus the image size for the overlay. */
     private class Skeleton(val points: Map<Int, Offset>, val imageW: Int, val imageH: Int)
 
+    /** BlazePose landmark numbers (the 33-point body model MediaPipe uses). */
+    private const val L_SHOULDER = 11
+    private const val R_SHOULDER = 12
+    private const val L_ELBOW = 13
+    private const val R_ELBOW = 14
+    private const val L_WRIST = 15
+    private const val R_WRIST = 16
+    private const val L_HIP = 23
+    private const val R_HIP = 24
+    private const val L_KNEE = 25
+    private const val R_KNEE = 26
+    private const val L_ANKLE = 27
+    private const val R_ANKLE = 28
+
     private val BONES = listOf(
-        PoseLandmark.LEFT_SHOULDER to PoseLandmark.RIGHT_SHOULDER,
-        PoseLandmark.LEFT_SHOULDER to PoseLandmark.LEFT_ELBOW, PoseLandmark.LEFT_ELBOW to PoseLandmark.LEFT_WRIST,
-        PoseLandmark.RIGHT_SHOULDER to PoseLandmark.RIGHT_ELBOW, PoseLandmark.RIGHT_ELBOW to PoseLandmark.RIGHT_WRIST,
-        PoseLandmark.LEFT_SHOULDER to PoseLandmark.LEFT_HIP, PoseLandmark.RIGHT_SHOULDER to PoseLandmark.RIGHT_HIP,
-        PoseLandmark.LEFT_HIP to PoseLandmark.RIGHT_HIP,
-        PoseLandmark.LEFT_HIP to PoseLandmark.LEFT_KNEE, PoseLandmark.LEFT_KNEE to PoseLandmark.LEFT_ANKLE,
-        PoseLandmark.RIGHT_HIP to PoseLandmark.RIGHT_KNEE, PoseLandmark.RIGHT_KNEE to PoseLandmark.RIGHT_ANKLE,
+        L_SHOULDER to R_SHOULDER,
+        L_SHOULDER to L_ELBOW, L_ELBOW to L_WRIST,
+        R_SHOULDER to R_ELBOW, R_ELBOW to R_WRIST,
+        L_SHOULDER to L_HIP, R_SHOULDER to R_HIP,
+        L_HIP to R_HIP,
+        L_HIP to L_KNEE, L_KNEE to L_ANKLE,
+        R_HIP to R_KNEE, R_KNEE to R_ANKLE,
     )
 
+    /** MediaPipe's pose model (downloaded on the first build, like the hand model). */
+    private const val MODEL_ASSET = "pose_landmarker_lite.task"
+
+    private fun NormalizedLandmark.seen(): Float = visibility().orElse(0f)
+
     /** Elbow angle from the side the camera sees best, or null if neither arm is clear. */
-    private fun elbowAngle(pose: Pose): Double? {
-        fun side(s: Int, e: Int, w: Int): Pair<Double, Float>? {
-            val a = pose.getPoseLandmark(s) ?: return null
-            val b = pose.getPoseLandmark(e) ?: return null
-            val c = pose.getPoseLandmark(w) ?: return null
-            val confidence = minOf(a.inFrameLikelihood, b.inFrameLikelihood, c.inFrameLikelihood)
+    private fun elbowAngle(pose: List<NormalizedLandmark>, w: Int, h: Int): Double? {
+        fun side(s: Int, e: Int, wr: Int): Pair<Double, Float>? {
+            val a = pose.getOrNull(s) ?: return null
+            val b = pose.getOrNull(e) ?: return null
+            val c = pose.getOrNull(wr) ?: return null
+            val confidence = minOf(a.seen(), b.seen(), c.seen())
             if (confidence < MIN_LIKELIHOOD) return null
-            return PushupCounter.angle(a.position.x, a.position.y, b.position.x, b.position.y, c.position.x, c.position.y) to confidence
+            return PushupCounter.angle(a.x() * w, a.y() * h, b.x() * w, b.y() * h, c.x() * w, c.y() * h) to confidence
         }
-        val left = side(PoseLandmark.LEFT_SHOULDER, PoseLandmark.LEFT_ELBOW, PoseLandmark.LEFT_WRIST)
-        val right = side(PoseLandmark.RIGHT_SHOULDER, PoseLandmark.RIGHT_ELBOW, PoseLandmark.RIGHT_WRIST)
+        val left = side(L_SHOULDER, L_ELBOW, L_WRIST)
+        val right = side(R_SHOULDER, R_ELBOW, R_WRIST)
         return listOfNotNull(left, right).maxByOrNull { it.second }?.first
+    }
+
+    private fun Bitmap.rotated(degrees: Int): Bitmap {
+        if (degrees == 0) return this
+        val m = Matrix().apply { postRotate(degrees.toFloat()) }
+        return Bitmap.createBitmap(this, 0, 0, width, height, m, true).also { if (it !== this) recycle() }
     }
 
     private const val MIN_LIKELIHOOD = 0.5f
@@ -109,17 +137,34 @@ object PushupChallenge : ChallengeKind {
         var skeleton by remember { mutableStateOf<Skeleton?>(null) }
         var cameraError by remember { mutableStateOf<String?>(null) }
         var frames by remember { mutableIntStateOf(0) }
+        // MediaPipe pose landmarker (on the phone). If it can't start, the screen offers its fallback.
         val detector = remember {
-            MlKitInit.ensure(context)
-            PoseDetection.getClient(PoseDetectorOptions.Builder().setDetectorMode(PoseDetectorOptions.STREAM_MODE).build())
+            try {
+                PoseLandmarker.createFromOptions(
+                    context,
+                    PoseLandmarker.PoseLandmarkerOptions.builder()
+                        .setBaseOptions(BaseOptions.builder().setModelAssetPath(MODEL_ASSET).setDelegate(Delegate.CPU).build())
+                        .setRunningMode(RunningMode.VIDEO)
+                        .setNumPoses(1)
+                        .setMinPoseDetectionConfidence(0.5f)
+                        .setMinPosePresenceConfidence(0.5f)
+                        .setMinTrackingConfidence(0.5f)
+                        .build(),
+                )
+            } catch (e: Throwable) {
+                android.util.Log.e("PushupChallenge", "Pose landmarker could not start", e)
+                cameraError = str(R.string.the_hand_tracker_could_not_start)
+                null
+            }
         }
+        var lastTs by remember { mutableStateOf(0L) }
         val mainExecutor = remember { ContextCompat.getMainExecutor(context) }
         val currentOnPassed by rememberUpdatedState(onPassed)
         // The screen faces away from the user, so every rep and the finish are heard, not seen.
         val voice = remember { RepVoice(context) }
         DisposableEffect(Unit) {
             onDispose {
-                detector.close()
+                detector?.close()
                 voice.release()
             }
         }
@@ -151,28 +196,35 @@ object PushupChallenge : ChallengeKind {
                     if (cameraError == null) {
                         CameraFeed(
                             analyze = { proxy ->
-                                val media = proxy.image
-                                if (media == null) {
+                                val pose = detector
+                                if (pose == null) {
                                     proxy.close()
                                     return@CameraFeed
                                 }
-                                val rotation = proxy.imageInfo.rotationDegrees
-                                val w = if (rotation % 180 == 0) proxy.width else proxy.height
-                                val h = if (rotation % 180 == 0) proxy.height else proxy.width
                                 val time = SystemClock.elapsedRealtime()
-                                detector.process(InputImage.fromMediaImage(media, rotation))
-                                    .addOnSuccessListener(mainExecutor) { pose ->
-                                        frames++
-                                        val points = pose.allPoseLandmarks
-                                            .filter { it.inFrameLikelihood >= MIN_LIKELIHOOD }
-                                            .associate { it.landmarkType to Offset(it.position.x / w, it.position.y / h) }
-                                        skeleton = if (points.isEmpty()) null else Skeleton(points, w, h)
-                                        counter.onAngle(elbowAngle(pose), time)
-                                        // Grace timer: a person in pose, or a rep, is activity.
-                                        if (points.isNotEmpty() || counter.count > count) com.sulaymoniy.soalarm.alarm.RingFlow.activity()
-                                        count = counter.count
-                                    }
-                                    .addOnCompleteListener { proxy.close() }
+                                val landmarks = try {
+                                    val bitmap = proxy.toBitmap().rotated(proxy.imageInfo.rotationDegrees)
+                                    // VIDEO mode needs strictly increasing timestamps.
+                                    val ts = maxOf(proxy.imageInfo.timestamp / 1_000_000, lastTs + 1).also { lastTs = it }
+                                    val result = pose.detectForVideo(BitmapImageBuilder(bitmap).build(), ts)
+                                    Triple(result.landmarks().firstOrNull().orEmpty(), bitmap.width, bitmap.height)
+                                } catch (e: Throwable) {
+                                    null
+                                } finally {
+                                    proxy.close()
+                                }
+                                if (landmarks != null) mainExecutor.execute {
+                                    val (body, w, h) = landmarks
+                                    frames++
+                                    val points = body.withIndex()
+                                        .filter { it.value.seen() >= MIN_LIKELIHOOD }
+                                        .associate { it.index to Offset(it.value.x(), it.value.y()) }
+                                    skeleton = if (points.isEmpty()) null else Skeleton(points, w, h)
+                                    counter.onAngle(elbowAngle(body, w, h), time)
+                                    // Grace timer: a person in pose, or a rep, is activity.
+                                    if (points.isNotEmpty() || counter.count > count) com.sulaymoniy.soalarm.alarm.RingFlow.activity()
+                                    count = counter.count
+                                }
                             },
                             onError = { cameraError = it },
                             modifier = Modifier.fillMaxSize(),

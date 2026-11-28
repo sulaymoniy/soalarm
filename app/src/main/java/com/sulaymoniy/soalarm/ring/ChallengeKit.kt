@@ -75,7 +75,7 @@ val NEEDS_REAR_CAMERA: String get() = str(R.string.needs_rear_camera)
 
 /** Registry of the new challenges, in editor order. */
 object Challenges {
-    val NEW: List<ChallengeKind> = listOf(StairsChallenge, PushupChallenge, WaterChallenge, PromiseChallenge, RunStartChallenge)
+    val NEW: List<ChallengeKind> = listOf(StairsChallenge, PushupChallenge) + FLAVOR_CHALLENGES + listOf(PromiseChallenge, RunStartChallenge)
 
     fun byType(type: String): ChallengeKind? = NEW.firstOrNull { it.type == type }
 }

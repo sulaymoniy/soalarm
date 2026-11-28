@@ -1215,5 +1215,6 @@ internal object Defaults {
         m[R.string.grace_keep_going] = "Keep going, or the alarm rings again"
         m[R.string.grace_no_more_breaks] = "No more breaks. The alarm plays until you finish."
         m[R.string.why_app_subtitle] = "The story behind the app"
+        m[R.string.ml_models_credit] = "Hand and pose models: Google MediaPipe, Apache License 2.0. Code scanning: Google ML Kit."
     }
 }
