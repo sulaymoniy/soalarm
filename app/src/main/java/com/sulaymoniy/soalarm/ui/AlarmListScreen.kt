@@ -566,6 +566,8 @@ private fun AlarmListScreen(
                     }
                 }
             }
+            // Free plan, builds with ads: one small banner after the alarms (never above them).
+            if (!alarms.isNullOrEmpty()) item(key = "ad") { com.sulaymoniy.soalarm.ads.AdSlot(com.sulaymoniy.soalarm.ads.AdPlace.ALARMS) }
         }
     }
     }

@@ -150,6 +150,8 @@ private fun ReportMain(
                 ReportPart.Run -> RunReport(weekDays)
                 ReportPart.Habit -> HabitReport(weekDays, onLevels = { onHabitPage("levels") }, onAchievements = { onHabitPage("achievements") })
             }
+            // Free plan, builds with ads: one small banner at the end of the report.
+            com.sulaymoniy.soalarm.ads.AdSlot(com.sulaymoniy.soalarm.ads.AdPlace.REPORT)
         }
     }
 }

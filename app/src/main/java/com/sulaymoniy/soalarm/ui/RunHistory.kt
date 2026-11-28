@@ -292,6 +292,8 @@ fun RunHistoryScreen(onBack: () -> Unit) {
                 }
             }
             item { Text(str(R.string.routes_are_stored_only_on_this_2), style = MaterialTheme.typography.bodySmall, color = TextSoft) }
+            // Free plan, builds with ads: one small banner at the end of the run history.
+            if (runs.isNotEmpty()) item { com.sulaymoniy.soalarm.ads.AdSlot(com.sulaymoniy.soalarm.ads.AdPlace.RUNS) }
         }
     }
 }
