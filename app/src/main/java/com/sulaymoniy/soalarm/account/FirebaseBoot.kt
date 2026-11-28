@@ -41,23 +41,33 @@ object FirebaseBoot {
         init(app)
     }
 
+    /**
+     * Firebase starts on a background thread, so it never delays the first screen or an alarm
+     * waking the app. Work waiting for it then runs on the main thread.
+     */
     private fun init(app: Application) {
-        runCatching {
-            if (FirebaseApp.getApps(app).isEmpty()) FirebaseApp.initializeApp(app)
-            // Crash reports only (no analytics), on unless the user turned them off.
-            FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = Prefs.get(app).sendCrashReports
-            ready = true
-            onReady.forEach { it(app) }
-            // Signed in: keep the background backup going (signed out: does nothing).
-            runCatching { CloudSync.start(app) }
-        }.onFailure { Log.w("FirebaseBoot", "Firebase unavailable; continuing without it", it) }
+        Thread({
+            runCatching {
+                if (FirebaseApp.getApps(app).isEmpty()) FirebaseApp.initializeApp(app)
+                // Crash reports only (no analytics), on unless the user turned them off.
+                FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = Prefs.get(app).sendCrashReports
+            }.onSuccess {
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    ready = true
+                    val pending = synchronized(onReady) { onReady.toList().also { onReady.clear() } }
+                    pending.forEach { it(app) }
+                    // Signed in: keep the background backup going (signed out: does nothing).
+                    runCatching { CloudSync.start(app) }
+                }
+            }.onFailure { Log.w("FirebaseBoot", "Firebase unavailable; continuing without it", it) }
+        }, "firebase-boot").start()
     }
 
     /** Work that needs Firebase, run once it has started (e.g. scheduling cloud backup). */
     private val onReady = mutableListOf<(Context) -> Unit>()
 
     fun whenReady(context: Context, block: (Context) -> Unit) {
-        if (ready) block(context) else onReady += block
+        if (ready) block(context) else synchronized(onReady) { onReady += block }
     }
 
     /** Applies the "Send crash reports" switch. */

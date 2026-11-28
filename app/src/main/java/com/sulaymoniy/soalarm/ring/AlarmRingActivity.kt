@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.ring
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.sulaymoniy.soalarm.ui.DemoKind
@@ -541,13 +542,18 @@ private fun GraceBar(modifier: Modifier = Modifier) {
             kotlinx.coroutines.delay(100)
         }
     }
-    Column(modifier.fillMaxWidth().background(ChallengeBackground).safeDrawingPadding().padding(horizontal = 16.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(4.dp).background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(2.dp))) {
+    // One compact line (fits landscape screens like push-ups): the bar, then the message.
+    Row(
+        modifier.fillMaxWidth().background(ChallengeBackground).safeDrawingPadding().padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f).height(4.dp).background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(2.dp))) {
             Box(Modifier.fillMaxWidth(left).height(4.dp).background(Color(0xFFF2B48C), RoundedCornerShape(2.dp)))
         }
         Text(
             str(if (grace.phase == com.sulaymoniy.soalarm.alarm.RingPhase.QUIET) R.string.grace_no_more_breaks else R.string.grace_keep_going),
-            color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp),
+            color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, maxLines = 2,
+            modifier = Modifier.padding(start = 10.dp).weight(1.4f),
         )
     }
 }

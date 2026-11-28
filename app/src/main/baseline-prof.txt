@@ -1,0 +1,30 @@
+# SoAlarm's own baseline profile: compiled ahead of time when the app is installed, so the
+# first screen and the ringing screen don't start in the slow interpreter. The libraries
+# (Compose, etc.) bring their own profiles; these rules add SoAlarm's code on those paths.
+# Start-up and the alarm list
+HSPLcom/sulaymoniy/soalarm/MainActivity**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/SoAlarmApp**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ui/AlarmListScreen**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ui/Bubble**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ui/AlarmViewModel**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ui/AlarmMenus**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ui/Permissions**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ui/SteamStreak**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ui/theme/**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/i18n/**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/data/**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/settings/Prefs**;->**(**)**
+# An alarm firing: receiver, service, sound, and the ringing screen
+HSPLcom/sulaymoniy/soalarm/alarm/**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/sound/SoAlarmSounds**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ring/AlarmRingActivity**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ring/ChallengeKit**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ring/Wallpapers**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ring/MathChallengeScreen**;->**(**)**
+HSPLcom/sulaymoniy/soalarm/ring/HandWashScreen**;->**(**)**
+Lcom/sulaymoniy/soalarm/MainActivity**;
+Lcom/sulaymoniy/soalarm/SoAlarmApp**;
+Lcom/sulaymoniy/soalarm/ui/AlarmListScreen**;
+Lcom/sulaymoniy/soalarm/ui/Bubble**;
+Lcom/sulaymoniy/soalarm/alarm/**;
+Lcom/sulaymoniy/soalarm/ring/AlarmRingActivity**;
