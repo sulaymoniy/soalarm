@@ -45,7 +45,7 @@ android {
         // Google's TEST IDs by default; the real ones are passed as properties (store/ADMOB_SETUP.md).
         buildConfigField("boolean", "ADS", adsOn.toString())
         buildConfigField("String", "AD_UNIT_BANNER", "\"${project.findProperty("adUnitBanner") ?: "ca-app-pub-3940256099942544/9214589741"}\"")
-        // Testing the consent form outside the EEA: -PadsEeaDevice=<hashed id from logcat>.
+        // Testing the consent form outside the EEA: -PadsEeaDevice=self (this phone) or a hashed device ID.
         buildConfigField("String", "ADS_EEA_TEST_DEVICE", "\"${project.findProperty("adsEeaDevice") ?: ""}\"")
         manifestPlaceholders["adMobAppId"] = (project.findProperty("adMobAppId") ?: "ca-app-pub-3940256099942544~3347511713").toString()
     }

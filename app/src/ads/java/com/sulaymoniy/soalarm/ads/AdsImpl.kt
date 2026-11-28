@@ -53,7 +53,7 @@ object AdsImpl {
                 setConsentDebugSettings(
                     ConsentDebugSettings.Builder(activity)
                         .setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA)
-                        .addTestDeviceHashedId(BuildConfig.ADS_EEA_TEST_DEVICE)
+                        .addTestDeviceHashedId(testDeviceHash(activity))
                         .build(),
                 )
             }
@@ -71,6 +71,14 @@ object AdsImpl {
         )
         // Consent given on an earlier day: ads can start without waiting for the update.
         if (info.canRequestAds()) initialize(activity)
+    }
+
+    /** "self" = this phone (UMP's hash: MD5 of the app's ANDROID_ID, upper case). Testing only. */
+    @android.annotation.SuppressLint("HardwareIds")
+    private fun testDeviceHash(context: Context): String {
+        if (BuildConfig.ADS_EEA_TEST_DEVICE != "self") return BuildConfig.ADS_EEA_TEST_DEVICE
+        val id = android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.ANDROID_ID).orEmpty()
+        return java.security.MessageDigest.getInstance("MD5").digest(id.toByteArray()).joinToString("") { "%02X".format(it) }
     }
 
     private fun initialize(context: Context) {
