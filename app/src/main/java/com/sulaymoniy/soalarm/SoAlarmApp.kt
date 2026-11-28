@@ -22,6 +22,7 @@ class SoAlarmApp : Application() {
             com.sulaymoniy.soalarm.alarm.RingGuard.restoreVolume(this)
         }
         com.sulaymoniy.soalarm.i18n.L.init(this)
+        com.sulaymoniy.soalarm.pro.ProStatus.refresh(this)
         createNotificationChannel()
         createReminderChannel()
         com.sulaymoniy.soalarm.sleep.WindDown.createChannel(this)

@@ -35,6 +35,9 @@ android {
         // Raise versionCode by 1 for every build you upload (Galaxy Store and Google Play).
         versionCode = 10
         versionName = "1.0.0"
+        // Beta: every tester has SoAlarm Pro. Turned off for store builds once Play Billing is
+        // connected. -PbetaAllPro=false builds a free-plan APK to try the locks.
+        buildConfigField("boolean", "BETA_ALL_PRO", (project.findProperty("betaAllPro") ?: "true").toString())
     }
 
     signingConfigs {
