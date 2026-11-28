@@ -99,8 +99,17 @@ fun RunStartPage(
     var hasFix by remember { mutableStateOf(false) }
     val (number, unit) = goalText(plan, miles)
 
-    Box(Modifier.fillMaxSize().clipToBounds()) {
-        AreaMap(Modifier.fillMaxSize(), ready = location.ready, recenter = recenter, onAccuracy = { accuracy = it }, onFix = { hasFix = it })
+    // The map (osmdroid) is heavy to create: add it once the tab has slid in, so the slide stays
+    // smooth. Until then the map's own dark loading colour shows.
+    var showMap by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(MAP_DELAY_MS)
+        showMap = true
+    }
+    Box(Modifier.fillMaxSize().clipToBounds().background(Color(0xFF0B1330))) {
+        if (showMap) {
+            AreaMap(Modifier.fillMaxSize(), ready = location.ready, recenter = recenter, onAccuracy = { accuracy = it }, onFix = { hasFix = it })
+        }
         // Soft navy wash so the goal reads well over the map.
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(NightTop.copy(alpha = 0.55f), Color.Transparent, NightTop.copy(alpha = 0.85f)))))
         Column(Modifier.fillMaxSize().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -337,3 +346,6 @@ private fun GoalKeypad(plan: RunPlan, miles: Boolean, onDone: (RunPlan) -> Unit,
         }
     }
 }
+
+/** A little longer than the tab slide. */
+private const val MAP_DELAY_MS = 380L
