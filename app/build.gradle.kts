@@ -210,6 +210,8 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.kotlinx.coroutines.play.services)
+    // SoAlarm Pro purchases on Google Play (behind pro/Billing.kt; not called yet).
+    implementation(libs.billing.ktx)
 
     testImplementation(libs.junit)
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The store build goes to the Galaxy Store first, which requires Samsung's own in-app
+     purchase for anything sold through it. Google Play Billing isn't used yet, so its
+     permission is left out. When the Google Play build sells Pro, remove this line for that
+     build (see store/BILLING_SETUP.md). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
+</manifest>
