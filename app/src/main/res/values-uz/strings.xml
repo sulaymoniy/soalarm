@@ -2449,5 +2449,26 @@
     <string name="grace_no_more_breaks">Boshqa tanaffus yoʻq. Budilnik siz tugatmaguningizcha chalinadi.</string>
     <string name="why_app_subtitle">Ilova ortidagi hikoya</string>
     <string name="ml_models_credit">Qoʻl va tana modellari: Google MediaPipe, Apache License 2.0. Kod skanerlash: Google ML Kit.</string>
+    <string name="pro_title">SoAlarm Pro</string>
+    <string name="pro_subtitle">Barcha vazifalar, ovozlar va koʻrinishlar — doimiy tonglar uchun.</string>
+    <string name="pro_f_challenges">Otjimaniya va Zinapoya vazifalari</string>
+    <string name="pro_f_chain">Ketma-ket 5 tagacha vazifa</string>
+    <string name="pro_f_check">Uygʻonishni tekshirish va Aqlli uygʻonish</string>
+    <string name="pro_f_sounds">Quvnoq va Baland ovoz toʻplamlari</string>
+    <string name="pro_f_looks">Barcha fon rasmlari va sovunlar</string>
+    <string name="pro_f_night">Tungi tovushlar kundaligi</string>
+    <string name="pro_free_note">Har doim bepul: budilniklaringiz va ularning ishonchliligi, hisobotlar, yugurish va zaxira.</string>
+    <string name="pro_monthly">Oylik</string>
+    <string name="pro_yearly">Yillik</string>
+    <string name="pro_lifetime">Umrbod</string>
+    <string name="pro_trial">7 kunlik bepul sinovni boshlash</string>
+    <string name="pro_restore">Xaridlarni tiklash</string>
+    <string name="pro_coming_soon">Tez orada</string>
+    <string name="pro_privacy">Maxfiylik siyosati</string>
+    <string name="pro_beta_active">Beta davomida Pro siz uchun bepul. Sinovda qatnashganingiz uchun rahmat!</string>
+    <string name="pro_settings_sub">Pro nimalar qoʻshadi</string>
+    <string name="pro_badge">PRO</string>
+    <string name="pro_editor_note">Bu yerdagi baʼzi sozlamalar SoAlarm Pro talab qiladi. Bepul rejada budilnik baribir chaladi, birinchi bepul vazifasi bilan.</string>
+    <string name="dev_simulate_free">Bepul rejani sinash</string>
 </resources>
 

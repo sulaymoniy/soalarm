@@ -2483,5 +2483,26 @@
     <string name="grace_no_more_breaks">No more breaks. The alarm plays until you finish.</string>
     <string name="why_app_subtitle">The story behind the app</string>
     <string name="ml_models_credit">Hand and pose models: Google MediaPipe, Apache License 2.0. Code scanning: Google ML Kit.</string>
+    <string name="pro_title">SoAlarm Pro</string>
+    <string name="pro_subtitle">Every challenge, sound and look, for mornings that stick.</string>
+    <string name="pro_f_challenges">Push-ups and Stairs challenges</string>
+    <string name="pro_f_chain">Up to 5 challenges in a row</string>
+    <string name="pro_f_check">Wake-up check and Smart wake</string>
+    <string name="pro_f_sounds">Fun and Loud sound packs</string>
+    <string name="pro_f_looks">All wallpapers and soaps</string>
+    <string name="pro_f_night">Night sounds diary</string>
+    <string name="pro_free_note">Always free: your alarms and their reliability, reports, running and backup.</string>
+    <string name="pro_monthly">Monthly</string>
+    <string name="pro_yearly">Yearly</string>
+    <string name="pro_lifetime">Lifetime</string>
+    <string name="pro_trial">Start 7-day free trial</string>
+    <string name="pro_restore">Restore purchases</string>
+    <string name="pro_coming_soon">Coming soon</string>
+    <string name="pro_privacy">Privacy policy</string>
+    <string name="pro_beta_active">You have Pro free during the beta. Thank you for testing!</string>
+    <string name="pro_settings_sub">What Pro adds</string>
+    <string name="pro_badge">PRO</string>
+    <string name="pro_editor_note">Some options here need SoAlarm Pro. On the free plan this alarm still rings, with its first free challenge.</string>
+    <string name="dev_simulate_free">Simulate free plan</string>
 </resources>
 

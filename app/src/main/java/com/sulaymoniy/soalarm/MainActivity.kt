@@ -51,6 +51,8 @@ class MainActivity : ComponentActivity() {
                     openSleep = openSleep,
                     onSleepOpened = { openSleep = false },
                 )
+                // Any Pro lock opens the paywall here.
+                com.sulaymoniy.soalarm.pro.PaywallHost()
                 // Wind-down: everything a little darker (touches pass through).
                 if (dim) androidx.compose.foundation.layout.Box(
                     androidx.compose.ui.Modifier.matchParentSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f)),

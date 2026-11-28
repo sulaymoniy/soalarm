@@ -259,6 +259,18 @@ fun LanguageSection() {
     }
 }
 
+/** "SoAlarm Pro": what Pro adds (opens the paywall). */
+@Composable
+fun ProRow() {
+    SettingsCard {
+        ValueRow(
+            str(R.string.pro_title), null, str(R.string.pro_settings_sub),
+            leading = { com.sulaymoniy.soalarm.pro.ProBadge() },
+            onClick = { com.sulaymoniy.soalarm.pro.Paywall.open() },
+        )
+    }
+}
+
 /** "Why SoAlarm": a row right under the profile card that opens the story. */
 @Composable
 fun WhyStoryRow() {

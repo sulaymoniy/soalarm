@@ -37,5 +37,12 @@ fun DeveloperSection() {
         ValueRow(str(R.string.test_crash), null, str(R.string.test_crash_desc), onClick = {
             throw RuntimeException("Test crash from Settings → Developer (debug build)")
         })
+        CardDivider()
+        // Try every Pro lock as a free user would see it.
+        var free by remember { mutableStateOf(com.sulaymoniy.soalarm.pro.ProStatus.simulateFree(context)) }
+        SwitchRow(str(R.string.dev_simulate_free), free, { on ->
+            free = on
+            com.sulaymoniy.soalarm.pro.ProStatus.setSimulateFree(context, on)
+        })
     }
 }

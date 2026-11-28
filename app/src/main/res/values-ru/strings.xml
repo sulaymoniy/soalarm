@@ -2565,5 +2565,26 @@
     <string name="grace_no_more_breaks">Перерывов больше нет. Будильник играет, пока вы не закончите.</string>
     <string name="why_app_subtitle">История создания приложения</string>
     <string name="ml_models_credit">Модели рук и позы: Google MediaPipe, Apache License 2.0. Сканирование кодов: Google ML Kit.</string>
+    <string name="pro_title">SoAlarm Pro</string>
+    <string name="pro_subtitle">Все задания, звуки и оформление — для утра, которое получается.</string>
+    <string name="pro_f_challenges">Задания «Отжимания» и «Лестница»</string>
+    <string name="pro_f_chain">До 5 заданий подряд</string>
+    <string name="pro_f_check">Проверка пробуждения и умное пробуждение</string>
+    <string name="pro_f_sounds">Наборы звуков «Весёлые» и «Громкие»</string>
+    <string name="pro_f_looks">Все обои и мыла</string>
+    <string name="pro_f_night">Дневник ночных звуков</string>
+    <string name="pro_free_note">Всегда бесплатно: будильники и их надёжность, отчёты, бег и резервная копия.</string>
+    <string name="pro_monthly">Ежемесячно</string>
+    <string name="pro_yearly">Ежегодно</string>
+    <string name="pro_lifetime">Навсегда</string>
+    <string name="pro_trial">Начать 7-дневный пробный период</string>
+    <string name="pro_restore">Восстановить покупки</string>
+    <string name="pro_coming_soon">Скоро</string>
+    <string name="pro_privacy">Политика конфиденциальности</string>
+    <string name="pro_beta_active">Во время беты Pro для вас бесплатно. Спасибо за тестирование!</string>
+    <string name="pro_settings_sub">Что даёт Pro</string>
+    <string name="pro_badge">PRO</string>
+    <string name="pro_editor_note">Некоторые настройки здесь требуют SoAlarm Pro. На бесплатном плане будильник всё равно зазвонит — с первым бесплатным заданием.</string>
+    <string name="dev_simulate_free">Имитировать бесплатный план</string>
 </resources>
 
