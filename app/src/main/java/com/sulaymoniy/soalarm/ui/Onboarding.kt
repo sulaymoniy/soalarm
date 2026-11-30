@@ -284,6 +284,27 @@ private fun PermissionsPage(type: String) {
                 }
             }
         }
+        // The chosen challenge's own permissions (steps, microphone, location), asked now so the
+        // first alarm rings with it instead of the math fallback.
+        val kind = remember(type) { Challenges.byType(type) }
+        val kindMissing = remember(refresh, type) { kind?.missingPermissions(context).orEmpty() }
+        val askKind = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh++ }
+        if (kind != null && kind.permissions.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().background(CardNavy, RoundedCornerShape(16.dp)).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(kind.title, color = TextMain, fontWeight = FontWeight.SemiBold)
+                    Text(str(R.string.onb_perm_challenge), color = TextSoft, fontSize = 14.sp)
+                }
+                if (kindMissing.isEmpty()) {
+                    Text("✓", color = FirstLight, fontSize = 24.sp, modifier = Modifier.padding(horizontal = 12.dp))
+                } else {
+                    OutlinedButton(onClick = { askKind.launch(kindMissing.toTypedArray()) }) { Text(str(R.string.allow), maxLines = 1) }
+                }
+            }
+        }
         if (needs.any { it.first in missing }) Text(str(R.string.onb_perm_warning), color = TextSoft, fontSize = 13.sp)
         // Optional: the power-off protection, with the same visual guide as in Settings.
         if (com.sulaymoniy.soalarm.Features.PROTECTIONS) {

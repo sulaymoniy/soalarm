@@ -2509,5 +2509,6 @@
     <string name="tip_idle_water">Bir qultum ichish uchun stakanni bosing.</string>
     <string name="swap_challenge">Boshqa topshiriqqa almashtirish</string>
     <string name="onb_never_stuck">Bir kuni bajara olmaysizmi? Bir necha daqiqadan soʻng misol yechish orqali chiqish ochiladi: hech kim qamalib qolmaydi.</string>
+    <string name="onb_perm_challenge">Shu topshiriq uchun kerak, birinchi budilnik u bilan chalinsin.</string>
 </resources>
 

@@ -2543,5 +2543,6 @@
     <string name="tip_idle_water">Tap the glass to take a sip.</string>
     <string name="swap_challenge">Swap for another challenge</string>
     <string name="onb_never_stuck">Can\'t do it one morning? A math way out unlocks after a few minutes, so nobody gets stuck.</string>
+    <string name="onb_perm_challenge">Needed for this challenge, so your first alarm rings with it.</string>
 </resources>
 
