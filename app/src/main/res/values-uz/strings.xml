@@ -2491,5 +2491,12 @@
     <string name="dur_min_s">%1$d daq %2$d s</string>
     <string name="time_budget_level">%1$s odatda sizda %2$d daqiqa oladi. Osonroq darajani sinab koʻrasizmi?</string>
     <string name="time_budget_swap">%1$s odatda sizda %2$d daqiqa oladi. Tezroq topshiriq tanlaysizmi?</string>
+    <string name="adaptive_title">Darajani oʻzgartirishni taklif qilish</string>
+    <string name="adaptive_desc">5 ta tez tong — qiyinroq daraja, tez-tez zaxira — osonrogʻi taklif qilinadi. Oʻzi oʻzgartirmaydi.</string>
+    <string name="advice_harder">Ketma-ket 5 ta tez tong: %1$s. %2$s sinab koʻrasizmi?</string>
+    <string name="advice_easier">%1$s: soʻnggi 5 tongning 3 tasida zaxira kerak boʻldi. %2$s sinab koʻrasizmi?</string>
+    <string name="advice_change">Oʻzgartirish</string>
+    <string name="surprise_title">Hayratda qoldir</string>
+    <string name="surprise_desc">Har tong shu topshiriqlardan biri tasodifan tanlanadi, shunda tonglar odatiy boʻlib qolmaydi.</string>
 </resources>
 

@@ -186,6 +186,8 @@ fun AlarmEditorScreen(
     var smartWake by rememberSaveable { mutableIntStateOf(start.smartWakeMinutes) }
     var wakeCheck by rememberSaveable { mutableIntStateOf(start.wakeCheckMinutes) }
     var powerOff by rememberSaveable { mutableStateOf(start.preventPowerOff) }
+    var adaptive by rememberSaveable { mutableStateOf(start.adaptiveLevel) }
+    var surprise by rememberSaveable { mutableStateOf(start.surpriseMe) }
     var moreOptions by rememberSaveable { mutableStateOf(false) }
     var promise by rememberSaveable { mutableStateOf(PromiseReminder.current(context).orEmpty()) }
     val promiseBefore = remember { promise }
@@ -324,6 +326,8 @@ fun AlarmEditorScreen(
         smartWakeMinutes = smartWake,
         wakeCheckMinutes = wakeCheck,
         preventPowerOff = powerOff,
+        adaptiveLevel = adaptive,
+        surpriseMe = surprise,
     ).let { a ->
         // A changed time or repeat pattern makes an old "Skip once" meaningless.
         val sameSchedule = initial != null && a.hour == initial.hour && a.minute == initial.minute && a.days == initial.days
@@ -482,6 +486,15 @@ fun AlarmEditorScreen(
                         }
                     },
                 )
+            }
+            // "Surprise me" (2+ challenges) and adaptive difficulty (challenges with levels): both opt-in.
+            val hasLevels = steps.any { com.sulaymoniy.soalarm.stats.LevelAdvice.levels(it.type).isNotEmpty() }
+            if (steps.size >= 2 || hasLevels) {
+                SettingsCard(Modifier.padding(top = 8.dp)) {
+                    if (steps.size >= 2) SwitchRow(str(R.string.surprise_title), surprise, { surprise = it }, str(R.string.surprise_desc))
+                    if (steps.size >= 2 && hasLevels) CardDivider()
+                    if (hasLevels) SwitchRow(str(R.string.adaptive_title), adaptive, { adaptive = it }, str(R.string.adaptive_desc))
+                }
             }
             // Time budget: a challenge that usually takes this user over 3 minutes gets a gentle hint.
             val slow = remember(steps) {

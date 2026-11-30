@@ -65,6 +65,10 @@ data class Alarm(
     @ColumnInfo(defaultValue = "0") val wakeCheckMinutes: Int = 0,
     /** Close the power menu while this alarm rings (needs the accessibility service). */
     @ColumnInfo(defaultValue = "0") val preventPowerOff: Boolean = false,
+    /** Suggest a harder or easier level from how this user's mornings go (never changes it alone). */
+    @ColumnInfo(defaultValue = "0") val adaptiveLevel: Boolean = false,
+    /** "Surprise me": each morning one challenge picked from [challenges] (see Surprise). */
+    @ColumnInfo(defaultValue = "0") val surpriseMe: Boolean = false,
 ) {
     val repeats: Boolean get() = days != 0
 }

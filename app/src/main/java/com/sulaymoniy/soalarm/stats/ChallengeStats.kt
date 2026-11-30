@@ -89,6 +89,34 @@ object ChallengeStats {
         )
     }
 
+    /**
+     * A level suggestion for [step] (adaptive difficulty), from the tries since its level was
+     * last set. A changed level (in the editor, or by a suggestion) starts counting again.
+     */
+    fun adviceFor(context: Context, step: com.sulaymoniy.soalarm.data.ChallengeStep): LevelAdvice.Advice? {
+        if (LevelAdvice.levels(step.type).isEmpty()) return null
+        val p = DirectBoot.prefs(context, PREFS)
+        val t = step.type
+        if (p.getInt("$t.baseAmount", -1) != step.amount) {
+            setBaseline(context, t, step.amount)
+            return null
+        }
+        val s = get(context, t)
+        val newTries = (s.tries - p.getInt("$t.baseTries", 0)).coerceAtLeast(0)
+        val newDone = (s.completed - p.getInt("$t.baseDone", 0)).coerceAtLeast(0)
+        return LevelAdvice.advise(t, step.amount, s.recentOutcomes.takeLast(newTries), s.recentMs.takeLast(newDone))
+    }
+
+    /** Counts from now at [amount] ("Not now", or the level just changed). */
+    fun setBaseline(context: Context, type: String, amount: Int) {
+        val s = get(context, type)
+        DirectBoot.prefs(context, PREFS).edit {
+            putInt("$type.baseAmount", amount)
+            putInt("$type.baseTries", s.tries)
+            putInt("$type.baseDone", s.completed)
+        }
+    }
+
     /** Every challenge with at least one real try. */
     fun all(context: Context): List<Stats> =
         DirectBoot.prefs(context, PREFS).getStringSet("types", emptySet()).orEmpty().map { get(context, it) }.filter { it.tries > 0 }

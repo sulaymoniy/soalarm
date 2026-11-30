@@ -97,6 +97,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -345,6 +346,7 @@ fun SoAlarmRoot(
             onToggle = { alarm, on -> vm.setEnabled(alarm, on) { if (on) showRingsIn(it) } },
             onAllow = ::request,
             onOpenSleep = { tab = Tab.Sleep },
+            onSaveQuietly = { vm.save(it) {} },
         )
         }
         }
@@ -394,8 +396,10 @@ private fun AlarmListScreen(
     onToggle: (Alarm, Boolean) -> Unit,
     onAllow: (Need) -> Unit,
     onOpenSleep: () -> Unit,
+    onSaveQuietly: (Alarm) -> Unit = {},
 ) {
     var showLab by remember { mutableStateOf(false) }
+    var adviceVersion by remember { mutableIntStateOf(0) }
     val labContext = LocalContext.current
     var streakNow by remember { mutableIntStateOf(StreakStore.current(labContext)) }
     var soapTotal by remember { mutableIntStateOf(SoapStore.total(labContext)) }
@@ -486,6 +490,13 @@ private fun AlarmListScreen(
     ) { padding ->
         // The title bar is see-through, so the list starts below it (clipped there) instead of
         // scrolling underneath, with a short fade at its top edge.
+        // Adaptive difficulty: one suggestion at a time, for alarms that opted in.
+        val advice = remember(alarms, adviceVersion) {
+            alarms.orEmpty().filter { it.enabled && it.adaptiveLevel }.firstNotNullOfOrNull { a ->
+                com.sulaymoniy.soalarm.data.ChallengeSteps.of(a)
+                    .firstNotNullOfOrNull { s -> com.sulaymoniy.soalarm.stats.ChallengeStats.adviceFor(labContext, s) }?.let { a to it }
+            }
+        }
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -520,6 +531,30 @@ private fun AlarmListScreen(
             item(key = "goodnight") { GoodNightRow(onOpenSleep) }
             if (missing.isNotEmpty()) {
                 item(key = "permissions") { PermissionsCard(missing, onAllow) }
+            }
+            advice?.let { (alarm, adv) ->
+                item(key = "advice") {
+                    AdviceCard(
+                        adv,
+                        onChange = {
+                            val steps = com.sulaymoniy.soalarm.data.ChallengeSteps.of(alarm).map { if (it.type == adv.type && it.amount == adv.from) it.copy(amount = adv.to) else it }
+                            onSaveQuietly(
+                                alarm.copy(
+                                    challenges = com.sulaymoniy.soalarm.data.ChallengeSteps.encode(steps),
+                                    mathLevel = steps.firstOrNull { it.type == com.sulaymoniy.soalarm.data.Challenge.MATH }?.amount ?: alarm.mathLevel,
+                                    stairsSteps = steps.firstOrNull { it.type == com.sulaymoniy.soalarm.data.Challenge.STAIRS }?.amount ?: alarm.stairsSteps,
+                                    pushupCount = steps.firstOrNull { it.type == com.sulaymoniy.soalarm.data.Challenge.PUSHUPS }?.amount ?: alarm.pushupCount,
+                                ),
+                            )
+                            com.sulaymoniy.soalarm.stats.ChallengeStats.setBaseline(labContext, adv.type, adv.to)
+                            adviceVersion++
+                        },
+                        onNotNow = {
+                            com.sulaymoniy.soalarm.stats.ChallengeStats.setBaseline(labContext, adv.type, adv.from)
+                            adviceVersion++
+                        },
+                    )
+                }
             }
             when {
                 alarms == null -> Unit
@@ -659,6 +694,26 @@ enum class CardAction { Delete, Preview, SkipOnce, UndoSkip, Duplicate }
 private object NextAlarmHeader {
     fun triggerFor(alarms: List<Alarm>, now: ZonedDateTime): ZonedDateTime? =
         alarms.filter { it.enabled }.minOfOrNull { AlarmTime.nextTrigger(it, now) }
+}
+
+/** "5 quick mornings with Math · Medium. Try Math · Hard?" — the user decides. */
+@Composable
+private fun AdviceCard(advice: com.sulaymoniy.soalarm.stats.LevelAdvice.Advice, onChange: () -> Unit, onNotNow: () -> Unit) {
+    val now = com.sulaymoniy.soalarm.data.ChallengeSteps.label(com.sulaymoniy.soalarm.data.ChallengeStep(advice.type, advice.from))
+    val next = com.sulaymoniy.soalarm.data.ChallengeSteps.label(com.sulaymoniy.soalarm.data.ChallengeStep(advice.type, advice.to))
+    val harder = advice.direction == com.sulaymoniy.soalarm.stats.LevelAdvice.Direction.HARDER
+    SettingsCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                str(if (harder) R.string.advice_harder else R.string.advice_easier, now, next),
+                color = com.sulaymoniy.soalarm.ui.theme.TextMain, fontSize = 15.sp,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.material3.Button(onClick = onChange) { Text(str(R.string.advice_change)) }
+                TextButton(onClick = onNotNow) { Text(str(R.string.not_now)) }
+            }
+        }
+    }
 }
 
 @Composable
