@@ -48,6 +48,8 @@ android {
         // Testing the consent form outside the EEA: -PadsEeaDevice=self (this phone) or a hashed device ID.
         buildConfigField("String", "ADS_EEA_TEST_DEVICE", "\"${project.findProperty("adsEeaDevice") ?: ""}\"")
         manifestPlaceholders["adMobAppId"] = (project.findProperty("adMobAppId") ?: "ca-app-pub-3940256099942544~3347511713").toString()
+        // Without ads the AdMob ID entry gets a neutral name, so a store build carries no ads ID at all.
+        manifestPlaceholders["adMobKey"] = if (adsOn) "com.google.android.gms.ads.APPLICATION_ID" else "soalarm.ads_off"
     }
 
     signingConfigs {
@@ -92,11 +94,14 @@ android {
             dimension = "dist"
             buildConfigField("boolean", "PROTECTIONS", "false")
             buildConfigField("boolean", "WATER_CHALLENGE", "false")
+            buildConfigField("boolean", "ACCURACY_KIT", "false")
         }
         create("full") {
             dimension = "dist"
             buildConfigField("boolean", "PROTECTIONS", "true")
             buildConfigField("boolean", "WATER_CHALLENGE", "true")
+            // The challenge accuracy test kit (Settings → Challenges), for the owner's test phones.
+            buildConfigField("boolean", "ACCURACY_KIT", "true")
         }
     }
     // Release APKs: one per ABI (each phone gets only its own native code) plus a universal one.
