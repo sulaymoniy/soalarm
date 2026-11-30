@@ -154,7 +154,8 @@ fun SleepScreen(onBack: (() -> Unit)?, onBreathe: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (active) {
-                val since = SleepStore.activeId(context)?.let { timeOf(it) } ?: ""
+                // Right after "Good night" the service may not have saved the start yet: it is now.
+                val since = timeOf(remember(active) { SleepStore.activeId(context) ?: System.currentTimeMillis() })
                 Text(str(R.string.sleeping_since_x, since), style = MaterialTheme.typography.titleLarge)
                 Button(onClick = { SleepService.stop(context) }, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text(str(R.string.i_m_up), fontSize = 18.sp) }
             } else {
