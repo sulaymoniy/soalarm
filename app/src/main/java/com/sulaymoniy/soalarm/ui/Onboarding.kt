@@ -215,7 +215,9 @@ private fun PickChallenge(selected: String, onPick: (String) -> Unit) {
     }
     Column(Modifier.fillMaxSize().padding(top = 16.dp)) {
         Text(str(R.string.onb_pick_title), color = TextMain, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Text(str(R.string.onb_pick_hint), color = TextSoft, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+        Text(str(R.string.onb_pick_hint), color = TextSoft, modifier = Modifier.padding(top = 4.dp))
+        // Said once, here: there is always a way out.
+        Text(str(R.string.onb_never_stuck), color = TextSoft, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(bottom = 12.dp),

@@ -98,15 +98,17 @@ fun HandWashScreen(
     val currentOnPassed by rememberUpdatedState(onPassed)
     val currentOnFailed by rememberUpdatedState(onCameraFailed)
 
-    // After a few minutes of ringing, offer a harder math way out (no sink nearby, etc.).
-    val showCantWash by produceState(
-        onCantWash != null && RingState.ringingForMs(context) >= WashConfig.MANUAL_FALLBACK_AFTER_MS,
+    // After a few minutes of ringing, offer a harder math way out (no sink nearby, etc.); until
+    // then the same button is shown with a countdown, so nobody wonders whether there is one.
+    val cantWashLeftMs by produceState(
+        (WashConfig.MANUAL_FALLBACK_AFTER_MS - RingState.ringingForMs(context)).coerceAtLeast(0),
     ) {
-        while (onCantWash != null && !value) {
+        while (onCantWash != null && value > 0) {
             delay(1_000)
-            value = RingState.ringingForMs(context) >= WashConfig.MANUAL_FALLBACK_AFTER_MS
+            value = (WashConfig.MANUAL_FALLBACK_AFTER_MS - RingState.ringingForMs(context)).coerceAtLeast(0)
         }
     }
+    val showCantWash = cantWashLeftMs == 0L
 
     val stateFlow = remember { MutableStateFlow(WashState()) }
     val state by stateFlow.collectAsStateWithLifecycle()
@@ -266,15 +268,17 @@ fun HandWashScreen(
             ProgressRing(state)
             Spacer(Modifier.weight(1f))
 
-            if (showCantWash && onCantWash != null) {
+            if (onCantWash != null) {
                 TextButton(
                     onClick = onCantWash,
-                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+                    enabled = showCantWash,
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White, disabledContentColor = Color.White.copy(alpha = 0.6f)),
                     modifier = Modifier
                         .padding(bottom = 8.dp)
                         .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(50)),
                 ) {
-                    Text(str(R.string.can_t_wash_right_now_solve))
+                    val left = cantWashLeftMs / 1000
+                    Text(if (showCantWash) str(R.string.can_t_wash_right_now_solve) else str(R.string.can_t_do_it_right_now_3).format(left / 60, left % 60))
                 }
             }
 

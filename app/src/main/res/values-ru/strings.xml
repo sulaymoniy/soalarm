@@ -2623,5 +2623,7 @@
     <string name="tip_idle_run">Выйдите на улицу: GPS нужно открытое небо.</string>
     <string name="tip_idle_math">Введите ответ на клавиатуре и нажмите «Проверить».</string>
     <string name="tip_idle_water">Нажмите на стакан, чтобы сделать глоток.</string>
+    <string name="swap_challenge">Заменить другим заданием</string>
+    <string name="onb_never_stuck">Не получается однажды утром? Через несколько минут откроется выход через примеры: застрять нельзя.</string>
 </resources>
 

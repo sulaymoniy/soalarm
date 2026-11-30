@@ -2507,5 +2507,7 @@
     <string name="tip_idle_run">Tashqariga chiqing: GPS uchun ochiq osmon kerak.</string>
     <string name="tip_idle_math">Javobni klaviaturada yozing va «Tekshirish»ni bosing.</string>
     <string name="tip_idle_water">Bir qultum ichish uchun stakanni bosing.</string>
+    <string name="swap_challenge">Boshqa topshiriqqa almashtirish</string>
+    <string name="onb_never_stuck">Bir kuni bajara olmaysizmi? Bir necha daqiqadan soʻng misol yechish orqali chiqish ochiladi: hech kim qamalib qolmaydi.</string>
 </resources>
 

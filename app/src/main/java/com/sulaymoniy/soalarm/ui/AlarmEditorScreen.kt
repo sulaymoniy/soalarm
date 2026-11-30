@@ -235,8 +235,10 @@ fun AlarmEditorScreen(
     // picker) returns to the same place in the form instead of the top.
     val formScroll = rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) { androidx.compose.foundation.ScrollState(0) }
     val askPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
-    if (flow == "pick") {
-        BackHandler { flow = "" }
+    if (flow == "pick" || flow.startsWith("swap:")) {
+        // "swap:<index>": the picked challenge replaces that one (same place in the list).
+        val swapIndex = flow.removePrefix("swap:").toIntOrNull()
+        BackHandler { flow = if (swapIndex != null) "edit:$swapIndex" else "" }
         val rear = hasRearCamera(context)
         val types = (listOf(Challenge.MATH, Challenge.WASH, Challenge.SCAN) + Challenges.NEW.filterNot { it.hiddenOn(context) }.map { it.type })
             .filter { rear || it !in CAMERA_CHALLENGES }
@@ -251,9 +253,9 @@ fun AlarmEditorScreen(
                 Challenges.byType(type)?.missingPermissions(context)?.takeIf { it.isNotEmpty() }?.let { askPermissions.launch(it.toTypedArray()) }
                 if (type == Challenge.WASH && !Permissions.granted(context, android.Manifest.permission.CAMERA)) askPermissions.launch(arrayOf(android.Manifest.permission.CAMERA))
                 draftStep = ChallengeSteps.encode(listOf(ChallengeStep(type, ChallengeSteps.defaultAmount(type))))
-                flow = "new"
+                flow = if (swapIndex != null) "edit:$swapIndex" else "new"
             },
-            onBack = { flow = "" },
+            onBack = { flow = if (swapIndex != null) "edit:$swapIndex" else "" },
         )
         return
     }
@@ -291,6 +293,8 @@ fun AlarmEditorScreen(
                     if (step.type == Challenge.SCAN) {
                         SettingsButton(if (scanCode.isNullOrEmpty()) str(R.string.register_the_code_to_scan) else str(R.string.code_registered_change)) { showScanRegister = true }
                     }
+                    // A quick swap for another challenge, in the same place.
+                    if (index != null) SettingsButton(str(R.string.swap_challenge)) { draftStep = ""; flow = "swap:$index" }
                 },
             )
             return
