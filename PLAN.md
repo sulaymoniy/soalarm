@@ -1,0 +1,89 @@
+# SoAlarm plan: December 2026 → Google Play launch (early February 2027)
+
+Work through the phases **in order**. After each task: build, test on the phone (adb) when it touches behaviour, commit ("<phase>.<task>: …"), tick its box here, and reply to the owner in at most 6 lines. Stop at every **⏸ OWNER** step and wait.
+
+## Rules for every task
+- The alarm must **always ring and never be silent**; no setting, Pro lock, crash or missing file may stop it. Nobody is ever trapped (fallback challenges stay).
+- Nothing that keeps an alarm reliable is ever a Pro feature.
+- The **store** flavor never contains Prevent power-off or Prevent uninstall (they come back in 1.1 with Play declarations). The water challenge stays hidden in store.
+- Only ship assets we own or that have a clear free licence (record them in `assets/sounds/LICENSES.md` / credits). No copied art, sounds or other apps' content.
+- Every user-visible text goes in strings.xml with **en, ru, uz**.
+- Keep changes small and focused; don't refactor unrelated code. Raise `versionCode` for every build the owner will distribute.
+
+---
+
+## Phase 1: Ring flow (now)
+- [x] **1.1 "Roger that" grace timer** (replaces "sound keeps playing during a challenge")
+  - "Roger that!" **silences** sound + vibration and starts the challenge with a **30 s inactivity timer** (thin countdown bar at the top: "Keep going, or the alarm rings again").
+  - Real activity resets it to 30 s. Each challenge defines its signal (exhaustive `when`): Math = keypad tap · Wash = hand in frame / rubbing progress · Push-ups = person in pose / a rep · Stairs = a step · Scan = code-like pattern or phone moving · Promise = light rising or speech · Step outside = distance/steps increasing.
+  - Timer hits 0 → sound + vibration back at **full volume**, ringing screen with "Roger that!" again (idle count +1).
+  - Grace rounds **n = max(1, the alarm's snooze count)**. After n timeouts, "Roger that!" no longer silences: the sound keeps playing at ~35 % of the set volume (can't be lowered), returns to full after 30 s without activity, and **stops only when all challenges are done**. Show "No more breaks. The alarm plays until you finish."
+  - Snooze works as before. State survives the ring screen reopening / process death (RingState). Preview behaves the same but logs nothing.
+  - Unit tests for the state machine (reset on activity, ring again on timeout, quiet continuous after n, stop on completion, n = 1 when snooze is off).
+- [x] **1.2 "Why SoAlarm" in Settings**: a row directly below the account/profile card (Bubo icon, "The story behind the app") opening the existing story pager.
+
+## Phase 2: Technical optimisation
+Measure before/after and report a table.
+- [x] **2.1 Size**: find what fills the ~98 MB store APK; ABI splits for the APK, AAB for Play; load big camera/ML models only when a camera challenge is first used; remove unused libraries and resources. Goal: Play download under ~40 MB.
+- [x] **2.2 Speed**: cold start, and alarm trigger → ringing screen visible (nothing heavy before it shows); baseline profile covers the alarm list and the ringing screen.
+- [x] **2.3 Smoothness**: bubbles, steam, charts, time setter: fix the worst dropped frames on a low-end setting.
+- [ ] **2.4 Battery**: no sensors, GPS or wake locks held when idle; estimate overnight drain with sleep tracking.
+  - _Idle check passed (no wake locks, sensors or GPS). Overnight drain still needs one night of sleep tracking._
+
+## Phase 3: Free / Pro (locks only, purchases later)
+- [x] **3.1 Entitlements**: one `ProStatus` source of truth, cached in device-protected storage. Sources: a `betaAllPro` build flag (**true** for now, so every beta tester has Pro), later Google Play Billing.
+- [x] **3.2 What's Pro** (only enforced when not Pro):
+  - Push-ups and Stairs challenges ("PRO" badge in the picker)
+  - More than 1 challenge per alarm (slots 2–5 locked)
+  - Wake-up check · Smart wake
+  - Sound packs Fun and Loud (Default, Calm, the user's own songs and phone sounds stay free)
+  - All wallpaper realms and all soaps (a starter set stays free)
+  - Streak freeze (1 per month) · Night sounds diary · Premium share-card designs
+    - _Note: streak freeze and premium share-card designs don't exist yet; they'll be Pro when built._
+  - **Free forever, never locked: everything in Reports and in Running**, cloud backup, unlimited alarms, the other challenges, the steam streak.
+  - Safety: an alarm using a Pro feature when the user isn't Pro still rings, with the first allowed challenge (fallback Math); the editor shows a short note.
+- [x] **3.3 Paywall screen** in the app's style (navy/peach, Bubo): what Pro adds, plan placeholders (Monthly / Yearly / Lifetime), "Start 7-day free trial", "Restore purchases", privacy link. Buttons show "Coming soon" until Billing is connected. A "SoAlarm Pro" row in Settings under the profile card.
+- [x] **3.4 Billing scaffold**: Play Billing Library behind an interface; product IDs `soalarm_pro_monthly`, `soalarm_pro_yearly`, `soalarm_pro_lifetime`; acknowledge + restore. Not called yet. Write down what the owner must set up in Play Console.
+
+## ⏸ OWNER: beta update
+- [ ] Raise versionCode, build the store APK → the owner uploads it to Firebase App Distribution and distributes to the **Beta testers** group.
+  _Nov 28: versionCode 12 built; the owner chose not to upload it. Phase 4 waits for a beta._
+
+## Phase 4: Feedback round (≈ a week of real mornings)
+- [ ] **4.1** The owner brings tester feedback and Crashlytics crashes → fix bugs first (one commit each).
+- [ ] **4.2** One UI pass based on the most common confusion (the owner will list it). Check ru/uz and the largest font size on every changed screen.
+- [ ] ⏸ OWNER: next beta build to the Beta testers group.
+
+## Phase 5: Ads groundwork (test ads only, live after launch)
+- [x] **5.1** AdMob SDK via the version catalog, **test ad unit IDs only**, behind a remote/build switch that is **off** in store builds until the owner turns it on.
+- [x] **5.2** Placement: banner or native ads only (no pop-ups/interstitials), only on calm screens (alarm list bottom, reports, run history). **Never** on the ringing screen, challenges, lock screen, onboarding or the paywall. Pro users never see ads.
+- [x] **5.3** Google UMP consent flow; update PRIVACY_POLICY.md, docs/privacy.html and store/data-safety.md for ads.
+- [x] **5.4** Write `store/ADMOB_SETUP.md` for the owner: creating the AdMob account, real ad unit IDs, and **Blocking controls** (block sensitive categories such as alcohol, gambling & betting, dating, sexual content; how to block specific advertisers), and the payout/tax setup.
+
+## Phase 6: Challenges and UI that people trust every morning
+Goal: no 1★ "it didn't work" reviews; a normal morning takes ~1–3 minutes; everything is clear half asleep.
+
+### Challenges
+- [ ] **6.1 Accuracy test kit**: in the full/debug flavor, a "Challenge accuracy" screen that records, per attempt, the challenge, outcome (passed / fallback / abandoned), time taken and key detector values (light level, blur, foam share, pose confidence…), saved on the phone and exportable as CSV. Write `store/ACCURACY_TEST.md`: what the owner should try (dim light, bright light, different sinks/soaps, skin tones, a cheap phone, glasses on/off for push-ups, etc.) and how many attempts per case.
+- [ ] **6.2 Tune for fairness**: using the owner's CSV results, adjust thresholds so a real attempt passes reliably. A missed real wash/push-up is worse than an occasional easy pass. Record before/after pass rates in the commit message.
+- [ ] **6.3 On-device challenge stats** (all builds, never uploaded): per challenge type, average completion time, fallback rate, abandon rate. Shown to the user in Report → Wake up as "Your challenges" (fastest, slowest), and used by 6.4/6.5.
+- [ ] **6.4 Time budget**: if a challenge's typical time is over ~3 minutes for this user, show a gentle suggestion in the editor ("This usually takes you 4 min. Try an easier level?"). Default levels should land at 1–3 minutes.
+- [ ] **6.5 Adaptive difficulty** (opt-in per alarm, off by default): if the user finishes math / push-ups / stairs quickly 5 mornings in a row, suggest the next level; if they often need the fallback, suggest an easier one. Never change it silently.
+- [ ] **6.6 Random rotation** (per alarm option "Surprise me"): pick one challenge each morning from the user's chosen set, so mornings don't get automatic. Pro rules still apply (free = 1 challenge from free types).
+- [ ] **6.7 Always-visible progress**: every challenge shows clear live progress (ring / counter / "2 of 3") and a one-line "what to do now" hint; if the detector sees nothing for ~10 s, show a helpful tip ("Move your hand into the frame", "Turn on the light").
+- [ ] **6.8 Easy swap and fallback**: on the challenge screen, a small "Can't do this now?" that is always reachable (the existing fallback rules decide when it unlocks), and in the editor a quick way to swap a challenge for another. Explain once in onboarding that nobody gets stuck.
+
+### UI
+- [ ] **6.9 Fast first run**: from install to the first alarm saved in under 60 seconds; ask only the permissions the chosen challenge needs, at the moment they're needed. Measure it on the phone and report the time.
+- [ ] **6.10 "Test it now"**: after the first alarm is saved (and from the alarm menu), offer a 1-minute real test (lock screen, sound, challenge) so the user trusts it before tomorrow. Logs nothing, keeps the streak untouched.
+- [ ] **6.11 Ringing screen for half-asleep eyes**: maximum contrast, huge "Roger that!", nothing that can be misread or mis-tapped; check on a small phone and with the largest font.
+- [ ] **6.12 Night-friendly**: between the user's bedtime and wake time, the app opens dim (darker palette, no bright flashes) when setting alarms in bed.
+- [ ] **6.13 Consistency pass**: one set of cards, buttons, colours, icons and spacing on every screen; list and fix screens that look older or different.
+- [ ] **6.14 Accessibility + languages**: big touch targets (≥ 48 dp), TalkBack labels on every control, largest font size without overlap, and every screen checked in Uzbek and Russian (long words).
+- [ ] **6.15 Wake-up moment**: after the last challenge, a short rewarding moment (steam streak + one short line), never a wall of stats; then straight to the home screen.
+
+## January: Google Play (owner)
+- [ ] ⏸ OWNER: Play Console account ($25) + identity verification.
+- [ ] Release build (AAB), closed testing track, 12+ testers opted in for **14 days**.
+- [ ] Fix what testers find; apply for production; Google review.
+- [ ] After approval: connect Play Billing (Pro), turn `betaAllPro` off for store builds, then plan 1.1 (power-off + uninstall with declarations, ads on).
