@@ -2508,5 +2508,20 @@
     <string name="ads_privacy_choices">Ad privacy choices</string>
     <string name="ads_privacy_choices_desc">Change what the ads may use</string>
     <string name="pro_f_no_ads">No ads</string>
+    <string name="accuracy_title">Challenge accuracy</string>
+    <string name="accuracy_row_desc">Record every try and export it as CSV</string>
+    <string name="accuracy_intro">Every challenge try is recorded here: real alarms, previews and the test screens. Export the CSV and send it for tuning. Nothing leaves the phone unless you share it.</string>
+    <string name="accuracy_export">Export CSV</string>
+    <string name="accuracy_clear">Clear all</string>
+    <string name="accuracy_clear_confirm">Delete all recorded tries?</string>
+    <string name="accuracy_empty">No tries yet. Let an alarm ring, or use Challenge Lab and Test wash check in Settings → Wake-up challenges.</string>
+    <string name="accuracy_summary">Tries: %1$d · passed %2$d%% · fallback %3$d%% · abandoned %4$d%% · median %5$s s</string>
+    <string name="accuracy_recent">Recent tries</string>
+    <string name="your_challenges_info">How long each challenge usually takes you on real alarms (the middle of your last 10), and how often you needed the fallback or stopped. Kept only on this phone.</string>
+    <string name="slowest_challenge">Slowest challenge</string>
+    <string name="fallback_pct">fallback %1$d%%</string>
+    <string name="gave_up_pct">stopped %1$d%%</string>
+    <string name="dur_s">%1$d s</string>
+    <string name="dur_min_s">%1$d min %2$d s</string>
 </resources>
 

@@ -37,8 +37,8 @@ class ChallengeLabActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        // Test mode (debug overlays): not in release builds.
-        if (!com.sulaymoniy.soalarm.BuildConfig.DEBUG) {
+        // Test mode (debug overlays): debug builds and the accuracy kit (full flavor) only.
+        if (!com.sulaymoniy.soalarm.stats.Attempts.kit) {
             finish()
             return
         }
@@ -61,12 +61,24 @@ class ChallengeLabActivity : ComponentActivity() {
                     else -> kind.Screen(
                         extras = RingExtras(challengeType = kind.type, preview = true),
                         testMode = true,
-                        onPassed = { done(str(R.string.passed)) },
-                        onCantDo = { done(str(R.string.fallback_math_would_start_now)) },
+                        onPassed = { com.sulaymoniy.soalarm.stats.Attempts.finish(this, com.sulaymoniy.soalarm.stats.Attempts.Outcome.PASSED); done(str(R.string.passed)) },
+                        onCantDo = { com.sulaymoniy.soalarm.stats.Attempts.finish(this, com.sulaymoniy.soalarm.stats.Attempts.Outcome.FALLBACK); done(str(R.string.fallback_math_would_start_now)) },
                     )
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Challenges.byType(intent.getStringExtra(EXTRA_TYPE).orEmpty())?.let {
+            com.sulaymoniy.soalarm.stats.Attempts.begin(this, it.type, com.sulaymoniy.soalarm.stats.Attempts.Source.TEST, "lab-${it.type}-$taskId")
+        }
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) com.sulaymoniy.soalarm.stats.Attempts.abandonOpen(this)
+        super.onDestroy()
     }
 
     private fun done(message: String) {

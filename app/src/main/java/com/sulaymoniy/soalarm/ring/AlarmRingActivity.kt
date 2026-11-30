@@ -340,6 +340,12 @@ private fun RingScreen(
     }
 
     fun startChallenge(extras: RingExtras) {
+        // One attempt per step; "Roger that" breaks and a recreated screen continue it.
+        com.sulaymoniy.soalarm.stats.Attempts.begin(
+            activity, extras.challenge,
+            if (extras.preview) com.sulaymoniy.soalarm.stats.Attempts.Source.PREVIEW else com.sulaymoniy.soalarm.stats.Attempts.Source.RING,
+            "${RingState.current(activity)}-$stepIndex",
+        )
         val kind = Challenges.byType(extras.challenge)
         if (kind != null) {
             // Permissions were asked for in the editor; if they're missing now, go straight to math.
@@ -374,6 +380,9 @@ private fun RingScreen(
     fun passStep(at: Int) {
         if (mode == RingMode.Done || at != stepIndex || at <= passedStep) return
         passedStep = at
+        // Finished on one of the fallback screens (math instead of the challenge) or the challenge itself.
+        val fallback = mode == RingMode.Math || mode == RingMode.HardMath || mode == RingMode.ScanFallback || mode == RingMode.CantDoMath
+        com.sulaymoniy.soalarm.stats.Attempts.finish(activity, if (fallback) com.sulaymoniy.soalarm.stats.Attempts.Outcome.FALLBACK else com.sulaymoniy.soalarm.stats.Attempts.Outcome.PASSED)
         if (stepIndex < steps.size - 1) {
             haptics.bloop()
             stepIndex++

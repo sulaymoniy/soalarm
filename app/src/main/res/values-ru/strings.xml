@@ -2590,5 +2590,20 @@
     <string name="ads_privacy_choices">Настройки рекламы</string>
     <string name="ads_privacy_choices_desc">Изменить, что может использовать реклама</string>
     <string name="pro_f_no_ads">Без рекламы</string>
+    <string name="accuracy_title">Точность заданий</string>
+    <string name="accuracy_row_desc">Записывать каждую попытку и выгружать в CSV</string>
+    <string name="accuracy_intro">Здесь записывается каждая попытка: настоящие будильники, предпросмотры и тестовые экраны. Выгрузите CSV и отправьте его для настройки. Ничего не покидает телефон, пока вы сами не поделитесь.</string>
+    <string name="accuracy_export">Выгрузить CSV</string>
+    <string name="accuracy_clear">Очистить всё</string>
+    <string name="accuracy_clear_confirm">Удалить все записанные попытки?</string>
+    <string name="accuracy_empty">Попыток пока нет. Дождитесь будильника или откройте «Лабораторию заданий» и проверку мытья рук в Настройки → Задания для пробуждения.</string>
+    <string name="accuracy_summary">Попыток: %1$d · пройдено %2$d%% · запасной %3$d%% · брошено %4$d%% · медиана %5$s с</string>
+    <string name="accuracy_recent">Последние попытки</string>
+    <string name="your_challenges_info">Сколько обычно занимает каждое задание на настоящих будильниках (середина последних 10) и как часто понадобился запасной вариант или вы бросили. Хранится только на этом телефоне.</string>
+    <string name="slowest_challenge">Самое долгое задание</string>
+    <string name="fallback_pct">запасной %1$d%%</string>
+    <string name="gave_up_pct">брошено %1$d%%</string>
+    <string name="dur_s">%1$d с</string>
+    <string name="dur_min_s">%1$d мин %2$d с</string>
 </resources>
 

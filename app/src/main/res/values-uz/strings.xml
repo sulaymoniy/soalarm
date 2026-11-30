@@ -2474,5 +2474,20 @@
     <string name="ads_privacy_choices">Reklama sozlamalari</string>
     <string name="ads_privacy_choices_desc">Reklama nimadan foydalanishini oʻzgartirish</string>
     <string name="pro_f_no_ads">Reklamasiz</string>
+    <string name="accuracy_title">Topshiriqlar aniqligi</string>
+    <string name="accuracy_row_desc">Har bir urinishni yozib, CSV qilib chiqarish</string>
+    <string name="accuracy_intro">Bu yerda har bir urinish yoziladi: haqiqiy budilniklar, oldindan koʻrishlar va test ekranlari. CSV faylni chiqarib, sozlash uchun yuboring. Oʻzingiz ulashmaguningizcha hech narsa telefondan chiqmaydi.</string>
+    <string name="accuracy_export">CSV chiqarish</string>
+    <string name="accuracy_clear">Hammasini tozalash</string>
+    <string name="accuracy_clear_confirm">Barcha yozilgan urinishlar oʻchirilsinmi?</string>
+    <string name="accuracy_empty">Hali urinishlar yoʻq. Budilnik chalinishini kuting yoki Sozlamalar → Uygʻonish topshiriqlari ichidagi laboratoriya va qoʻl yuvish testidan foydalaning.</string>
+    <string name="accuracy_summary">Urinishlar: %1$d · oʻtdi %2$d%% · zaxira %3$d%% · tashlandi %4$d%% · mediana %5$s s</string>
+    <string name="accuracy_recent">Soʻnggi urinishlar</string>
+    <string name="your_challenges_info">Haqiqiy budilniklarda har bir topshiriq odatda qancha vaqt olishi (soʻnggi 10 tasining oʻrtasi) va qanchalik tez-tez zaxira yoki toʻxtatish kerak boʻlgani. Faqat shu telefonda saqlanadi.</string>
+    <string name="slowest_challenge">Eng uzoq topshiriq</string>
+    <string name="fallback_pct">zaxira %1$d%%</string>
+    <string name="gave_up_pct">toʻxtatilgan %1$d%%</string>
+    <string name="dur_s">%1$d s</string>
+    <string name="dur_min_s">%1$d daq %2$d s</string>
 </resources>
 

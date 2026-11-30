@@ -129,6 +129,7 @@ class AlarmService : Service() {
         synth?.release()
         synth = null
         vibrator?.cancel()
+        com.sulaymoniy.soalarm.stats.Attempts.abandonOpen(this)
         RingGuard.onRingEnd(this)
         RingFlow.clear(this)
         focusRequest?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }

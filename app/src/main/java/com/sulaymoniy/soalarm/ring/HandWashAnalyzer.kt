@@ -102,6 +102,16 @@ class HandWashAnalyzer(
             }
             val state = tracker.update(ts, hands, foam.coverage, foam.skinReady, foam.sharp)
             onState(state)
+            if (com.sulaymoniy.soalarm.stats.Attempts.kit) {
+                // Accuracy kit: what the camera saw (light 0..255, soap share, rubbing, frame rate).
+                com.sulaymoniy.soalarm.stats.Attempts.probe("light", com.sulaymoniy.soalarm.stats.Attempts.light(bitmap))
+                com.sulaymoniy.soalarm.stats.Attempts.probe("hands", hands.size.toFloat())
+                if (foam.coverage >= 0f && hands.isNotEmpty()) com.sulaymoniy.soalarm.stats.Attempts.probe("foam", foam.coverage)
+                com.sulaymoniy.soalarm.stats.Attempts.probe("sharp", if (foam.sharp) 1f else 0f)
+                com.sulaymoniy.soalarm.stats.Attempts.probe("rubHz", state.debug.rubHz)
+                com.sulaymoniy.soalarm.stats.Attempts.probe("fps", state.debug.fps)
+                com.sulaymoniy.soalarm.stats.Attempts.probe("washSec", state.washSeconds)
+            }
             if (state.soaped && !reportedSoaped) {
                 reportedSoaped = true
                 onSoaped()

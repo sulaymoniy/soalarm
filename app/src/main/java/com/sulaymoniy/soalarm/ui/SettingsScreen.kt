@@ -91,7 +91,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
             topBar = {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                    title = { Text(when (sub) { "buddy" -> str(R.string.buddy_title); "account" -> str(R.string.acc_title); else -> str(R.string.wind_down_title) }) },
+                    title = { Text(when (sub) { "buddy" -> str(R.string.buddy_title); "account" -> str(R.string.acc_title); "accuracy" -> str(R.string.accuracy_title); else -> str(R.string.wind_down_title) }) },
                     navigationIcon = { TextButton(onClick = { sub = null }) { Text(stringResource(R.string.common_back)) } },
                 )
             },
@@ -100,6 +100,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 when (sub) {
                     "buddy" -> com.sulaymoniy.soalarm.buddy.BuddyPage(prefs)
                     "account" -> AccountPage(onClose = { sub = null })
+                    "accuracy" -> AccuracyPage()
                     else -> WindDownPage(prefs)
                 }
             }
@@ -179,7 +180,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
             )
             }
             AlarmsSection(prefs, onPickSound = { pickDefaultSound = true })
-            ChallengesSection(prefs, onBuddy = { sub = "buddy" })
+            ChallengesSection(prefs, onBuddy = { sub = "buddy" }, onAccuracy = { sub = "accuracy" })
             SleepSection(prefs, onWindDown = { sub = "winddown" })
             RunSection(prefs)
             BackupSection()

@@ -79,6 +79,7 @@ object StairsChallenge : ChallengeKind {
                             tracker.onStep()
                             // Grace timer: a step is activity.
                             com.sulaymoniy.soalarm.alarm.RingFlow.activity()
+                            com.sulaymoniy.soalarm.stats.Attempts.probe("steps", tracker.steps.toFloat()); com.sulaymoniy.soalarm.stats.Attempts.probe("heightM", tracker.heightM.toFloat())
                         }
                         Sensor.TYPE_PRESSURE -> {
                             lastHPa = event.values[0].toDouble()

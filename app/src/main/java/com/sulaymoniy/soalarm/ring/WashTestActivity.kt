@@ -52,8 +52,8 @@ class WashTestActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        // Test screen (debug overlay, "Save frame"): not in release builds.
-        if (!com.sulaymoniy.soalarm.BuildConfig.DEBUG) {
+        // Test screen (debug overlay, "Save frame"): debug builds and the accuracy kit only.
+        if (!com.sulaymoniy.soalarm.stats.Attempts.kit) {
             finish()
             return
         }
@@ -63,6 +63,11 @@ class WashTestActivity : ComponentActivity() {
                 WashTestScreen(onClose = ::finish)
             }
         }
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) com.sulaymoniy.soalarm.stats.Attempts.abandonOpen(this)
+        super.onDestroy()
     }
 }
 
@@ -105,9 +110,12 @@ private fun WashTestScreen(onClose: () -> Unit) {
             onClose = onClose,
         )
         else -> key(attempt) {
+            // Each try is one recorded attempt (accuracy kit).
+            val started = rememberSaveable { System.currentTimeMillis() }
+            LaunchedEffect(Unit) { com.sulaymoniy.soalarm.stats.Attempts.begin(context, com.sulaymoniy.soalarm.data.Challenge.WASH, com.sulaymoniy.soalarm.stats.Attempts.Source.TEST, "washtest-$started") }
             HandWashScreen(
-                onPassed = { result = PASSED },
-                onCameraFailed = { result = it },
+                onPassed = { com.sulaymoniy.soalarm.stats.Attempts.finish(context, com.sulaymoniy.soalarm.stats.Attempts.Outcome.PASSED); result = PASSED },
+                onCameraFailed = { com.sulaymoniy.soalarm.stats.Attempts.finish(context, com.sulaymoniy.soalarm.stats.Attempts.Outcome.FALLBACK); result = it },
                 testMode = true,
             )
         }

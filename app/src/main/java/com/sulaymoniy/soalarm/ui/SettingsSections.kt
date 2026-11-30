@@ -79,13 +79,15 @@ fun AlarmsSection(prefs: Prefs, onPickSound: () -> Unit) {
 
 /** Wake-up challenges: try them out, and the wake-up buddy. */
 @Composable
-fun ChallengesSection(prefs: Prefs, onBuddy: () -> Unit) {
+fun ChallengesSection(prefs: Prefs, onBuddy: () -> Unit, onAccuracy: () -> Unit = {}) {
     val context = LocalContext.current
     var lab by remember { mutableStateOf(false) }
     SectionHeader(str(R.string.wake_up_challenges), sticker = SettingsSticker.CHALLENGES)
     SettingsCard {
-        // Test screens (with their debug overlays and "Save frame"): debug builds only.
-        if (com.sulaymoniy.soalarm.BuildConfig.DEBUG) {
+        // Test screens (with their debug overlays and "Save frame"): debug builds and the accuracy kit.
+        if (com.sulaymoniy.soalarm.stats.Attempts.kit) {
+            ValueRow(str(R.string.accuracy_title), null, str(R.string.accuracy_row_desc), onClick = onAccuracy)
+            CardDivider()
             ValueRow(str(R.string.challenge_lab), null, str(R.string.try_a_sensor_or_camera_challenge), onClick = { lab = true })
             CardDivider()
             ValueRow(str(R.string.test_wash_check), null, str(R.string.try_the_hand_washing_camera_check), onClick = {

@@ -102,6 +102,8 @@ object RunStartChallenge : ChallengeKind {
                     checker.onFix(loc.latitude, loc.longitude, loc.accuracy)
                     // Grace timer: distance increasing is activity.
                     if (checker.distanceM > distance + 1.0) com.sulaymoniy.soalarm.alarm.RingFlow.activity()
+                    com.sulaymoniy.soalarm.stats.Attempts.probe("gpsAccM", loc.accuracy)
+                    com.sulaymoniy.soalarm.stats.Attempts.probe("distM", checker.distanceM.toFloat())
                     distance = checker.distanceM
                     accuracy = loc.accuracy
                     hasStart = checker.start != null

@@ -207,6 +207,7 @@ object PushupChallenge : ChallengeKind {
                                     // VIDEO mode needs strictly increasing timestamps.
                                     val ts = maxOf(proxy.imageInfo.timestamp / 1_000_000, lastTs + 1).also { lastTs = it }
                                     val result = pose.detectForVideo(BitmapImageBuilder(bitmap).build(), ts)
+                                    if (com.sulaymoniy.soalarm.stats.Attempts.kit) com.sulaymoniy.soalarm.stats.Attempts.probe("light", com.sulaymoniy.soalarm.stats.Attempts.light(bitmap))
                                     Triple(result.landmarks().firstOrNull().orEmpty(), bitmap.width, bitmap.height)
                                 } catch (e: Throwable) {
                                     null
@@ -220,7 +221,15 @@ object PushupChallenge : ChallengeKind {
                                         .filter { it.value.seen() >= MIN_LIKELIHOOD }
                                         .associate { it.index to Offset(it.value.x(), it.value.y()) }
                                     skeleton = if (points.isEmpty()) null else Skeleton(points, w, h)
-                                    counter.onAngle(elbowAngle(body, w, h), time)
+                                    val angle = elbowAngle(body, w, h)
+                                    counter.onAngle(angle, time)
+                                    if (com.sulaymoniy.soalarm.stats.Attempts.kit) {
+                                        // Accuracy kit: how sure the pose model was, and the elbow angle it saw.
+                                        com.sulaymoniy.soalarm.stats.Attempts.probe("pose", if (body.isEmpty()) 0f else body.map { it.seen() }.average().toFloat())
+                                        com.sulaymoniy.soalarm.stats.Attempts.probe("points", points.size.toFloat())
+                                        angle?.let { com.sulaymoniy.soalarm.stats.Attempts.probe("elbowDeg", it.toFloat()) }
+                                        com.sulaymoniy.soalarm.stats.Attempts.probe("reps", counter.count.toFloat())
+                                    }
                                     // Grace timer: a person in pose, or a rep, is activity.
                                     if (points.isNotEmpty() || counter.count > count) com.sulaymoniy.soalarm.alarm.RingFlow.activity()
                                     count = counter.count

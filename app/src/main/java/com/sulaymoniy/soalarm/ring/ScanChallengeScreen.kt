@@ -86,6 +86,7 @@ fun ScanChallengeScreen(expected: String, onPassed: () -> Unit, onFallback: () -
                 onCode = { code ->
                     // Grace timer: any code-like pattern in view is activity.
                     com.sulaymoniy.soalarm.alarm.RingFlow.activity()
+                    com.sulaymoniy.soalarm.stats.Attempts.probe("codeSeen", 1f)
                     if (done) return@CodeScannerView
                     if (code == expected) {
                         done = true

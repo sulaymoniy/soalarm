@@ -94,6 +94,7 @@ object PromiseChallenge : ChallengeKind {
                 override fun onSensorChanged(event: SensorEvent) {
                     // Grace timer: the light getting brighter is activity.
                     if (event.values[0] > lux + 5f) com.sulaymoniy.soalarm.alarm.RingFlow.activity()
+                    com.sulaymoniy.soalarm.stats.Attempts.probe("lux", event.values[0])
                     lux = event.values[0]
                     val now = SystemClock.elapsedRealtime()
                     if (lux > MIN_LUX) {
@@ -148,6 +149,7 @@ object PromiseChallenge : ChallengeKind {
                 // Grace timer: speech is activity.
                 override fun onRmsChanged(rmsdB: Float) {
                     if (rmsdB > 4f) com.sulaymoniy.soalarm.alarm.RingFlow.activity()
+                    com.sulaymoniy.soalarm.stats.Attempts.probe("voiceDb", rmsdB)
                 }
                 override fun onBufferReceived(buffer: ByteArray?) = Unit
                 override fun onEndOfSpeech() = Unit
