@@ -512,7 +512,17 @@ private fun RingScreen(
             .background(ChallengeBackground)
     ) {
         // The grace countdown gets its own strip above the challenge (never over its title).
-        if (inChallenge) GraceBar()
+        if (inChallenge) {
+            // Which challenge the idle tip is about: the fallback screens are math.
+            val tipType = when (mode) {
+                RingMode.Camera -> Challenge.WASH
+                RingMode.Scan -> Challenge.SCAN
+                RingMode.Kind -> extras.challenge
+                RingMode.Math, RingMode.HardMath, RingMode.AlarmMath, RingMode.ScanFallback, RingMode.CantDoMath -> Challenge.MATH
+                else -> null
+            }
+            GraceBar(tipType, stepIndex, steps.size)
+        }
         // "Roger that!" fades the wallpaper, clock and snooze out (~200 ms); the challenge then
         // owns the whole screen on a plain dark background.
         Crossfade(targetState = mode, animationSpec = tween(200), modifier = Modifier.weight(1f).fillMaxWidth(), label = "ring") { shown ->
@@ -545,7 +555,7 @@ private fun RingScreen(
  * until it's back to full volume (no more breaks). Activity in the challenge refills it.
  */
 @Composable
-private fun GraceBar(modifier: Modifier = Modifier) {
+private fun GraceBar(tipType: String?, step: Int, of: Int, modifier: Modifier = Modifier) {
     val grace by com.sulaymoniy.soalarm.alarm.RingFlow.state.collectAsState()
     if (grace.phase == com.sulaymoniy.soalarm.alarm.RingPhase.RINGING) return
     val left by androidx.compose.runtime.produceState(com.sulaymoniy.soalarm.alarm.RingFlow.remaining(), grace) {
@@ -554,11 +564,17 @@ private fun GraceBar(modifier: Modifier = Modifier) {
             kotlinx.coroutines.delay(100)
         }
     }
-    // One compact line (fits landscape screens like push-ups): the bar, then the message.
-    Row(
-        modifier.fillMaxWidth().background(ChallengeBackground).safeDrawingPadding().padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    // One compact line (fits landscape screens like push-ups): "2 of 3", the bar, then the message.
+    // After ~10 s without any progress, one line of help for this challenge.
+    val idle = left <= 1f - IDLE_TIP_MS.toFloat() / com.sulaymoniy.soalarm.alarm.Grace.WINDOW_MS
+    Column(modifier.fillMaxWidth().background(ChallengeBackground).safeDrawingPadding().padding(horizontal = 16.dp, vertical = 4.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (of > 1) {
+            Text(
+                str(R.string.challenge_x_of_y, step + 1, of), color = Color(0xFFF2B48C), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(end = 10.dp),
+            )
+        }
         Box(Modifier.weight(1f).height(4.dp).background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(2.dp))) {
             Box(Modifier.fillMaxWidth(left).height(4.dp).background(Color(0xFFF2B48C), RoundedCornerShape(2.dp)))
         }
@@ -568,6 +584,27 @@ private fun GraceBar(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(start = 10.dp).weight(1.4f),
         )
     }
+    val tip = tipType?.let(::idleTip)
+    if (idle && tip != null) {
+        Text("💡 " + str(tip), color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp, bottom = 2.dp))
+    }
+    }
+}
+
+/** How long without progress before the help line shows. */
+private const val IDLE_TIP_MS = 10_000L
+
+/** The help line for a challenge when nothing has happened for a while. */
+private fun idleTip(type: String): Int? = when (type) {
+    Challenge.WASH -> R.string.tip_idle_wash
+    Challenge.PUSHUPS -> R.string.tip_idle_pushups
+    Challenge.STAIRS -> R.string.tip_idle_stairs
+    Challenge.SCAN -> R.string.tip_idle_scan
+    Challenge.PROMISE -> R.string.tip_idle_promise
+    Challenge.RUN_START -> R.string.tip_idle_run
+    Challenge.MATH -> R.string.tip_idle_math
+    Challenge.WATER -> R.string.tip_idle_water
+    else -> null
 }
 
 /** Date, big clock, label, promise, "Roger that!" and snooze, over the wallpaper. */

@@ -2614,5 +2614,14 @@
     <string name="advice_change">Изменить</string>
     <string name="surprise_title">Удиви меня</string>
     <string name="surprise_desc">Каждое утро одно из этих заданий, выбранное случайно, чтобы утро не стало привычкой на автомате.</string>
+    <string name="challenge_x_of_y">%1$d из %2$d</string>
+    <string name="tip_idle_wash">Поднесите руку к камере и включите свет.</string>
+    <string name="tip_idle_pushups">Положите телефон на пол боком, чтобы вы были видны целиком.</string>
+    <string name="tip_idle_stairs">Поднимайтесь по лестнице: считается каждая ступенька.</string>
+    <string name="tip_idle_scan">Держите код в 20–30 см от камеры, при свете.</string>
+    <string name="tip_idle_promise">Включите свет, нажмите на микрофон и скажите вслух.</string>
+    <string name="tip_idle_run">Выйдите на улицу: GPS нужно открытое небо.</string>
+    <string name="tip_idle_math">Введите ответ на клавиатуре и нажмите «Проверить».</string>
+    <string name="tip_idle_water">Нажмите на стакан, чтобы сделать глоток.</string>
 </resources>
 

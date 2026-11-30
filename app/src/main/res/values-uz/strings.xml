@@ -2498,5 +2498,14 @@
     <string name="advice_change">Oʻzgartirish</string>
     <string name="surprise_title">Hayratda qoldir</string>
     <string name="surprise_desc">Har tong shu topshiriqlardan biri tasodifan tanlanadi, shunda tonglar odatiy boʻlib qolmaydi.</string>
+    <string name="challenge_x_of_y">%1$d / %2$d</string>
+    <string name="tip_idle_wash">Qoʻlingizni kameraga tuting va chiroqni yoqing.</string>
+    <string name="tip_idle_pushups">Telefonni polga yon tomondan qoʻying, butun tanangiz koʻrinsin.</string>
+    <string name="tip_idle_stairs">Zinadan chiqing: har bir pogʻona hisoblanadi.</string>
+    <string name="tip_idle_scan">Kodni kameradan 20–30 sm uzoqlikda, yorugʻda tuting.</string>
+    <string name="tip_idle_promise">Chiroqni yoqing, mikrofonni bosing va ovoz chiqarib ayting.</string>
+    <string name="tip_idle_run">Tashqariga chiqing: GPS uchun ochiq osmon kerak.</string>
+    <string name="tip_idle_math">Javobni klaviaturada yozing va «Tekshirish»ni bosing.</string>
+    <string name="tip_idle_water">Bir qultum ichish uchun stakanni bosing.</string>
 </resources>
 

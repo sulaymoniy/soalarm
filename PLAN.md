@@ -70,7 +70,7 @@ Goal: no 1★ "it didn't work" reviews; a normal morning takes ~1–3 minutes; e
 - [x] **6.4 Time budget**: if a challenge's typical time is over ~3 minutes for this user, show a gentle suggestion in the editor ("This usually takes you 4 min. Try an easier level?"). Default levels should land at 1–3 minutes.
 - [x] **6.5 Adaptive difficulty** (opt-in per alarm, off by default): if the user finishes math / push-ups / stairs quickly 5 mornings in a row, suggest the next level; if they often need the fallback, suggest an easier one. Never change it silently.
 - [x] **6.6 Random rotation** (per alarm option "Surprise me"): pick one challenge each morning from the user's chosen set, so mornings don't get automatic. Pro rules still apply (free = 1 challenge from free types).
-- [ ] **6.7 Always-visible progress**: every challenge shows clear live progress (ring / counter / "2 of 3") and a one-line "what to do now" hint; if the detector sees nothing for ~10 s, show a helpful tip ("Move your hand into the frame", "Turn on the light").
+- [x] **6.7 Always-visible progress**: every challenge shows clear live progress (ring / counter / "2 of 3") and a one-line "what to do now" hint; if the detector sees nothing for ~10 s, show a helpful tip ("Move your hand into the frame", "Turn on the light").
 - [ ] **6.8 Easy swap and fallback**: on the challenge screen, a small "Can't do this now?" that is always reachable (the existing fallback rules decide when it unlocks), and in the editor a quick way to swap a challenge for another. Explain once in onboarding that nobody gets stuck.
 
 ### UI

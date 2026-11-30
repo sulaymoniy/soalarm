@@ -2532,5 +2532,14 @@
     <string name="advice_change">Change it</string>
     <string name="surprise_title">Surprise me</string>
     <string name="surprise_desc">Each morning one of these challenges, picked at random, so mornings don\'t get automatic.</string>
+    <string name="challenge_x_of_y">%1$d of %2$d</string>
+    <string name="tip_idle_wash">Hold your hand up to the camera, with the light on.</string>
+    <string name="tip_idle_pushups">Put the phone on the floor, side-on, so your whole body is in view.</string>
+    <string name="tip_idle_stairs">Walk up the stairs: every step counts.</string>
+    <string name="tip_idle_scan">Hold the code about 20–30 cm from the camera, in the light.</string>
+    <string name="tip_idle_promise">Turn on the light, then tap the mic and say it out loud.</string>
+    <string name="tip_idle_run">Go outside: GPS needs open sky.</string>
+    <string name="tip_idle_math">Type the answer on the keypad, then tap Check.</string>
+    <string name="tip_idle_water">Tap the glass to take a sip.</string>
 </resources>
 
