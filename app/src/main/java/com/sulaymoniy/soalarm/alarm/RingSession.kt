@@ -187,7 +187,12 @@ object RingSession {
                 challengeSeconds = ((now - challengeAt) / 1000).toInt(),
                 challengeType = RingExtras.load(context, alarmId).challenge,
                 sleepSessionId = sleepSessionId,
-                challenges = com.sulaymoniy.soalarm.data.ChallengeSteps.encode(RingExtras.load(context, alarmId).steps()),
+                challenges = com.sulaymoniy.soalarm.data.ChallengeSteps.encode(
+                    RingExtras.load(context, alarmId).let { e ->
+                        // "Surprise me": the history shows the one that rang today.
+                        if (e.surpriseMe) Surprise.pick(e.steps(), alarmId, java.time.LocalDate.now()) else e.steps()
+                    },
+                ),
             ),
         )
         endSession(p, alarmId)

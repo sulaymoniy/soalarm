@@ -74,7 +74,10 @@ object RingGuard {
     fun steps(context: Context, extras: RingExtras): List<com.sulaymoniy.soalarm.data.ChallengeStep> =
         if (safeMode(context)) listOf(com.sulaymoniy.soalarm.data.ChallengeStep(com.sulaymoniy.soalarm.data.Challenge.MATH, 1))
         // Free plan: the first free challenge (math if there is none); never a locked screen.
-        else com.sulaymoniy.soalarm.pro.ProFeatures.allowedSteps(extras.steps(), com.sulaymoniy.soalarm.pro.ProStatus.isPro(context))
+        else com.sulaymoniy.soalarm.pro.ProFeatures.allowedSteps(extras.steps(), com.sulaymoniy.soalarm.pro.ProStatus.isPro(context)).let {
+            // "Surprise me": one of them, picked for today.
+            if (extras.surpriseMe) Surprise.pick(it, RingState.current(context) ?: 0L, java.time.LocalDate.now()) else it
+        }
 
     /** A new ring starts without safe mode; the same ring coming back keeps it. */
     fun onRingStart(context: Context, resumed: Boolean) {

@@ -34,6 +34,7 @@ data class RingExtras(
     val challenges: String = "",
     val wakeCheckMinutes: Int = 0,
     val preventPowerOff: Boolean = false,
+    val surpriseMe: Boolean = false,
 ) {
     /** The challenges to run in order. */
     fun steps(): List<ChallengeStep> =
@@ -84,6 +85,7 @@ data class RingExtras(
             challenges = alarm.challenges,
             wakeCheckMinutes = alarm.wakeCheckMinutes,
             preventPowerOff = alarm.preventPowerOff,
+            surpriseMe = alarm.surpriseMe,
         )
 
         fun save(context: Context, id: Long, extras: RingExtras) {
@@ -109,6 +111,7 @@ data class RingExtras(
                 putString("${id}_steps", extras.challenges)
                 putInt("${id}_wake_check", extras.wakeCheckMinutes)
                 putBoolean("${id}_power", extras.preventPowerOff)
+                putBoolean("${id}_surprise", extras.surpriseMe)
             }
         }
 
@@ -139,6 +142,7 @@ data class RingExtras(
                 challenges = p.getString("${id}_steps", null).orEmpty(),
                 wakeCheckMinutes = p.getInt("${id}_wake_check", 0),
                 preventPowerOff = p.getBoolean("${id}_power", false),
+                surpriseMe = p.getBoolean("${id}_surprise", false),
             )
         }
 
