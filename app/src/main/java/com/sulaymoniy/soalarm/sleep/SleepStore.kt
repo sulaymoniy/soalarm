@@ -20,6 +20,7 @@ object SleepStore {
     private const val PREFS = "sleep_session"
     private const val PENDING = "sleep_pending"
     private const val SLOT_MS = SleepSummary.SLOT_MINUTES * 60_000L
+    private const val MIN_SESSION_MS = 20 * 60_000L
 
     fun isActive(context: Context): Boolean = prefs(context).getLong("start", 0L) > 0
 
@@ -68,6 +69,11 @@ object SleepStore {
     fun finish(context: Context, now: Long = System.currentTimeMillis()): Long? {
         val p = prefs(context)
         val start = activeId(context) ?: return null
+        // Started by mistake (or a quick test): not a night, so it isn't saved.
+        if (now - start < MIN_SESSION_MS) {
+            p.edit { clear() }
+            return null
+        }
         val count = ((now - start + SLOT_MS - 1) / SLOT_MS).toInt().coerceAtLeast(1)
         val slots = (0 until count).map { p.getInt("s$it", -1) }
         val sessionMinutes = ((now - start) / 60_000).toInt()

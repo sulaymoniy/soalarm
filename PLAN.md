@@ -27,8 +27,8 @@ Measure before/after and report a table.
 - [x] **2.1 Size**: find what fills the ~98 MB store APK; ABI splits for the APK, AAB for Play; load big camera/ML models only when a camera challenge is first used; remove unused libraries and resources. Goal: Play download under ~40 MB.
 - [x] **2.2 Speed**: cold start, and alarm trigger → ringing screen visible (nothing heavy before it shows); baseline profile covers the alarm list and the ringing screen.
 - [x] **2.3 Smoothness**: bubbles, steam, charts, time setter: fix the worst dropped frames on a low-end setting.
-- [ ] **2.4 Battery**: no sensors, GPS or wake locks held when idle; estimate overnight drain with sleep tracking.
-  - _Idle check passed (no wake locks, sensors or GPS). Overnight drain still needs one night of sleep tracking._
+- [x] **2.4 Battery**: no sensors, GPS or wake locks held when idle; estimate overnight drain with sleep tracking.
+  - _Idle check passed (no wake locks, sensors or GPS). Sleep tracking on battery (Nov 30, 18 min, Galaxy A53): SoAlarm's own share ≈ 0.45 mAh/h with the screen off, ≤ 4.7 mAh/h counting Play services' sleep-API wake locks → **about 4–38 mAh (0.1–0.8 %) per 8-hour night**. Not measured: the night-sounds diary (microphone all night, Pro), off on this phone._
 
 ## Phase 3: Free / Pro (locks only, purchases later)
 - [x] **3.1 Entitlements**: one `ProStatus` source of truth, cached in device-protected storage. Sources: a `betaAllPro` build flag (**true** for now, so every beta tester has Pro), later Google Play Billing.
