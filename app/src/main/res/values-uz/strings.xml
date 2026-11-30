@@ -2510,5 +2510,11 @@
     <string name="swap_challenge">Boshqa topshiriqqa almashtirish</string>
     <string name="onb_never_stuck">Bir kuni bajara olmaysizmi? Bir necha daqiqadan soʻng misol yechish orqali chiqish ochiladi: hech kim qamalib qolmaydi.</string>
     <string name="onb_perm_challenge">Shu topshiriq uchun kerak, birinchi budilnik u bilan chalinsin.</string>
+    <string name="test_it_now">Hozir sinash (1 daqiqadan keyin)</string>
+    <string name="test_ring_label">Sinov</string>
+    <string name="test_scheduled">Sinov 1 daqiqadan keyin. Telefonni qulflang va kuting.</string>
+    <string name="test_offer_title">Hozir sinab koʻrasizmi?</string>
+    <string name="test_offer_body">Telefonni qulflang: 1 daqiqadan keyin budilnik topshirigʻi bilan rostdan chalinadi, ertaga unga ishonasiz. Seriyaga taʼsir qilmaydi.</string>
+    <string name="test_offer_go">1 daqiqadan keyin sinash</string>
 </resources>
 

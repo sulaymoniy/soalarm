@@ -47,6 +47,29 @@ object AlarmScheduler {
         SmartWake.cancel(context, alarmId)
     }
 
+    // ---- "Test it now" ----------------------------------------------------------------------
+
+    /** How far ahead "Test it now" rings: time to lock the phone. */
+    const val TEST_DELAY_MS = 60_000L
+    private const val TEST_SOUND = "test_sound"
+
+    /**
+     * Rings [alarm] for real in about a minute (lock screen, sound, challenge) under the preview
+     * id, so nothing is logged and the streak is untouched. Returns when it will ring.
+     */
+    fun scheduleTest(context: Context, alarm: Alarm, inMs: Long = TEST_DELAY_MS): Long {
+        val at = System.currentTimeMillis() + inMs
+        RingExtras.save(context, RingExtras.PREVIEW_ID, RingExtras.from(alarm, preview = true))
+        schedulePrefs(context).edit { putString(TEST_SOUND, alarm.soundUri) }
+        scheduleAt(context, RingExtras.PREVIEW_ID, at)
+        return at
+    }
+
+    /** The test's time came (see [scheduleTest]). */
+    fun fireTest(context: Context) {
+        AlarmService.start(context, RingExtras.PREVIEW_ID, schedulePrefs(context).getString(TEST_SOUND, null), com.sulaymoniy.soalarm.i18n.str(com.sulaymoniy.soalarm.R.string.test_ring_label))
+    }
+
     // ---- Next-trigger store (device-protected, so missed alarms can ring before unlock) ----
 
     data class Stored(val id: Long, val soundUri: String?, val label: String)

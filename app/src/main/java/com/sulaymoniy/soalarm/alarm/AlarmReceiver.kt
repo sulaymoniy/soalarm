@@ -21,6 +21,11 @@ class AlarmReceiver : BroadcastReceiver() {
         if (intent.action != AlarmScheduler.ACTION_FIRE) return
         val alarmId = intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID, -1L)
         if (alarmId < 0) return
+        // "Test it now": not a saved alarm, nothing to reschedule.
+        if (alarmId == RingExtras.PREVIEW_ID) {
+            AlarmScheduler.fireTest(context)
+            return
+        }
 
         // Smart wake: an early ring for this alarm already happened, so the set-time fire only
         // reschedules. (The early ring itself carries EXTRA_SMART and always rings.)

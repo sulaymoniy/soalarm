@@ -138,6 +138,7 @@ fun SoAlarmRoot(
     val prefs = remember { com.sulaymoniy.soalarm.settings.Prefs.get(context) }
     var showIntro by rememberSaveable { mutableStateOf(false) }
     var allSet by remember { mutableStateOf(false) }
+    var testOffer by remember { mutableStateOf<Alarm?>(null) }
     var showStory by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(alarms) {
         val list = alarms ?: return@LaunchedEffect
@@ -167,11 +168,28 @@ fun SoAlarmRoot(
             if (alarm != null) {
                 vm.save(alarm) { }
                 allSet = true
+                testOffer = alarm
             }
         })
         return
     }
     if (allSet) AllSetCelebration(onDone = { allSet = false })
+    // "Test it now" after the first alarm, so it's trusted before tomorrow.
+    testOffer?.takeIf { !allSet }?.let { first ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { testOffer = null },
+            title = { Text(str(R.string.test_offer_title)) },
+            text = { Text(str(R.string.test_offer_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    com.sulaymoniy.soalarm.alarm.AlarmScheduler.scheduleTest(context, first)
+                    testOffer = null
+                    scope.launch { snackbar.showSnackbar(str(R.string.test_scheduled)) }
+                }) { Text(str(R.string.test_offer_go)) }
+            },
+            dismissButton = { TextButton(onClick = { testOffer = null }) { Text(str(R.string.not_now)) } },
+        )
+    }
 
     // null = list, 0 = new alarm, otherwise the id being edited.
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -330,6 +348,10 @@ fun SoAlarmRoot(
                 when (action) {
                     CardAction.Delete -> deleteWithUndo(alarm)
                     CardAction.Preview -> AlarmService.preview(context, alarm)
+                    CardAction.Test -> {
+                        com.sulaymoniy.soalarm.alarm.AlarmScheduler.scheduleTest(context, alarm)
+                        scope.launch { snackbar.showSnackbar(str(R.string.test_scheduled)) }
+                    }
                     CardAction.SkipOnce -> vm.skipOnce(alarm) { showRingsIn(it) }
                     CardAction.UndoSkip -> vm.undoSkip(alarm) { showRingsIn(it) }
                     CardAction.Duplicate -> vm.duplicate(alarm) { openAfterSave = it }
@@ -688,7 +710,7 @@ private fun AlarmCard(
     }
 }
 
-enum class CardAction { Delete, Preview, SkipOnce, UndoSkip, Duplicate }
+enum class CardAction { Delete, Preview, Test, SkipOnce, UndoSkip, Duplicate }
 
 /** When the soonest enabled alarm rings, or null when none is on. */
 private object NextAlarmHeader {

@@ -61,6 +61,7 @@ private fun MenuItem(icon: Int, text: String, color: Color = Color.Unspecified, 
 @Composable
 fun AlarmMenuItems(enabled: Boolean, skipping: Boolean, onPick: (CardAction) -> Unit) {
     MenuItem(R.drawable.ms_graphic_eq, str(R.string.preview_alarm)) { onPick(CardAction.Preview) }
+    MenuItem(R.drawable.ms_alarm, str(R.string.test_it_now)) { onPick(CardAction.Test) }
     if (enabled) {
         if (skipping) {
             MenuItem(R.drawable.ms_undo, str(R.string.don_t_skip)) { onPick(CardAction.UndoSkip) }
