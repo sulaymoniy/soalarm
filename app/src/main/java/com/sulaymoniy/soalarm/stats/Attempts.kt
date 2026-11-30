@@ -64,6 +64,8 @@ object Attempts {
         val start = p.getLong("start", now)
         p.edit(commit = true) { clear() }
         val ms = (now - start).coerceAtLeast(0)
+        // On-device challenge stats (6.3): real alarms only, never previews or tests.
+        if (source == Source.RING) ChallengeStats.record(context, type, outcome, ms)
         if (kit) appendCsv(context, now, type, source, outcome, ms)
         synchronized(values) { values.clear() }
         return true

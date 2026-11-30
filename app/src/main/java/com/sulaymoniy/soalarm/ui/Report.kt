@@ -230,6 +230,38 @@ private fun WakeReport(weekDays: List<LocalDate>, onDaily: () -> Unit) {
         dayName(d) to (l?.let { timeOf(it.dismissedAt) + " · " + (if (it.snoozesUsed == 0) str(R.string.no_snooze) else str(R.string.snoozed)) } ?: "–")
     })
     Button(onClick = onDaily, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.view_daily_report)) }
+    YourChallenges()
+}
+
+/** Report → Wake up: how each challenge goes on real alarms (from the phone's own stats). */
+@Composable
+private fun YourChallenges() {
+    val context = LocalContext.current
+    val stats = remember { com.sulaymoniy.soalarm.stats.ChallengeStats.all(context).filter { it.completed > 0 } }
+    if (stats.isEmpty()) return
+    ChartTitle(str(R.string.your_challenges), str(R.string.your_challenges_info))
+    val fastest = stats.minByOrNull { it.typicalMs }
+    val slowest = stats.maxByOrNull { it.typicalMs }
+    if (stats.size > 1 && fastest != null && slowest != null) {
+        BigNumbers(
+            str(R.string.fastest_challenge) to ChallengeSteps.title(fastest.type),
+            str(R.string.slowest_challenge) to ChallengeSteps.title(slowest.type),
+        )
+    }
+    DailyList(stats.sortedBy { it.typicalMs }.map { s ->
+        val rates = buildList {
+            if (s.fallback > 0) add(str(R.string.fallback_pct, (s.fallbackRate * 100).toInt()))
+            if (s.abandoned > 0) add(str(R.string.gave_up_pct, (s.abandonRate * 100).toInt()))
+        }
+        ChallengeSteps.title(s.type) to (listOf(durationText(s.typicalMs)) + rates).joinToString(" · ")
+    })
+}
+
+/** "45 s" or "2 min 10 s". */
+@Composable
+private fun durationText(ms: Long): String {
+    val s = (ms / 1000).toInt()
+    return if (s < 60) str(R.string.dur_s, s) else str(R.string.dur_min_s, s / 60, s % 60)
 }
 
 /** Wake-up time per day as dots, earlier = higher, with a dashed average line. */
