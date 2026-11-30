@@ -15,6 +15,15 @@ object ChallengeStats {
     /** Completion times kept per challenge (newest last) for the "typical" time. */
     const val RECENT = 10
 
+    /** A normal morning's challenge should take 1–3 minutes; longer gets a gentle hint (6.4). */
+    const val BUDGET_MS = 3 * 60_000L
+
+    /** Completions needed before the typical time means anything. */
+    const val MIN_SAMPLES = 3
+
+    /** This challenge usually takes the user longer than [BUDGET_MS]. */
+    fun overBudget(s: Stats): Boolean = s.recentMs.size >= MIN_SAMPLES && s.typicalMs > BUDGET_MS
+
     data class Stats(
         val type: String,
         val tries: Int,

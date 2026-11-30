@@ -2605,5 +2605,7 @@
     <string name="gave_up_pct">брошено %1$d%%</string>
     <string name="dur_s">%1$d с</string>
     <string name="dur_min_s">%1$d мин %2$d с</string>
+    <string name="time_budget_level">%1$s обычно занимает у вас %2$d мин. Попробовать уровень полегче?</string>
+    <string name="time_budget_swap">%1$s обычно занимает у вас %2$d мин. Выбрать задание побыстрее?</string>
 </resources>
 

@@ -32,4 +32,12 @@ class ChallengeStatsTest {
         assertEquals(0.25f, s.abandonRate, 0.001f)
         assertEquals(3, s.completed)
     }
+
+    @Test
+    fun overBudgetNeedsThreeSlowMornings() {
+        assertEquals(false, ChallengeStats.overBudget(stats(listOf(240_000, 240_000))))
+        assertEquals(true, ChallengeStats.overBudget(stats(listOf(240_000, 200_000, 250_000))))
+        // One slow morning among quick ones isn't "usually".
+        assertEquals(false, ChallengeStats.overBudget(stats(listOf(60_000, 70_000, 400_000))))
+    }
 }

@@ -2523,5 +2523,7 @@
     <string name="gave_up_pct">stopped %1$d%%</string>
     <string name="dur_s">%1$d s</string>
     <string name="dur_min_s">%1$d min %2$d s</string>
+    <string name="time_budget_level">%1$s usually takes you %2$d min. Try an easier level?</string>
+    <string name="time_budget_swap">%1$s usually takes you %2$d min. Want a quicker challenge?</string>
 </resources>
 

@@ -483,6 +483,23 @@ fun AlarmEditorScreen(
                     },
                 )
             }
+            // Time budget: a challenge that usually takes this user over 3 minutes gets a gentle hint.
+            val slow = remember(steps) {
+                steps.withIndex().firstNotNullOfOrNull { (i, s) ->
+                    com.sulaymoniy.soalarm.stats.ChallengeStats.get(context, s.type)
+                        .takeIf { com.sulaymoniy.soalarm.stats.ChallengeStats.overBudget(it) }?.let { i to it }
+                }
+            }
+            slow?.let { (i, s) ->
+                val minutes = ((s.typicalMs + 30_000) / 60_000).toInt()
+                val hasLevels = s.type == com.sulaymoniy.soalarm.data.Challenge.MATH ||
+                    s.type == com.sulaymoniy.soalarm.data.Challenge.PUSHUPS || s.type == com.sulaymoniy.soalarm.data.Challenge.STAIRS
+                Text(
+                    str(if (hasLevels) R.string.time_budget_level else R.string.time_budget_swap, ChallengeSteps.title(s.type), minutes),
+                    color = TextSoft, fontSize = 13.sp,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp).clickable { draftStep = ""; flow = "edit:$i" },
+                )
+            }
 
             // Wake-up check, prevent power-off
             SectionHeader(str(R.string.after_it_rings), Modifier.revealOnScroll(reveal))

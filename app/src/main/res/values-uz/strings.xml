@@ -2489,5 +2489,7 @@
     <string name="gave_up_pct">toʻxtatilgan %1$d%%</string>
     <string name="dur_s">%1$d s</string>
     <string name="dur_min_s">%1$d daq %2$d s</string>
+    <string name="time_budget_level">%1$s odatda sizda %2$d daqiqa oladi. Osonroq darajani sinab koʻrasizmi?</string>
+    <string name="time_budget_swap">%1$s odatda sizda %2$d daqiqa oladi. Tezroq topshiriq tanlaysizmi?</string>
 </resources>
 
