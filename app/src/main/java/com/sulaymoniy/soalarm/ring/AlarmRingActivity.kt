@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -272,6 +273,18 @@ private enum class RingMode { Intro, Demo, Camera, Math, HardMath, AlarmMath, Sc
 
 /** The navy of the "Roger that!" button. */
 private val Navy = com.sulaymoniy.soalarm.ui.theme.RogerNavy
+private val RogerPeach = com.sulaymoniy.soalarm.ui.theme.FirstLight
+private val RogerText = Color(0xFF14213D)
+
+/**
+ * Text on the ringing screen grows with the user's font size only up to 1.3×: bigger would
+ * clip the clock and the buttons, and these are already large.
+ */
+@Composable
+private fun cappedSp(base: Float, maxScale: Float = 1.3f): androidx.compose.ui.unit.TextUnit {
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    return (base * minOf(scale, maxScale) / scale).sp
+}
 
 @Composable
 private fun RingScreen(
@@ -668,13 +681,15 @@ internal fun RingIntro(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                 )
             }
+            // Half-asleep eyes: "Roger that!" is the brightest thing on the screen (peach, dark
+            // text, 80 dp tall), and Snooze sits well apart so it can't be hit by mistake.
             Button(
                 onClick = onRoger,
-                colors = ButtonDefaults.buttonColors(containerColor = Navy, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = RogerPeach, contentColor = RogerText),
                 shape = MaterialTheme.shapes.large,
-                modifier = Modifier.fillMaxWidth().height(68.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
             ) {
-                Text(str(R.string.roger_that), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(str(R.string.roger_that), fontSize = cappedSp(26f), fontWeight = FontWeight.Bold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
             if (snoozesLeft > 0) {
                 OutlinedButton(
@@ -682,9 +697,9 @@ internal fun RingIntro(
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.7f)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
                     shape = MaterialTheme.shapes.large,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(54.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp).heightIn(min = 56.dp),
                 ) {
-                    Text(str(R.string.x_snooze, circled(snoozesLeft)), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text(str(R.string.x_snooze, circled(snoozesLeft)), fontSize = cappedSp(18f), fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }
@@ -709,11 +724,11 @@ private fun RingClock() {
     }
     val steady = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false), fontFeatureSettings = "tnum")
     Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) {
-        Text(texts.first, color = Color.White.copy(alpha = 0.9f), fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, style = steady)
+        Text(texts.first, color = Color.White.copy(alpha = 0.9f), fontSize = cappedSp(20f, 1f), fontWeight = FontWeight.Medium, maxLines = 1, style = steady)
     }
     // The time is always sharp, big and white: no blur, no overlay.
     Box(Modifier.height(112.dp), contentAlignment = Alignment.Center) {
-        Text(texts.second, color = Color.White, fontSize = 96.sp, fontWeight = FontWeight.Bold, lineHeight = 100.sp, maxLines = 1, style = steady)
+        Text(texts.second, color = Color.White, fontSize = cappedSp(96f, 1f), fontWeight = FontWeight.Bold, lineHeight = cappedSp(100f, 1f), maxLines = 1, style = steady)
     }
 }
 
@@ -730,8 +745,8 @@ private fun AlarmTitle(title: String) {
             Text(
                 title,
                 color = Color.White,
-                fontSize = 26.sp,
-                lineHeight = 34.sp,
+                fontSize = cappedSp(26f, 1f),
+                lineHeight = cappedSp(34f, 1f),
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
