@@ -18,8 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -81,9 +80,12 @@ fun ReliabilityScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),
             )
-            items.forEachIndexed { i, item ->
-                if (i > 0) HorizontalDivider()
-                ReliabilityRow(item, onFix = { item.fix(context) }, onMarkDone = { item.markDone?.invoke(); refresh++ })
+            // The same cards as Settings.
+            SettingsCard {
+                items.forEachIndexed { i, item ->
+                    if (i > 0) CardDivider()
+                    ReliabilityRow(item, onFix = { item.fix(context) }, onMarkDone = { item.markDone?.invoke(); refresh++ })
+                }
             }
         }
     }
@@ -91,30 +93,28 @@ fun ReliabilityScreen(onBack: () -> Unit) {
 
 @Composable
 private fun ReliabilityRow(item: ReliabilityItem, onFix: () -> Unit, onMarkDone: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    // Check mark and text on one line; the buttons under the text, so long steps get the
+    // full width (they were squeezed into a narrow column next to the buttons).
+    Row(Modifier.fillMaxWidth().padding(16.dp)) {
         Text(
             if (item.done) "✓" else "•",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = if (item.done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (item.done) com.sulaymoniy.soalarm.ui.theme.FirstLight else com.sulaymoniy.soalarm.ui.theme.TextSoft,
+            modifier = Modifier.width(28.dp),
         )
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-            Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(item.title, color = com.sulaymoniy.soalarm.ui.theme.TextMain, fontSize = 16.sp, fontWeight = FontWeight.Medium)
             if (item.steps != null) {
-                Text(item.steps, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(item.steps, color = com.sulaymoniy.soalarm.ui.theme.TextSoft, fontSize = 13.sp)
             }
-        }
-        if (!item.done) {
-            if (item.manual) {
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    FilledTonalButton(onClick = onFix) { Text(stringResource(R.string.rel_samsung_button)) }
-                    OutlinedButton(onClick = onMarkDone) { Text(stringResource(R.string.reliability_mark_done)) }
+            if (!item.done) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = onFix) {
+                        Text(stringResource(if (item.manual) R.string.rel_samsung_button else R.string.reliability_fix))
+                    }
+                    if (item.manual) TextButton(onClick = onMarkDone) { Text(stringResource(R.string.reliability_mark_done)) }
                 }
-            } else {
-                FilledTonalButton(onClick = onFix) { Text(stringResource(R.string.reliability_fix)) }
             }
         }
     }

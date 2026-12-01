@@ -107,14 +107,13 @@ fun ActivityPage(
 
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                ActivityPeriod.entries.forEachIndexed { i, p ->
-                    SegmentedButton(
+            // The same chips as Report's Wake up / Sleep / Run / Habit.
+            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ActivityPeriod.entries.forEach { p ->
+                    androidx.compose.material3.FilterChip(
                         selected = period == p,
                         onClick = { period = p; anchor = LocalDate.now() },
-                        shape = SegmentedButtonDefaults.itemShape(i, ActivityPeriod.entries.size),
-                        colors = SegmentedButtonDefaults.colors(activeContainerColor = FirstLight, activeContentColor = MaterialTheme.colorScheme.onPrimary),
-                        label = { Text(p.short, maxLines = 1) },
+                        label = { Text(p.short, maxLines = 1, softWrap = false) },
                     )
                 }
             }
