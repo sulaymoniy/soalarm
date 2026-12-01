@@ -60,10 +60,11 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
         .collectAsState(initial = emptyList())
     LaunchedEffect(Unit) {
         com.sulaymoniy.soalarm.sound.SoAlarmSounds.playJingle(context)
-        delay(3_000)
+        // A short moment, then on with the day (and never left on the lock screen).
+        delay(1_500)
         ready = true
-        delay(6_000)
-        if (!stay) onClose() // don't stay on the lock screen forever
+        delay(4_500)
+        if (!stay) onClose()
     }
     Box(
         Modifier
@@ -79,25 +80,19 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
         ) {
             com.sulaymoniy.soalarm.ui.Bubo(if (result.broken) com.sulaymoniy.soalarm.ui.BuboMood.SAD else com.sulaymoniy.soalarm.ui.BuboMood.CHEERING, 72.dp)
             SteamStreak(count = result.current, size = 220.dp, animate = true, celebrate = !result.broken)
-            if (promise != null) {
+            // One short line, never a wall of stats: a new soap if one was earned, else the promise.
+            val line = result.newSoap?.let { str(R.string.bar_used_up_new_soap_unlocked, it) }
+                ?: promise?.let { str(R.string.today_you_promised_x, it) }
+            if (line != null) {
                 Text(
-                    str(R.string.today_you_promised_x, promise),
-                    color = Color.White.copy(alpha = 0.85f),
+                    line,
+                    color = if (result.newSoap != null) FirstLight else Color.White.copy(alpha = 0.85f),
+                    fontWeight = if (result.newSoap != null) FontWeight.SemiBold else FontWeight.Normal,
                     textAlign = TextAlign.Center,
+                    maxLines = 2,
                     modifier = Modifier.padding(top = 16.dp),
                 )
             }
-            result.newSoap?.let {
-                Text(
-                    str(R.string.bar_used_up_new_soap_unlocked, it),
-                    color = FirstLight,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
-            Spacer(Modifier.height(28.dp))
-            WeekRow(result.week)
             Spacer(Modifier.height(36.dp))
             Box(Modifier.height(56.dp)) {
                 if (ready) {
@@ -128,30 +123,6 @@ fun StreakCelebration(result: StreakResult, promise: String?, onClose: () -> Uni
                     color = Color.White,
                     onOpen = { stay = true },
                 )
-            }
-        }
-    }
-}
-
-/** Mon..Sun of this week: filled = done, ring = today. */
-@Composable
-private fun WeekRow(done: List<Boolean>) {
-    val today = LocalDate.now().dayOfWeek
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        DayOfWeek.entries.forEachIndexed { i, day ->
-            val isDone = done.getOrElse(i) { false }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(day.getDisplayName(TextStyle.NARROW, Locale.getDefault()), color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
-                Box(
-                    Modifier
-                        .padding(top = 4.dp)
-                        .size(30.dp)
-                        .background(if (isDone) Color(0xFFF5EFE8) else Color.White.copy(alpha = 0.12f), CircleShape)
-                        .then(if (day == today) Modifier.border(2.dp, FirstLight, CircleShape) else Modifier),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (isDone) Text("✓", color = Color(0xFF2A2730), fontWeight = FontWeight.Bold)
-                }
             }
         }
     }
