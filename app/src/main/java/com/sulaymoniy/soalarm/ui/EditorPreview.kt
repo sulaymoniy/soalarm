@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -70,7 +71,8 @@ fun EditorPreview(
             contentAlignment = Alignment.Center,
         ) {
             val scale = maxWidth / PHONE_W
-            Box(Modifier.requiredSize(PHONE_W, PHONE_H).graphicsLayer { scaleX = scale; scaleY = scale }) {
+            // A picture for TalkBack too: its tiny buttons aren't read out (the frame is "Preview alarm").
+            Box(Modifier.requiredSize(PHONE_W, PHONE_H).graphicsLayer { scaleX = scale; scaleY = scale }.clearAndSetSemantics { }) {
                 RingIntro(
                     extras = extras,
                     promise = promise.ifBlank { str(R.string.preview_promise_placeholder) },
@@ -80,7 +82,7 @@ fun EditorPreview(
                 )
             }
             // The preview is a picture: taps go to the full preview, not its buttons.
-            Box(Modifier.fillMaxSize().clickable(onClick = onOpenPreview))
+            Box(Modifier.fillMaxSize().clickable(onClick = onOpenPreview).clearAndSetSemantics { })
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(str(R.string.wake_up_challenges), color = TextSoft, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

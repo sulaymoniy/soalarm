@@ -33,7 +33,13 @@ fun BottomTabs(selected: Tab, onSelect: (Tab) -> Unit) {
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 icon = { AnimatedTabIcon(tab, tab == selected, androidx.compose.material3.LocalContentColor.current) },
-                label = { FitText(tab.label, maxSize = 12.sp, minSize = 10.sp) },
+                label = {
+                    // Grows with the system font only up to 1.3x: at the largest size the five
+                    // labels ("Settings", "Настройки") were cut off.
+                    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                    val cap = minOf(scale, 1.3f) / scale
+                    FitText(tab.label, maxSize = (12f * cap).sp, minSize = (9f * cap).sp)
+                },
                 alwaysShowLabel = true,
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = FirstLight,

@@ -2608,12 +2608,12 @@
     <string name="time_budget_level">%1$s обычно занимает у вас %2$d мин. Попробовать уровень полегче?</string>
     <string name="time_budget_swap">%1$s обычно занимает у вас %2$d мин. Выбрать задание побыстрее?</string>
     <string name="adaptive_title">Предлагать смену уровня</string>
-    <string name="adaptive_desc">5 быстрых утр подряд — предложит уровень сложнее, частый запасной вариант — полегче. Сам не меняет.</string>
+    <string name="adaptive_desc">После 5 быстрых утр предложит уровень сложнее, при частом запасном варианте — легче.</string>
     <string name="advice_harder">5 быстрых утр подряд: %1$s. Попробовать %2$s?</string>
     <string name="advice_easier">%1$s: запасной вариант понадобился в 3 из последних 5 утр. Попробовать %2$s?</string>
     <string name="advice_change">Изменить</string>
     <string name="surprise_title">Удиви меня</string>
-    <string name="surprise_desc">Каждое утро одно из этих заданий, выбранное случайно, чтобы утро не стало привычкой на автомате.</string>
+    <string name="surprise_desc">Каждое утро — одно из этих заданий наугад, чтобы утро не шло на автомате.</string>
     <string name="challenge_x_of_y">%1$d из %2$d</string>
     <string name="tip_idle_wash">Поднесите руку к камере и включите свет.</string>
     <string name="tip_idle_pushups">Положите телефон на пол боком, чтобы вы были видны целиком.</string>
