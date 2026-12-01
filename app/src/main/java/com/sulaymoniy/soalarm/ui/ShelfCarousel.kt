@@ -60,6 +60,12 @@ class ShelfItem(
 )
 
 /**
+ * True while the shelf slides or a book swings: covers pause their own animations then, so
+ * the movement stays smooth (a cover's demo redrawing every frame made sliding stutter).
+ */
+val LocalShelfMoving = androidx.compose.runtime.compositionLocalOf { false }
+
+/**
  * Bookshelf browsing: items stand as narrow spines on a shelf; the selected one swings out in
  * 3D to show its cover while its neighbours slide aside, and the previous one swings back.
  * Drag or fling to browse (snaps to items), tap a spine to open it. Only the items on screen
@@ -98,7 +104,7 @@ fun ShelfCarousel(
                 modifier = Modifier.fillMaxWidth().height(height + 16.dp),
             ) {
                 itemsIndexed(items, key = { _, it -> it.key }) { i, item ->
-                    ShelfBook(item, open = i == selected, spineWidth, coverWidth, height) { onSelect(i) }
+                    ShelfBook(item, open = i == selected, scrolling = state.isScrollInProgress, spineWidth, coverWidth, height) { onSelect(i) }
                 }
             }
             // The ledge the books stand on: a soft lit edge with a shadow under it.
@@ -115,7 +121,7 @@ fun ShelfCarousel(
 }
 
 @Composable
-private fun ShelfBook(item: ShelfItem, open: Boolean, spineWidth: Dp, coverWidth: Dp, height: Dp, onClick: () -> Unit) {
+private fun ShelfBook(item: ShelfItem, open: Boolean, scrolling: Boolean, spineWidth: Dp, coverWidth: Dp, height: Dp, onClick: () -> Unit) {
     // 0 = spine on the shelf, 1 = cover facing the user. Springs are interruptible.
     val t by animateFloatAsState(
         if (open) 1f else 0f,
@@ -134,7 +140,9 @@ private fun ShelfBook(item: ShelfItem, open: Boolean, spineWidth: Dp, coverWidth
                 rotationY = 80f * (1f - t) * minOf(1f, t * 4f)
                 cameraDistance = 48f * density
                 translationY = -10.dp.toPx() * t
-                shadowElevation = 14.dp.toPx() * t
+                // A shadow only while it swings: kept at rest, it was re-rendered every frame
+                // that the cover's content animated, which cost ~5 ms a frame.
+                shadowElevation = 14.dp.toPx() * (4f * t * (1f - t)).coerceIn(0f, 1f)
                 this.shape = shape
                 clip = true
             }
@@ -152,7 +160,10 @@ private fun ShelfBook(item: ShelfItem, open: Boolean, spineWidth: Dp, coverWidth
             // The spine: hidden from TalkBack (the button above has its name).
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - t * 2f }.clearAndSetSemantics { }) { item.spine() }
         } else {
-            Box(Modifier.fillMaxSize().graphicsLayer { alpha = (t - 0.5f) * 2f }) { item.cover() }
+            val moving = scrolling || t < 0.98f
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = (t - 0.5f) * 2f }) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalShelfMoving provides moving) { item.cover() }
+            }
         }
     }
 }

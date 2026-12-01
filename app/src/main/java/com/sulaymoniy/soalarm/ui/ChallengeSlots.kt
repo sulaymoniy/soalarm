@@ -258,7 +258,8 @@ private fun ChallengeShelf(types: List<String>, unavailable: (String) -> String?
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    ChallengeDemo(type, 150.dp, caption = false, modifier = if (reason == null) Modifier else Modifier.alpha(0.4f))
+                    // Still while the shelf moves, so sliding stays smooth; it plays once it stops.
+                    ChallengeDemo(type, 150.dp, caption = false, animate = !LocalShelfMoving.current, modifier = if (reason == null) Modifier else Modifier.alpha(0.4f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(ChallengeSteps.title(type), color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                         if (locked) com.sulaymoniy.soalarm.pro.ProBadge(Modifier.padding(start = 8.dp))
