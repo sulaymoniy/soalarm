@@ -3,6 +3,7 @@ package com.sulaymoniy.soalarm
 import androidx.compose.foundation.background
 import android.content.Intent
 import android.os.Bundle
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -38,7 +39,8 @@ class MainActivity : ComponentActivity() {
             SoAlarmTheme {
               NightBackground { com.sulaymoniy.soalarm.ui.UndoHost {
                 // Wind-down, or night (bedtime → next alarm): the app is dimmed for eyes in bed.
-                val dim by androidx.compose.runtime.produceState(dimNow()) {
+                val dimChanges by com.sulaymoniy.soalarm.sleep.NightDim.changes.collectAsState()
+                val dim by androidx.compose.runtime.produceState(dimNow(), dimChanges) {
                     while (true) {
                         value = dimNow()
                         kotlinx.coroutines.delay(60_000)

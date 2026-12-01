@@ -16,6 +16,9 @@ object NightDim {
     private const val BAND_END = 11 * 60
     private val LOOKAHEAD: Duration = Duration.ofHours(16)
 
+    /** Bumped when the setting changes, so the app's dimming follows at once (not after a minute). */
+    val changes = kotlinx.coroutines.flow.MutableStateFlow(0)
+
     fun isNight(now: ZonedDateTime, nextAlarm: ZonedDateTime?, goalMin: Int): Boolean {
         val m = now.hour * 60 + now.minute
         val inBand = m >= BAND_START || m < BAND_END
