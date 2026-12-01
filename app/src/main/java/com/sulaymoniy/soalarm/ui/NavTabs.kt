@@ -36,9 +36,10 @@ fun BottomTabs(selected: Tab, onSelect: (Tab) -> Unit) {
                 label = {
                     // Grows with the system font only up to 1.3x: at the largest size the five
                     // labels ("Settings", "Настройки") were cut off.
-                    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                    val cap = minOf(scale, 1.3f) / scale
-                    FitText(tab.label, maxSize = (12f * cap).sp, minSize = (9f * cap).sp)
+                    // Through dp, so Android 14's non-linear font scaling is undone exactly.
+                    val d = androidx.compose.ui.platform.LocalDensity.current
+                    val k = minOf(d.fontScale, 1.3f)
+                    FitText(tab.label, maxSize = with(d) { androidx.compose.ui.unit.Dp(12f * k).toSp() }, minSize = with(d) { androidx.compose.ui.unit.Dp(9f * k).toSp() })
                 },
                 alwaysShowLabel = true,
                 colors = NavigationBarItemDefaults.colors(

@@ -282,8 +282,9 @@ private val RogerText = Color(0xFF14213D)
  */
 @Composable
 private fun cappedSp(base: Float, maxScale: Float = 1.3f): androidx.compose.ui.unit.TextUnit {
-    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-    return (base * minOf(scale, maxScale) / scale).sp
+    // Through dp, so Android 14's non-linear font scaling (big text grows less) is undone exactly.
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    return with(density) { (base * minOf(density.fontScale, maxScale)).dp.toSp() }
 }
 
 @Composable
