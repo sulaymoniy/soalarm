@@ -36,7 +36,7 @@ android {
         // The level Google Play requires for new apps and updates (Android 16, since Aug 31 2026).
         targetSdk = 36
         // Raise versionCode by 1 for every build you upload (Galaxy Store and Google Play).
-        versionCode = 12
+        versionCode = 13
         versionName = "1.0.0"
         // Beta: every tester has SoAlarm Pro. Turned off for store builds once Play Billing is
         // connected. -PbetaAllPro=false builds a free-plan APK to try the locks.
