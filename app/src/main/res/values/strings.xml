@@ -2550,5 +2550,7 @@
     <string name="test_offer_title">Test it now?</string>
     <string name="test_offer_body">Lock your phone: in 1 minute your alarm rings for real, with its challenge, so you can trust it tomorrow. It doesn\'t count for your streak.</string>
     <string name="test_offer_go">Test in 1 minute</string>
+    <string name="night_dim_title">Dim at night</string>
+    <string name="night_dim_desc">Between your bedtime and your next alarm, SoAlarm opens darker, for setting alarms in bed.</string>
 </resources>
 

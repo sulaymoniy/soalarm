@@ -182,6 +182,11 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getInt("wind_down_lead", 30)
         set(value) = sp.edit { putInt("wind_down_lead", value) }
 
+    /** Night-friendly: the app opens dimmed between bedtime and the next alarm (on by default). */
+    var nightDim: Boolean
+        get() = sp.getBoolean("night_dim", true)
+        set(value) = sp.edit { putBoolean("night_dim", value) }
+
     /** The planned wind-down period (epoch ms), kept for dimming and the widget. */
     var windDownFrom: Long
         get() = sp.getLong("wind_down_from", 0)

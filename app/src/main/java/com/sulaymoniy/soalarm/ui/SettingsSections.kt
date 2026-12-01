@@ -148,6 +148,9 @@ fun SleepSection(prefs: Prefs, onWindDown: () -> Unit) {
         CardDivider()
         ValueRow(str(R.string.bedtime_promise_reminder), if (remind) AlarmTime.formatTime(context, time.hour, time.minute) else str(R.string.off_2), onClick = { sheet = "remind" })
         CardDivider()
+        var nightDim by remember { mutableStateOf(prefs.nightDim) }
+        SwitchRow(str(R.string.night_dim_title), nightDim, { nightDim = it; prefs.nightDim = it }, str(R.string.night_dim_desc))
+        CardDivider()
         ValueRow(str(R.string.how_sleep_tracking_works), null, onClick = { sheet = "how" })
     }
     when (sheet) {

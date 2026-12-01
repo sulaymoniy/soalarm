@@ -2632,5 +2632,7 @@
     <string name="test_offer_title">Проверить сейчас?</string>
     <string name="test_offer_body">Заблокируйте телефон: через 1 минуту будильник зазвонит по-настоящему, с заданием, чтобы завтра вы были в нём уверены. На серию это не влияет.</string>
     <string name="test_offer_go">Проверить через 1 минуту</string>
+    <string name="night_dim_title">Затемнять ночью</string>
+    <string name="night_dim_desc">Между отбоем и следующим будильником SoAlarm открывается темнее — удобно ставить будильник в постели.</string>
 </resources>
 

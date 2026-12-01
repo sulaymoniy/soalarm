@@ -37,9 +37,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             SoAlarmTheme {
               NightBackground { com.sulaymoniy.soalarm.ui.UndoHost {
-                val dim by androidx.compose.runtime.produceState(com.sulaymoniy.soalarm.sleep.WindDown.isActive(this@MainActivity)) {
+                // Wind-down, or night (bedtime → next alarm): the app is dimmed for eyes in bed.
+                val dim by androidx.compose.runtime.produceState(dimNow()) {
                     while (true) {
-                        value = com.sulaymoniy.soalarm.sleep.WindDown.isActive(this@MainActivity)
+                        value = dimNow()
                         kotlinx.coroutines.delay(60_000)
                     }
                 }
@@ -55,7 +56,7 @@ class MainActivity : ComponentActivity() {
                 com.sulaymoniy.soalarm.pro.PaywallHost()
                 // Wind-down: everything a little darker (touches pass through).
                 if (dim) androidx.compose.foundation.layout.Box(
-                    androidx.compose.ui.Modifier.matchParentSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.35f)),
+                    androidx.compose.ui.Modifier.matchParentSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f)),
                 )
               }
               }
@@ -76,5 +77,15 @@ class MainActivity : ComponentActivity() {
         if (RingState.resumeIfInterrupted(this)) {
             startActivity(AlarmRingActivity.intent(this))
         }
+    }
+
+    private fun dimNow(): Boolean {
+        if (com.sulaymoniy.soalarm.sleep.WindDown.isActive(this)) return true
+        val prefs = com.sulaymoniy.soalarm.settings.Prefs.get(this)
+        if (!prefs.nightDim) return false
+        val next = com.sulaymoniy.soalarm.alarm.AlarmScheduler.nextStoredTrigger(this)?.let {
+            java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault())
+        }
+        return com.sulaymoniy.soalarm.sleep.NightDim.isNight(java.time.ZonedDateTime.now(), next, prefs.windDownGoalMin)
     }
 }

@@ -94,6 +94,14 @@ object AlarmScheduler {
         }
     }
 
+    /** When the soonest scheduled alarm rings (epoch ms), or null; cheap enough for the UI thread. */
+    fun nextStoredTrigger(context: Context, nowWall: Long = System.currentTimeMillis()): Long? =
+        schedulePrefs(context).all.entries
+            .filter { it.key.startsWith("trigger_") && it.key != "trigger_${RingExtras.PREVIEW_ID}" }
+            .mapNotNull { it.value as? Long }
+            .filter { it > nowWall }
+            .minOrNull()
+
     /** The stored sound/label for [alarmId], for ringing before the database can be read. */
     fun storedFor(context: Context, alarmId: Long): Stored? {
         val p = schedulePrefs(context)

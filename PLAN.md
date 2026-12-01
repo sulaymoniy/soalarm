@@ -78,7 +78,7 @@ Goal: no 1★ "it didn't work" reviews; a normal morning takes ~1–3 minutes; e
   - _Dec 1, fresh install on the emulator (the phone was disconnected, and a fresh install there would wipe its data): 14 taps from launch to the saved 7:00 alarm (story 4, welcome, account, pick, 2 permission dialogs, next, done); every screen responds at once. At a reading pace (~3–4 s a screen) that is about 40–45 s, under 60 s. Exact alarms and full-screen were already granted._
 - [x] **6.10 "Test it now"**: after the first alarm is saved (and from the alarm menu), offer a 1-minute real test (lock screen, sound, challenge) so the user trusts it before tomorrow. Logs nothing, keeps the streak untouched.
 - [x] **6.11 Ringing screen for half-asleep eyes**: maximum contrast, huge "Roger that!", nothing that can be misread or mis-tapped; check on a small phone and with the largest font.
-- [ ] **6.12 Night-friendly**: between the user's bedtime and wake time, the app opens dim (darker palette, no bright flashes) when setting alarms in bed.
+- [x] **6.12 Night-friendly**: between the user's bedtime and wake time, the app opens dim (darker palette, no bright flashes) when setting alarms in bed.
 - [ ] **6.13 Consistency pass**: one set of cards, buttons, colours, icons and spacing on every screen; list and fix screens that look older or different.
 - [ ] **6.14 Accessibility + languages**: big touch targets (≥ 48 dp), TalkBack labels on every control, largest font size without overlap, and every screen checked in Uzbek and Russian (long words).
 - [ ] **6.15 Wake-up moment**: after the last challenge, a short rewarding moment (steam streak + one short line), never a wall of stats; then straight to the home screen.

@@ -2516,5 +2516,7 @@
     <string name="test_offer_title">Hozir sinab koʻrasizmi?</string>
     <string name="test_offer_body">Telefonni qulflang: 1 daqiqadan keyin budilnik topshirigʻi bilan rostdan chalinadi, ertaga unga ishonasiz. Seriyaga taʼsir qilmaydi.</string>
     <string name="test_offer_go">1 daqiqadan keyin sinash</string>
+    <string name="night_dim_title">Kechasi xiralashtirish</string>
+    <string name="night_dim_desc">Uyqu vaqtingiz va keyingi budilnik oraligʻida SoAlarm qorongʻiroq ochiladi: yotgan holda budilnik qoʻyish uchun.</string>
 </resources>
 
