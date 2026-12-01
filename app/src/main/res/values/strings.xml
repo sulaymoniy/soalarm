@@ -2552,5 +2552,19 @@
     <string name="test_offer_go">Test in 1 minute</string>
     <string name="night_dim_title">Dim at night</string>
     <string name="night_dim_desc">Between your bedtime and your next alarm, SoAlarm opens darker, for setting alarms in bed.</string>
+    <string name="show_as_grid">Show as grid</string>
+    <string name="show_as_shelf">Show as shelf</string>
+    <string name="choose_this">Choose</string>
+    <string name="shelf_hint">Swipe along the shelf, tap a spine to take it out.</string>
+    <string name="soap_first">Your first soap.</string>
+    <string name="soap_earned_on">Earned after %1$d alarms, on %2$s.</string>
+    <string name="soap_earned_after">Earned after %1$d alarms.</string>
+    <string name="soap_unlocks_after">Unlocks after %1$d alarms (%2$d to go).</string>
+    <string name="soap_with_pro">Part of SoAlarm Pro.</string>
+    <string name="soap_washes_left">%1$d washes left</string>
+    <string name="show_as_list">Show as list</string>
+    <string name="show_as_albums">Show as albums</string>
+    <string name="use_this_wallpaper">Use this</string>
+    <string name="in_use_wallpaper">In use</string>
 </resources>
 

@@ -2634,5 +2634,19 @@
     <string name="test_offer_go">Проверить через 1 минуту</string>
     <string name="night_dim_title">Затемнять ночью</string>
     <string name="night_dim_desc">Между отбоем и следующим будильником SoAlarm открывается темнее — удобно ставить будильник в постели.</string>
+    <string name="show_as_grid">Сеткой</string>
+    <string name="show_as_shelf">На полке</string>
+    <string name="choose_this">Выбрать</string>
+    <string name="shelf_hint">Листайте полку, нажмите на корешок, чтобы достать.</string>
+    <string name="soap_first">Ваше первое мыло.</string>
+    <string name="soap_earned_on">Получено после %1$d будильников, %2$s.</string>
+    <string name="soap_earned_after">Получено после %1$d будильников.</string>
+    <string name="soap_unlocks_after">Откроется после %1$d будильников (осталось %2$d).</string>
+    <string name="soap_with_pro">Входит в SoAlarm Pro.</string>
+    <string name="soap_washes_left">Осталось мытья: %1$d</string>
+    <string name="show_as_list">Списком</string>
+    <string name="show_as_albums">Альбомами</string>
+    <string name="use_this_wallpaper">Выбрать</string>
+    <string name="in_use_wallpaper">Выбрано</string>
 </resources>
 

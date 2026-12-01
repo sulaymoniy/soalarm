@@ -1,5 +1,10 @@
 package com.sulaymoniy.soalarm.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -175,6 +180,10 @@ private fun EmptySlot(size: androidx.compose.ui.unit.Dp, locked: Boolean = false
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChallengePickerScreen(types: List<String>, unavailable: (String) -> String?, onPick: (String) -> Unit, onBack: () -> Unit) {
+    // The bookshelf by default; the grid for people who prefer it, and when animations are off.
+    val reduceMotion = com.sulaymoniy.soalarm.ui.theme.rememberReduceMotion()
+    val context = LocalContext.current
+    var asGrid by rememberSaveable { mutableStateOf(com.sulaymoniy.soalarm.settings.Prefs.get(context).pickerAsGrid) }
     Scaffold(
         containerColor = Color.Transparent,
         modifier = Modifier.background(NightGradient),
@@ -183,9 +192,19 @@ fun ChallengePickerScreen(types: List<String>, unavailable: (String) -> String?,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = { Text(str(R.string.choose_a_challenge)) },
                 navigationIcon = { TextButton(onClick = onBack) { Text(str(R.string.back)) } },
+                actions = {
+                    if (!reduceMotion) TextButton(onClick = {
+                        asGrid = !asGrid
+                        com.sulaymoniy.soalarm.settings.Prefs.get(context).pickerAsGrid = asGrid
+                    }) { Text(str(if (asGrid) R.string.show_as_shelf else R.string.show_as_grid)) }
+                },
             )
         },
     ) { padding ->
+        if (!asGrid && !reduceMotion) {
+            ChallengeShelf(types, unavailable, onPick, Modifier.padding(top = padding.calculateTopPadding()))
+            return@Scaffold
+        }
         // Starts below the see-through title bar (clipped there) instead of scrolling under it.
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
@@ -216,6 +235,64 @@ fun ChallengePickerScreen(types: List<String>, unavailable: (String) -> String?,
             }
         }
     }
+}
+
+/** The challenges as books on a shelf: tap a spine to see its demo, tip and "Choose". */
+@Composable
+private fun ChallengeShelf(types: List<String>, unavailable: (String) -> String?, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val pro = com.sulaymoniy.soalarm.pro.rememberPro()
+    val items = types.map { type ->
+        val reason = unavailable(type)
+        val locked = com.sulaymoniy.soalarm.pro.ProFeatures.challengeLocked(type, pro)
+        ShelfItem(
+            key = type,
+            name = ChallengeSteps.title(type),
+            color = spineColor(type),
+            spine = {
+                ShelfSpine(ChallengeSteps.title(type), icon = { Text(ChallengeSteps.icon(type), fontSize = 26.sp) })
+            },
+            cover = {
+                Column(
+                    Modifier.fillMaxSize().background(CardNavy).padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    ChallengeDemo(type, 150.dp, caption = false, modifier = if (reason == null) Modifier else Modifier.alpha(0.4f))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(ChallengeSteps.title(type), color = TextMain, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        if (locked) com.sulaymoniy.soalarm.pro.ProBadge(Modifier.padding(start = 8.dp))
+                    }
+                    Text(reason ?: demoCaption(type), color = TextSoft, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.weight(1f))
+                    Button(onClick = { onPick(type) }, enabled = reason == null, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                        Text(str(R.string.choose_this), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            },
+        )
+    }
+    Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+        ShelfCarousel(items, selected, onSelect = { selected = it }, height = 400.dp)
+        Text(
+            str(R.string.shelf_hint), color = TextSoft, fontSize = 13.sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp, start = 24.dp, end = 24.dp),
+        )
+    }
+}
+
+/** Each challenge's own spine colour (muted, so white text reads well on all of them). */
+private fun spineColor(type: String): Color = when (type) {
+    Challenge.MATH -> Color(0xFF3B5BA9)
+    Challenge.WASH -> Color(0xFF2B7A8C)
+    Challenge.SCAN -> Color(0xFF6A4E9C)
+    Challenge.STAIRS -> Color(0xFFA6552F)
+    Challenge.PUSHUPS -> Color(0xFFB03A48)
+    Challenge.WATER -> Color(0xFF2F6FA8)
+    Challenge.PROMISE -> Color(0xFFA77A1E)
+    Challenge.RUN_START -> Color(0xFF2E7D57)
+    else -> Color(0xFF34406B)
 }
 
 /**
