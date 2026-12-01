@@ -196,7 +196,7 @@ fun ChallengePickerScreen(types: List<String>, unavailable: (String) -> String?,
                     if (!reduceMotion) TextButton(onClick = {
                         asGrid = !asGrid
                         com.sulaymoniy.soalarm.settings.Prefs.get(context).pickerAsGrid = asGrid
-                    }) { Text(str(if (asGrid) R.string.show_as_shelf else R.string.show_as_grid)) }
+                    }) { ViewToggleIcon(if (asGrid) R.drawable.ms_view_carousel else R.drawable.ms_grid_view, str(if (asGrid) R.string.show_as_shelf else R.string.show_as_grid)) }
                 },
             )
         },

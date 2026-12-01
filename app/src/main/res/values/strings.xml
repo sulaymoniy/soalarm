@@ -2526,7 +2526,7 @@
     <string name="time_budget_level">%1$s usually takes you %2$d min. Try an easier level?</string>
     <string name="time_budget_swap">%1$s usually takes you %2$d min. Want a quicker challenge?</string>
     <string name="adaptive_title">Suggest level changes</string>
-    <string name="adaptive_desc">Quick 5 mornings in a row: suggests a harder level. Often the fallback: an easier one. Never changes it by itself.</string>
+    <string name="adaptive_desc">Suggests a harder level after 5 quick mornings in a row, an easier one if you often need the fallback.</string>
     <string name="advice_harder">5 quick mornings in a row with %1$s. Try %2$s?</string>
     <string name="advice_easier">%1$s needed the fallback on 3 of your last 5 mornings. Try %2$s?</string>
     <string name="advice_change">Change it</string>

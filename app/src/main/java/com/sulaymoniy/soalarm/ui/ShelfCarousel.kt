@@ -185,3 +185,12 @@ private fun Modifier.verticalLayout() = layout { measurable, constraints ->
     val p = measurable.measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxHeight, minHeight = 0, maxHeight = constraints.maxWidth))
     layout(p.height, p.width) { p.place(-(p.width - p.height) / 2, (p.width - p.height) / 2) }
 }
+
+/** The icon in a title bar that switches between the shelf and the plain view (named for TalkBack). */
+@Composable
+fun ViewToggleIcon(icon: Int, label: String) {
+    androidx.compose.material3.Icon(
+        androidx.compose.ui.res.painterResource(icon), contentDescription = label,
+        modifier = Modifier.padding(horizontal = 8.dp).width(24.dp).height(24.dp),
+    )
+}
