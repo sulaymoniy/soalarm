@@ -68,7 +68,7 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
 
     /** Include GPS routes of runs in the cloud backup (off by default). */
     var backupRoutes: Boolean
-        get() = sp.getBoolean("backup_routes", false)
+        get() = sp.getBoolean("backup_routes", true)
         set(value) = sp.edit { putBoolean("backup_routes", value) }
 
     /** Achievements already seen (null = the screen was never opened). */
