@@ -87,7 +87,10 @@ object CloudSync {
 
     class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
-            if (!FirebaseBoot.ready || Account.current() == null) return Result.success()
+            // A background run usually starts the app just for this, and Firebase starts on its
+            // own thread: wait for it (or try again later) instead of skipping the backup.
+            if (!FirebaseBoot.awaitReady()) return Result.retry()
+            if (Account.current() == null) return Result.success()
             return runCatching { CloudBackup.backup(applicationContext) }
                 .fold({ Result.success() }, { Log.w("CloudSync", "Backup failed", it); if (runAttemptCount < 5) Result.retry() else Result.failure() })
         }

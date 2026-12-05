@@ -63,6 +63,13 @@ object FirebaseBoot {
         }, "firebase-boot").start()
     }
 
+    /** Waits up to [timeoutMs] for Firebase to start (it starts on its own thread); true when it did. */
+    suspend fun awaitReady(timeoutMs: Long = 30_000): Boolean =
+        ready || kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+            while (!ready) kotlinx.coroutines.delay(200)
+            true
+        } == true
+
     /** Work that needs Firebase, run once it has started (e.g. scheduling cloud backup). */
     private val onReady = mutableListOf<(Context) -> Unit>()
 
