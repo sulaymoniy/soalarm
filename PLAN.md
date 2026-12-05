@@ -50,6 +50,7 @@ Measure before/after and report a table.
   _Nov 28: versionCode 12 built; the owner chose not to upload it. Phase 4 waits for a beta._
 
 ## Phase 4: Feedback round (≈ a week of real mornings)
+_Dec 5: no beta testers yet, so this is **owner self-testing**: the owner reports bugs as they come up, and they are fixed first (one commit each)._
 - [ ] **4.1** The owner brings tester feedback and Crashlytics crashes → fix bugs first (one commit each).
 - [ ] **4.2** One UI pass based on the most common confusion (the owner will list it). Check ru/uz and the largest font size on every changed screen.
 - [ ] ⏸ OWNER: next beta build to the Beta testers group.
@@ -91,6 +92,15 @@ Goal: no 1★ "it didn't work" reviews; a normal morning takes ~1–3 minutes; e
   - Sound packs: each section (Default, Calm, Fun, Loud, My sounds, Device) is a record-sleeve-style album: the spine shows the pack name and an icon; the cover lists the pack's sounds with ▶ preview (a small turning-disc animation while playing) and a radio to select; "Add sound" stays available on the My sounds album. PRO packs (Fun, Loud) show the PRO badge.
   - Keep the selection exactly in sync with the current wallpaper/sound of the alarm being edited; Back/Select behave as now. A "Show as list" toggle keeps the old view.
   - Check smoothness on a low-end setting (wallpaper thumbnails cached at small size; no full-size images while scrolling).
+
+## Phase 7: Launch readiness
+- [ ] **7.1** Full regression test on my phone (adb), store build: every alarm path (normal, Quick, Test it now, Preview, Surprise me, snooze, grace timer rounds, wake-up check, reboot before unlock, Direct Boot), every challenge incl. fallbacks, sign-in/backup/restore, run (GPS + treadmill), sleep, reports, Pro locks with betaAllPro on AND temporarily off, ads switch off in store, all three languages, largest font. Fix every bug found (one commit each); list anything that needs my decision.
+- [ ] **7.2** Crash sweep: adb logcat crash buffer + Crashlytics; fix root causes.
+- [ ] **7.3** Update PRIVACY_POLICY.md, docs/*.html, store/data-safety.md and store/permissions.md for everything added since they were written (challenge stats, accuracy kit, ads groundwork, Pro, Test it now, etc.); tell me which docs pages I must re-upload to GitHub Pages.
+- [ ] **7.4** In-app review prompt (Google Play In-App Review API): only after a good moment (e.g. a 3- and 7-day streak), never after a failed/abandoned challenge or a crash, at most once per ~60 days. Behind a switch, inactive outside Google Play builds.
+- [ ] **7.5** Store listing ASO: rewrite store/listing-en.md, -ru.md, -uz.md with a 30-char title, an 80-char short description and a full description that naturally use what people search (alarm clock, wake up, loud alarm, mission alarm, heavy sleeper, morning routine; and the ru/uz equivalents). Mention "the alarm you stop by washing your hand". No claims about competitors, no medical claims.
+- [ ] **7.6** Update store/screenshots.md for the new screens worth showing (bookshelf picker, Test it now, wake-up moment).
+- [ ] **7.7** Beta build: raise versionCode, build the store APK (universal) and AAB, and tell me the file paths.
 
 ## January: Google Play (owner)
 - [ ] ⏸ OWNER: Play Console account ($25) + identity verification.
