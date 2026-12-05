@@ -53,7 +53,7 @@ object CloudBackup {
 
     // ---- what was synced last (per account, on this phone only) ----
 
-    private class State(val uid: String, val synced: MutableMap<String, Synced>, var lastBackupAt: Long, var decided: Boolean, var lastError: String? = null, var offered: Boolean = false)
+    private class State(val uid: String, val synced: MutableMap<String, Synced>, var lastBackupAt: Long, var decided: Boolean, var lastError: String? = null, var offered: Boolean = false, var prefsSafe: Boolean = false)
 
     private fun stateFile(context: Context) = File(context.filesDir, "cloud_sync.json")
 
@@ -62,13 +62,14 @@ object CloudBackup {
         if (o == null || o.optString("uid") != uid) return State(uid, mutableMapOf(), 0L, false)
         val m = mutableMapOf<String, Synced>()
         o.optJSONObject("synced")?.let { s -> for (k in s.keys()) s.getJSONArray(k).let { m[k] = Synced(it.getString(0), it.getLong(1)) } }
-        return State(uid, m, o.optLong("lastBackupAt"), o.optBoolean("decided"), o.optString("lastError").takeIf { it.isNotEmpty() }, o.optBoolean("offered"))
+        // Saved before prefsSafe existed: that phone was already backing everything up.
+        return State(uid, m, o.optLong("lastBackupAt"), o.optBoolean("decided"), o.optString("lastError").takeIf { it.isNotEmpty() }, o.optBoolean("offered"), o.optBoolean("prefsSafe", true))
     }
 
     private fun save(context: Context, s: State) {
         val synced = JSONObject()
         s.synced.forEach { (k, v) -> synced.put(k, JSONArray().put(v.hash).put(v.updatedAt)) }
-        val o = JSONObject().put("uid", s.uid).put("lastBackupAt", s.lastBackupAt).put("decided", s.decided).put("lastError", s.lastError ?: "").put("offered", s.offered).put("synced", synced)
+        val o = JSONObject().put("uid", s.uid).put("lastBackupAt", s.lastBackupAt).put("decided", s.decided).put("lastError", s.lastError ?: "").put("offered", s.offered).put("prefsSafe", s.prefsSafe).put("synced", synced)
         val f = stateFile(context)
         File(f.parentFile, f.name + ".tmp").apply { writeText(o.toString()) }.renameTo(f)
     }
@@ -101,20 +102,13 @@ object CloudBackup {
     }
 
     /**
-     * True when the cloud backup is worth offering: this phone has no alarms, wake-ups or runs
-     * yet, or its newest wake-up / run is older than the backup.
+     * The restore question is answered, so backups may start. [prefsSafe] = settings, streak and
+     * soap may be uploaded too: true after a restore or when the account had no backup, false
+     * after "Not now" (see [CloudMerge.uploadable]). Only the first answer sets it.
      */
-    suspend fun cloudIsNewer(context: Context, summary: CloudSummary): Boolean = withContext(Dispatchers.IO) {
-        val db = AlarmDatabase.get(context).openHelper.readableDatabase
-        fun long(sql: String) = db.query(sql).use { if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else 0L }
-        val items = long("SELECT COUNT(*) FROM alarms") + long("SELECT COUNT(*) FROM wake_log") + long("SELECT COUNT(*) FROM runs")
-        if (items == 0L) return@withContext true
-        val newest = maxOf(long("SELECT MAX(dismissedAt) FROM wake_log"), long("SELECT MAX(endedAt) FROM runs"), long("SELECT MAX(startedAt) FROM runs"))
-        summary.lastBackupAt > newest
-    }
-
-    fun markDecided(context: Context, uid: String) {
+    fun markDecided(context: Context, uid: String, prefsSafe: Boolean) {
         val s = load(context, uid)
+        if (!s.decided) s.prefsSafe = prefsSafe
         s.decided = true
         save(context, s)
     }
@@ -163,7 +157,7 @@ object CloudBackup {
             val (rows, prefs) = withContext(Dispatchers.IO) { snapshot(context) }
             val now = System.currentTimeMillis()
             val all = rows.mapKeys { "r/" + it.key } + prefs.mapKeys { "p/" + it.key }
-            val plan = CloudMerge.plan(all.mapValues { it.value.hash }, state.synced)
+            val plan = CloudMerge.plan(CloudMerge.uploadable(all.mapValues { it.value.hash }, state.prefsSafe), state.synced)
             val ops = plan.write.map { id -> { b: com.google.firebase.firestore.WriteBatch ->
                 val d = all.getValue(id)
                 b.set(ref(uid, id), mapOf("table" to d.table, "data" to d.data, "updatedAt" to now))
@@ -270,6 +264,7 @@ object CloudBackup {
             }
         }
         state.decided = true
+        state.prefsSafe = true
         save(context, state)
         AlarmScheduler.rescheduleAll(context)
     }

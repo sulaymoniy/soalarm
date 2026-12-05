@@ -30,6 +30,14 @@ object CloudMerge {
     /** Restore: the cloud copy replaces the phone's only when it's newer (unknown local = oldest). */
     fun cloudWins(localUpdatedAt: Long?, cloudUpdatedAt: Long): Boolean = cloudUpdatedAt > (localUpdatedAt ?: 0L)
 
+    /**
+     * Ids one backup may upload. Settings files ("p/…": settings, streak, soap, promises) are
+     * left out while [prefsSafe] is false: a new phone that chose "Not now" over an existing
+     * backup would otherwise overwrite the backup's streak and settings with its fresh ones.
+     */
+    fun uploadable(current: Map<String, String>, prefsSafe: Boolean): Map<String, String> =
+        if (prefsSafe) current else current.filterKeys { !it.startsWith("p/") }
+
     /** Columns never sent: GPS routes unless the user asked for them. */
     fun excludedColumns(table: String, backupRoutes: Boolean): Set<String> =
         if (table == "runs" && !backupRoutes) setOf("route") else emptySet()

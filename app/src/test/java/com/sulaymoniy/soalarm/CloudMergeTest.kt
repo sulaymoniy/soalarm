@@ -44,4 +44,15 @@ class CloudMergeTest {
         assertTrue(CloudMerge.excludedColumns("runs", backupRoutes = true).isEmpty())
         assertTrue(CloudMerge.excludedColumns("alarms", backupRoutes = false).isEmpty())
     }
+
+    @Test
+    fun newPhoneThatSaidNotNowKeepsTheBackupsSettings() {
+        val current = mapOf("r/alarms_1" to "h1", "p/soalarm_settings" to "fresh", "p/dp_streak" to "zero")
+        // "Not now" over an existing backup: records go up, the backup's settings/streak stay.
+        assertEquals(setOf("r/alarms_1"), CloudMerge.uploadable(current, prefsSafe = false).keys)
+        // After a restore (or with no backup at all) everything is backed up.
+        assertEquals(current.keys, CloudMerge.uploadable(current, prefsSafe = true).keys)
+        // Nothing synced for the left-out files, so nothing of them is deleted either.
+        assertTrue(CloudMerge.plan(CloudMerge.uploadable(current, false), emptyMap()).delete.isEmpty())
+    }
 }

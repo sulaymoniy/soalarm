@@ -207,8 +207,8 @@ fun RestoreOffer(user: AccountInfo?, ask: Boolean = false, onAsked: () -> Unit =
     var summary by remember(user?.uid) { mutableStateOf<CloudSummary?>(null) }
     var busy by remember { mutableStateOf(false) }
     fun toast(id: Int) = android.widget.Toast.makeText(context, str(id), android.widget.Toast.LENGTH_SHORT).show()
-    fun startBackups(uid: String) {
-        CloudBackup.markDecided(context, uid)
+    fun startBackups(uid: String, prefsSafe: Boolean) {
+        CloudBackup.markDecided(context, uid, prefsSafe)
         CloudSync.start(context)
         CloudSync.now(context)
     }
@@ -229,11 +229,9 @@ fun RestoreOffer(user: AccountInfo?, ask: Boolean = false, onAsked: () -> Unit =
         onAsked()
         if (s == null) {
             if (ask) toast(R.string.acc_no_backup)
-            startBackups(uid)
-        } else if (!ask && !CloudBackup.cloudIsNewer(context, s)) {
-            // This phone already has newer data than the backup: nothing to offer.
-            startBackups(uid)
+            startBackups(uid, prefsSafe = true)
         } else {
+            // A backup exists: always offer it (a new phone may already have an alarm or two).
             if (!ask) CloudBackup.markOffered(context, uid)
             summary = s
         }
@@ -246,12 +244,14 @@ fun RestoreOffer(user: AccountInfo?, ask: Boolean = false, onAsked: () -> Unit =
                 busy = true
                 scope.launch {
                     runCatching { CloudBackup.restore(context) }
-                        .onSuccess { toast(R.string.acc_restored); summary = null; startBackups(uid) }
+                        .onSuccess { toast(R.string.acc_restored); summary = null; startBackups(uid, prefsSafe = true) }
                         .onFailure { e -> android.widget.Toast.makeText(context, authError(e) ?: str(R.string.acc_restore_failed), android.widget.Toast.LENGTH_LONG).show() }
                     busy = false
                 }
             },
-            onLater = { summary = null; startBackups(uid) },
+            // Records are still backed up, but the backup's settings, streak and soap stay as they
+            // are until "Restore your data" is used.
+            onLater = { summary = null; startBackups(uid, prefsSafe = false) },
         )
     }
 }
