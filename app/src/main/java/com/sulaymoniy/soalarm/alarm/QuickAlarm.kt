@@ -21,13 +21,18 @@ object QuickAlarm {
     val PRESETS_MINUTES = listOf(5, 10, 15, 30, 60)
     const val MAX_MINUTES = 24 * 60 - 1
 
-    /** A one-off alarm about [minutes] from [now], rounded to the nearest minute. */
+    /** When a quick alarm set now rings: [minutes] from [now], rounded to the nearest minute. */
+    fun ringTime(minutes: Int, now: ZonedDateTime = ZonedDateTime.now()): ZonedDateTime =
+        now.plusMinutes(minutes.toLong()).plusSeconds(30).truncatedTo(ChronoUnit.MINUTES)
+
+    /** A one-off alarm at [ringTime], labelled in the app's language ("Quick alarm · 10 min"). */
     fun create(minutes: Int, now: ZonedDateTime = ZonedDateTime.now()): Alarm {
-        val at = now.plusMinutes(minutes.toLong()).plusSeconds(30).truncatedTo(ChronoUnit.MINUTES)
+        val at = ringTime(minutes, now)
         return Alarm(
             hour = at.hour,
             minute = at.minute,
-            label = "Quick alarm · $minutes min",
+            label = com.sulaymoniy.soalarm.i18n.str(com.sulaymoniy.soalarm.R.string.quick_alarm) + " · " +
+                com.sulaymoniy.soalarm.i18n.str(com.sulaymoniy.soalarm.R.string.x_min, minutes),
             quick = true,
         )
     }
