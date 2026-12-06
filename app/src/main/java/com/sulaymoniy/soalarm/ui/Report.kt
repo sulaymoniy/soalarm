@@ -168,8 +168,8 @@ private fun statusText(s: DayStatus): String = when (s) {
 
 /** Day by day, under a chart: the day on the left, its value in grey on the right. */
 @Composable
-private fun DailyList(rows: List<Pair<String, String>>) {
-    Text(str(R.string.day_by_day), color = TextSoft, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+private fun DailyList(rows: List<Pair<String, String>>, title: String? = str(R.string.day_by_day)) {
+    if (title != null) Text(title, color = TextSoft, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     Column(Modifier.fillMaxWidth().background(CardNavy, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))) {
         rows.forEachIndexed { i, (day, value) ->
             if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = DividerNavy)
@@ -248,7 +248,8 @@ private fun YourChallenges() {
             str(R.string.slowest_challenge) to ChallengeSteps.title(slowest.type),
         )
     }
-    DailyList(stats.sortedBy { it.typicalMs }.map { s ->
+    // Under its own "Your challenges" title (not "Day by day": these aren't days).
+    DailyList(title = null, rows = stats.sortedBy { it.typicalMs }.map { s ->
         val rates = buildList {
             if (s.fallback > 0) add(str(R.string.fallback_pct, (s.fallbackRate * 100).toInt()))
             if (s.abandoned > 0) add(str(R.string.gave_up_pct, (s.abandonRate * 100).toInt()))
