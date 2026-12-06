@@ -578,32 +578,38 @@ private fun GraceBar(tipType: String?, step: Int, of: Int, modifier: Modifier = 
             kotlinx.coroutines.delay(100)
         }
     }
-    // One compact line (fits landscape screens like push-ups): "2 of 3", the bar, then the message.
-    // After ~10 s without any progress, one line of help for this challenge.
+    // One strip of FIXED height (fits landscape screens like push-ups): "2 of 3", the bar, then the
+    // message. After ~10 s without any progress the message becomes a help line for this
+    // challenge, in the same space: the challenge below must never move (a keypad that jumps
+    // under a finger makes taps land on the wrong key).
     val idle = left <= 1f - IDLE_TIP_MS.toFloat() / com.sulaymoniy.soalarm.alarm.Grace.WINDOW_MS
+    val tip = tipType?.let(::idleTip)?.takeIf { idle }
     Column(modifier.fillMaxWidth().background(ChallengeBackground).safeDrawingPadding().padding(horizontal = 16.dp, vertical = 4.dp)) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    // Three lines of the strip's text at the user's font size (capped), plus a little air.
+    val lineSp = cappedSp(16f)
+    val stripHeight = with(androidx.compose.ui.platform.LocalDensity.current) { lineSp.toDp() * 3 + 6.dp }
+    Row(Modifier.height(stripHeight), verticalAlignment = Alignment.CenterVertically) {
         if (of > 1) {
             Text(
                 str(R.string.challenge_x_of_y, step + 1, of), color = Color(0xFFF2B48C), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(end = 10.dp),
             )
         }
-        Box(Modifier.weight(1f).height(4.dp).background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(2.dp))) {
+        Box(Modifier.weight(if (tip != null) 0.5f else 1f).height(4.dp).background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(2.dp))) {
             Box(Modifier.fillMaxWidth(left).height(4.dp).background(Color(0xFFF2B48C), RoundedCornerShape(2.dp)))
         }
         Text(
-            str(if (grace.phase == com.sulaymoniy.soalarm.alarm.RingPhase.QUIET) R.string.grace_no_more_breaks else R.string.grace_keep_going),
-            color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, maxLines = 2,
-            modifier = Modifier.padding(start = 10.dp).weight(1.4f),
+            if (tip != null) "💡 " + str(tip)
+            else str(if (grace.phase == com.sulaymoniy.soalarm.alarm.RingPhase.QUIET) R.string.grace_no_more_breaks else R.string.grace_keep_going),
+            color = if (tip != null) Color.White else Color.White.copy(alpha = 0.8f),
+            fontSize = cappedSp(if (tip != null) 13f else 12f), lineHeight = lineSp,
+            maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 10.dp).weight(if (tip != null) 2.5f else 1.4f),
         )
-    }
-    val tip = tipType?.let(::idleTip)
-    if (idle && tip != null) {
-        Text("💡 " + str(tip), color = Color.White, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp, bottom = 2.dp))
     }
     }
 }
+
 
 /** How long without progress before the help line shows. */
 private const val IDLE_TIP_MS = 10_000L
