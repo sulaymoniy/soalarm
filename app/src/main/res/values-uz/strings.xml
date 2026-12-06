@@ -2532,5 +2532,7 @@
     <string name="show_as_albums">Albomlar</string>
     <string name="use_this_wallpaper">Shuni tanlash</string>
     <string name="in_use_wallpaper">Tanlangan</string>
+    <string name="time_hour">Soat</string>
+    <string name="time_minute">Daqiqa</string>
 </resources>
 

@@ -2566,5 +2566,7 @@
     <string name="show_as_albums">Show as albums</string>
     <string name="use_this_wallpaper">Use this</string>
     <string name="in_use_wallpaper">In use</string>
+    <string name="time_hour">Hour</string>
+    <string name="time_minute">Minute</string>
 </resources>
 

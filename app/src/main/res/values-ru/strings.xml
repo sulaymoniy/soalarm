@@ -2648,5 +2648,7 @@
     <string name="show_as_albums">Альбомами</string>
     <string name="use_this_wallpaper">Выбрать</string>
     <string name="in_use_wallpaper">Выбрано</string>
+    <string name="time_hour">Часы</string>
+    <string name="time_minute">Минуты</string>
 </resources>
 

@@ -23,6 +23,9 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -302,15 +305,88 @@ fun TimeHeader(
     }
 
     if (typing && onChange != null) {
-        val state = rememberTimePickerState(hour, minute, is24)
-        AlertDialog(
-            onDismissRequest = { typing = false },
-            title = { Text(str(R.string.time_type)) },
-            text = { TimeInput(state = state) },
-            confirmButton = { TextButton(onClick = { typing = false; set(state.hour, state.minute) }) { Text(stringResource(android.R.string.ok)) } },
-            dismissButton = { TextButton(onClick = { typing = false }) { Text(str(R.string.cancel)) } },
-        )
+        TypeTimeDialog(hour, minute, is24, onDone = { h, m -> typing = false; set(h, m) }, onDismiss = { typing = false })
     }
+}
+
+/**
+ * "Type time": hour and minute fields. The field you move to is selected, so typing replaces it
+ * (Material's TimeInput kept the old minutes after the hour auto-advanced, so typing 0715 gave
+ * 07:00). An hour that can't take a second digit moves on at once; OK waits for a valid time.
+ */
+@Composable
+private fun TypeTimeDialog(hour: Int, minute: Int, is24: Boolean, onDone: (Int, Int) -> Unit, onDismiss: () -> Unit) {
+    val initH = if (is24) hour else (hour + 11) % 12 + 1
+    fun all(s: String) = androidx.compose.ui.text.input.TextFieldValue(s, androidx.compose.ui.text.TextRange(0, s.length))
+    var h by remember { mutableStateOf(all("%02d".format(initH))) }
+    var m by remember { mutableStateOf(all("%02d".format(minute))) }
+    var pm by remember { mutableStateOf(hour >= 12) }
+    val hFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val mFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { hFocus.requestFocus() }
+    val hours = if (is24) 0..23 else 1..12
+    val hv = h.text.toIntOrNull()
+    val mv = m.text.toIntOrNull()
+    val valid = hv != null && mv != null && hv in hours && mv in 0..59
+    fun confirm() {
+        if (!valid) return
+        val h24 = if (is24) hv!! else hv!! % 12 + if (pm) 12 else 0
+        onDone(h24, mv!!)
+    }
+    val numberStyle = MaterialTheme.typography.displaySmall.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    val digitsOnly = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(str(R.string.time_type)) },
+        text = {
+            androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = h,
+                        onValueChange = { v ->
+                            val d = v.text.filter(Char::isDigit).take(2)
+                            h = androidx.compose.ui.text.input.TextFieldValue(d, androidx.compose.ui.text.TextRange(d.length))
+                            // Two digits, or a first digit no hour can follow ("3"+ in 24 h, "2"+ in 12 h).
+                            if (d.length == 2 || (d.length == 1 && d[0].digitToInt() > hours.last / 10)) {
+                                m = all(m.text)
+                                mFocus.requestFocus()
+                            }
+                        },
+                        textStyle = numberStyle,
+                        singleLine = true,
+                        keyboardOptions = digitsOnly.copy(imeAction = androidx.compose.ui.text.input.ImeAction.Next),
+                        supportingText = { Text(str(R.string.time_hour)) },
+                        modifier = Modifier.width(104.dp).focusRequester(hFocus)
+                            .onFocusChanged { if (it.isFocused) h = all(h.text) },
+                    )
+                    Text(":", style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(bottom = 22.dp))
+                    androidx.compose.material3.OutlinedTextField(
+                        value = m,
+                        onValueChange = { v ->
+                            val d = v.text.filter(Char::isDigit).take(2)
+                            m = androidx.compose.ui.text.input.TextFieldValue(d, androidx.compose.ui.text.TextRange(d.length))
+                        },
+                        textStyle = numberStyle,
+                        singleLine = true,
+                        keyboardOptions = digitsOnly.copy(imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { confirm() }),
+                        supportingText = { Text(str(R.string.time_minute)) },
+                        modifier = Modifier.width(104.dp).focusRequester(mFocus)
+                            .onFocusChanged { if (it.isFocused) m = all(m.text) },
+                    )
+                }
+                if (!is24) {
+                    val ampm = java.text.DateFormatSymbols.getInstance().amPmStrings
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.material3.FilterChip(selected = !pm, onClick = { pm = false }, label = { Text(ampm[0]) })
+                        androidx.compose.material3.FilterChip(selected = pm, onClick = { pm = true }, label = { Text(ampm[1]) })
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = ::confirm, enabled = valid) { Text(stringResource(android.R.string.ok)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
+    )
 }
 
 /**
