@@ -1,61 +1,72 @@
-# SoAlarm: doʻkon tavsifi (oʻzbekcha)
+# SoAlarm: doʻkondagi tavsif (oʻzbekcha)
 
-## Ilova nomi (30 belgigacha)
+## Nomi (30 belgigacha)
 
-SoAlarm: vazifali budilnik
+SoAlarm: topshiriqli budilnik
 
 ## Qisqa tavsif (80 belgigacha)
 
-Toʻshakda oʻchirib boʻlmaydigan budilnik: turing va qoʻlingizni yuving.
+Qattiq uxlaydiganlar uchun budilnik: qoʻlni sovun bilan yuvib oʻchirasiz.
 
 ## Toʻliq tavsif (4000 belgigacha)
 
-Budilnikni yarim uyquda oʻchirib qoʻyasizmi? SoAlarmning bitta qoidasi bor: uni oʻchirish uchun oʻrningizdan turishingiz kerak.
+SoAlarm — qoʻl yuvib oʻchiriladigan budilnik. Uni oʻchirish uchun turib, rakovinagacha borib, qoʻlingizni sovun bilan yuvishingiz kerak. U jim boʻlganda siz allaqachon uygʻongan boʻlasiz.
 
-Asosiy vazifa oddiy: rakovinaga borib, qoʻlingizni sovun bilan yuving. Kamera buni telefonning oʻzida tekshiradi. Hech bir rasm saqlanmaydi va hech qayerga yuborilmaydi. Budilnik tingach, siz allaqachon oyoqdasiz, qoʻllaringiz sovuq — va uygʻoqsiz.
+Qattiq uxlaydigan va budilnikni uyqusirab oʻchiradiganlar hamda yaxshi ertalabki tartib tuzmoqchi boʻlgan har bir kishi uchun.
 
-UYGʻONISH VAZIFALARI
-Bittasini tanlang yoki beshtagacha ketma-ket qoʻshing:
-• Qoʻlni sovun bilan yuvish (kamera, telefonda tekshiriladi)
-• Matematik misollar — osondan juda qiyingacha
+TONG QANDAY OʻTADI
+• Budilnik qulf ekrani ustida baland chalinadi, avval ovozi asta oshadi.
+• «Roger that!» tugmasini bosing va topshiriqni bajaring. Toʻxtasangiz, yana chalinadi.
+• Topshiriqni bajaring — budilnik jim boʻladi, tonglar seriyangiz oʻsadi.
+• Bir kuni bajara olmaysizmi? Bir necha daqiqadan soʻng misol yechish orqali chiqish ochiladi: hech kim qamalib qolmaydi.
+
+UYGʻONISH TOPSHIRIQLARI
+Bittasini tanlang, beshtagacha ketma-ket ulang yoki har tong SoAlarm yangisini tanlasin:
+• Qoʻlni sovun bilan yuvish (kamera buni telefonda tekshiradi, rasm saqlanmaydi va yuborilmaydi)
+• Misollar — osondan juda qiyingacha
 • Boshqa xonadagi shtrix-kod yoki QR-kodni skanerlash
 • Zinadan chiqish (qadam hisoblagich)
 • Otjimaniya (kamera)
 • Kunlik vaʼdangizni ovoz chiqarib aytish
 • Tashqariga chiqish (joylashuv)
-Har bir vazifadan oldin uni qanday bajarishni koʻrsatuvchi qisqa animatsiya bor.
+Har bir topshiriqdan oldin qisqa animatsiya koʻrsatiladi, hech narsa boʻlmasa maslahat chiqadi.
 
 ISHONSA BOʻLADIGAN BUDILNIK
-• Oʻz vaqtida chaladi: quvvat tejash rejimida, qayta yoqilgandan keyin va telefon qulfdan chiqarilmasdan oldin ham
-• Qulflangan ekran ustida ochiladi
-• Yumshoq uygʻonish: ovoz asta-sekin baland boʻladi
-• Takrorlash qoidalarini oʻzingiz belgilaysiz: necha daqiqa, necha marta yoki umuman yoʻq
-• Uygʻonishni tekshirish: bir necha daqiqadan soʻng SoAlarm qayta uxlab qolmaganingizni tekshiradi
-• Aqlli uygʻonish (ixtiyoriy): uyqu yengil boʻlganda biroz oldinroq chalishi mumkin
+• Oʻz vaqtida chalinadi: tejash rejimida, qayta yoqilgandan keyin va hatto telefon qulfdan chiqarilmasdan oldin
+• «Hozir sinash»: budilnik bir daqiqadan keyin rostdan chalinadi, kechqurun unga ishonasiz
+• Kechiktirish qoidalari sizniki: qancha vaqtga, necha marta yoki umuman yoʻq
+• Uygʻonish tekshiruvi: bir necha daqiqadan soʻng SoAlarm yana uxlab qolmaganingizni tekshiradi
+• Aqlli uygʻotish (ixtiyoriy): uyqu yengil boʻlganda biroz oldinroq uygʻotishi mumkin
 • Kunduzgi uyqu uchun tezkor budilnik, bir marta oʻtkazib yuborish, oldindan koʻrish
-• Ishonchlilik tekshiruvi: telefonda nimani sozlash kerakligini koʻrsatadi
+• Ishonchlilik tekshiruvi telefonda nimani sozlash kerakligini koʻrsatadi
 
-AYBDORLIK EMAS, MOTIVATSIYA
-• Seriyalar, darajalar va yutuqlar
-• Har bir yutgan tongingiz bilan oʻsib boradigan sovun kolleksiyasi
-• Sizni qoʻllab-quvvatlaydigan doʻstona boyoʻgʻli Bubo
-• Seriyangizni ulashish uchun kartalar
+TONGLAR YENGILLASHADI
+• Seriyalar, darajalar va yutuqlar, har bir yutilgan tong bilan oʻsadigan sovunlar toʻplami
+• Bubo — mehribon kichkina sovun — sizni ruhlantiradi
+• Har bir topshiriq odatda qancha vaqt olishi koʻrinadi, yumshoq maslahatlar bilan: osonroq daraja yoki tayyor boʻlsangiz qiyinrogʻi
+• Oʻzimizning original ohanglarimiz — tinchdan balandgacha — yoki oʻz musiqangiz
 
 BUDILNIKDAN KOʻPROQ
-• Xayrli tun: uyquga tayyorlanish eslatmasi, nafas mashqi va tungi tovushlar kundaligi bilan uyqu seanslari (yozuvlar telefonda qoladi)
+• «Xayrli tun»: uyqudan oldin eslatma, nafas mashqi va ixtiyoriy tungi tovushlar kundaligi bilan uyqu (yozuvlar telefonda qoladi)
+• Kechasi xira ochiladi — yotgan holda budilnik qoʻyish uchun qulay
 • Yugurish: GPS yoki yugurish yoʻlakchasi, temp, boʻlaklar va marshrut xaritasi
 • Bosh ekran vidjetlari
-• Ingliz, rus va oʻzbek tillari
+• Oʻzbek, rus va ingliz tillari
 
-MAʼLUMOTLARINGIZ OʻZINGIZNIKI
+MAʼLUMOTLARINGIZ SIZNIKI
 SoAlarm hisobsiz ham toʻliq ishlaydi. Reklama yoʻq. Maʼlumotlar sotilmaydi. Kamera kadrlari telefonda tekshiriladi va darhol oʻchiriladi. Zaxira nusxa kerak boʻlsagina hisobga kiring va uni istalgan vaqtda Sozlamalardan oʻchiring.
 
-SoAlarm uygʻonish va odatlar uchun vosita. U tibbiy qurilma emas va uyqu muammolarini aniqlamaydi yoki davolamaydi.
+SoAlarm — uygʻonish va odatlar uchun vosita. U tibbiy qurilma emas, uyqu muammolarini aniqlamaydi va davolamaydi.
 
-## Kategoriya
+## Toifa
 
 Turmush tarzi (Google Play) / Lifestyle (Galaxy Store). Muqobil: Samaradorlik.
 
 ## Kalit soʻzlar
 
-budilnik, uygʻonish, tong, vazifali budilnik, qattiq uyqu, takrorlash, odat, seriya
+budilnik, uygʻotuvchi soat, uygʻonish, baland budilnik, topshiriqli budilnik, qattiq uxlaydiganlar, ertalabki tartib, kechiktirish, odat, seriya
+
+## Aloqa
+
+- Email: soalarmofficial@gmail.com (hammaga koʻrinadi)
+- Maxfiylik siyosati: https://sulaymoniy.github.io/soalarm/privacy.html

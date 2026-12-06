@@ -98,7 +98,7 @@ Goal: no 1★ "it didn't work" reviews; a normal morning takes ~1–3 minutes; e
 - [ ] **7.2** Crash sweep: adb logcat crash buffer + Crashlytics; fix root causes.
 - [x] **7.3** Update PRIVACY_POLICY.md, docs/*.html, store/data-safety.md and store/permissions.md for everything added since they were written (challenge stats, accuracy kit, ads groundwork, Pro, Test it now, etc.); tell me which docs pages I must re-upload to GitHub Pages.
 - [x] **7.4** In-app review prompt (Google Play In-App Review API): only after a good moment (e.g. a 3- and 7-day streak), never after a failed/abandoned challenge or a crash, at most once per ~60 days. Behind a switch, inactive outside Google Play builds.
-- [ ] **7.5** Store listing ASO: rewrite store/listing-en.md, -ru.md, -uz.md with a 30-char title, an 80-char short description and a full description that naturally use what people search (alarm clock, wake up, loud alarm, mission alarm, heavy sleeper, morning routine; and the ru/uz equivalents). Mention "the alarm you stop by washing your hand". No claims about competitors, no medical claims.
+- [x] **7.5** Store listing ASO: rewrite store/listing-en.md, -ru.md, -uz.md with a 30-char title, an 80-char short description and a full description that naturally use what people search (alarm clock, wake up, loud alarm, mission alarm, heavy sleeper, morning routine; and the ru/uz equivalents). Mention "the alarm you stop by washing your hand". No claims about competitors, no medical claims.
 - [ ] **7.6** Update store/screenshots.md for the new screens worth showing (bookshelf picker, Test it now, wake-up moment).
 - [ ] **7.7** Beta build: raise versionCode, build the store APK (universal) and AAB, and tell me the file paths.
 

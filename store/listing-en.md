@@ -2,47 +2,53 @@
 
 ## App name (max 30 characters)
 
-SoAlarm: Wake-up Challenges
+SoAlarm: Mission Alarm Clock
 
 ## Short description (max 80 characters)
 
-The alarm you can't stop in bed: get up and wash your hand to turn it off.
+Loud alarm clock for heavy sleepers: wash your hand with soap to stop it.
 
 ## Full description (max 4000 characters)
 
-Snoozing in your sleep? SoAlarm has one rule: to stop the alarm, you have to get up.
+SoAlarm is the alarm you stop by washing your hand. To turn it off you have to get up, walk to the sink and wash your hand with soap, so by the time it goes quiet you are awake.
 
-The default challenge is simple: walk to the sink and wash your hand with soap. Your phone's camera checks it on the phone itself. No picture is ever saved or uploaded. By the time the alarm goes quiet, you're standing up, your hands are cold, and you're awake.
+Made for heavy sleepers who snooze in their sleep, and for anyone building a better morning routine.
 
-WAKE-UP CHALLENGES
-Pick one, or chain up to five in a row:
-• Wash your hand with soap (camera, checked on your phone)
+HOW A MORNING GOES
+• The alarm rings, loud, over the lock screen. The volume rises gently first.
+• Tap "Roger that!" and do your mission. Stop moving and it rings again.
+• Finish the mission and the alarm stops, with a short moment for your streak.
+• Can't do it one morning? After a few minutes a math way out unlocks, so nobody is ever stuck.
+
+WAKE-UP MISSIONS
+Pick one, chain up to five, or let SoAlarm surprise you with a different one each morning:
+• Wash your hand with soap (the camera checks it on your phone; no picture is saved or uploaded)
 • Math problems, from easy to very hard
 • Scan a barcode or QR code you placed in another room
-• Climb stairs (step counter)
+• Climb the stairs (step counter)
 • Push-ups (camera)
 • Say your promise for the day out loud
 • Step outside (location)
-Not sure how a challenge works? Each one shows a short animated demo first.
+Each mission shows a short animated demo first, and gives you a tip if nothing happens.
 
 AN ALARM YOU CAN TRUST
-• Rings on time, even in battery saver, after a restart, and before you unlock your phone
-• Opens over the lock screen
-• Gentle wake-up: the volume rises slowly
-• Snooze rules you set (how long, how many times, or none)
-• Wake-up check: a few minutes later SoAlarm makes sure you didn't go back to sleep
-• Smart wake (optional): may ring a little earlier when you're sleeping lightly
+• Rings on time: in battery saver, after a restart, even before you unlock your phone
+• "Test it now": hear your alarm ring for real a minute later, so you trust it tonight
+• Snooze rules you set: how long, how many times, or none
+• Wake-up check: a few minutes later SoAlarm makes sure you didn't fall back asleep
+• Smart wake (optional): may ring a little earlier while you sleep lightly
 • Quick alarm for naps, skip once, preview any alarm
-• Reliability check that shows what to fix on your phone
+• A reliability check that shows what to fix on your phone
 
-MOTIVATION, NOT GUILT
-• Streaks, levels and achievements
-• A soap collection that grows with every morning you win
-• A friendly owl, Bubo, who cheers you on
-• Share cards for your streak
+MORNINGS THAT GET EASIER
+• Streaks, levels and achievements, and a soap collection that grows with every morning you win
+• Bubo, a friendly little soap bar, cheers you on
+• See how long each mission usually takes you, with gentle tips for an easier level, or a harder one when you're ready
+• Original alarm sounds, from calm to loud, or your own music
 
-MORE THAN AN ALARM
-• Good night: wind-down reminder, breathing exercise and sleep sessions with an optional night-sounds diary (clips stay on your phone)
+MORE THAN AN ALARM CLOCK
+• Good night: a wind-down reminder, a breathing exercise and sleep sessions, with an optional night-sounds diary (clips stay on your phone)
+• Opens dimmed at night, for setting alarms in bed
 • Runs: GPS or treadmill, with pace, splits and a route map
 • Home-screen widgets
 • English, Russian and Uzbek
@@ -58,7 +64,12 @@ Lifestyle (Google Play) / Lifestyle (Galaxy Store). Alternative: Productivity.
 
 ## Tags / keywords
 
-alarm clock, wake up, morning routine, alarm challenge, heavy sleeper, snooze, habit, streak
+alarm clock, wake up, loud alarm, mission alarm, heavy sleeper, morning routine, alarm challenge, snooze, habit, streak
+
+## Notes for the owner
+
+- Keep "No ads." only while store builds have no ads (see store/ADMOB_SETUP.md, section 7).
+- When SoAlarm Pro goes on sale, add one line to "MORNINGS THAT GET EASIER": "Some missions, sound packs and looks are part of SoAlarm Pro; alarms and their reliability are always free."
 
 ## Contact details
 
