@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import android.content.Intent
 import android.os.Bundle
@@ -81,6 +82,12 @@ class MainActivity : ComponentActivity() {
         } else {
             // After a good morning: Google Play's rating card, here and never on the ring screen.
             com.sulaymoniy.soalarm.stats.ReviewPrompt.maybeShow(this)
+        }
+        // Wake-ups that ended on the locked phone wait in device-protected storage: move them
+        // into the database now, so Report shows this morning without an app restart.
+        val app = applicationContext
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching { com.sulaymoniy.soalarm.alarm.WakeLogQueue.flush(app) }
         }
     }
 
