@@ -20,7 +20,7 @@
 | Personal info | Email address | Yes | No | Optional (only if signed in) | No | Account management, App functionality | Firebase Authentication |
 | Personal info | Name | Yes | No | Optional | No | Account management | Only with Google sign-in |
 | Personal info | User IDs | Yes | No | Optional | No | Account management, App functionality | Firebase user ID |
-| Location | Precise location | Yes | No | Optional | No | App functionality | Only run GPS routes, only if "Back up run routes" is on (off by default) |
+| Location | Precise location | Yes | No | Optional | No | App functionality | Only run GPS routes in the backup of a signed-in user, while "Back up run routes" is on (on by default since Dec 5; it can be turned off) |
 | Health and fitness | Fitness info | Yes | No | Optional | No | App functionality | Run distance, time, pace, splits, steps in the backup |
 | Health and fitness | Health info | Yes | No | Optional | No | App functionality | Sleep session summaries in the backup (not medical) |
 | App activity | Other user-generated content | Yes | No | Optional | No | App functionality | Alarms, labels, promises, settings in the backup |
@@ -36,6 +36,14 @@
 - Approximate location (only precise, and only for backed-up routes).
 - Financial info, contacts, messages, calendar, web browsing, files and docs, installed apps, search history.
 - Advertising ID: not used (until ads are turned on; see below).
+- Challenge statistics (times, fallback and stop rates per challenge): kept on the phone only, never uploaded or backed up.
+- Financial info → Purchase history: not collected. SoAlarm Pro will be bought through Google Play, which handles payment; the app checks the purchase on the phone and sends nothing to the developer. (If purchases are ever verified on a server, update this.)
+- The accuracy test screen (only in the APK shared outside the stores) writes a file on the phone that leaves it only if the user shares it.
+
+## Other answers that changed
+
+- Android's own app backup is off (`allowBackup=false`); cloud backup is the only way data leaves the phone.
+- In-app review (Google Play's rating card) sends nothing to the developer.
 
 ## When ads are turned on (a build made with `-Pads=true`)
 

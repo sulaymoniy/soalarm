@@ -1,6 +1,6 @@
 # SoAlarm Privacy Policy
 
-_Last updated: November 28, 2026_
+_Last updated: December 6, 2026_
 
 SoAlarm is an alarm clock with wake-up challenges, runs and sleep tools. It works fully on your phone, without an account. An account is **optional** and is only used to back up your progress. SoAlarm sells no data and has no usage analytics (only crash reports, which you can turn off). The free version may show a small ad on a few screens (see Ads below); SoAlarm Pro has no ads.
 
@@ -13,8 +13,10 @@ SoAlarm is an alarm clock with wake-up challenges, runs and sleep tools. It work
 | Crash reports | Firebase Crashlytics (you can turn this off) |
 | Camera frames | Checked on the phone and thrown away. Never saved, never uploaded |
 | Night-sound audio clips | Stay on your phone. Never uploaded, not even in a backup |
-| GPS routes of your runs | Stay on your phone, unless you turn on "Back up run routes" |
+| GPS routes of your runs | Backed up with your account while "Back up run routes" is on (on by default; you can turn it off) |
 | Advertising ID, IP address, device and ad-interaction info | Google AdMob, only in the free version when it shows ads |
+| Challenge statistics (how long each challenge takes you) | Stay on your phone. Never uploaded, not even in a backup |
+| SoAlarm Pro purchase | Handled by Google Play; SoAlarm only learns whether you have Pro |
 
 ## Stored only on your phone
 
@@ -22,13 +24,17 @@ Unless you sign in (see below), everything stays on your phone:
 
 - Alarms, wake-up history, streaks, levels and achievements, promises, challenges and settings.
 - Runs: distance, time, pace, splits and the GPS route.
-- Sleep sessions and **night-sound clips** (short recordings of loud sounds during the night, at most 10 seconds each). Night-sound clips **never leave your phone**.
+- Sleep sessions and **night-sound clips** (short recordings of loud sounds during the night, at most 10 seconds each). Night-sound clips **never leave your phone**. A sleep session shorter than 20 minutes is not saved.
+- **Challenge statistics:** for each challenge, how long it usually takes you and how often you needed the fallback or stopped. They power "Your challenges" in Report and the gentle suggestions in the alarm editor. They are kept only on the phone: **never uploaded and never backed up.**
+- Previews and **"Test it now"** rings are not saved anywhere and don't count for your streak.
+
+Android's own app backup is turned off for SoAlarm: your data moves to a new phone only through SoAlarm's optional cloud backup below.
 
 ## Camera, microphone and location
 
 SoAlarm asks for these only when you turn on a feature that needs them, and tells you why first.
 
-- **Camera:** used only while a wake-up challenge runs (hand washing, push-ups, scanning a code). Frames are checked **on the phone** with Google MediaPipe and ML Kit (both on-device) and thrown away right away. They are never saved or uploaded.
+- **Camera:** used only while a wake-up challenge runs (hand washing, push-ups, scanning a code). Frames are checked **on the phone** with Google MediaPipe (hands and body pose) and ML Kit (codes), both on-device, and thrown away right away. They are never saved or uploaded.
 - **Microphone:** used for the optional night-sounds diary (recorded and kept on the phone only) and for the "Say your promise" challenge, which uses Android's speech recognizer and asks for on-device recognition. On some phones, the phone's own speech service may process the audio under its own privacy policy.
 - **Location:** used only while you record a run or do the "Step outside" challenge, to measure distance. Map pictures come from OpenStreetMap's servers, which see your IP address and the map area being shown.
 - **Physical activity:** step counting for the stairs challenge, treadmill runs and sleep tracking. Counted on the phone.
@@ -47,7 +53,7 @@ If you choose to sign in (with Google, or with an email and password), Google Fi
 When you're signed in, SoAlarm backs up in the background (a few minutes after a change, once a day, or when you tap **Back up now**):
 
 - alarms and settings, streak and wake-up history, promises and challenges, your soap collection, sleep session summaries, shoes,
-- runs (distance, time, pace, splits), and their **GPS routes only if you turn on "Back up run routes"** (off by default).
+- runs (distance, time, pace, splits), and their **GPS routes while "Back up run routes" is on** (on by default; turn it off in Settings → Account to keep routes on your phone only).
 
 **Never backed up:** night-sound clips, camera frames, recordings.
 
@@ -70,6 +76,14 @@ To show and measure ads and to prevent fraud, AdMob collects your phone's **adve
 - **In the EEA, the UK and Switzerland**, SoAlarm asks for your consent with Google's consent form before any ad loads. You can change your choice at any time in **Settings → Privacy → Ad privacy choices**.
 - **Everywhere:** you can reset or delete your advertising ID in Android Settings → Google → Ads (or Settings → Privacy → Ads), and opt out of personalised ads there.
 
+## SoAlarm Pro (purchases)
+
+SoAlarm Pro is an optional upgrade (more challenges, sounds and looks; never anything that makes alarms more reliable). When it is sold, it is bought **through Google Play**: Google handles the payment and your payment details, and SoAlarm only receives whether you own Pro, which it keeps on the phone. During the beta everyone has Pro for free.
+
+## Ratings
+
+If you installed SoAlarm from Google Play, it may now and then show Google Play's own rating card after a good streak of mornings (never after a failed alarm, at most about once every two months). Your rating and review go to Google Play under its terms; SoAlarm doesn't see them.
+
 ## Wake-up buddy
 
 If you set up a wake-up buddy, SoAlarm only prepares a message in the messaging app you choose. Nothing is sent unless you tap Send there.
@@ -88,6 +102,7 @@ The SoAlarm APK shared directly by the developer (not the Galaxy Store or Google
 
 - **Prevent power-off** uses an accessibility service only to close the power menu while an alarm is ringing. It does not read, store or share screen content.
 - **Prevent app uninstall** makes SoAlarm a device administrator, which only blocks uninstalling it. You can turn it off in Settings at any time (but not while an alarm rings).
+- **Challenge accuracy** (a testing screen): records each challenge try (time taken, the outcome, and readings such as light level or how sure the pose detector was) in a file on the phone. It leaves the phone only if you export and share it yourself.
 
 ## Children
 
