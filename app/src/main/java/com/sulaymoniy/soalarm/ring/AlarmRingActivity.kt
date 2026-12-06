@@ -391,11 +391,13 @@ private fun RingScreen(
     // Counts once per step: some challenges (stairs, run) call onPassed again while their screen
     // is still shown during the crossfade, which would stop the alarm and log the wake twice.
     var passedStep by rememberSaveable { mutableIntStateOf(-1) }
+    var usedFallback by rememberSaveable { mutableStateOf(false) }
     fun passStep(at: Int) {
         if (mode == RingMode.Done || at != stepIndex || at <= passedStep) return
         passedStep = at
         // Finished on one of the fallback screens (math instead of the challenge) or the challenge itself.
         val fallback = mode == RingMode.Math || mode == RingMode.HardMath || mode == RingMode.ScanFallback || mode == RingMode.CantDoMath
+        if (fallback) usedFallback = true
         com.sulaymoniy.soalarm.stats.Attempts.finish(activity, if (fallback) com.sulaymoniy.soalarm.stats.Attempts.Outcome.FALLBACK else com.sulaymoniy.soalarm.stats.Attempts.Outcome.PASSED)
         if (stepIndex < steps.size - 1) {
             haptics.bloop()
@@ -406,7 +408,12 @@ private fun RingScreen(
             startChallenge(alarmExtras.forStep(steps[stepIndex]))
         } else {
             haptics.success()
+            val safe = com.sulaymoniy.soalarm.alarm.RingGuard.safeMode(activity)
             streak = onPassed()
+            // A good moment for Google Play's rating card later (a clean 3- or 7-morning streak).
+            streak?.takeIf { it.counted }?.let {
+                com.sulaymoniy.soalarm.stats.ReviewPrompt.noteMorning(activity, it.current, clean = !usedFallback && !safe)
+            }
             mode = RingMode.Done
         }
     }

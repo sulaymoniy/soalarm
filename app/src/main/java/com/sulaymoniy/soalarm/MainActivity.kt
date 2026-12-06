@@ -78,6 +78,9 @@ class MainActivity : ComponentActivity() {
         // If an alarm is ringing, the only place to go is the washing check.
         if (RingState.resumeIfInterrupted(this)) {
             startActivity(AlarmRingActivity.intent(this))
+        } else {
+            // After a good morning: Google Play's rating card, here and never on the ring screen.
+            com.sulaymoniy.soalarm.stats.ReviewPrompt.maybeShow(this)
         }
     }
 

@@ -37,6 +37,7 @@ object RingGuard {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching { onCrash(app) }
+            runCatching { com.sulaymoniy.soalarm.stats.ReviewPrompt.noteCrash(app) }
             previous?.uncaughtException(thread, error)
         }
     }

@@ -44,6 +44,8 @@ android {
         // Ads (AdMob): OFF unless built with -Pads=true. Off, the ads SDK isn't even in the app.
         // Google's TEST IDs by default; the real ones are passed as properties (store/ADMOB_SETUP.md).
         buildConfigField("boolean", "ADS", adsOn.toString())
+        // Google Play's in-app review card (only ever shown in installs from Google Play).
+        buildConfigField("boolean", "IN_APP_REVIEW", (project.findProperty("inAppReview") ?: "true").toString())
         buildConfigField("String", "AD_UNIT_BANNER", "\"${project.findProperty("adUnitBanner") ?: "ca-app-pub-3940256099942544/9214589741"}\"")
         // Testing the consent form outside the EEA: -PadsEeaDevice=self (this phone) or a hashed device ID.
         buildConfigField("String", "ADS_EEA_TEST_DEVICE", "\"${project.findProperty("adsEeaDevice") ?: ""}\"")
@@ -187,6 +189,7 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    implementation(libs.play.review)
     if (adsOn) {
         implementation(libs.play.services.ads)
         implementation(libs.ump)
