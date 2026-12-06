@@ -100,12 +100,13 @@ fun HandWashScreen(
 
     // After a few minutes of ringing, offer a harder math way out (no sink nearby, etc.); until
     // then the same button is shown with a countdown, so nobody wonders whether there is one.
+    // Counted from when this step was first shown in the ring, like the other challenges.
     val cantWashLeftMs by produceState(
-        (WashConfig.MANUAL_FALLBACK_AFTER_MS - RingState.ringingForMs(context)).coerceAtLeast(0),
+        (WashConfig.MANUAL_FALLBACK_AFTER_MS - RingState.stepElapsedMs(context)).coerceAtLeast(0),
     ) {
         while (onCantWash != null && value > 0) {
             delay(1_000)
-            value = (WashConfig.MANUAL_FALLBACK_AFTER_MS - RingState.ringingForMs(context)).coerceAtLeast(0)
+            value = (WashConfig.MANUAL_FALLBACK_AFTER_MS - RingState.stepElapsedMs(context)).coerceAtLeast(0)
         }
     }
     val showCantWash = cantWashLeftMs == 0L

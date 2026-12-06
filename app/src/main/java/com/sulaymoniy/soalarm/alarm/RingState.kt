@@ -25,6 +25,7 @@ object RingState {
     private const val KEY_SOUND = "sound_uri"
     private const val KEY_LABEL = "label"
     private const val KEY_STEP = "step"
+    private const val KEY_STEP_AT = "step_shown_at"
 
     /** Clock changes of less than this don't count as a reboot. */
     private const val BOOT_TOLERANCE_MS = 10 * 60 * 1000L
@@ -47,7 +48,10 @@ object RingState {
             putBoolean(KEY_SOAPED, soaped)
             putString(KEY_SOUND, soundUri)
             putString(KEY_LABEL, label)
-            if (!resumed) putInt(KEY_STEP, 0)
+            if (!resumed) {
+                putInt(KEY_STEP, 0)
+                remove(KEY_STEP_AT)
+            }
         }
     }
 
@@ -55,8 +59,25 @@ object RingState {
     fun step(context: Context): Int = prefs(context).getInt(KEY_STEP, 0)
 
     fun setStep(context: Context, index: Int) {
-        prefs(context).edit { putInt(KEY_STEP, index) }
+        prefs(context).edit { putInt(KEY_STEP, index); remove(KEY_STEP_AT) }
     }
+
+    /**
+     * When the current step's challenge was first shown in this ring (wall clock, set on the first
+     * call). The "Can't do it right now?" countdowns run from here, so a "Roger that" break or a
+     * rebuilt screen doesn't start them again from 3:00.
+     */
+    fun stepShownAt(context: Context): Long {
+        val p = prefs(context)
+        p.getLong(KEY_STEP_AT, 0L).takeIf { it > 0 }?.let { return it }
+        val t = now()
+        p.edit { putLong(KEY_STEP_AT, t) }
+        return t
+    }
+
+    /** How long the current step has been going (0 when no alarm is ringing: test screens). */
+    fun stepElapsedMs(context: Context): Long =
+        if (current(context) == null) 0L else (now() - stepShownAt(context)).coerceAtLeast(0L)
 
     fun clear(context: Context) {
         _ringingId.value = null

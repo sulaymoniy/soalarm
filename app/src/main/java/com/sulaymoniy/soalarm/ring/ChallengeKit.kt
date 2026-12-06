@@ -118,7 +118,10 @@ fun ChallengeScaffold(
     ripples: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val startedAt by rememberSaveable { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    // During an alarm: since this step was first shown (kept across breaks); in test screens: since now.
+    val ringContext = androidx.compose.ui.platform.LocalContext.current
+    val ringing = androidx.compose.runtime.remember { com.sulaymoniy.soalarm.alarm.RingState.current(ringContext) != null }
+    val startedAt by rememberSaveable { mutableLongStateOf(SystemClock.elapsedRealtime() - (if (ringing) com.sulaymoniy.soalarm.alarm.RingState.stepElapsedMs(ringContext) else 0L)) }
     val elapsed by produceState(0L) {
         while (true) {
             value = SystemClock.elapsedRealtime() - startedAt

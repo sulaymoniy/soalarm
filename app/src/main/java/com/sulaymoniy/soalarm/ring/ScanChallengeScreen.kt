@@ -49,7 +49,8 @@ fun ScanChallengeScreen(expected: String, onPassed: () -> Unit, onFallback: () -
     val context = LocalContext.current
     val cameraAllowed = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
         PackageManager.PERMISSION_GRANTED
-    val startedAt by rememberSaveable { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    // Since this step was first shown in the ring (kept across "Roger that" breaks).
+    val startedAt by rememberSaveable { mutableLongStateOf(SystemClock.elapsedRealtime() - com.sulaymoniy.soalarm.alarm.RingState.stepElapsedMs(context)) }
     var cameraError by rememberSaveable { mutableStateOf<String?>(if (cameraAllowed) null else str(R.string.camera_access_is_off)) }
     var wrongCodeAt by rememberSaveable { mutableLongStateOf(0L) }
     var done by rememberSaveable { mutableStateOf(false) }
