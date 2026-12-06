@@ -1,5 +1,6 @@
 package com.sulaymoniy.soalarm.alarm
 
+import kotlinx.coroutines.launch
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -196,6 +197,10 @@ object RingSession {
             ),
         )
         endSession(p, alarmId)
+        // Into the database now if the phone is unlocked, so Report shows this morning at once
+        // (it was only moved at the next app start).
+        val app = context.applicationContext
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { runCatching { WakeLogQueue.flush(app) } }
         // A few minutes from now: "Still awake?"
         val extras = RingExtras.load(context, alarmId)
         WakeCheck.schedule(context, alarmId, com.sulaymoniy.soalarm.pro.ProFeatures.minutesFor(extras.wakeCheckMinutes, com.sulaymoniy.soalarm.pro.ProStatus.isPro(context)), sound, extras.label)
