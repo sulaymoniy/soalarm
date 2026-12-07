@@ -48,6 +48,7 @@ class ProFeaturesTest {
     @Test
     fun locksAndNotes() {
         assertTrue(ProFeatures.challengeLocked(Challenge.PUSHUPS, pro = false))
+        assertTrue(ProFeatures.challengeLocked(Challenge.SQUATS, pro = false))
         assertFalse(ProFeatures.challengeLocked(Challenge.WASH, pro = false))
         assertFalse(ProFeatures.realmLocked("SPACE", pro = false))
         assertTrue(ProFeatures.realmLocked("LEGENDS", pro = false))

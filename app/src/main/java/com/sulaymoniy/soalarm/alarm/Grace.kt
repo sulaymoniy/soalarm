@@ -68,6 +68,7 @@ object Grace {
         DemoKind.MATH -> "a keypad tap"
         DemoKind.WASH -> "a hand in the frame, or washing progress"
         DemoKind.PUSHUPS -> "a person in push-up pose, or a rep"
+        DemoKind.SQUATS -> "a person in view, or a rep"
         DemoKind.STAIRS -> "a step"
         DemoKind.SCAN -> "a code-like pattern, or the phone moving"
         DemoKind.PROMISE -> "the light getting brighter, or speech"

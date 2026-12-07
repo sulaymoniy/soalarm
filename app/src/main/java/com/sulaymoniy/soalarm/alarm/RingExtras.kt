@@ -31,6 +31,8 @@ data class RingExtras(
     val scanCodeValue: String? = null,
     val stairsSteps: Int = 15,
     val pushupCount: Int = 10,
+    /** Only from the current step ([forStep]); not stored on its own. */
+    val squatCount: Int = 15,
     val challenges: String = "",
     val wakeCheckMinutes: Int = 0,
     val preventPowerOff: Boolean = false,
@@ -46,6 +48,7 @@ data class RingExtras(
         mathLevel = if (step.type == Challenge.MATH) step.amount else mathLevel,
         stairsSteps = if (step.type == Challenge.STAIRS) step.amount else stairsSteps,
         pushupCount = if (step.type == Challenge.PUSHUPS) step.amount else pushupCount,
+        squatCount = if (step.type == Challenge.SQUATS) step.amount else squatCount,
     )
 
     /** Older saved values ("WASH") and anything unknown mean hand washing. */
@@ -53,7 +56,7 @@ data class RingExtras(
         get() = when (challengeType) {
             Challenge.MATH -> Challenge.MATH
             Challenge.SCAN -> if (scanCodeValue.isNullOrEmpty()) Challenge.WASH else Challenge.SCAN
-            Challenge.STAIRS, Challenge.PUSHUPS, Challenge.WATER, Challenge.PROMISE, Challenge.RUN_START -> challengeType
+            Challenge.STAIRS, Challenge.PUSHUPS, Challenge.SQUATS, Challenge.WATER, Challenge.PROMISE, Challenge.RUN_START -> challengeType
             else -> Challenge.WASH
         }
 

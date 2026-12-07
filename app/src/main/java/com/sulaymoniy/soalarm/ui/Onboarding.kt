@@ -84,7 +84,7 @@ import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 
-private val CAMERA_TYPES = setOf(Challenge.WASH, Challenge.SCAN, Challenge.PUSHUPS, Challenge.WATER)
+private val CAMERA_TYPES = setOf(Challenge.WASH, Challenge.SCAN, Challenge.PUSHUPS, Challenge.SQUATS, Challenge.WATER)
 
 /**
  * First launch: welcome → optional account → pick a challenge → permissions → the first alarm. "Skip" anywhere.

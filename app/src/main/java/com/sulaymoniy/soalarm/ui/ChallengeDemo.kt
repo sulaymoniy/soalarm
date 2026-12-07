@@ -67,7 +67,7 @@ import kotlin.math.sin
  */
 enum class DemoKind(val type: String) {
     WASH(Challenge.WASH), MATH(Challenge.MATH), SCAN(Challenge.SCAN), STAIRS(Challenge.STAIRS),
-    PUSHUPS(Challenge.PUSHUPS), WATER(Challenge.WATER), PROMISE(Challenge.PROMISE), RUN_START(Challenge.RUN_START);
+    PUSHUPS(Challenge.PUSHUPS), SQUATS(Challenge.SQUATS), WATER(Challenge.WATER), PROMISE(Challenge.PROMISE), RUN_START(Challenge.RUN_START);
 
     companion object {
         fun of(type: String): DemoKind? = entries.firstOrNull { it.type == type }
@@ -81,6 +81,7 @@ fun demoCaption(type: String): String = when (DemoKind.of(type)) {
     DemoKind.SCAN -> str(R.string.demo_scan)
     DemoKind.STAIRS -> str(R.string.demo_stairs)
     DemoKind.PUSHUPS -> str(R.string.demo_pushups)
+    DemoKind.SQUATS -> str(R.string.demo_squats)
     DemoKind.WATER -> str(R.string.demo_water)
     DemoKind.PROMISE -> str(R.string.demo_promise)
     DemoKind.RUN_START -> str(R.string.demo_run_start)
@@ -94,6 +95,7 @@ private fun keyFrame(kind: DemoKind): Float = when (kind) {
     DemoKind.SCAN -> 0.58f
     DemoKind.STAIRS -> 0.3f
     DemoKind.PUSHUPS -> 0.5f
+    DemoKind.SQUATS -> 0.5f
     DemoKind.WATER -> 0.45f
     DemoKind.PROMISE -> 0.7f
     DemoKind.RUN_START -> 0.6f
@@ -122,7 +124,7 @@ fun ChallengeDemo(type: String, size: Dp, modifier: Modifier = Modifier, amount:
     val moving = animate && !rememberReduceMotion() && kind != null
     val t: State<Float> = if (moving) {
         // Push-ups: three reps of ~1.6 s each; the others loop every 4 s.
-        val period = if (kind == DemoKind.PUSHUPS) 4_800 else PERIOD_MS
+        val period = if (kind == DemoKind.PUSHUPS || kind == DemoKind.SQUATS) 4_800 else PERIOD_MS
         rememberInfiniteTransition(label = "demo").animateFloat(0f, 1f, infiniteRepeatable(tween(period, easing = LinearEasing), RepeatMode.Restart), label = "t")
     } else {
         remember(kind) { mutableFloatStateOf(kind?.let(::keyFrame) ?: 0f) }
@@ -147,6 +149,7 @@ fun ChallengeDemo(type: String, size: Dp, modifier: Modifier = Modifier, amount:
                 DemoKind.SCAN -> scan(p)
                 DemoKind.STAIRS -> stairs(p, tm, amount ?: 20)
                 DemoKind.PUSHUPS -> pushups(p, tm, amount)
+                DemoKind.SQUATS -> squats(p, tm, amount)
                 DemoKind.WATER -> water(p)
                 DemoKind.PROMISE -> promise(p)
                 DemoKind.RUN_START -> runStart(p, tm)
@@ -469,6 +472,72 @@ private fun DrawScope.pushups(p: Float, tm: TextMeasurer, target: Int?) {
     for (k in 1..2) drawArc(Peach.copy(alpha = 0.25f + 0.75f * beep), -40f, 80f, false, Offset(spk.x + w * (0.02f + 0.03f * k) - w * 0.05f * k, spk.y - w * 0.05f * k), Size(w * 0.1f * k, w * 0.1f * k), style = Stroke(w * 0.014f, cap = StrokeCap.Round))
 }
 
+/**
+ * Side view of an athlete doing squats (~1.6 s per rep, eased), facing the phone: feet flat,
+ * hips go back and down, knees forward, the back leans a little and the arms reach forward
+ * for balance, then stand up straight. Legs are 2-bone chains with the ankles fixed. The rep
+ * counts as he stands up again, with a beep, like push-ups.
+ */
+private fun DrawScope.squats(p: Float, tm: TextMeasurer, target: Int?) {
+    val w = size.width
+    val h = size.height
+    val floorY = h * 0.86f
+    drawLine(Line, Offset(w * 0.03f, floorY), Offset(w * 0.97f, floorY), w * 0.012f, StrokeCap.Round)
+
+    val reps = 3
+    val phase = (p * reps) % 1f
+    val down = (1 - kotlin.math.cos(phase * 2 * PI.toFloat())) / 2 // 0 = standing, 1 = bottom
+
+    val thigh = h * 0.2f
+    val shin = h * 0.2f
+    val torsoLen = h * 0.24f
+    val ankle = Offset(w * 0.42f, floorY - h * 0.02f)
+    val standHip = Offset(ankle.x - w * 0.01f, ankle.y - (thigh + shin) * 0.985f)
+    val lowHip = Offset(ankle.x - w * 0.17f, ankle.y - shin * 0.95f)
+    val hip = standHip + (lowHip - standHip) * down
+    // Knees bend forward (towards the phone): the arm helper mirrored.
+    fun knee(hp: Offset, an: Offset): Offset {
+        val m = elbow(Offset(-hp.x, hp.y), Offset(-an.x, an.y), thigh, shin)
+        return Offset(-m.x, m.y)
+    }
+    val lean = (0.05f + 0.6f * down) // radians forward
+    val shoulder = hip + Offset(kotlin.math.sin(lean), -kotlin.math.cos(lean)) * torsoLen
+    val head = hip + Offset(kotlin.math.sin(lean), -kotlin.math.cos(lean)) * (torsoLen + h * 0.08f)
+    val armAngle = 1.35f * down + 0.1f // from hanging down to reaching forward
+    val hand = shoulder + Offset(kotlin.math.sin(armAngle), kotlin.math.cos(armAngle)) * (h * 0.2f)
+
+    // Far leg and arm first (darker), a touch behind.
+    val back = Offset(-w * 0.012f, -w * 0.006f)
+    val farKnee = knee(hip + back, ankle + back)
+    drawLine(AthleteDark, hip + back, farKnee, w * 0.055f, StrokeCap.Round)
+    drawLine(AthleteDark, farKnee, ankle + back, w * 0.042f, StrokeCap.Round)
+    drawLine(AthleteDark, shoulder + back, hand + back, w * 0.036f, StrokeCap.Round)
+    // Near leg, foot flat on the floor.
+    val k = knee(hip, ankle)
+    drawLine(Athlete, hip, k, w * 0.06f, StrokeCap.Round)
+    drawLine(Athlete, k, ankle, w * 0.045f, StrokeCap.Round)
+    drawLine(AthleteDark, ankle, ankle + Offset(w * 0.06f, 0f), w * 0.03f, StrokeCap.Round)
+    // Shorts, torso, head.
+    drawLine(Shorts, hip, hip + (k - hip) * 0.35f, w * 0.07f, StrokeCap.Round)
+    drawLine(Athlete, hip, shoulder, w * 0.085f, StrokeCap.Round)
+    drawLine(Peach.copy(alpha = 0.45f), hip + Offset(-w * 0.03f, 0f), shoulder + Offset(-w * 0.03f, 0f), w * 0.01f, StrokeCap.Round)
+    drawCircle(Athlete, w * 0.048f, head)
+    drawCircle(Peach.copy(alpha = 0.35f), w * 0.048f, head, style = Stroke(w * 0.008f))
+    // Near arm.
+    drawLine(Athlete, shoulder, hand, w * 0.042f, StrokeCap.Round)
+
+    // The phone stands on the floor in front of him, its back camera on him.
+    rotate(8f, at(0.88f, 0.86f)) {
+        phone(at(0.84f, 0.52f), w * 0.09f, h * 0.32f, lens = false)
+        drawCircle(Peach, w * 0.016f, at(0.85f, 0.58f))
+    }
+    drawLine(Metal, at(0.95f, 0.62f), at(0.99f, 0.86f), w * 0.014f, StrokeCap.Round)
+
+    // Counter: a rep counts as he stands up again, with a beep.
+    val count = (floor(p * reps).toInt() + if (phase >= 0.85f) 1 else 0).coerceIn(0, reps)
+    label(tm, if (target != null) "$count / $target" else "$count", at(0.7f, 0.14f), w * 0.12f, Peach)
+}
+
 /** A glass in a photo frame, 📸, Bubo drinks (the level drops), 📸 again, ✓: any amount counts. */
 private fun DrawScope.water(p: Float) {
     val w = size.width
@@ -580,7 +649,7 @@ private fun ChallengeDemosPreview() {
     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         for (row in DemoKind.entries.chunked(4)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { k -> ChallengeDemo(k.type, 150.dp, animate = false, amount = if (k == DemoKind.PUSHUPS) 10 else null) }
+                row.forEach { k -> ChallengeDemo(k.type, 150.dp, animate = false, amount = if (k == DemoKind.PUSHUPS || k == DemoKind.SQUATS) 10 else null) }
             }
         }
     }

@@ -73,7 +73,7 @@ import kotlin.math.roundToInt
 /** The short setting under a tile's name: "Hard", "10", "15 steps"; empty when there is none. */
 fun challengeSetting(step: ChallengeStep): String = when (step.type) {
     Challenge.MATH -> MathLevel.entries.getOrNull(step.amount)?.title.orEmpty()
-    Challenge.PUSHUPS -> "${step.amount}"
+    Challenge.PUSHUPS, Challenge.SQUATS -> "${step.amount}"
     Challenge.STAIRS -> plural(R.plurals.pl_steps, step.amount, step.amount)
     else -> ""
 }
@@ -84,7 +84,7 @@ fun challengeTip(context: android.content.Context, type: String): String? = when
     DemoKind.WASH -> str(R.string.tip_camera)
     DemoKind.SCAN -> str(R.string.tip_code)
     DemoKind.WATER -> str(R.string.tip_clear_glass)
-    DemoKind.PUSHUPS -> str(R.string.tip_bright)
+    DemoKind.PUSHUPS, DemoKind.SQUATS -> str(R.string.tip_bright)
     DemoKind.PROMISE -> str(R.string.tip_mic)
     DemoKind.RUN_START -> str(R.string.tip_gps)
     DemoKind.STAIRS -> Challenges.byType(type)?.note(context)
@@ -290,6 +290,7 @@ private fun spineColor(type: String): Color = when (type) {
     Challenge.SCAN -> Color(0xFF6A4E9C)
     Challenge.STAIRS -> Color(0xFFA6552F)
     Challenge.PUSHUPS -> Color(0xFFB03A48)
+    Challenge.SQUATS -> Color(0xFF8C4A7A)
     Challenge.WATER -> Color(0xFF2F6FA8)
     Challenge.PROMISE -> Color(0xFFA77A1E)
     Challenge.RUN_START -> Color(0xFF2E7D57)
@@ -333,7 +334,7 @@ fun ChallengeSettingsScreen(
             // A big demo that matches the chosen settings (math level, push-ups, stairs).
             ChallengeDemo(
                 step.type, 200.dp,
-                amount = step.amount.takeIf { step.type in setOf(Challenge.MATH, Challenge.PUSHUPS, Challenge.STAIRS) && it >= 0 },
+                amount = step.amount.takeIf { step.type in setOf(Challenge.MATH, Challenge.PUSHUPS, Challenge.SQUATS, Challenge.STAIRS) && it >= 0 },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             )
             challengeTip(context, step.type)?.let {
@@ -362,6 +363,7 @@ fun ChallengeSettingsScreen(
                 }
                 Challenge.STAIRS -> LevelList(StairsChallenge.LEVELS, step.amount, ::set) { plural(R.plurals.pl_steps, it, it) }
                 Challenge.PUSHUPS -> LevelList(PushupChallenge.LEVELS, step.amount, ::set) { "$it" }
+                Challenge.SQUATS -> LevelList(com.sulaymoniy.soalarm.ring.SquatChallenge.LEVELS, step.amount, ::set) { "$it" }
                 else -> Unit
             }
             extra()

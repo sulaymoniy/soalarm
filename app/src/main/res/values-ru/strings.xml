@@ -2650,5 +2650,12 @@
     <string name="in_use_wallpaper">Выбрано</string>
     <string name="time_hour">Часы</string>
     <string name="time_minute">Минуты</string>
+    <string name="squats">Приседания</string>
+    <string name="squats_x">Приседания · %1$s</string>
+    <string name="x_squats">Приседаний: %1$s</string>
+    <string name="squat_setup">Поставьте телефон так, чтобы ОСНОВНАЯ камера видела вас от бёдер до ступней, примерно с 2 м.</string>
+    <string name="demo_squats">Поставьте телефон и приседайте</string>
+    <string name="notif_squats">Приседаний: %1$d</string>
+    <string name="tip_idle_squats">Отойдите назад, чтобы были видны бёдра, колени и ступни.</string>
 </resources>
 

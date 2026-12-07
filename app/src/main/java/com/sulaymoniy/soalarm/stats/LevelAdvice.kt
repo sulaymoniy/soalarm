@@ -25,6 +25,7 @@ object LevelAdvice {
     fun levels(type: String): List<Int> = when (type) {
         Challenge.MATH -> listOf(0, 1, 2, 3, 4)
         Challenge.PUSHUPS -> listOf(5, 10, 15, 20)
+        Challenge.SQUATS -> listOf(10, 15, 20, 30)
         Challenge.STAIRS -> listOf(10, 15, 20, 25, 30)
         else -> emptyList()
     }

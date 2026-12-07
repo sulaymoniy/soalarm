@@ -625,6 +625,7 @@ private const val IDLE_TIP_MS = 10_000L
 private fun idleTip(type: String): Int? = when (type) {
     Challenge.WASH -> R.string.tip_idle_wash
     Challenge.PUSHUPS -> R.string.tip_idle_pushups
+    Challenge.SQUATS -> R.string.tip_idle_squats
     Challenge.STAIRS -> R.string.tip_idle_stairs
     Challenge.SCAN -> R.string.tip_idle_scan
     Challenge.PROMISE -> R.string.tip_idle_promise

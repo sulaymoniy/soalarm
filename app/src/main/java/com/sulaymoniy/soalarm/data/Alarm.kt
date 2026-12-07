@@ -94,6 +94,7 @@ object Challenge {
     const val SCAN = "SCAN"
     const val STAIRS = "STAIRS"
     const val PUSHUPS = "PUSHUPS"
+    const val SQUATS = "SQUATS"
     const val WATER = "WATER"
     const val PROMISE = "PROMISE"
     const val RUN_START = "RUN_START"

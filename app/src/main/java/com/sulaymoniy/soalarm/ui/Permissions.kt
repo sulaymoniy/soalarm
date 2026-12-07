@@ -48,6 +48,7 @@ object Permissions {
         com.sulaymoniy.soalarm.data.Challenge.WASH,
         com.sulaymoniy.soalarm.data.Challenge.SCAN,
         com.sulaymoniy.soalarm.data.Challenge.PUSHUPS,
+        com.sulaymoniy.soalarm.data.Challenge.SQUATS,
         com.sulaymoniy.soalarm.data.Challenge.WATER,
     )
 

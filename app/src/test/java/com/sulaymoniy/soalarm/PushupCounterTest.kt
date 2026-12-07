@@ -22,6 +22,18 @@ class PushupCounterTest {
     }
 
     @Test
+    fun squatsCountKneeBendsPast110() {
+        val c = PushupCounter(straightDeg = PushupCounter.SQUAT_STRAIGHT_DEG, bentDeg = PushupCounter.SQUAT_BENT_DEG)
+        c.onAngle(172.0, 0)
+        c.onAngle(125.0, 500) // a shallow dip is not a squat
+        c.onAngle(170.0, 1000)
+        assertEquals(0, c.count)
+        c.onAngle(100.0, 1600)
+        c.onAngle(165.0, 2200)
+        assertEquals(1, c.count)
+    }
+
+    @Test
     fun halfRepsDontCount() {
         val c = PushupCounter()
         c.onAngle(170.0, 0)

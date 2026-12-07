@@ -4,11 +4,15 @@ import kotlin.math.abs
 import kotlin.math.atan2
 
 /**
- * Counts push-ups from the elbow angle: one rep is straight arms (> [STRAIGHT_DEG]) → bent
- * (< [BENT_DEG]) → straight again, with at least [MIN_REP_MS] between reps. Frames without
- * a pose (null angle) are ignored. Pure Kotlin, unit tested.
+ * Counts reps from one joint angle: push-ups use the elbow, squats the knee. One rep is
+ * straight (> [straightDeg]) → bent (< [bentDeg]) → straight again, with at least
+ * [MIN_REP_MS] between reps. Frames without a pose (null angle) are ignored. Pure Kotlin, unit tested.
  */
-class PushupCounter(private val minRepMs: Long = MIN_REP_MS) {
+class PushupCounter(
+    private val minRepMs: Long = MIN_REP_MS,
+    private val straightDeg: Double = STRAIGHT_DEG,
+    private val bentDeg: Double = BENT_DEG,
+) {
     enum class State { UNKNOWN, UP, DOWN }
 
     var count = 0
@@ -24,9 +28,9 @@ class PushupCounter(private val minRepMs: Long = MIN_REP_MS) {
         if (angle == null) return
         lastAngle = angle
         when (state) {
-            State.UNKNOWN -> if (angle > STRAIGHT_DEG) state = State.UP
-            State.UP -> if (angle < BENT_DEG) state = State.DOWN
-            State.DOWN -> if (angle > STRAIGHT_DEG) {
+            State.UNKNOWN -> if (angle > straightDeg) state = State.UP
+            State.UP -> if (angle < bentDeg) state = State.DOWN
+            State.DOWN -> if (angle > straightDeg) {
                 state = State.UP
                 if (timeMs - lastRepAt >= minRepMs) {
                     count++
@@ -40,6 +44,10 @@ class PushupCounter(private val minRepMs: Long = MIN_REP_MS) {
         const val STRAIGHT_DEG = 150.0
         const val BENT_DEG = 90.0
         const val MIN_REP_MS = 700L
+
+        /** Squats: standing legs are nearly straight; a rep needs the knees bent past ~110°. */
+        const val SQUAT_STRAIGHT_DEG = 155.0
+        const val SQUAT_BENT_DEG = 110.0
 
         /** Angle at [b] (degrees, 0..180) formed by points a-b-c. */
         fun angle(ax: Float, ay: Float, bx: Float, by: Float, cx: Float, cy: Float): Double {

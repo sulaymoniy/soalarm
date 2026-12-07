@@ -12,7 +12,7 @@ import com.sulaymoniy.soalarm.sound.synth.Section
  * Reports, running, backup, unlimited alarms, the other challenges and the streak stay free.
  */
 object ProFeatures {
-    val PRO_CHALLENGES = setOf(Challenge.PUSHUPS, Challenge.STAIRS)
+    val PRO_CHALLENGES = setOf(Challenge.PUSHUPS, Challenge.SQUATS, Challenge.STAIRS)
 
     /** Challenges per alarm on the free plan. */
     const val FREE_CHALLENGE_SLOTS = 1

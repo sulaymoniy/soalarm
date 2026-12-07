@@ -20,6 +20,7 @@ object ChallengeText {
         DemoKind.SCAN -> str(R.string.notif_scan)
         DemoKind.WATER -> str(R.string.notif_water)
         DemoKind.PUSHUPS -> plural(R.plurals.pl_notif_pushups, step.amount, step.amount)
+        DemoKind.SQUATS -> str(R.string.notif_squats, step.amount)
         DemoKind.STAIRS -> plural(R.plurals.pl_notif_stairs, step.amount, step.amount)
         DemoKind.PROMISE -> str(R.string.notif_promise)
         DemoKind.RUN_START -> str(R.string.notif_run_start)

@@ -2568,5 +2568,12 @@
     <string name="in_use_wallpaper">In use</string>
     <string name="time_hour">Hour</string>
     <string name="time_minute">Minute</string>
+    <string name="squats">Squats</string>
+    <string name="squats_x">Squats · %1$s</string>
+    <string name="x_squats">%1$s squats</string>
+    <string name="squat_setup">Stand the phone up so the BACK camera sees you from hips to feet, about 2 m away.</string>
+    <string name="demo_squats">Prop the phone, do squats</string>
+    <string name="notif_squats">Do %1$d squats</string>
+    <string name="tip_idle_squats">Step back until your hips, knees and feet are all in view.</string>
 </resources>
 

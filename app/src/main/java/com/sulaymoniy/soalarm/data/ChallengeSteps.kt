@@ -49,6 +49,7 @@ object ChallengeSteps {
         Challenge.MATH -> 1
         Challenge.STAIRS -> 15
         Challenge.PUSHUPS -> 10
+        Challenge.SQUATS -> 15
         else -> 0
     }
 
@@ -58,6 +59,7 @@ object ChallengeSteps {
         Challenge.SCAN -> str(R.string.scan_code)
         Challenge.STAIRS -> str(R.string.stairs)
         Challenge.PUSHUPS -> str(R.string.push_ups)
+        Challenge.SQUATS -> str(R.string.squats)
         Challenge.WATER -> str(R.string.drink_water)
         Challenge.PROMISE -> str(R.string.say_promise)
         Challenge.RUN_START -> str(R.string.step_outside)
@@ -69,6 +71,7 @@ object ChallengeSteps {
         Challenge.MATH -> str(R.string.math_x, MATH_LEVELS.getOrElse(step.amount) { str(R.string.medium) })
         Challenge.STAIRS -> str(R.string.stairs_x, step.amount)
         Challenge.PUSHUPS -> str(R.string.push_ups_x, step.amount)
+        Challenge.SQUATS -> str(R.string.squats_x, step.amount)
         else -> title(step.type)
     }
 
@@ -78,6 +81,7 @@ object ChallengeSteps {
         Challenge.SCAN -> "🔍"
         Challenge.STAIRS -> "🪜"
         Challenge.PUSHUPS -> "💪"
+        Challenge.SQUATS -> "🦵"
         Challenge.WATER -> "🥛"
         Challenge.PROMISE -> "🗣️"
         Challenge.RUN_START -> "🚶"

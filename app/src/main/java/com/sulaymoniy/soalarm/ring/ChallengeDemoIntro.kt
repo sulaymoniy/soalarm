@@ -58,7 +58,7 @@ object DemoSeen {
 
 /** The setting the demo should show for this step (math level, push-ups, stairs). */
 fun demoAmount(type: String, amount: Int): Int? =
-    amount.takeIf { type in setOf(Challenge.MATH, Challenge.PUSHUPS, Challenge.STAIRS) && it >= 0 }
+    amount.takeIf { type in setOf(Challenge.MATH, Challenge.PUSHUPS, Challenge.SQUATS, Challenge.STAIRS) && it >= 0 }
 
 private const val AUTO_START_MS = 3_000L
 

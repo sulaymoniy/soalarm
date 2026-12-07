@@ -2534,5 +2534,12 @@
     <string name="in_use_wallpaper">Tanlangan</string>
     <string name="time_hour">Soat</string>
     <string name="time_minute">Daqiqa</string>
+    <string name="squats">Oʻtirib-turish</string>
+    <string name="squats_x">Oʻtirib-turish · %1$s</string>
+    <string name="x_squats">%1$s marta oʻtirib-turish</string>
+    <string name="squat_setup">Telefonni ORQA kamerasi sizni sondan oyoqqacha koʻradigan qilib, taxminan 2 m uzoqlikka tiklab qoʻying.</string>
+    <string name="demo_squats">Telefonni qoʻying va oʻtirib-turing</string>
+    <string name="notif_squats">%1$d marta oʻtirib-turing</string>
+    <string name="tip_idle_squats">Orqaga yuring: soningiz, tizzalaringiz va oyoqlaringiz koʻrinsin.</string>
 </resources>
 

@@ -109,6 +109,6 @@ Goal: no 1★ "it didn't work" reviews; a normal morning takes ~1–3 minutes; e
 - [ ] After approval: connect Play Billing (Pro), turn `betaAllPro` off for store builds, then plan 1.1 (ads on; power-off + uninstall stay out of Play, see the rules at the top).
 
 ## Pro additions (Dec 7, our own design)
-- [ ] **P.1** Squats challenge (Pro), camera pose count with a no-camera fallback, like Push-ups.
+- [x] **P.1** Squats challenge (Pro), camera pose count with a no-camera fallback, like Push-ups.
 - [ ] **P.2** Extra loud (Pro): extra gain on top of the set volume; it can only make the alarm louder, never quieter or silent.
 - [ ] **P.3** Speak the time and/or the alarm label while ringing (Pro), in the app language.

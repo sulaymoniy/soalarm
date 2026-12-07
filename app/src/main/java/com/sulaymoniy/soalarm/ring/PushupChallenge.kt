@@ -76,18 +76,18 @@ object PushupChallenge : ChallengeKind {
     private class Skeleton(val points: Map<Int, Offset>, val imageW: Int, val imageH: Int)
 
     /** BlazePose landmark numbers (the 33-point body model MediaPipe uses). */
-    private const val L_SHOULDER = 11
-    private const val R_SHOULDER = 12
-    private const val L_ELBOW = 13
-    private const val R_ELBOW = 14
-    private const val L_WRIST = 15
-    private const val R_WRIST = 16
-    private const val L_HIP = 23
-    private const val R_HIP = 24
-    private const val L_KNEE = 25
-    private const val R_KNEE = 26
-    private const val L_ANKLE = 27
-    private const val R_ANKLE = 28
+    internal const val L_SHOULDER = 11
+    internal const val R_SHOULDER = 12
+    internal const val L_ELBOW = 13
+    internal const val R_ELBOW = 14
+    internal const val L_WRIST = 15
+    internal const val R_WRIST = 16
+    internal const val L_HIP = 23
+    internal const val R_HIP = 24
+    internal const val L_KNEE = 25
+    internal const val R_KNEE = 26
+    internal const val L_ANKLE = 27
+    internal const val R_ANKLE = 28
 
     private val BONES = listOf(
         L_SHOULDER to R_SHOULDER,
@@ -105,18 +105,20 @@ object PushupChallenge : ChallengeKind {
     private fun NormalizedLandmark.seen(): Float = visibility().orElse(0f)
 
     /** Elbow angle from the side the camera sees best, or null if neither arm is clear. */
-    private fun elbowAngle(pose: List<NormalizedLandmark>, w: Int, h: Int): Double? {
-        fun side(s: Int, e: Int, wr: Int): Pair<Double, Float>? {
-            val a = pose.getOrNull(s) ?: return null
-            val b = pose.getOrNull(e) ?: return null
-            val c = pose.getOrNull(wr) ?: return null
+    private fun elbowAngle(pose: List<NormalizedLandmark>, w: Int, h: Int): Double? =
+        bestAngle(pose, w, h, Triple(L_SHOULDER, L_ELBOW, L_WRIST), Triple(R_SHOULDER, R_ELBOW, R_WRIST))
+
+    /** The angle at the middle point of [left] or [right] (a-b-c), whichever side is seen better. */
+    internal fun bestAngle(pose: List<NormalizedLandmark>, w: Int, h: Int, left: Triple<Int, Int, Int>, right: Triple<Int, Int, Int>): Double? {
+        fun side(j: Triple<Int, Int, Int>): Pair<Double, Float>? {
+            val a = pose.getOrNull(j.first) ?: return null
+            val b = pose.getOrNull(j.second) ?: return null
+            val c = pose.getOrNull(j.third) ?: return null
             val confidence = minOf(a.seen(), b.seen(), c.seen())
             if (confidence < MIN_LIKELIHOOD) return null
             return PushupCounter.angle(a.x() * w, a.y() * h, b.x() * w, b.y() * h, c.x() * w, c.y() * h) to confidence
         }
-        val left = side(L_SHOULDER, L_ELBOW, L_WRIST)
-        val right = side(R_SHOULDER, R_ELBOW, R_WRIST)
-        return listOfNotNull(left, right).maxByOrNull { it.second }?.first
+        return listOfNotNull(side(left), side(right)).maxByOrNull { it.second }?.first
     }
 
     private fun Bitmap.rotated(degrees: Int): Bitmap {
@@ -129,10 +131,36 @@ object PushupChallenge : ChallengeKind {
 
     @OptIn(ExperimentalGetImage::class)
     @Composable
-    override fun Screen(extras: RingExtras, testMode: Boolean, onPassed: () -> Unit, onCantDo: () -> Unit) {
+    override fun Screen(extras: RingExtras, testMode: Boolean, onPassed: () -> Unit, onCantDo: () -> Unit) =
+        PoseRepScreen(
+            target = extras.pushupCount.coerceIn(1, 50),
+            title = { str(R.string.x_push_ups, it) },
+            setup = SETUP,
+            testMode = testMode,
+            onPassed = onPassed,
+            onCantDo = onCantDo,
+            newCounter = { PushupCounter() },
+            angleOf = ::elbowAngle,
+        )
+
+    /**
+     * Reps counted from one joint angle of the pose seen by the rear camera (push-ups, squats),
+     * each rep spoken out loud. "Can't do it right now?" leads to math, like every challenge.
+     */
+    @OptIn(ExperimentalGetImage::class)
+    @Composable
+    internal fun PoseRepScreen(
+        target: Int,
+        title: (Int) -> String,
+        setup: String,
+        testMode: Boolean,
+        onPassed: () -> Unit,
+        onCantDo: () -> Unit,
+        newCounter: () -> PushupCounter,
+        angleOf: (List<NormalizedLandmark>, Int, Int) -> Double?,
+    ) {
         val context = LocalContext.current
-        val target = extras.pushupCount.coerceIn(1, 50)
-        val counter = remember { PushupCounter() }
+        val counter = remember { newCounter() }
         var count by remember { mutableIntStateOf(0) }
         var skeleton by remember { mutableStateOf<Skeleton?>(null) }
         var cameraError by remember { mutableStateOf<String?>(null) }
@@ -188,7 +216,7 @@ object PushupChallenge : ChallengeKind {
         }
 
         ChallengeScaffold(
-            title = str(R.string.x_push_ups, target),
+            title = title(target),
             debug = debug,
             onCantDo = onCantDo,
             backdrop = {
@@ -221,7 +249,7 @@ object PushupChallenge : ChallengeKind {
                                         .filter { it.value.seen() >= MIN_LIKELIHOOD }
                                         .associate { it.index to Offset(it.value.x(), it.value.y()) }
                                     skeleton = if (points.isEmpty()) null else Skeleton(points, w, h)
-                                    val angle = elbowAngle(body, w, h)
+                                    val angle = angleOf(body, w, h)
                                     counter.onAngle(angle, time)
                                     if (com.sulaymoniy.soalarm.stats.Attempts.kit) {
                                         // Accuracy kit: how sure the pose model was, and the elbow angle it saw.
@@ -255,7 +283,7 @@ object PushupChallenge : ChallengeKind {
                 DropJar(count, target)
             }
             Text(str(R.string.of_x, target), style = MaterialTheme.typography.titleMedium)
-            Text(SETUP, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            Text(setup, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         }
     }
 

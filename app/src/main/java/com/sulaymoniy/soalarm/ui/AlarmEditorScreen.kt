@@ -510,7 +510,8 @@ fun AlarmEditorScreen(
             slow?.let { (i, s) ->
                 val minutes = ((s.typicalMs + 30_000) / 60_000).toInt()
                 val hasLevels = s.type == com.sulaymoniy.soalarm.data.Challenge.MATH ||
-                    s.type == com.sulaymoniy.soalarm.data.Challenge.PUSHUPS || s.type == com.sulaymoniy.soalarm.data.Challenge.STAIRS
+                    s.type == com.sulaymoniy.soalarm.data.Challenge.PUSHUPS || s.type == com.sulaymoniy.soalarm.data.Challenge.SQUATS ||
+                    s.type == com.sulaymoniy.soalarm.data.Challenge.STAIRS
                 Text(
                     str(if (hasLevels) R.string.time_budget_level else R.string.time_budget_swap, ChallengeSteps.title(s.type), minutes),
                     color = TextSoft, fontSize = 13.sp,
@@ -809,5 +810,5 @@ private fun DayToggle(letter: String, description: String, selected: Boolean, on
 
 
 
-private val CAMERA_CHALLENGES = setOf(Challenge.WASH, Challenge.SCAN, Challenge.PUSHUPS, Challenge.WATER)
+private val CAMERA_CHALLENGES = setOf(Challenge.WASH, Challenge.SCAN, Challenge.PUSHUPS, Challenge.SQUATS, Challenge.WATER)
 
