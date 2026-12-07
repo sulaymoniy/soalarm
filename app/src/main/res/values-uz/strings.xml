@@ -2451,10 +2451,8 @@
     <string name="ml_models_credit">Qoʻl va tana modellari: Google MediaPipe, Apache License 2.0. Kod skanerlash: Google ML Kit.</string>
     <string name="pro_title">SoAlarm Pro</string>
     <string name="pro_subtitle">Barcha vazifalar, ovozlar va koʻrinishlar — doimiy tonglar uchun.</string>
-    <string name="pro_f_challenges">Otjimaniya va Zinapoya vazifalari</string>
     <string name="pro_f_chain">Ketma-ket 5 tagacha vazifa</string>
     <string name="pro_f_check">Uygʻonishni tekshirish va Aqlli uygʻonish</string>
-    <string name="pro_f_sounds">Quvnoq va Baland ovoz toʻplamlari</string>
     <string name="pro_f_looks">Barcha fon rasmlari va sovunlar</string>
     <string name="pro_f_night">Tungi tovushlar kundaligi</string>
     <string name="pro_free_note">Har doim bepul: budilniklaringiz va ularning ishonchliligi, hisobotlar, yugurish va zaxira.</string>
@@ -2541,5 +2539,9 @@
     <string name="demo_squats">Telefonni qoʻying va oʻtirib-turing</string>
     <string name="notif_squats">%1$d marta oʻtirib-turing</string>
     <string name="tip_idle_squats">Orqaga yuring: soningiz, tizzalaringiz va oyoqlaringiz koʻrinsin.</string>
+    <string name="extra_loud">Juda baland</string>
+    <string name="extra_loud_desc">Har bir budilnik toʻliq ovozda, ustiga qoʻshimcha kuchaytirish bilan. Faqat balandroq qiladi.</string>
+    <string name="pro_f_challenges">Otjimaniya, Oʻtirib-turish va Zinapoya vazifalari</string>
+    <string name="pro_f_sounds">Quvnoq va Baland ovoz toʻplamlari, Juda baland rejimi</string>
 </resources>
 

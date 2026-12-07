@@ -1219,10 +1219,8 @@ internal object Defaults {
         m[R.string.ml_models_credit] = "Hand and pose models: Google MediaPipe, Apache License 2.0. Code scanning: Google ML Kit."
         m[R.string.pro_title] = "SoAlarm Pro"
         m[R.string.pro_subtitle] = "Every challenge, sound and look, for mornings that stick."
-        m[R.string.pro_f_challenges] = "Push-ups and Stairs challenges"
         m[R.string.pro_f_chain] = "Up to 5 challenges in a row"
         m[R.string.pro_f_check] = "Wake-up check and Smart wake"
-        m[R.string.pro_f_sounds] = "Fun and Loud sound packs"
         m[R.string.pro_f_looks] = "All wallpapers and soaps"
         m[R.string.pro_f_night] = "Night sounds diary"
         m[R.string.pro_free_note] = "Always free: your alarms and their reliability, reports, running and backup."
@@ -1271,11 +1269,11 @@ internal object Defaults {
         m[R.string.tip_idle_pushups] = "Put the phone on the floor, side-on, so your whole body is in view."
         m[R.string.tip_idle_stairs] = "Walk up the stairs: every step counts."
         m[R.string.tip_idle_scan] = "Hold the code about 20–30 cm from the camera, in the light."
+        m[R.string.tip_idle_promise] = "Turn on the light, then tap the mic and say it out loud."
+        m[R.string.tip_idle_run] = "Go outside: GPS needs open sky."
     }
 
     private fun part6(m: HashMap<Int, String>) {
-        m[R.string.tip_idle_promise] = "Turn on the light, then tap the mic and say it out loud."
-        m[R.string.tip_idle_run] = "Go outside: GPS needs open sky."
         m[R.string.tip_idle_math] = "Type the answer on the keypad, then tap Check."
         m[R.string.tip_idle_water] = "Tap the glass to take a sip."
         m[R.string.swap_challenge] = "Swap for another challenge"
@@ -1312,5 +1310,9 @@ internal object Defaults {
         m[R.string.demo_squats] = "Prop the phone, do squats"
         m[R.string.notif_squats] = "Do %1\$d squats"
         m[R.string.tip_idle_squats] = "Step back until your hips, knees and feet are all in view."
+        m[R.string.extra_loud] = "Extra loud"
+        m[R.string.extra_loud_desc] = "Every alarm at full volume, with an extra boost on top. It only makes alarms louder."
+        m[R.string.pro_f_challenges] = "Push-ups, Squats and Stairs challenges"
+        m[R.string.pro_f_sounds] = "Fun and Loud sound packs, and Extra loud"
     }
 }

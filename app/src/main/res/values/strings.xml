@@ -2485,10 +2485,8 @@
     <string name="ml_models_credit">Hand and pose models: Google MediaPipe, Apache License 2.0. Code scanning: Google ML Kit.</string>
     <string name="pro_title">SoAlarm Pro</string>
     <string name="pro_subtitle">Every challenge, sound and look, for mornings that stick.</string>
-    <string name="pro_f_challenges">Push-ups and Stairs challenges</string>
     <string name="pro_f_chain">Up to 5 challenges in a row</string>
     <string name="pro_f_check">Wake-up check and Smart wake</string>
-    <string name="pro_f_sounds">Fun and Loud sound packs</string>
     <string name="pro_f_looks">All wallpapers and soaps</string>
     <string name="pro_f_night">Night sounds diary</string>
     <string name="pro_free_note">Always free: your alarms and their reliability, reports, running and backup.</string>
@@ -2575,5 +2573,9 @@
     <string name="demo_squats">Prop the phone, do squats</string>
     <string name="notif_squats">Do %1$d squats</string>
     <string name="tip_idle_squats">Step back until your hips, knees and feet are all in view.</string>
+    <string name="extra_loud">Extra loud</string>
+    <string name="extra_loud_desc">Every alarm at full volume, with an extra boost on top. It only makes alarms louder.</string>
+    <string name="pro_f_challenges">Push-ups, Squats and Stairs challenges</string>
+    <string name="pro_f_sounds">Fun and Loud sound packs, and Extra loud</string>
 </resources>
 

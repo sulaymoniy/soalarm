@@ -110,5 +110,5 @@ Goal: no 1★ "it didn't work" reviews; a normal morning takes ~1–3 minutes; e
 
 ## Pro additions (Dec 7, our own design)
 - [x] **P.1** Squats challenge (Pro), camera pose count with a no-camera fallback, like Push-ups.
-- [ ] **P.2** Extra loud (Pro): extra gain on top of the set volume; it can only make the alarm louder, never quieter or silent.
+- [x] **P.2** Extra loud (Pro): extra gain on top of the set volume; it can only make the alarm louder, never quieter or silent.
 - [ ] **P.3** Speak the time and/or the alarm label while ringing (Pro), in the app language.

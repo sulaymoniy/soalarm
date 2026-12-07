@@ -63,6 +63,19 @@ fun AlarmsSection(prefs: Prefs, onPickSound: () -> Unit) {
         CardDivider()
         ValueRow(str(R.string.default_gentle_wake_up), offOr(gentle, ::secs), onClick = { sheet = "gentle" })
         CardDivider()
+        // Extra loud is Pro: the free plan shows the badge and opens the paywall.
+        val pro = com.sulaymoniy.soalarm.pro.rememberPro()
+        var extraLoud by remember { mutableStateOf(com.sulaymoniy.soalarm.alarm.RingOptions.extraLoud(context)) }
+        SwitchRow(
+            str(R.string.extra_loud), extraLoud && pro,
+            { want ->
+                if (want && !pro) com.sulaymoniy.soalarm.pro.Paywall.open()
+                else { extraLoud = want; com.sulaymoniy.soalarm.alarm.RingOptions.setExtraLoud(context, want) }
+            },
+            str(R.string.extra_loud_desc),
+            leading = if (pro) null else ({ com.sulaymoniy.soalarm.pro.ProBadge() }),
+        )
+        CardDivider()
         SwitchRow(str(R.string.simple_list), simpleList, { simpleList = it; prefs.simpleList = it }, str(R.string.a_plain_list_instead_of_floating))
         CardDivider()
         SwitchRow(str(R.string.water_clock_time_picker), waterClock, { waterClock = it; prefs.waterClock = it }, str(R.string.fill_a_glass_to_set_the))

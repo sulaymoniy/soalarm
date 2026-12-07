@@ -165,6 +165,9 @@ object SoAlarmSounds {
 
         fun setVolume(v: Float) { runCatching { track.setVolume(v) } }
 
+        /** For Extra loud's gain effect. */
+        val sessionId: Int get() = runCatching { track.audioSessionId }.getOrDefault(0)
+
         fun release() {
             running = false
             runCatching { track.pause(); track.flush(); track.release() }

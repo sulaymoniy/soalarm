@@ -54,6 +54,9 @@ class AlarmService : Service() {
     /** Plays a SoAlarm sound straight from the synthesizer when its file is missing. */
     @Volatile private var synth: com.sulaymoniy.soalarm.sound.SoAlarmSounds.LiveSynth? = null
     @Volatile private var lastVolume = START_VOLUME
+    /** Extra loud (Pro): a gain boost on the playing sound's audio session. */
+    private var booster: android.media.audiofx.LoudnessEnhancer? = null
+    private var boostedSession = 0
     private var toneJob: Job? = null
     /** Where a user sound starts (its start point); loops come back here too. */
     private var loopStartMs = 0
@@ -128,6 +131,8 @@ class AlarmService : Service() {
         player = null
         synth?.release()
         synth = null
+        runCatching { booster?.release() }
+        booster = null
         vibrator?.cancel()
         com.sulaymoniy.soalarm.stats.Attempts.abandonOpen(this)
         RingGuard.onRingEnd(this)
@@ -217,7 +222,9 @@ class AlarmService : Service() {
 
         // Volume = the alarm's level x gentle fade-in. It only ever rises: nothing the user does
         // turns it down (only the speech check's short listening window is quieter).
-        val level = (extras.volume.coerceIn(10, 100)) / 100f
+        // Extra loud (Pro): full level plus a boost; it can only make the alarm louder.
+        val extraLoud = RingOptions.extraLoudOn(this)
+        val level = RingOptions.level(extras.volume, extraLoud)
         val fadeMs = extras.gentleWakeSeconds.coerceAtLeast(0) * 1000L
         fadeJob = scope.launch {
             // Counted from when this ring began, so a ring that comes back after a crash or a
@@ -246,9 +253,27 @@ class AlarmService : Service() {
                 if (!extras.preview) RingGuard.enforce(audioManager)
                 player?.setVolume(volume, volume)
                 synth?.setVolume(volume)
+                if (extraLoud) boost()
                 delay(200)
             }
         }
+    }
+
+    /**
+     * Extra loud: puts a LoudnessEnhancer (positive gain only) on whatever is playing now, again
+     * when the sound changes (fallbacks). If the phone has no such effect, nothing changes.
+     */
+    private fun boost() {
+        val session = player?.let { runCatching { it.audioSessionId }.getOrNull() } ?: synth?.sessionId ?: return
+        if (session == 0 || session == boostedSession) return
+        runCatching { booster?.release() }
+        booster = runCatching {
+            android.media.audiofx.LoudnessEnhancer(session).apply {
+                setTargetGain(RingOptions.EXTRA_LOUD_GAIN_MB)
+                enabled = true
+            }
+        }.onFailure { Log.w(TAG, "Extra loud not available on this phone", it) }.getOrNull()
+        boostedSession = session
     }
 
     /**
