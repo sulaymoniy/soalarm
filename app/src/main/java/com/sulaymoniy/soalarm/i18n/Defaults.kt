@@ -471,7 +471,6 @@ internal object Defaults {
         m[R.string.no_sounds_noticed] = "No sounds noticed."
         m[R.string.no_wake_ups_yet] = "No wake-ups yet."
         m[R.string.none] = "None"
-        m[R.string.none_2] = "✓ None"
         m[R.string.none_noticed] = "None noticed."
         m[R.string.not_active_yet_allow_soalarm_in] = "Not active yet: allow {app} in Accessibility settings."
         m[R.string.not_finished] = "Not finished"
@@ -662,10 +661,10 @@ internal object Defaults {
         m[R.string.start_a_run_after_21_00] = "Start a run after 21:00"
         m[R.string.start_a_run_before_7_00] = "Start a run before 7:00"
         m[R.string.start_a_run_within_30_minutes] = "Start a run within 30 minutes of finishing an alarm"
+        m[R.string.start_again_today] = "Start again today."
     }
 
     private fun part3(m: HashMap<Int, String>) {
-        m[R.string.start_again_today] = "Start again today."
         m[R.string.start_run] = "Start run"
         m[R.string.step_outside] = "Step outside"
         m[R.string.step_outside_10_times] = "Step outside 10 times"
@@ -865,10 +864,10 @@ internal object Defaults {
         m[R.string.pace_x_minutes_x_per_mile] = "Pace %1\$s minutes %2\$s per mile."
         m[R.string.language] = "Language"
         m[R.string.language_system] = "System"
+        m[R.string.backup] = "Backup"
     }
 
     private fun part4(m: HashMap<Int, String>) {
-        m[R.string.backup] = "Backup"
         m[R.string.backup_export] = "Export to file"
         m[R.string.backup_export_desc] = "Save everything to one file: on the phone, Google Drive or anywhere you choose."
         m[R.string.backup_share] = "Share backup"
@@ -1068,10 +1067,10 @@ internal object Defaults {
         m[R.string.acc_not_now] = "Not now"
         m[R.string.acc_restored] = "Your data is back."
         m[R.string.acc_restore_failed] = "Couldn't restore. Check your connection and try again."
+        m[R.string.acc_no_backup] = "There's no backup in your account yet."
     }
 
     private fun part5(m: HashMap<Int, String>) {
-        m[R.string.acc_no_backup] = "There's no backup in your account yet."
         m[R.string.acc_delete] = "Delete account"
         m[R.string.acc_delete_desc] = "Deletes the account and everything backed up in it."
         m[R.string.acc_delete_title] = "Delete your account?"
@@ -1271,10 +1270,10 @@ internal object Defaults {
         m[R.string.tip_idle_scan] = "Hold the code about 20–30 cm from the camera, in the light."
         m[R.string.tip_idle_promise] = "Turn on the light, then tap the mic and say it out loud."
         m[R.string.tip_idle_run] = "Go outside: GPS needs open sky."
+        m[R.string.tip_idle_math] = "Type the answer on the keypad, then tap Check."
     }
 
     private fun part6(m: HashMap<Int, String>) {
-        m[R.string.tip_idle_math] = "Type the answer on the keypad, then tap Check."
         m[R.string.tip_idle_water] = "Tap the glass to take a sip."
         m[R.string.swap_challenge] = "Swap for another challenge"
         m[R.string.onb_never_stuck] = "Can't do it one morning? A math way out unlocks after a few minutes, so nobody gets stuck."
@@ -1287,20 +1286,12 @@ internal object Defaults {
         m[R.string.test_offer_go] = "Test in 1 minute"
         m[R.string.night_dim_title] = "Dim at night"
         m[R.string.night_dim_desc] = "Between your bedtime and your next alarm, SoAlarm opens darker, for setting alarms in bed."
-        m[R.string.show_as_grid] = "Show as grid"
-        m[R.string.show_as_shelf] = "Show as shelf"
-        m[R.string.choose_this] = "Choose"
-        m[R.string.shelf_hint] = "Swipe along the shelf, tap a spine to take it out."
         m[R.string.soap_first] = "Your first soap."
         m[R.string.soap_earned_on] = "Earned after %1\$d alarms, on %2\$s."
         m[R.string.soap_earned_after] = "Earned after %1\$d alarms."
         m[R.string.soap_unlocks_after] = "Unlocks after %1\$d alarms (%2\$d to go)."
         m[R.string.soap_with_pro] = "Part of SoAlarm Pro."
         m[R.string.soap_washes_left] = "%1\$d washes left"
-        m[R.string.show_as_list] = "Show as list"
-        m[R.string.show_as_albums] = "Show as albums"
-        m[R.string.use_this_wallpaper] = "Use this"
-        m[R.string.in_use_wallpaper] = "In use"
         m[R.string.time_hour] = "Hour"
         m[R.string.time_minute] = "Minute"
         m[R.string.squats] = "Squats"
@@ -1320,5 +1311,9 @@ internal object Defaults {
         m[R.string.pro_f_sounds] = "Fun and Loud sounds, Extra loud and a voice that says the time"
         m[R.string.emergency_call] = "Emergency call"
         m[R.string.show_whole_body] = "Show your whole body: head to feet"
+        m[R.string.ch_sec_mind] = "Wake your mind"
+        m[R.string.ch_sec_out] = "Get out of bed"
+        m[R.string.ch_sec_body] = "Move your body"
+        m[R.string.my_photos] = "My photos"
     }
 }

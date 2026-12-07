@@ -113,15 +113,6 @@ private data class SoundRowData(
     val random: Boolean = false,
 )
 
-private val GROUP_ICON = mapOf(
-    SoundGroup.DEFAULT to R.drawable.ms_wb_twilight,
-    SoundGroup.CALM to R.drawable.ms_spa,
-    SoundGroup.FUN to R.drawable.ms_celebration,
-    SoundGroup.LOUD to R.drawable.ms_campaign,
-    SoundGroup.MINE to R.drawable.ms_library_music,
-    SoundGroup.DEVICE to R.drawable.ms_smartphone,
-)
-
 private fun keyOf(uri: String?) = uri ?: "__default__"
 
 /**
@@ -227,10 +218,16 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
             at
         }
     }
-    val visibleGroup by remember { derivedStateOf { headerIndex.entries.lastOrNull { it.value <= listState.firstVisibleItemIndex }?.key ?: SoundGroup.DEFAULT } }
-    val reduceMotion = rememberReduceMotion()
-    var asList by rememberSaveable { mutableStateOf(com.sulaymoniy.soalarm.settings.Prefs.get(context).soundsAsList) }
-    val albums = !asList && !reduceMotion
+    val headerList = remember(headerIndex) { groups.map { headerIndex.getValue(it) } }
+    val visibleGroup by remember(headerList) { derivedStateOf { activeSection(listState.probeIndex(), headerList) } }
+    val sections = groups.map { g ->
+        PickerSection(g.name, AlarmSound.groupTitle(g), locked = com.sulaymoniy.soalarm.pro.ProFeatures.soundGroupLocked(g, pro))
+    }
+    // Start at the section of the sound in use.
+    LaunchedEffect(Unit) {
+        val g = groups.firstOrNull { g -> SoundChoice.randomUri(g) == current || rowsBy[g].orEmpty().any { it.key == keyOf(current) } }
+        if (g != null && g != groups.first()) listState.scrollToItem(headerIndex.getValue(g))
+    }
 
     Scaffold(
         topBar = {
@@ -238,30 +235,12 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
                 TopAppBar(
                     title = { Text(str(R.string.sound_picker_title)) },
                     navigationIcon = { TextButton(onClick = { preview.stop(); onCancel() }) { Text(str(R.string.sound_cancel)) } },
-                    actions = {
-                        if (!reduceMotion) TextButton(onClick = {
-                            asList = !asList
-                            com.sulaymoniy.soalarm.settings.Prefs.get(context).soundsAsList = asList
-                        }) { ViewToggleIcon(if (asList) R.drawable.ms_view_carousel else R.drawable.ms_view_list, str(if (asList) R.string.show_as_albums else R.string.show_as_list)) }
-                    },
                 )
-                if (!albums) LazyRow(
-                    contentPadding = PaddingValues(horizontal = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                ) {
-                    items(groups) { g ->
-                        FilterChip(
-                            selected = g == visibleGroup,
-                            onClick = {
-                                if (g == SoundGroup.DEVICE) deviceOpen = true
-                                scope.launch { listState.animateScrollToItem(headerIndex[g] ?: 0) }
-                            },
-                            label = { Text(AlarmSound.groupTitle(g)) },
-                            leadingIcon = { Icon(painterResource(GROUP_ICON.getValue(g)), null, Modifier.size(18.dp)) },
-                        )
-                    }
-                }
+                SectionChips(sections, visibleGroup, onPick = { i ->
+                    val g = groups[i]
+                    if (g == SoundGroup.DEVICE) deviceOpen = true
+                    scope.launch { listState.animateScrollToItem(headerIndex[g] ?: 0) }
+                })
             }
         },
         bottomBar = {
@@ -288,70 +267,9 @@ fun SoundPickerScreen(current: String?, onDone: (String?) -> Unit, onCancel: () 
             }
         },
     ) { padding ->
-        if (albums) {
-            // Each pack is a record sleeve on the shelf; the open one lists its sounds.
-            @Composable
-            fun AlbumCover(g: SoundGroup) {
-                val rows = rowsBy[g].orEmpty()
-                val random = SoundRowData("random_$g", str(R.string.sound_random), SoundChoice.randomUri(g), g, random = true)
-                val spinning = playingKey != null && (playingKey == random.key || rows.any { it.key == playingKey })
-                Column(Modifier.fillMaxSize().background(CardNavy)) {
-                    Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SpinningDisc(spinning, groupColor(g))
-                        Text(AlarmSound.groupTitle(g), color = TextMain, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp).weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (com.sulaymoniy.soalarm.pro.ProFeatures.soundGroupLocked(g, pro)) com.sulaymoniy.soalarm.pro.ProBadge()
-                    }
-                    when {
-                        g == SoundGroup.DEVICE && !deviceOpen -> FilledTonalButton(onClick = { deviceOpen = true }, modifier = Modifier.padding(14.dp)) { Text(str(R.string.sound_open_device)) }
-                        g == SoundGroup.DEVICE && ringtones == null -> Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) }
-                        rows.isEmpty() -> Text(str(R.string.sound_mine_empty), color = TextSoft, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                        else -> LazyColumn(Modifier.weight(1f)) {
-                            item(key = random.key) {
-                                SoundRow(random, selected == random.uri, playingKey == random.key, subtitle = str(R.string.sound_random_desc), onSelect = { choose(random) }, onPreview = { togglePreview(random) })
-                            }
-                            items(rows, key = { it.key }) { row ->
-                                SoundRow(row, keyOf(selected) == row.key, playingKey == row.key, onSelect = { choose(row) }, onPreview = { togglePreview(row) })
-                            }
-                            if (g == SoundGroup.DEVICE && !musicAllowed) item(key = "music_permission") {
-                                FilledTonalButton(onClick = { askMusic.launch(audioPermission) }, modifier = Modifier.padding(14.dp)) { Text(str(R.string.allow)) }
-                            }
-                        }
-                    }
-                    // "Add sound" stays on the My sounds album (and in the bar below).
-                    if (g == SoundGroup.MINE) {
-                        TextButton(
-                            onClick = { preview.stop(); playingKey = null; addLauncher.launch(arrayOf("audio/*")) },
-                            modifier = Modifier.padding(8.dp),
-                        ) { Text("+ " + str(R.string.sound_add)) }
-                    }
-                }
-            }
-            val startAlbum = remember {
-                groups.indexOfFirst { g -> SoundChoice.randomUri(g) == current || rowsBy[g].orEmpty().any { it.key == keyOf(current) } }.coerceAtLeast(0)
-            }
-            var album by rememberSaveable { mutableIntStateOf(startAlbum) }
-            Column(Modifier.fillMaxSize().padding(padding), verticalArrangement = Arrangement.Center) {
-                ShelfCarousel(
-                    items = groups.map { g ->
-                        ShelfItem(
-                            key = g,
-                            name = AlarmSound.groupTitle(g),
-                            color = groupColor(g),
-                            spine = { ShelfSpine(AlarmSound.groupTitle(g), icon = { Icon(painterResource(GROUP_ICON.getValue(g)), null, Modifier.size(24.dp), tint = Color.White) }) },
-                            cover = { AlbumCover(g) },
-                        )
-                    },
-                    selected = album,
-                    onSelect = { album = it; if (groups[it] == SoundGroup.DEVICE) deviceOpen = true },
-                    height = 440.dp,
-                    coverWidth = 290.dp,
-                )
-            }
-            return@Scaffold
-        }
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 16.dp)) {
             for (g in groups) {
-                item(key = "h_$g") { SectionTitle(g) }
+                item(key = "h_$g") { PickerHeader(sections[g.ordinal], Modifier.padding(start = 16.dp)) }
                 val rows = rowsBy[g].orEmpty()
                 if (g == SoundGroup.DEVICE && !deviceOpen) {
                     item(key = "open_device") {
@@ -483,16 +401,6 @@ private fun EditSoundDialog(state: EditState, onSave: (UserSounds.Item) -> Unit,
     )
 }
 
-@Composable
-private fun SectionTitle(g: SoundGroup) {
-    Row(Modifier.padding(start = 20.dp, top = 18.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(GROUP_ICON.getValue(g)), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(8.dp))
-        Text(AlarmSound.groupTitle(g), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        if (com.sulaymoniy.soalarm.pro.ProFeatures.soundGroupLocked(g, com.sulaymoniy.soalarm.pro.rememberPro())) com.sulaymoniy.soalarm.pro.ProBadge(Modifier.padding(start = 8.dp))
-    }
-}
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SoundRow(
@@ -525,31 +433,6 @@ private fun SoundRow(
         IconButton(onClick = onPreview, modifier = Modifier.semantics { contentDescription = str(if (playing) R.string.sound_stop_preview else R.string.sound_preview) }) {
             if (playing) PlayingBars() else Icon(painterResource(R.drawable.ms_play_arrow), null)
         }
-    }
-}
-
-/** Each pack's sleeve colour. */
-private fun groupColor(g: SoundGroup): Color = when (g) {
-    SoundGroup.DEFAULT -> Color(0xFF3B4F8F)
-    SoundGroup.CALM -> Color(0xFF2F7D6E)
-    SoundGroup.FUN -> Color(0xFFA9507A)
-    SoundGroup.LOUD -> Color(0xFFA8472E)
-    SoundGroup.MINE -> Color(0xFF6A4E9C)
-    SoundGroup.DEVICE -> Color(0xFF4A5578)
-}
-
-/** A small record that turns while one of its pack's sounds plays. */
-@Composable
-private fun SpinningDisc(spinning: Boolean, label: Color) {
-    val angle = if (spinning && !rememberReduceMotion()) {
-        rememberInfiniteTransition(label = "disc").animateFloat(0f, 360f, infiniteRepeatable(tween(1800, easing = androidx.compose.animation.core.LinearEasing)), label = "spin").value
-    } else 0f
-    androidx.compose.foundation.Canvas(Modifier.size(34.dp).graphicsLayer { rotationZ = angle }) {
-        drawCircle(Color(0xFF0E1016))
-        for (r in listOf(0.85f, 0.7f, 0.55f)) drawCircle(Color.White.copy(alpha = 0.08f), radius = size.minDimension / 2 * r, style = androidx.compose.ui.graphics.drawscope.Stroke(1f))
-        drawCircle(label, radius = size.minDimension * 0.18f)
-        // A notch, so the turning is visible.
-        drawCircle(Color.White.copy(alpha = 0.7f), radius = 1.6.dp.toPx(), center = center.copy(x = center.x + size.minDimension * 0.1f))
     }
 }
 

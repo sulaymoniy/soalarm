@@ -182,21 +182,6 @@ class Prefs private constructor(private val sp: android.content.SharedPreference
         get() = sp.getInt("wind_down_lead", 30)
         set(value) = sp.edit { putInt("wind_down_lead", value) }
 
-    /** The sound picker as the old list instead of albums on a shelf. */
-    var soundsAsList: Boolean
-        get() = sp.getBoolean("sounds_as_list", false)
-        set(value) = sp.edit { putBoolean("sounds_as_list", value) }
-
-    /** The wallpaper picker as the old tabs and grid instead of albums on a shelf. */
-    var wallpapersAsList: Boolean
-        get() = sp.getBoolean("wallpapers_as_list", false)
-        set(value) = sp.edit { putBoolean("wallpapers_as_list", value) }
-
-    /** The challenge picker as the old grid instead of the bookshelf. */
-    var pickerAsGrid: Boolean
-        get() = sp.getBoolean("picker_as_grid", false)
-        set(value) = sp.edit { putBoolean("picker_as_grid", value) }
-
     /** Night-friendly: the app opens dimmed between bedtime and the next alarm (on by default). */
     var nightDim: Boolean
         get() = sp.getBoolean("night_dim", true)

@@ -853,8 +853,6 @@
 
     <string name="none">None</string>
 
-    <string name="none_2">✓ None</string>
-
     <string name="none_noticed">None noticed.</string>
 
     <string name="not_active_yet_allow_soalarm_in">Not active yet: allow {app} in Accessibility settings.</string>
@@ -2550,20 +2548,12 @@
     <string name="test_offer_go">Test in 1 minute</string>
     <string name="night_dim_title">Dim at night</string>
     <string name="night_dim_desc">Between your bedtime and your next alarm, SoAlarm opens darker, for setting alarms in bed.</string>
-    <string name="show_as_grid">Show as grid</string>
-    <string name="show_as_shelf">Show as shelf</string>
-    <string name="choose_this">Choose</string>
-    <string name="shelf_hint">Swipe along the shelf, tap a spine to take it out.</string>
     <string name="soap_first">Your first soap.</string>
     <string name="soap_earned_on">Earned after %1$d alarms, on %2$s.</string>
     <string name="soap_earned_after">Earned after %1$d alarms.</string>
     <string name="soap_unlocks_after">Unlocks after %1$d alarms (%2$d to go).</string>
     <string name="soap_with_pro">Part of SoAlarm Pro.</string>
     <string name="soap_washes_left">%1$d washes left</string>
-    <string name="show_as_list">Show as list</string>
-    <string name="show_as_albums">Show as albums</string>
-    <string name="use_this_wallpaper">Use this</string>
-    <string name="in_use_wallpaper">In use</string>
     <string name="time_hour">Hour</string>
     <string name="time_minute">Minute</string>
     <string name="squats">Squats</string>
@@ -2583,5 +2573,9 @@
     <string name="pro_f_sounds">Fun and Loud sounds, Extra loud and a voice that says the time</string>
     <string name="emergency_call">Emergency call</string>
     <string name="show_whole_body">Show your whole body: head to feet</string>
+    <string name="ch_sec_mind">Wake your mind</string>
+    <string name="ch_sec_out">Get out of bed</string>
+    <string name="ch_sec_body">Move your body</string>
+    <string name="my_photos">My photos</string>
 </resources>
 

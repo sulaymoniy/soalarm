@@ -60,12 +60,6 @@ class ShelfItem(
 )
 
 /**
- * True while the shelf slides or a book swings: covers pause their own animations then, so
- * the movement stays smooth (a cover's demo redrawing every frame made sliding stutter).
- */
-val LocalShelfMoving = androidx.compose.runtime.compositionLocalOf { false }
-
-/**
  * Bookshelf browsing: items stand as narrow spines on a shelf; the selected one swings out in
  * 3D to show its cover while its neighbours slide aside, and the previous one swings back.
  * Drag or fling to browse (snaps to items), tap a spine to open it. Only the items on screen
@@ -160,9 +154,8 @@ private fun ShelfBook(item: ShelfItem, open: Boolean, scrolling: Boolean, spineW
             // The spine: hidden from TalkBack (the button above has its name).
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - t * 2f }.clearAndSetSemantics { }) { item.spine() }
         } else {
-            val moving = scrolling || t < 0.98f
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = (t - 0.5f) * 2f }) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalShelfMoving provides moving) { item.cover() }
+                item.cover()
             }
         }
     }
@@ -195,13 +188,4 @@ fun ShelfSpine(title: String, icon: @Composable () -> Unit, textColor: Color = C
 private fun Modifier.verticalLayout() = layout { measurable, constraints ->
     val p = measurable.measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxHeight, minHeight = 0, maxHeight = constraints.maxWidth))
     layout(p.height, p.width) { p.place(-(p.width - p.height) / 2, (p.width - p.height) / 2) }
-}
-
-/** The icon in a title bar that switches between the shelf and the plain view (named for TalkBack). */
-@Composable
-fun ViewToggleIcon(icon: Int, label: String) {
-    androidx.compose.material3.Icon(
-        androidx.compose.ui.res.painterResource(icon), contentDescription = label,
-        modifier = Modifier.padding(horizontal = 8.dp).width(24.dp).height(24.dp),
-    )
 }

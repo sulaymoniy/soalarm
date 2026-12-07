@@ -819,8 +819,6 @@
 
     <string name="none">Нет</string>
 
-    <string name="none_2">✓ Нет</string>
-
     <string name="none_noticed">Не замечено.</string>
 
     <string name="not_active_yet_allow_soalarm_in">Пока не работает: разрешите {app} в настройках специальных возможностей.</string>
@@ -2632,20 +2630,12 @@
     <string name="test_offer_go">Проверить через 1 минуту</string>
     <string name="night_dim_title">Затемнять ночью</string>
     <string name="night_dim_desc">Между отбоем и следующим будильником SoAlarm открывается темнее — удобно ставить будильник в постели.</string>
-    <string name="show_as_grid">Сеткой</string>
-    <string name="show_as_shelf">На полке</string>
-    <string name="choose_this">Выбрать</string>
-    <string name="shelf_hint">Листайте полку, нажмите на корешок, чтобы достать.</string>
     <string name="soap_first">Ваше первое мыло.</string>
     <string name="soap_earned_on">Получено после %1$d будильников, %2$s.</string>
     <string name="soap_earned_after">Получено после %1$d будильников.</string>
     <string name="soap_unlocks_after">Откроется после %1$d будильников (осталось %2$d).</string>
     <string name="soap_with_pro">Входит в SoAlarm Pro.</string>
     <string name="soap_washes_left">Осталось мытья: %1$d</string>
-    <string name="show_as_list">Списком</string>
-    <string name="show_as_albums">Альбомами</string>
-    <string name="use_this_wallpaper">Выбрать</string>
-    <string name="in_use_wallpaper">Выбрано</string>
     <string name="time_hour">Часы</string>
     <string name="time_minute">Минуты</string>
     <string name="squats">Приседания</string>
@@ -2665,5 +2655,9 @@
     <string name="pro_f_sounds">Звуки «Весёлые» и «Громкие», режим «Очень громко» и голос, называющий время</string>
     <string name="emergency_call">Экстренный вызов</string>
     <string name="show_whole_body">Покажите себя целиком: с головы до ног</string>
+    <string name="ch_sec_mind">Разбудите мозг</string>
+    <string name="ch_sec_out">Встаньте с кровати</string>
+    <string name="ch_sec_body">Разомните тело</string>
+    <string name="my_photos">Мои фото</string>
 </resources>
 

@@ -819,8 +819,6 @@
 
     <string name="none">Yoʻq</string>
 
-    <string name="none_2">✓ Yoʻq</string>
-
     <string name="none_noticed">Sezilmadi.</string>
 
     <string name="not_active_yet_allow_soalarm_in">Hali faol emas: Maxsus imkoniyatlar sozlamalarida {app} ga ruxsat bering.</string>
@@ -2516,20 +2514,12 @@
     <string name="test_offer_go">1 daqiqadan keyin sinash</string>
     <string name="night_dim_title">Kechasi xiralashtirish</string>
     <string name="night_dim_desc">Uyqu vaqtingiz va keyingi budilnik oraligʻida SoAlarm qorongʻiroq ochiladi: yotgan holda budilnik qoʻyish uchun.</string>
-    <string name="show_as_grid">Toʻr koʻrinishi</string>
-    <string name="show_as_shelf">Javonda</string>
-    <string name="choose_this">Tanlash</string>
-    <string name="shelf_hint">Javonni suring, olish uchun qirrasini bosing.</string>
     <string name="soap_first">Birinchi sovuningiz.</string>
     <string name="soap_earned_on">%1$d ta budilnikdan keyin olindi, %2$s.</string>
     <string name="soap_earned_after">%1$d ta budilnikdan keyin olindi.</string>
     <string name="soap_unlocks_after">%1$d ta budilnikdan keyin ochiladi (yana %2$d ta).</string>
     <string name="soap_with_pro">SoAlarm Pro tarkibida.</string>
     <string name="soap_washes_left">Yana %1$d marta yuvish</string>
-    <string name="show_as_list">Roʻyxat</string>
-    <string name="show_as_albums">Albomlar</string>
-    <string name="use_this_wallpaper">Shuni tanlash</string>
-    <string name="in_use_wallpaper">Tanlangan</string>
     <string name="time_hour">Soat</string>
     <string name="time_minute">Daqiqa</string>
     <string name="squats">Oʻtirib-turish</string>
@@ -2549,5 +2539,9 @@
     <string name="pro_f_sounds">Quvnoq va Baland ovozlar, Juda baland rejimi va vaqtni aytuvchi ovoz</string>
     <string name="emergency_call">Favqulodda qoʻngʻiroq</string>
     <string name="show_whole_body">Butun tanangizni ko‘rsating: boshdan oyoqqacha</string>
+    <string name="ch_sec_mind">Miyani uyg‘oting</string>
+    <string name="ch_sec_out">To‘shakdan turing</string>
+    <string name="ch_sec_body">Tanani harakatlantiring</string>
+    <string name="my_photos">Mening rasmlarim</string>
 </resources>
 
