@@ -5,7 +5,7 @@ Work through the phases **in order**. After each task: build, test on the phone 
 ## Rules for every task
 - The alarm must **always ring and never be silent**; no setting, Pro lock, crash or missing file may stop it. Nobody is ever trapped (fallback challenges stay).
 - Nothing that keeps an alarm reliable is ever a Pro feature.
-- The **store** flavor never contains Prevent power-off or Prevent uninstall (they come back in 1.1 with Play declarations). The water challenge stays hidden in store.
+- The **store** flavor never contains Prevent power-off or Prevent uninstall; they stay in the **full** build only. Decided 2026-12-07 after reading Play policy: the Accessibility API policy forbids using it to stop users disabling/uninstalling apps or to work around platform security controls (closing the power menu), and the Malware policy calls blocking removal through device admin ransomware-like ("Don't use device admin features to block uninstallation"). The water challenge stays hidden in store.
 - Only ship assets we own or that have a clear free licence (record them in `assets/sounds/LICENSES.md` / credits). No copied art, sounds or other apps' content.
 - Every user-visible text goes in strings.xml with **en, ru, uz**.
 - Keep changes small and focused; don't refactor unrelated code. Raise `versionCode` for every build the owner will distribute.
@@ -106,4 +106,9 @@ Goal: no 1★ "it didn't work" reviews; a normal morning takes ~1–3 minutes; e
 - [ ] ⏸ OWNER: Play Console account ($25) + identity verification.
 - [ ] Release build (AAB), closed testing track, 12+ testers opted in for **14 days**.
 - [ ] Fix what testers find; apply for production; Google review.
-- [ ] After approval: connect Play Billing (Pro), turn `betaAllPro` off for store builds, then plan 1.1 (power-off + uninstall with declarations, ads on).
+- [ ] After approval: connect Play Billing (Pro), turn `betaAllPro` off for store builds, then plan 1.1 (ads on; power-off + uninstall stay out of Play, see the rules at the top).
+
+## Pro additions (Dec 7, our own design)
+- [ ] **P.1** Squats challenge (Pro), camera pose count with a no-camera fallback, like Push-ups.
+- [ ] **P.2** Extra loud (Pro): extra gain on top of the set volume; it can only make the alarm louder, never quieter or silent.
+- [ ] **P.3** Speak the time and/or the alarm label while ringing (Pro), in the app language.
