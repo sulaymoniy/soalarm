@@ -70,3 +70,13 @@ Store build (Pro for all, no ads), Galaxy A53 (Android 16), by adb. ✅ works ·
 | Store APK has no ads code (no `com/google/android/gms/ads` in the dex, no AdMob ID) | ✅ |
 | Back up now → "Last backup: just now" | ✅ |
 | Wash hands detail page says "One hand is enough" twice (subtitle and hint line) | ⚠️ cosmetic, left as is |
+
+## Ringing checks: free plan, Preview, Surprise me (Dec 7)
+
+| Check | Result |
+|---|---|
+| Free plan, 5-challenge alarm, "Test it now": rings over the lock screen 3 s after the minute; only Math (no "1 of 5"); 3 sums → "Good morning!", sound stops | ✅ |
+| Pro build back (`betaAllPro` true) installed over it, same key | ✅ |
+| Preview: rings at once; Snooze → "Preview: snooze isn't used"; Roger that → "1 of 5"; Exit preview stops the sound | ✅ |
+| Surprise me (on a copy of the 17:46 alarm), "Test it now": one challenge picked (Say your promise), no "1 of 5" | ✅ |
+| Picked challenge needs the microphone, which is off on this phone → "Permission for Say your promise is off. Solve math instead." (hard math), then the alarm stops | ✅ safe fallback |
