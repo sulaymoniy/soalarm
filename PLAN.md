@@ -112,3 +112,10 @@ Goal: no 1★ "it didn't work" reviews; a normal morning takes ~1–3 minutes; e
 - [x] **P.1** Squats challenge (Pro), camera pose count with a no-camera fallback, like Push-ups.
 - [x] **P.2** Extra loud (Pro): extra gain on top of the set volume; it can only make the alarm louder, never quieter or silent.
 - [x] **P.3** Speak the time and/or the alarm label while ringing (Pro), in the app language.
+
+## Polish round (Dec 7)
+- [x] **R.1** BUG: the "?" on challenge screens covered the title. It now has its own row above the challenge and a fixed-size glyph (safe at the largest font).
+- [ ] **R.2** BUG: push-ups/squats counted from head-only + shaking. Count only after the whole body was seen, and only real joint bends.
+- [ ] **R.3** UI: replace the bookshelf pickers (challenge, sound, wallpaper) with chips + sections + tiles; delete the shelf code.
+- [ ] **R.4** Wallpapers: Motivation, Space, Simple, Illustration, Animal, Landscape (+ My photos), ≥8 each, licensed real photos, CREDITS.md.
+- [ ] **R.5** Sounds: Default, Loud, Classic, Nature, Cheerful, Calm, Motivation, Fun (+ My sounds), 8 each, Bubo signature motif; owner approves 1 sample per section first.

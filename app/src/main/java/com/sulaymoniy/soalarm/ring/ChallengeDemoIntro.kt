@@ -12,6 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
@@ -91,19 +96,23 @@ fun ChallengeDemoIntro(type: String, amount: Int, onStart: () -> Unit) {
     }
 }
 
-/** Small "?" during a challenge: reopens its demo. */
+/**
+ * Small "?" during a challenge: reopens its demo. Sits in its own row above the challenge (never
+ * over it), and the "?" is sized in dp so the largest font setting can't push it out of its circle.
+ */
 @Composable
 fun DemoHelpButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val glyph = with(androidx.compose.ui.platform.LocalDensity.current) { 22.dp.toSp() }
     Box(
         modifier
-            .safeDrawingPadding()
-            .padding(10.dp)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .padding(start = 10.dp, top = 4.dp, bottom = 4.dp)
             .size(44.dp)
-            .background(Color.Black.copy(alpha = 0.45f), CircleShape)
+            .background(Color.White.copy(alpha = 0.12f), CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = str(R.string.demo_how) },
         contentAlignment = Alignment.Center,
-    ) { Text("?", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+    ) { Text("?", color = Color.White, fontSize = glyph, fontWeight = FontWeight.Bold) }
 }
 
 /** The demo over the running challenge; a tap anywhere goes back to it. */

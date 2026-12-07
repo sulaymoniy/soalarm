@@ -553,11 +553,15 @@ private fun RingScreen(
             // A fresh screen for every challenge in the list.
             ChallengeTheme {
                 Box(Modifier.fillMaxSize()) {
-                    key(stepIndex) { RingContent(shown) }
                     // After the first 3 times the demo isn't shown before the challenge; "?" opens it.
+                    // It gets its own slim row above the challenge, so it never covers a title
+                    // (long titles and the largest font size included).
                     val primary = shown == RingMode.Kind || shown == RingMode.Camera || shown == RingMode.Scan || shown == RingMode.AlarmMath
-                    if (primary && !demoShown && DemoKind.of(extras.challenge) != null) {
-                        DemoHelpButton({ helpOpen = true }, Modifier.align(Alignment.TopStart))
+                    Column(Modifier.fillMaxSize()) {
+                        if (primary && !demoShown && DemoKind.of(extras.challenge) != null) {
+                            DemoHelpButton({ helpOpen = true })
+                        }
+                        Box(Modifier.weight(1f).fillMaxWidth()) { key(stepIndex) { RingContent(shown) } }
                     }
                     if (helpOpen && shown != RingMode.Demo) {
                         DemoHelpOverlay(extras.challenge, steps[stepIndex.coerceIn(0, steps.size - 1)].amount) { helpOpen = false }
