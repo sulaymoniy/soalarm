@@ -2582,5 +2582,6 @@
     <string name="spoken_time">It\'s %1$s.</string>
     <string name="pro_f_sounds">Fun and Loud sounds, Extra loud and a voice that says the time</string>
     <string name="emergency_call">Emergency call</string>
+    <string name="show_whole_body">Show your whole body: head to feet</string>
 </resources>
 

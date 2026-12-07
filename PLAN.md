@@ -115,7 +115,7 @@ Goal: no 1★ "it didn't work" reviews; a normal morning takes ~1–3 minutes; e
 
 ## Polish round (Dec 7)
 - [x] **R.1** BUG: the "?" on challenge screens covered the title. It now has its own row above the challenge and a fixed-size glyph (safe at the largest font).
-- [ ] **R.2** BUG: push-ups/squats counted from head-only + shaking. Count only after the whole body was seen, and only real joint bends.
+- [x] **R.2** BUG: push-ups/squats counted from head-only + shaking. Now: whole body (head→ankles) seen first ("Show your whole body"), shaky frames dropped, a rep needs a real bend AND the body travelling (BodyRepCounter, 9 tests).
 - [ ] **R.3** UI: replace the bookshelf pickers (challenge, sound, wallpaper) with chips + sections + tiles; delete the shelf code.
 - [ ] **R.4** Wallpapers: Motivation, Space, Simple, Illustration, Animal, Landscape (+ My photos), ≥8 each, licensed real photos, CREDITS.md.
 - [ ] **R.5** Sounds: Default, Loud, Classic, Nature, Cheerful, Calm, Motivation, Fun (+ My sounds), 8 each, Bubo signature motif; owner approves 1 sample per section first.

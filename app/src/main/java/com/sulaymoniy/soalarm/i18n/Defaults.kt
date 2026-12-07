@@ -1319,5 +1319,6 @@ internal object Defaults {
         m[R.string.spoken_time] = "It's %1\$s."
         m[R.string.pro_f_sounds] = "Fun and Loud sounds, Extra loud and a voice that says the time"
         m[R.string.emergency_call] = "Emergency call"
+        m[R.string.show_whole_body] = "Show your whole body: head to feet"
     }
 }

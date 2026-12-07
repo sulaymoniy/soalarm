@@ -104,23 +104,6 @@ object PushupChallenge : ChallengeKind {
 
     private fun NormalizedLandmark.seen(): Float = visibility().orElse(0f)
 
-    /** Elbow angle from the side the camera sees best, or null if neither arm is clear. */
-    private fun elbowAngle(pose: List<NormalizedLandmark>, w: Int, h: Int): Double? =
-        bestAngle(pose, w, h, Triple(L_SHOULDER, L_ELBOW, L_WRIST), Triple(R_SHOULDER, R_ELBOW, R_WRIST))
-
-    /** The angle at the middle point of [left] or [right] (a-b-c), whichever side is seen better. */
-    internal fun bestAngle(pose: List<NormalizedLandmark>, w: Int, h: Int, left: Triple<Int, Int, Int>, right: Triple<Int, Int, Int>): Double? {
-        fun side(j: Triple<Int, Int, Int>): Pair<Double, Float>? {
-            val a = pose.getOrNull(j.first) ?: return null
-            val b = pose.getOrNull(j.second) ?: return null
-            val c = pose.getOrNull(j.third) ?: return null
-            val confidence = minOf(a.seen(), b.seen(), c.seen())
-            if (confidence < MIN_LIKELIHOOD) return null
-            return PushupCounter.angle(a.x() * w, a.y() * h, b.x() * w, b.y() * h, c.x() * w, c.y() * h) to confidence
-        }
-        return listOfNotNull(side(left), side(right)).maxByOrNull { it.second }?.first
-    }
-
     private fun Bitmap.rotated(degrees: Int): Bitmap {
         if (degrees == 0) return this
         val m = Matrix().apply { postRotate(degrees.toFloat()) }
@@ -139,8 +122,7 @@ object PushupChallenge : ChallengeKind {
             testMode = testMode,
             onPassed = onPassed,
             onCantDo = onCantDo,
-            newCounter = { PushupCounter() },
-            angleOf = ::elbowAngle,
+            spec = RepSpec.PUSH_UPS,
         )
 
     /**
@@ -156,11 +138,11 @@ object PushupChallenge : ChallengeKind {
         testMode: Boolean,
         onPassed: () -> Unit,
         onCantDo: () -> Unit,
-        newCounter: () -> PushupCounter,
-        angleOf: (List<NormalizedLandmark>, Int, Int) -> Double?,
+        spec: RepSpec,
     ) {
         val context = LocalContext.current
-        val counter = remember { newCounter() }
+        val counter = remember { BodyRepCounter(spec) }
+        var bodySeen by remember { mutableStateOf(false) }
         var count by remember { mutableIntStateOf(0) }
         var skeleton by remember { mutableStateOf<Skeleton?>(null) }
         var cameraError by remember { mutableStateOf<String?>(null) }
@@ -249,8 +231,9 @@ object PushupChallenge : ChallengeKind {
                                         .filter { it.value.seen() >= MIN_LIKELIHOOD }
                                         .associate { it.index to Offset(it.value.x(), it.value.y()) }
                                     skeleton = if (points.isEmpty()) null else Skeleton(points, w, h)
-                                    val angle = angleOf(body, w, h)
-                                    counter.onAngle(angle, time)
+                                    counter.onFrame(body.map { PosePoint(it.x(), it.y(), it.seen()) }, w, h, time)
+                                    bodySeen = counter.bodySeen
+                                    val angle = counter.lastAngle
                                     if (com.sulaymoniy.soalarm.stats.Attempts.kit) {
                                         // Accuracy kit: how sure the pose model was, and the elbow angle it saw.
                                         com.sulaymoniy.soalarm.stats.Attempts.probe("pose", if (body.isEmpty()) 0f else body.map { it.seen() }.average().toFloat())
@@ -283,7 +266,19 @@ object PushupChallenge : ChallengeKind {
                 DropJar(count, target)
             }
             Text(str(R.string.of_x, target), style = MaterialTheme.typography.titleMedium)
-            Text(setup, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            // Nothing counts until the whole body was seen once (a face alone never counts).
+            if (bodySeen) {
+                Text(setup, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            } else {
+                Text(
+                    str(R.string.show_whole_body),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    textAlign = TextAlign.Center,
+                )
+                Text(setup, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            }
         }
     }
 

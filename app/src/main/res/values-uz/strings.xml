@@ -2548,5 +2548,6 @@
     <string name="spoken_time">Soat %1$s.</string>
     <string name="pro_f_sounds">Quvnoq va Baland ovozlar, Juda baland rejimi va vaqtni aytuvchi ovoz</string>
     <string name="emergency_call">Favqulodda qoʻngʻiroq</string>
+    <string name="show_whole_body">Butun tanangizni ko‘rsating: boshdan oyoqqacha</string>
 </resources>
 

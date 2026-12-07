@@ -3,7 +3,6 @@ package com.sulaymoniy.soalarm.ring
 import android.Manifest
 import android.content.Context
 import androidx.compose.runtime.Composable
-import com.google.mediapipe.tasks.components.containers.NormalizedLandmark
 import com.sulaymoniy.soalarm.R
 import com.sulaymoniy.soalarm.alarm.RingExtras
 import com.sulaymoniy.soalarm.data.Challenge
@@ -26,12 +25,6 @@ object SquatChallenge : ChallengeKind {
 
     override fun note(context: Context) = str(R.string.tip_bright)
 
-    private fun kneeAngle(pose: List<NormalizedLandmark>, w: Int, h: Int): Double? = PushupChallenge.bestAngle(
-        pose, w, h,
-        Triple(PushupChallenge.L_HIP, PushupChallenge.L_KNEE, PushupChallenge.L_ANKLE),
-        Triple(PushupChallenge.R_HIP, PushupChallenge.R_KNEE, PushupChallenge.R_ANKLE),
-    )
-
     @Composable
     override fun Screen(extras: RingExtras, testMode: Boolean, onPassed: () -> Unit, onCantDo: () -> Unit) =
         PushupChallenge.PoseRepScreen(
@@ -41,7 +34,6 @@ object SquatChallenge : ChallengeKind {
             testMode = testMode,
             onPassed = onPassed,
             onCantDo = onCantDo,
-            newCounter = { PushupCounter(straightDeg = PushupCounter.SQUAT_STRAIGHT_DEG, bentDeg = PushupCounter.SQUAT_BENT_DEG) },
-            angleOf = ::kneeAngle,
+            spec = RepSpec.SQUATS,
         )
 }
