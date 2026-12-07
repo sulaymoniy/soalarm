@@ -149,10 +149,10 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
             ProfileCard(onOpenAccount = { sub = "account" })
             ProRow()
             WhyStoryRow()
-            // Only in the "full" APK; the store build has no accessibility service or device admin.
+            // Each protection only in the builds that have it (see Features).
             if (com.sulaymoniy.soalarm.Features.PROTECTIONS) {
             SettingsCard {
-                ValueRow(
+                if (com.sulaymoniy.soalarm.Features.POWER_GUARD) ValueRow(
                     stringResource(R.string.settings_power_title),
                     str(if (powerOn) R.string.on_short else R.string.off_2),
                     // Turned on before, but Android switched the service off: say so.
@@ -160,8 +160,8 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                     leading = { RowIcon(R.drawable.ic_power, Color(0xFFF2A07A)) },
                     onClick = { showPowerDisclosure = true },
                 )
-                CardDivider()
-                SwitchRow(
+                if (com.sulaymoniy.soalarm.Features.POWER_GUARD && com.sulaymoniy.soalarm.Features.UNINSTALL_GUARD) CardDivider()
+                if (com.sulaymoniy.soalarm.Features.UNINSTALL_GUARD) SwitchRow(
                     stringResource(R.string.settings_uninstall_title),
                     adminOn,
                     ::onUninstallToggle,

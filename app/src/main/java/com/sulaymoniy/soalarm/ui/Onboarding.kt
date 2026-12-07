@@ -307,7 +307,7 @@ private fun PermissionsPage(type: String) {
         }
         if (needs.any { it.first in missing }) Text(str(R.string.onb_perm_warning), color = TextSoft, fontSize = 13.sp)
         // Optional: the power-off protection, with the same visual guide as in Settings.
-        if (com.sulaymoniy.soalarm.Features.PROTECTIONS) {
+        if (com.sulaymoniy.soalarm.Features.POWER_GUARD) {
         var guide by remember { mutableStateOf(false) }
         val powerOn = remember(refresh) { com.sulaymoniy.soalarm.settings.Protection.isPowerGuardServiceEnabled(context) }
         Row(

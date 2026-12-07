@@ -2581,5 +2581,6 @@
     <string name="speak_desc">While the alarm rings, a voice says it every 30 seconds.</string>
     <string name="spoken_time">It\'s %1$s.</string>
     <string name="pro_f_sounds">Fun and Loud sounds, Extra loud and a voice that says the time</string>
+    <string name="emergency_call">Emergency call</string>
 </resources>
 

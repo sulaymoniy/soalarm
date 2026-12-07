@@ -527,7 +527,7 @@ fun AlarmEditorScreen(
                     if (pro) offOr(wakeCheck) { str(R.string.x_min, it) } else str(R.string.pro_badge),
                     onClick = { if (pro) sheet = "check" else com.sulaymoniy.soalarm.pro.Paywall.open() },
                 )
-                if (com.sulaymoniy.soalarm.Features.PROTECTIONS) {
+                if (com.sulaymoniy.soalarm.Features.POWER_GUARD) {
                     CardDivider()
                     PowerOffRow(checked = powerOff, onChecked = { powerOff = it })
                 }

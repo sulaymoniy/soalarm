@@ -2663,5 +2663,6 @@
     <string name="speak_desc">Пока звонит будильник, голос повторяет это каждые 30 секунд.</string>
     <string name="spoken_time">Сейчас %1$s.</string>
     <string name="pro_f_sounds">Звуки «Весёлые» и «Громкие», режим «Очень громко» и голос, называющий время</string>
+    <string name="emergency_call">Экстренный вызов</string>
 </resources>
 

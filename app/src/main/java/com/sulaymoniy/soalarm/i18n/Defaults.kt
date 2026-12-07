@@ -1318,5 +1318,6 @@ internal object Defaults {
         m[R.string.speak_desc] = "While the alarm rings, a voice says it every 30 seconds."
         m[R.string.spoken_time] = "It's %1\$s."
         m[R.string.pro_f_sounds] = "Fun and Loud sounds, Extra loud and a voice that says the time"
+        m[R.string.emergency_call] = "Emergency call"
     }
 }

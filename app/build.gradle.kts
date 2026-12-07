@@ -24,6 +24,15 @@ val keystoreProps = Properties().apply {
 // -Pads=true: a build with ads (AdMob). Store builds stay without ads until the owner turns them on.
 val adsOn = (project.findProperty("ads") ?: "false").toString().toBoolean()
 
+// The ONE switch for the anti-cheat protections in the store (Google Play) build:
+//   -PstoreProtections=power  (default) Prevent power-off only: the first Play release.
+//   -PstoreProtections=both   also Prevent app uninstall (device admin): a later update.
+//   -PstoreProtections=none   neither: no accessibility service, no device admin at all.
+// Each protection's service/receiver, manifest entry and config live in src/powerGuard and
+// src/uninstallGuard, so a build without one has no trace of it. The full APK always has both.
+val storeProtections = (project.findProperty("storeProtections") ?: "power").toString()
+check(storeProtections in setOf("none", "power", "both")) { "storeProtections must be none, power or both" }
+
 android {
     namespace = "com.sulaymoniy.soalarm"
     compileSdk {
@@ -94,13 +103,15 @@ android {
     productFlavors {
         create("store") {
             dimension = "dist"
-            buildConfigField("boolean", "PROTECTIONS", "false")
+            buildConfigField("boolean", "POWER_GUARD", (storeProtections != "none").toString())
+            buildConfigField("boolean", "UNINSTALL_GUARD", (storeProtections == "both").toString())
             buildConfigField("boolean", "WATER_CHALLENGE", "false")
             buildConfigField("boolean", "ACCURACY_KIT", "false")
         }
         create("full") {
             dimension = "dist"
-            buildConfigField("boolean", "PROTECTIONS", "true")
+            buildConfigField("boolean", "POWER_GUARD", "true")
+            buildConfigField("boolean", "UNINSTALL_GUARD", "true")
             buildConfigField("boolean", "WATER_CHALLENGE", "true")
             // The challenge accuracy test kit (Settings → Challenges), for the owner's test phones.
             buildConfigField("boolean", "ACCURACY_KIT", "true")
@@ -238,4 +249,20 @@ dependencies {
     implementation(libs.billing.ktx)
 
     testImplementation(libs.junit)
+}
+
+// Adds src/powerGuard and src/uninstallGuard (code, res, manifest) to the builds that have them.
+androidComponents {
+    onVariants { variant ->
+        val full = variant.flavorName == "full"
+        val dirs = buildList {
+            if (full || storeProtections != "none") add("src/powerGuard")
+            if (full || storeProtections == "both") add("src/uninstallGuard")
+        }
+        dirs.forEach { d ->
+            variant.sources.kotlin?.addStaticSourceDirectory("$d/java")
+            variant.sources.res?.addStaticSourceDirectory("$d/res")
+            variant.sources.manifests.addStaticManifestFile("$d/AndroidManifest.xml")
+        }
+    }
 }

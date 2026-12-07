@@ -717,7 +717,33 @@ internal fun RingIntro(
                     Text(str(R.string.x_snooze, circled(snoozesLeft)), fontSize = cappedSp(18f), fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
+            EmergencyCallButton()
         }
+    }
+}
+
+/**
+ * Prevent power-off closes the power menu, which on some phones holds "Emergency call".
+ * So while it's on, the ring screen offers the emergency dialer itself: an alarm never
+ * stands between anyone and an emergency call.
+ */
+@Composable
+private fun EmergencyCallButton() {
+    if (!com.sulaymoniy.soalarm.Features.POWER_GUARD) return
+    val context = LocalContext.current
+    val guardOn = remember { com.sulaymoniy.soalarm.settings.Protection.isPowerGuardServiceEnabled(context) }
+    if (!guardOn) return
+    androidx.compose.material3.TextButton(
+        onClick = {
+            val emergency = android.content.Intent("com.android.phone.EmergencyDialer.DIAL")
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            val dial = android.content.Intent(android.content.Intent.ACTION_DIAL)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(emergency) }.onFailure { runCatching { context.startActivity(dial) } }
+        },
+        modifier = Modifier.padding(top = 12.dp),
+    ) {
+        Text("📞  " + str(R.string.emergency_call), color = Color.White.copy(alpha = 0.85f), fontSize = cappedSp(15f))
     }
 }
 

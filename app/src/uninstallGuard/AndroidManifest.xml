@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Prevent app uninstall" (opt-in): in the full APK; in the store build only when built with
+     -PstoreProtections=both (planned for an update after the first Play approval). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- An active device admin can't be uninstalled. It holds no policies. -->
+        <receiver
+            android:name=".settings.AdminReceiver"
+            android:exported="true"
+            android:label="@string/settings_uninstall_title"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
