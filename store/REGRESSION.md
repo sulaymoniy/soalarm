@@ -80,3 +80,7 @@ Store build (Pro for all, no ads), Galaxy A53 (Android 16), by adb. ✅ works ·
 | Preview: rings at once; Snooze → "Preview: snooze isn't used"; Roger that → "1 of 5"; Exit preview stops the sound | ✅ |
 | Surprise me (on a copy of the 17:46 alarm), "Test it now": one challenge picked (Say your promise), no "1 of 5" | ✅ |
 | Picked challenge needs the microphone, which is off on this phone → "Permission for Say your promise is off. Solve math instead." (hard math), then the alarm stops | ✅ safe fallback |
+| Quick alarm 2 min, Wash hands: rings 13:57:00; back camera opens (`media.camera` client = SoAlarm) | ✅ |
+| Wash with no hand in view (phone face-up): idle tip "Hold your hand up to the camera, with the light on."; after 3 min "Can't wash right now? Solve math instead" → 5 harder problems → alarm stops | ✅ fallback; real washing still to do by the owner |
+| Wash screen: the "?" help button overlaps the first letters of "Wash your hand…" | ⚠️ cosmetic |
+| Scan code, Step outside, reboot before unlock / Direct Boot, run (GPS + treadmill), sleep | ⏭ need the owner's hands; not done |
