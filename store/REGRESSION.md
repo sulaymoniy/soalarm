@@ -55,3 +55,18 @@ Store build (Pro for all, no ads), Galaxy A53 (Android 16), by adb. ✅ works ·
 | "Can't do it right now?" countdown | 🔧 restarted at 3:00 after every "Roger that" break, so it only unlocked after the last break. Now runs from when the step was first shown (62c6be9); checked: 1:27 left after a break. |
 | Stairs, promise: way out → "Solve math instead" (hard) → next step | ✅ |
 | One wrong-looking answer (640 for 80 × 8 was rejected once) | ⚠️ could not reproduce; probably a missed tap of mine |
+
+## Silent checks: reports, languages, font, Pro locks, ads, backup (Dec 7)
+
+| Check | Result |
+|---|---|
+| Update over the existing app (AGP 9.5.3 build, same key): alarms and data kept | ✅ |
+| Report: Wake up (Dec 6, 17:48, no snooze), Sleep (empty state), Run (records), Habit (Night Owl, 4 mornings) | ✅ |
+| Language changed in Android's own app-language settings while the app runs | 🔧 bottom tabs stayed English (texts built once per process). The app now restarts itself like the in-app picker does, never while ringing/tracking (20f68d9) |
+| Largest font (2.0) on the alarm list | 🔧 bubble cut "Каждый день" to "Каждый" and pushed the ⋮ menu out; text inside bubbles now caps at 1.3x (b19ce35) |
+| ru/uz at the largest font: alarm list, Settings, alarm editor | ✅ wraps, no overlap |
+| Free plan (`-PbetaAllPro=false`): slots 2–5 and Wake-up check show PRO; Stairs and Push-ups PRO in the picker; PRO slot opens the paywall ("Coming soon") | ✅ |
+| Free plan, existing 5-challenge alarm: editor note "this alarm still rings, with its first free challenge" | ✅ |
+| Store APK has no ads code (no `com/google/android/gms/ads` in the dex, no AdMob ID) | ✅ |
+| Back up now → "Last backup: just now" | ✅ |
+| Wash hands detail page says "One hand is enough" twice (subtitle and hint line) | ⚠️ cosmetic, left as is |
