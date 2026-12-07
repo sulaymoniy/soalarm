@@ -11,7 +11,7 @@ import com.sulaymoniy.soalarm.sound.synth.Song
  * then eighths with a low thump, then fast sixteenths, then higher and harder.
  */
 object AlarmPulse : Song("alarm_pulse", Section.LOUD) {
-    override val version = 1
+    override val version = 2 // 2: Loud is louder (-12.5 dB)
     override val bpm = 130.0
     override val bars = 16
     override val reverb = 0.08f

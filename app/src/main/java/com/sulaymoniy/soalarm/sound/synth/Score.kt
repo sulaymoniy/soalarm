@@ -2,8 +2,17 @@ package com.sulaymoniy.soalarm.sound.synth
 
 import kotlin.math.roundToInt
 
-/** The four sections of the sound picker. */
-enum class Section(val loudness: Loudness) { DEFAULT(Loudness.DEFAULT), CALM(Loudness.CALM), FUN(Loudness.FUN), LOUD(Loudness.LOUD) }
+/** The sections of the sound picker, in picker order. */
+enum class Section(val loudness: Loudness) {
+    DEFAULT(Loudness.DEFAULT),
+    LOUD(Loudness.LOUD),
+    CLASSIC(Loudness.CLASSIC),
+    NATURE(Loudness.NATURE),
+    CHEERFUL(Loudness.CHEERFUL),
+    CALM(Loudness.CALM),
+    MOTIVATION(Loudness.MOTIVATION),
+    FUN(Loudness.FUN),
+}
 
 /**
  * One SoAlarm sound. Each lives in its own file under sound/songs with its tempo, key,
@@ -36,6 +45,10 @@ abstract class Song(val id: String, val section: Section) {
         Master.finish(section.loudness, *out.toTypedArray())
         return Rendered(sampleRate, out)
     }
+
+    /** The notes this sound plays (beat, MIDI, instrument), in time order; for tests. */
+    fun notes(): List<Triple<Double, Int, Instrument>> =
+        Score(8000, false, bpm, bars, beatsPerBar, transpose, 0.0).apply { compose() }.events.sortedWith(compareBy({ it.first }, { it.second }))
 
     private fun fadeOut(c: FloatArray, sr: Int, sec: Double) {
         val n = (sr * sec).toInt().coerceAtMost(c.size)
@@ -82,8 +95,12 @@ class Score(
 
     fun frame(beat: Double): Int = (beat * beatSec * sr).roundToInt()
 
+    /** Every pitched note played (beat, MIDI, instrument), so tests can tell sounds' melodies and rhythms apart. */
+    val events = ArrayList<Triple<Double, Int, Instrument>>()
+
     /** One note by MIDI number. */
     fun note(inst: Instrument, beat: Double, midi: Int, beats: Double, vel: Float = 0.8f, pan: Float = 0f, cents: Double = 0.0) {
+        events += Triple(beat, midi, inst)
         inst.play(mix, frame(beat), hz(midi + transpose + cents / 100.0), beats * beatSec, vel, pan)
     }
 

@@ -4,6 +4,7 @@ import com.sulaymoniy.soalarm.sound.songs.Catalog
 import com.sulaymoniy.soalarm.sound.synth.Master
 import com.sulaymoniy.soalarm.sound.synth.Section
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -32,6 +33,49 @@ class SoundsTest {
             rms.getOrPut(song.section) { mutableListOf() } += Master.rms(c)
         }
         assertTrue("Calm must be quieter than Loud", rms[Section.CALM]!!.max() < rms[Section.LOUD]!!.min())
+        // Loud really is the loudest: every Loud sound beats every sound of every other section.
+        val others = rms.filterKeys { it != Section.LOUD }.values.flatten()
+        assertTrue("Loud must be the loudest", others.max() < rms[Section.LOUD]!!.min())
+    }
+
+    @Test
+    fun eightSoundsInEverySection() {
+        for (s in Section.entries) assertEquals("$s", 8, Catalog.ALARMS.count { it.section == s })
+        assertEquals(Catalog.ALARMS.size, Catalog.ALARMS.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun everySoundHasItsOwnMelodyAndRhythm() {
+        // A sound's fingerprint: when its notes start (in 1/8 s) and how high they are against its
+        // middle note. Two sounds sharing most of it would sound like the same tune.
+        val prints = Catalog.ALARMS.associateWith { song ->
+            val notes = song.notes()
+            assertTrue("${song.id} plays no notes", notes.isNotEmpty())
+            val mid = notes.map { it.second }.sorted()[notes.size / 2]
+            notes.map { (beat, midi, _) -> Math.round(beat * 60.0 / song.bpm * 8) to midi - mid }.toSet()
+        }
+        val songs = prints.keys.toList()
+        for (i in songs.indices) for (j in i + 1 until songs.size) {
+            val a = prints.getValue(songs[i])
+            val b = prints.getValue(songs[j])
+            val same = a.intersect(b).size.toDouble() / a.union(b).size
+            assertTrue("${songs[i].id} and ${songs[j].id} are ${(same * 100).toInt()}% the same", same < 0.5)
+        }
+    }
+
+    @Test
+    fun buboMotifRunsThroughTheSounds() {
+        // Up a fourth, up a third (major or minor), down a step, on one instrument.
+        fun quotes(song: com.sulaymoniy.soalarm.sound.synth.Song) = song.notes().groupBy { it.third }.values.any { line ->
+            val n = line.map { it.second }
+            n.indices.any { i -> i + 3 < n.size && n[i + 1] - n[i] == 5 && n[i + 2] - n[i + 1] in 3..4 && n[i + 3] - n[i + 2] in -2..-1 }
+        }
+        val count = Catalog.ALARMS.count { quotes(it) }
+        assertTrue("only $count sounds quote Bubo's motif", count >= Catalog.ALARMS.size / 2)
+        for (s in Section.entries) {
+            val inSection = Catalog.ALARMS.filter { it.section == s }.count { quotes(it) }
+            assertTrue("$s: only $inSection quote Bubo's motif", inSection >= 2)
+        }
     }
 
     @Test

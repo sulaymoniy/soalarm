@@ -175,8 +175,13 @@ class Mix(val sr: Int, val frames: Int, val stereo: Boolean) {
     }
 }
 
-/** Loudness of each section, so sounds feel consistent: Calm quietest, Loud loudest. */
-enum class Loudness(val rmsDb: Double) { CALM(-24.0), DEFAULT(-19.0), FUN(-18.0), LOUD(-15.5) }
+/**
+ * Loudness of each section, so sounds feel consistent: Calm quietest, Loud loudest. Loud sits
+ * right at the limiter, so it's as loud as a phone speaker gets without distorting.
+ */
+enum class Loudness(val rmsDb: Double) {
+    CALM(-24.0), NATURE(-21.5), DEFAULT(-19.0), CHEERFUL(-18.0), FUN(-18.0), MOTIVATION(-17.0), CLASSIC(-16.0), LOUD(-12.5),
+}
 
 object Master {
     /** -1 dBFS */

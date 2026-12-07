@@ -15,7 +15,8 @@ import java.io.File
 import java.util.UUID
 
 /** Where a sound is listed in the picker. */
-enum class SoundGroup { DEFAULT, CALM, FUN, LOUD, MINE, DEVICE }
+/** Picker sections: SoAlarm's (same names and order as [Section]), then the user's own and the phone's. */
+enum class SoundGroup { DEFAULT, LOUD, CLASSIC, NATURE, CHEERFUL, CALM, MOTIVATION, FUN, MINE, DEVICE }
 
 /**
  * Sounds the user added with "Add sound". Each file is COPIED into device-protected storage
@@ -147,12 +148,7 @@ object SoundChoice {
     fun randomGroup(uri: String?): SoundGroup? =
         if (uri?.startsWith(RANDOM) == true) runCatching { SoundGroup.valueOf(uri.removePrefix(RANDOM)) }.getOrNull() else null
 
-    fun groupOf(section: Section) = when (section) {
-        Section.DEFAULT -> SoundGroup.DEFAULT
-        Section.CALM -> SoundGroup.CALM
-        Section.FUN -> SoundGroup.FUN
-        Section.LOUD -> SoundGroup.LOUD
-    }
+    fun groupOf(section: Section) = SoundGroup.valueOf(section.name)
 
     /** Every concrete choice in [group] (what Random picks from). */
     fun candidates(context: Context, group: SoundGroup): List<String?> = when (group) {

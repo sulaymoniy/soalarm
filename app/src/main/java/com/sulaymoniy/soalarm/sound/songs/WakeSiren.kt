@@ -12,7 +12,7 @@ import kotlin.math.roundToLong
 
 /** "Wake Siren": a siren rising for a bar and falling for a bar, over a pulsing beat. */
 object WakeSiren : Song("wake_siren", Section.LOUD) {
-    override val version = 1
+    override val version = 2 // 2: Loud is louder (-12.5 dB)
     override val bpm = 120.0
     override val bars = 16
     override val reverb = 0.12f

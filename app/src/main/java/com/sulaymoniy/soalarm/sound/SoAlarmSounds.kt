@@ -44,24 +44,74 @@ object SoAlarmSounds {
 
     fun isBuiltIn(uri: String?): Boolean = uri.isNullOrEmpty() || uri.startsWith(PREFIX)
 
-    fun title(song: Song): String = str(
-        when (song.id) {
-            "dawn" -> R.string.sound_dawn
-            "ripple" -> R.string.sound_ripple
-            "soap_bubbles" -> R.string.sound_soap_bubbles
-            "morning_mist" -> R.string.sound_morning_mist
-            "first_light" -> R.string.sound_first_light
-            "still_water" -> R.string.sound_still_water
-            "breeze" -> R.string.sound_breeze
-            "bubo_bounce" -> R.string.sound_bubo_bounce
-            "rubber_duck" -> R.string.sound_rubber_duck
-            "soap_disco" -> R.string.sound_soap_disco
-            "rooster_remix" -> R.string.sound_rooster_remix
-            "wake_siren" -> R.string.sound_wake_siren
-            "fire_drill" -> R.string.sound_fire_drill
-            "alarm_pulse" -> R.string.sound_alarm_pulse
-            else -> R.string.sound_roger_that
-        },
+    /** The title of a SoAlarm sound: its string is named sound_<id>. */
+    fun title(song: Song): String = str(TITLES[song.id] ?: R.string.sound_dawn)
+
+    private val TITLES: Map<String, Int> = mapOf(
+        "alarm_pulse" to R.string.sound_alarm_pulse,
+        "balloon_day" to R.string.sound_balloon_day,
+        "bedside_buzzer" to R.string.sound_bedside_buzzer,
+        "breeze" to R.string.sound_breeze,
+        "bright_side" to R.string.sound_bright_side,
+        "bubble_pop" to R.string.sound_bubble_pop,
+        "bubo_bounce" to R.string.sound_bubo_bounce,
+        "bubo_bugle" to R.string.sound_bubo_bugle,
+        "bubo_wakes" to R.string.sound_bubo_wakes,
+        "champion_run" to R.string.sound_champion_run,
+        "chime_clock" to R.string.sound_chime_clock,
+        "cuckoo_clock" to R.string.sound_cuckoo_clock,
+        "dawn" to R.string.sound_dawn,
+        "digital_beep" to R.string.sound_digital_beep,
+        "double_ring" to R.string.sound_double_ring,
+        "feather" to R.string.sound_feather,
+        "fire_drill" to R.string.sound_fire_drill,
+        "first_light" to R.string.sound_first_light,
+        "first_step" to R.string.sound_first_step,
+        "forest_morning" to R.string.sound_forest_morning,
+        "good_vibes" to R.string.sound_good_vibes,
+        "happy_toast" to R.string.sound_happy_toast,
+        "heartbeat_drive" to R.string.sound_heartbeat_drive,
+        "hello_day" to R.string.sound_hello_day,
+        "hop_scotch" to R.string.sound_hop_scotch,
+        "kazoo_parade" to R.string.sound_kazoo_parade,
+        "klaxon" to R.string.sound_klaxon,
+        "lemonade" to R.string.sound_lemonade,
+        "morning_glass" to R.string.sound_morning_glass,
+        "morning_mist" to R.string.sound_morning_mist,
+        "morning_run" to R.string.sound_morning_run,
+        "mountain_brook" to R.string.sound_mountain_brook,
+        "new_page" to R.string.sound_new_page,
+        "no_snooze" to R.string.sound_no_snooze,
+        "owl_dawn" to R.string.sound_owl_dawn,
+        "picnic" to R.string.sound_picnic,
+        "red_alert" to R.string.sound_red_alert,
+        "ripple" to R.string.sound_ripple,
+        "rise_up" to R.string.sound_rise_up,
+        "robot_boogie" to R.string.sound_robot_boogie,
+        "roger_that" to R.string.sound_roger_that,
+        "rooster_remix" to R.string.sound_rooster_remix,
+        "rubber_duck" to R.string.sound_rubber_duck,
+        "sea_shore" to R.string.sound_sea_shore,
+        "ships_bell" to R.string.sound_ships_bell,
+        "skylark" to R.string.sound_skylark,
+        "slow_sunrise" to R.string.sound_slow_sunrise,
+        "snore_patrol" to R.string.sound_snore_patrol,
+        "soap_bubbles" to R.string.sound_soap_bubbles,
+        "soap_disco" to R.string.sound_soap_disco,
+        "soft_light" to R.string.sound_soft_light,
+        "spring_rain" to R.string.sound_spring_rain,
+        "still_water" to R.string.sound_still_water,
+        "summer_night" to R.string.sound_summer_night,
+        "summit_push" to R.string.sound_summit_push,
+        "sunny_steps" to R.string.sound_sunny_steps,
+        "sunshine_skip" to R.string.sound_sunshine_skip,
+        "thunder_horn" to R.string.sound_thunder_horn,
+        "tick_tock" to R.string.sound_tick_tock,
+        "twin_bell" to R.string.sound_twin_bell,
+        "victory_lap" to R.string.sound_victory_lap,
+        "wake_siren" to R.string.sound_wake_siren,
+        "warm_tea" to R.string.sound_warm_tea,
+        "windy_hills" to R.string.sound_windy_hills,
     )
 
     fun sectionTitle(section: Section): String = str(
@@ -70,6 +120,10 @@ object SoAlarmSounds {
             Section.CALM -> R.string.sound_section_calm
             Section.FUN -> R.string.sound_section_fun
             Section.LOUD -> R.string.sound_section_loud
+            Section.CLASSIC -> R.string.sound_section_classic
+            Section.NATURE -> R.string.sound_section_nature
+            Section.CHEERFUL -> R.string.sound_section_cheerful
+            Section.MOTIVATION -> R.string.sound_section_motivation
         },
     )
 
@@ -98,14 +152,43 @@ object SoAlarmSounds {
         }.onFailure { Log.w(TAG, "Could not render ${song.id}", it) }.getOrNull()
     }
 
-    /** Makes every missing sound in the background and removes old versions. */
+    /**
+     * Makes, in the background, every sound an alarm can ring with: Dawn (the fallback), each
+     * alarm's sound, and every sound of a section an alarm plays at random. The other sounds are
+     * made the first time they're played (the picker does that), so 64 sounds don't fill the phone.
+     * Old versions and files nothing needs are removed, but only when the alarms could be read
+     * (before the first unlock after a reboot they can't; then nothing is removed).
+     */
     fun ensureAllAsync(context: Context) {
         val app = context.applicationContext
         worker.execute {
             // The default first: it's the fallback for every alarm.
-            for (song in listOf(Catalog.DEFAULT) + Catalog.ALL) ensure(app, song)
-            val keep = Catalog.ALL.map { "${it.id}-v${it.version}.wav" }.toSet()
-            dir(app).listFiles()?.filter { it.name !in keep }?.forEach { it.delete() }
+            ensure(app, Catalog.DEFAULT)
+            val uris = runCatching {
+                kotlinx.coroutines.runBlocking {
+                    com.sulaymoniy.soalarm.data.AlarmDatabase.get(app).alarmDao().getAll().map { it.soundUri }
+                }
+            }.onFailure { Log.i(TAG, "Alarms not readable yet; keeping every sound file") }.getOrNull()
+            val needed = if (uris == null) emptySet() else neededBy(uris)
+            for (song in needed) ensure(app, song)
+            val current = Catalog.ALL.map { "${it.id}-v${it.version}.wav" }.toSet()
+            val keep = if (uris == null) current else (needed + Catalog.DEFAULT + Catalog.JINGLE).map { "${it.id}-v${it.version}.wav" }.toSet()
+            dir(app).listFiles()?.filter { it.name !in keep && !it.name.endsWith(".part") }?.forEach { it.delete() }
+        }
+    }
+
+    /** Makes the sound(s) [uri] can ring with now, in the background (called when an alarm is saved). */
+    fun prepareAsync(context: Context, uri: String?) {
+        val app = context.applicationContext
+        worker.execute { for (song in neededBy(listOf(uri))) ensure(app, song) }
+    }
+
+    /** The SoAlarm sounds these stored sound choices can play: a "Random" section means all of it. */
+    fun neededBy(uris: List<String?>): Set<Song> = buildSet {
+        for (uri in uris) {
+            val random = SoundChoice.randomGroup(uri)
+            if (random != null) addAll(Catalog.ALARMS.filter { SoundChoice.groupOf(it.section) == random })
+            else songFor(uri)?.let { add(it) }
         }
     }
 

@@ -7,7 +7,7 @@ import com.sulaymoniy.soalarm.sound.synth.Song
 
 /** "Fire Drill": sharp, fast alternating beeps in bursts; every fourth burst climbs higher. */
 object FireDrill : Song("fire_drill", Section.LOUD) {
-    override val version = 1
+    override val version = 2 // 2: Loud is louder (-12.5 dB)
     override val bpm = 150.0
     override val bars = 14
     override val reverb = 0.06f

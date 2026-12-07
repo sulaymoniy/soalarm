@@ -55,6 +55,10 @@ object AlarmSound {
             com.sulaymoniy.soalarm.sound.SoundGroup.CALM -> R.string.sound_section_calm
             com.sulaymoniy.soalarm.sound.SoundGroup.FUN -> R.string.sound_section_fun
             com.sulaymoniy.soalarm.sound.SoundGroup.LOUD -> R.string.sound_section_loud
+            com.sulaymoniy.soalarm.sound.SoundGroup.CLASSIC -> R.string.sound_section_classic
+            com.sulaymoniy.soalarm.sound.SoundGroup.NATURE -> R.string.sound_section_nature
+            com.sulaymoniy.soalarm.sound.SoundGroup.CHEERFUL -> R.string.sound_section_cheerful
+            com.sulaymoniy.soalarm.sound.SoundGroup.MOTIVATION -> R.string.sound_section_motivation
             com.sulaymoniy.soalarm.sound.SoundGroup.MINE -> R.string.sound_section_mine
             com.sulaymoniy.soalarm.sound.SoundGroup.DEVICE -> R.string.sound_section_device
         },

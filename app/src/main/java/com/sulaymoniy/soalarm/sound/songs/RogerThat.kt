@@ -19,7 +19,7 @@ internal object Fanfare {
 
 /** "ROGER THAT!": a bold brass fanfare on the SoAlarm motif, with timpani and snare. */
 object RogerThat : Song("roger_that", Section.LOUD) {
-    override val version = 1
+    override val version = 2 // 2: Loud is louder (-12.5 dB)
     override val bpm = 120.0
     override val bars = 12
     override val transpose = Fanfare.KEY

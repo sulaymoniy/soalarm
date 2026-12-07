@@ -31,6 +31,8 @@ object AlarmScheduler {
             cancel(context, alarm.id)
             return null
         }
+        // SoAlarm's sounds are made on the phone; make this alarm's now, well before it rings.
+        com.sulaymoniy.soalarm.sound.SoAlarmSounds.prepareAsync(context, alarm.soundUri)
         val trigger = AlarmTime.nextTrigger(alarm, from)
         val triggerMillis = trigger.toInstant().toEpochMilli()
         scheduleAt(context, alarm.id, triggerMillis)
