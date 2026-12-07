@@ -27,6 +27,7 @@ Bittasini tanlang, beshtagacha ketma-ket ulang yoki har tong SoAlarm yangisini t
 • Boshqa xonadagi shtrix-kod yoki QR-kodni skanerlash
 • Zinadan chiqish (qadam hisoblagich)
 • Otjimaniya (kamera)
+• Oʻtirib-turish (kamera)
 • Kunlik vaʼdangizni ovoz chiqarib aytish
 • Tashqariga chiqish (joylashuv)
 Har bir topshiriqdan oldin qisqa animatsiya koʻrsatiladi, hech narsa boʻlmasa maslahat chiqadi.
@@ -36,6 +37,7 @@ ISHONSA BOʻLADIGAN BUDILNIK
 • «Hozir sinash»: budilnik bir daqiqadan keyin rostdan chalinadi, kechqurun unga ishonasiz
 • Kechiktirish qoidalari sizniki: qancha vaqtga, necha marta yoki umuman yoʻq
 • Uygʻonish tekshiruvi: bir necha daqiqadan soʻng SoAlarm yana uxlab qolmaganingizni tekshiradi
+• Oʻchirishdan himoya (ixtiyoriy, siz yoqmaguningizcha oʻchiq): budilnik jiringlayotganda quvvat menyusi yopiladi, telefonni oʻchirib turmaslikning iloji yoʻq
 • Aqlli uygʻotish (ixtiyoriy): uyqu yengil boʻlganda biroz oldinroq uygʻotishi mumkin
 • Kunduzgi uyqu uchun tezkor budilnik, bir marta oʻtkazib yuborish, oldindan koʻrish
 • Ishonchlilik tekshiruvi telefonda nimani sozlash kerakligini koʻrsatadi

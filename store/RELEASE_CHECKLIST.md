@@ -20,7 +20,7 @@ The release APK is signed with the new key, and your phone has the debug build (
 - [ ] Settings → turn off Prevent app uninstall. Uninstall SoAlarm.
 - [ ] Install: `adb install app\build\outputs\apk\store\release\app-store-release.apk`
 - [ ] Test: an alarm rings over the lock screen and the hand-washing challenge stops it; sign in with Google; restore and Back up now; a short GPS run; the notification shows; a restart before unlocking still rings.
-- [ ] Check that Settings has no Prevent power-off / Prevent uninstall, no Challenge lab, no Developer section, and the water challenge isn't in the picker.
+- [ ] Check that Settings has Prevent power-off (off by default) but no Prevent uninstall, no Challenge lab, no Developer section, and the water challenge isn't in the picker.
 
 ## 4. Host the privacy pages (free)
 

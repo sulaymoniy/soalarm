@@ -1,6 +1,6 @@
 # Permissions audit: store flavor
 
-Taken from the merged manifest of the **store** release build (your own manifest plus what libraries add). The store build has **no** accessibility service, **no** device admin and no background location.
+Taken from the merged manifest of the **store** release build (your own manifest plus what libraries add). The store build has **one opt-in accessibility service** (Prevent power-off, needs the Play declaration in `store/play-accessibility-declaration.md`), **no** device admin (unless built with `-PstoreProtections=both`) and no background location.
 
 ## Runtime permissions (the user sees a pop-up)
 
@@ -35,7 +35,7 @@ Taken from the merged manifest of the **store** release build (your own manifest
 
 **Removed:** `USE_BIOMETRIC` and `USE_FINGERPRINT` (added by the sign-in libraries; SoAlarm has no biometric login).
 
-**Not in the store build (checked Dec 6 on the merged manifest):** `com.android.vending.BILLING` (removed until Play Billing is connected; the Galaxy build must never have it), `com.google.android.gms.permission.AD_ID` (only in builds made with `-Pads=true`), the accessibility service and device admin (full build only). `android:allowBackup` is `false`.
+**Not in the store build (checked Dec 6 on the merged manifest):** `com.android.vending.BILLING` (removed until Play Billing is connected; the Galaxy build must never have it), `com.google.android.gms.permission.AD_ID` (only in builds made with `-Pads=true`), the device admin (Prevent uninstall: full build, or `-PstoreProtections=both`). The accessibility service `PowerGuardService` IS in the store build since Dec 7 (`-PstoreProtections=none` removes it). `android:allowBackup` is `false`.
 
 ## Foreground services (Google Play asks for a declaration and a short video for each type)
 

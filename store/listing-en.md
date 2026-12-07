@@ -27,6 +27,7 @@ Pick one, chain up to five, or let SoAlarm surprise you with a different one eac
 • Scan a barcode or QR code you placed in another room
 • Climb the stairs (step counter)
 • Push-ups (camera)
+• Squats (camera)
 • Say your promise for the day out loud
 • Step outside (location)
 Each mission shows a short animated demo first, and gives you a tip if nothing happens.
@@ -36,6 +37,7 @@ AN ALARM YOU CAN TRUST
 • "Test it now": hear your alarm ring for real a minute later, so you trust it tonight
 • Snooze rules you set: how long, how many times, or none
 • Wake-up check: a few minutes later SoAlarm makes sure you didn't fall back asleep
+• Prevent power-off (optional, off until you turn it on): while an alarm rings, the power menu stays closed, so switching the phone off doesn't skip it
 • Smart wake (optional): may ring a little earlier while you sleep lightly
 • Quick alarm for naps, skip once, preview any alarm
 • A reliability check that shows what to fix on your phone

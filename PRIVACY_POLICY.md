@@ -1,6 +1,6 @@
 # SoAlarm Privacy Policy
 
-_Last updated: December 6, 2026_
+_Last updated: December 7, 2026_
 
 SoAlarm is an alarm clock with wake-up challenges, runs and sleep tools. It works fully on your phone, without an account. An account is **optional** and is only used to back up your progress. SoAlarm sells no data and has no usage analytics (only crash reports, which you can turn off). The free version may show a small ad on a few screens (see Ads below); SoAlarm Pro has no ads.
 
@@ -96,12 +96,12 @@ If you set up a wake-up buddy, SoAlarm only prepares a message in the messaging 
 - **Crash reports:** turn them off in Settings → Privacy. Reports already sent are deleted automatically after about 90 days.
 - **Ads:** reset or delete your advertising ID in Android settings (see Ads above); Google handles AdMob data under its own policy.
 
-## The APK shared outside the stores
+## Opt-in protections
 
-The SoAlarm APK shared directly by the developer (not the Galaxy Store or Google Play version) has two more opt-in protections. Neither sends anything anywhere:
+These are off until you turn them on, and neither sends anything anywhere:
 
-- **Prevent power-off** uses an accessibility service only to close the power menu while an alarm is ringing. It does not read, store or share screen content.
-- **Prevent app uninstall** makes SoAlarm a device administrator, which only blocks uninstalling it. You can turn it off in Settings at any time (but not while an alarm rings).
+- **Prevent power-off** (every version, including Google Play) uses Android's accessibility service only to close the power menu while an alarm is ringing, so you can't switch the phone off instead of waking up. SoAlarm asks for your consent before you turn it on. It does not read, store or share screen content, it does nothing when no alarm rings, and you can turn it off at any time in SoAlarm's Settings or Android's accessibility settings. While it is on, the ringing screen has an "Emergency call" button.
+- **Prevent app uninstall** (only in the APK shared directly by the developer, for now) makes SoAlarm a device administrator, which only blocks uninstalling it. You can turn it off in Settings at any time (but not while an alarm rings).
 - **Challenge accuracy** (a testing screen): records each challenge try (time taken, the outcome, and readings such as light level or how sure the pose detector was) in a file on the phone. It leaves the phone only if you export and share it yourself.
 
 ## Children
