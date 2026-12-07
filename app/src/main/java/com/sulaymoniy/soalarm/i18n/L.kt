@@ -36,7 +36,29 @@ object L {
     private const val PREFS = "language"
     private const val KEY = "tag"
 
-    fun init(app: Context) = refresh(app)
+    /** The language this process started with: texts built once (tab names, lists) are in it. */
+    private var startTag: String? = null
+
+    fun init(app: Context) {
+        startTag = chosen(app)
+        refresh(app)
+    }
+
+    /**
+     * The language was changed outside the app (Android's per-app language settings) while the
+     * app kept running: screens recreate, but texts built once stay in the old language.
+     * MainActivity then restarts the app, like [set] does, when nothing is ringing or tracking.
+     */
+    fun changedSinceStart(context: Context): Boolean = startTag != null && chosen(context) != startTag
+
+    /** Start the app again in a fresh process, so every text is in the current language. */
+    fun restartApp(activity: Activity) {
+        val start = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        activity.startActivity(start)
+        activity.finishAffinity()
+        Runtime.getRuntime().exit(0)
+    }
 
     /** "" (system), "en", "uz" or "ru". */
     fun chosen(context: Context): String = if (Build.VERSION.SDK_INT >= 33) {
@@ -81,11 +103,7 @@ object L {
         }
         refresh(activity)
         if (restartProcess) {
-            val start = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
-                ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            activity.startActivity(start)
-            activity.finishAffinity()
-            Runtime.getRuntime().exit(0)
+            restartApp(activity)
         } else {
             activity.recreate()
         }

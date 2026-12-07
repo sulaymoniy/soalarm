@@ -33,6 +33,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Language changed in Android's settings: restart so the tab names etc. follow it.
+        // Never while an alarm rings or a run/sleep session is tracking.
+        if (com.sulaymoniy.soalarm.i18n.L.changedSinceStart(this) &&
+            RunService.state.value.status != com.sulaymoniy.soalarm.run.RunUi.Status.RUNNING &&
+            !SleepService.active.value &&
+            com.sulaymoniy.soalarm.alarm.RingState.ringingId.value == null
+        ) {
+            com.sulaymoniy.soalarm.i18n.L.restartApp(this)
+            return
+        }
         openPromise = intent?.getBooleanExtra(PromiseReminder.EXTRA_OPEN_PROMISE, false) == true
         openRun = intent?.getBooleanExtra(RunService.EXTRA_OPEN_RUN, false) == true
         openSleep = intent?.getBooleanExtra(SleepService.EXTRA_OPEN_SLEEP, false) == true
