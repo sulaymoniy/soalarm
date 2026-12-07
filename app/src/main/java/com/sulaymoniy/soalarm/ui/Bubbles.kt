@@ -221,6 +221,13 @@ fun AlarmBubble(
                 contentAlignment = Alignment.Center,
             ) {
                 BubbleFilm(on = on, next = next, shimmer = shimmer, strength = shimmerStrength)
+                // The circle doesn't grow with the font: above 1.3x the days ("Каждый день") were
+                // cut and the ⋮ menu was pushed out of the bubble. TalkBack still reads it all.
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides
+                        androidx.compose.ui.unit.Density(density.density, minOf(density.fontScale, 1.3f)),
+                ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -245,6 +252,7 @@ fun AlarmBubble(
                         modifier = Modifier.clickable(onClickLabel = str(R.string.alarm_options)) { menu = true }.padding(horizontal = 10.dp),
                     )
                     Switch(checked = on, onCheckedChange = { haptics.bloop(); onToggle(it) })
+                }
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     AlarmMenuItems(enabled = on, skipping = skipping, onPick = { doAction(it) })
