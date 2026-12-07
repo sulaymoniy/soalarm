@@ -51,6 +51,11 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Ask to be left out of battery optimisation so alarms are never delayed. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- "Keep the alarm on screen" (opt-in): brings the ring screen back when the user leaves it
+         mid-alarm. Asked for only when the user turns that on in Settings. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Closes the notification shade while that protection holds the ring screen. -->
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <!-- Added by the sign-in libraries; SoAlarm has no fingerprint or biometric login. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />

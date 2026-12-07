@@ -69,6 +69,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
 
     val powerOn = remember(refresh) { prefs.preventPowerOff && Protection.isPowerGuardServiceEnabled(context) }
     val adminOn = remember(refresh) { Protection.isAdminActive(context) }
+    val keepOn = remember(refresh) { prefs.keepOnScreen && android.provider.Settings.canDrawOverlays(context) }
     val ringing = remember(refresh) { RingState.current(context) != null }
 
     var showPowerDisclosure by remember { mutableStateOf(false) }
@@ -83,6 +84,7 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
         return
     }
     var showUninstallExplain by remember { mutableStateOf(false) }
+    var showKeepExplain by remember { mutableStateOf(false) }
     var sub by rememberSaveable { mutableStateOf<String?>(null) }
     if (sub != null) {
         BackHandler { sub = null }
@@ -129,6 +131,14 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
         }
     }
 
+    fun onKeepToggle(want: Boolean) {
+        when {
+            // The permission is asked for here, with the explanation first, never at ring time.
+            want -> showKeepExplain = true
+            !ringing -> { prefs.keepOnScreen = false; refresh++ }
+        }
+    }
+
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
@@ -150,8 +160,19 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
             ProRow()
             WhyStoryRow()
             // Each protection only in the builds that have it (see Features).
-            if (com.sulaymoniy.soalarm.Features.PROTECTIONS) {
+            // "Keep the alarm on screen" is in every build; the other two only where they're built in.
             SettingsCard {
+                SwitchRow(
+                    stringResource(R.string.keep_screen_title),
+                    keepOn,
+                    ::onKeepToggle,
+                    // Turned on before, but the permission was taken away: say so.
+                    if (prefs.keepOnScreen && !keepOn) str(R.string.keep_screen_off_again) else stringResource(R.string.keep_screen_subtitle),
+                    enabled = !(keepOn && ringing),
+                    note = if (keepOn && ringing) stringResource(R.string.keep_screen_off_while_ringing) else null,
+                    leading = { RowIcon(R.drawable.ms_smartphone, Color(0xFFB9A7F2)) },
+                )
+                if (com.sulaymoniy.soalarm.Features.PROTECTIONS) CardDivider()
                 if (com.sulaymoniy.soalarm.Features.POWER_GUARD) ValueRow(
                     stringResource(R.string.settings_power_title),
                     str(if (powerOn) R.string.on_short else R.string.off_2),
@@ -178,7 +199,6 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
-            }
             AlarmsSection(prefs, onPickSound = { pickDefaultSound = true })
             ChallengesSection(prefs, onBuddy = { sub = "buddy" }, onAccuracy = { sub = "accuracy" })
             SleepSection(prefs, onWindDown = { sub = "winddown" })
@@ -201,6 +221,26 @@ fun SettingsScreen(onBack: (() -> Unit)?, onOpenReliability: (() -> Unit)? = nul
     if (showPowerDisclosure) {
         // One page: the switch and a checklist of what to turn on (with the accessibility consent).
         PowerOffScreen { showPowerDisclosure = false; refresh++ }
+    }
+
+    if (showKeepExplain) {
+        DisclosureDialog(
+            title = stringResource(R.string.keep_screen_explain_title),
+            body = str(R.string.keep_screen_explain_body),
+            confirm = stringResource(R.string.keep_screen_explain_ok),
+            onConfirm = {
+                showKeepExplain = false
+                prefs.keepOnScreen = true
+                if (!android.provider.Settings.canDrawOverlays(context)) {
+                    openSettingsScreen(
+                        context,
+                        Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + context.packageName)),
+                    )
+                }
+                refresh++
+            },
+            onDismiss = { showKeepExplain = false },
+        )
     }
 
     if (showUninstallExplain) {

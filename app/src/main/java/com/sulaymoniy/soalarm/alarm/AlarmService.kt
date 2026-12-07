@@ -67,6 +67,8 @@ class AlarmService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var focusRequest: AudioFocusRequest? = null
     private var ringingId: Long? = null
+    /** The invisible "over other apps" window that lets the ring screen come back (Android 15+). */
+    private var anchor: RingLeash.Anchor? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -104,6 +106,7 @@ class AlarmService : Service() {
             // and its "Roger that" breaks used so far.
             val resumed = RingState.current(this) == alarmId
             RingGuard.onRingStart(this, resumed)
+            RingLeash.reset()
             RingState.set(this, alarmId, soundUri, label)
             RingSession.onRingStart(this, alarmId, soundUri)
             ChallengeAudio.reset()
@@ -138,6 +141,9 @@ class AlarmService : Service() {
         voice?.release()
         voice = null
         vibrator?.cancel()
+        anchor?.hide()
+        anchor = null
+        RingLeash.reset()
         com.sulaymoniy.soalarm.stats.Attempts.abandonOpen(this)
         RingGuard.onRingEnd(this)
         RingFlow.clear(this)
@@ -236,6 +242,10 @@ class AlarmService : Service() {
         if (sayTime || sayLabel) voice = RingVoice(this, com.sulaymoniy.soalarm.i18n.L.locale)
         var nextSpeech = SystemClock.elapsedRealtime() + 3_000
         val fadeMs = extras.gentleWakeSeconds.coerceAtLeast(0) * 1000L
+        // Previews and "Test it now" keep their exit: no leash, no volume jump.
+        val leashed = !extras.preview
+        if (leashed && RingLeash.enabled(this)) anchor = RingLeash.Anchor(this).also { it.show() }
+        var nextPull = 0L
         fadeJob = scope.launch {
             // Counted from when this ring began, so a ring that comes back after a crash or a
             // killed process carries on where it was instead of starting quiet again.
@@ -253,8 +263,19 @@ class AlarmService : Service() {
                 peak = maxOf(peak, level * fade)
                 // The gentle rise only before the first break; after a timeout it's straight back to full.
                 val full = if (grace.timeouts > 0) level else peak
-                val volume = full * RingFlow.volume() * ChallengeAudio.factor()
-                val shouldVibrate = extras.vibrate && RingFlow.vibrates()
+                // Left the ring screen (Home, Recents, shade, another app, locked): full volume,
+                // even during a "Roger that" break, and the screen comes back if that's turned on.
+                val away = leashed && RingLeash.away(audioManager)
+                val volume = if (away) level else full * RingFlow.volume() * ChallengeAudio.factor()
+                val shouldVibrate = extras.vibrate && (away || RingFlow.vibrates())
+                if (away) {
+                    val nowPull = SystemClock.elapsedRealtime()
+                    if (nowPull >= nextPull && RingLeash.enabled(this@AlarmService)) {
+                        nextPull = nowPull + RingLeash.RETRY_MS
+                        if (anchor == null) anchor = RingLeash.Anchor(this@AlarmService).also { it.show() }
+                        RingLeash.pullBack(this@AlarmService)
+                    }
+                }
                 if (shouldVibrate != vibrating) {
                     vibrating = shouldVibrate
                     if (shouldVibrate) startVibration() else vibrator?.cancel()

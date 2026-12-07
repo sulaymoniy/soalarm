@@ -2621,5 +2621,12 @@
     <string name="sound_bubble_pop">Pufak pop</string>
     <string name="sound_kazoo_parade">Kazu paradi</string>
     <string name="sound_robot_boogie">Robot raqsi</string>
+    <string name="keep_screen_title">Signal ekranda qolsin</string>
+    <string name="keep_screen_subtitle">Signal paytida ekrandan chiqsangiz, u bir soniyada qaytib keladi.</string>
+    <string name="keep_screen_off_again">Oʻchiq: “Boshqa ilovalar ustidan koʻrsatish” oʻchirilgan. Qayta yoqish uchun bosing.</string>
+    <string name="keep_screen_off_while_ringing">Signal jiringlayotganda buni oʻchirib boʻlmaydi.</string>
+    <string name="keep_screen_explain_title">Signal ekranda qolsinmi?</string>
+    <string name="keep_screen_explain_body">Vazifalarni tugatmasdan signal ekranidan chiqsangiz (Bosh ekran, Soʻnggi ilovalar, bildirishnomalar paneli, boshqa ilova), SoAlarm uni taxminan bir soniyada qaytaradi va signal yana toʻliq ovozda chaladi.\n\nBuning uchun Android SoAlarm’ga “Boshqa ilovalar ustidan koʻrsatish”ga ruxsat berishi kerak. Bu faqat signal jiringlayotganda va faqat shu ish uchun ishlatiladi. Telefon qoʻngʻiroqlari doim birinchi oʻrinda, favqulodda qoʻngʻiroq tugmasi ishlayveradi, koʻrib chiqish va “Hozir sinash”dan esa doim chiqish mumkin.\n\nBuni shu yerda istalgan vaqtda oʻchirishingiz mumkin (signal jiringlayotganda emas).</string>
+    <string name="keep_screen_explain_ok">Davom etish</string>
 </resources>
 

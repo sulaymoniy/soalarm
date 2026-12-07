@@ -1392,5 +1392,12 @@ internal object Defaults {
         m[R.string.sound_bubble_pop] = "Bubble Pop"
         m[R.string.sound_kazoo_parade] = "Kazoo Parade"
         m[R.string.sound_robot_boogie] = "Robot Boogie"
+        m[R.string.keep_screen_title] = "Keep the alarm on screen"
+        m[R.string.keep_screen_subtitle] = "Leave the alarm screen mid-alarm and it comes back within a second."
+        m[R.string.keep_screen_off_again] = "Off: “Display over other apps” was turned off. Tap to turn it on again."
+        m[R.string.keep_screen_off_while_ringing] = "Can’t be turned off while an alarm is ringing."
+        m[R.string.keep_screen_explain_title] = "Keep the alarm on screen?"
+        m[R.string.keep_screen_explain_body] = "If you leave the alarm screen before your challenges are done (Home, Recents, the notification shade, another app), SoAlarm brings it back within about a second and the alarm plays at full volume again.\n\nFor this, Android needs to allow SoAlarm to “Display over other apps”. It’s used only while an alarm rings, and only for this. Phone calls always come first, the emergency call button keeps working, and a preview or “Test it now” can always be closed.\n\nYou can turn this off here any time (not while an alarm rings)."
+        m[R.string.keep_screen_explain_ok] = "Continue"
     }
 }

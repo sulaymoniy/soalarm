@@ -2737,5 +2737,12 @@
     <string name="sound_bubble_pop">Пузырьки</string>
     <string name="sound_kazoo_parade">Парад казу</string>
     <string name="sound_robot_boogie">Робо-буги</string>
+    <string name="keep_screen_title">Держать будильник на экране</string>
+    <string name="keep_screen_subtitle">Ушли с экрана будильника — он вернётся через секунду.</string>
+    <string name="keep_screen_off_again">Выключено: «Поверх других приложений» отключено. Нажмите, чтобы включить снова.</string>
+    <string name="keep_screen_off_while_ringing">Нельзя выключить, пока звонит будильник.</string>
+    <string name="keep_screen_explain_title">Держать будильник на экране?</string>
+    <string name="keep_screen_explain_body">Если вы уйдёте с экрана будильника, не выполнив задания (Домой, Недавние, панель уведомлений, другое приложение), SoAlarm вернёт его примерно через секунду, и будильник снова зазвучит на полную громкость.\n\nДля этого Android должен разрешить SoAlarm «Показ поверх других приложений». Это используется только пока звонит будильник и только для этого. Телефонные звонки всегда важнее, кнопка экстренного вызова работает, а из просмотра и «Проверить сейчас» всегда можно выйти.\n\nВыключить можно здесь в любой момент (но не пока звонит будильник).</string>
+    <string name="keep_screen_explain_ok">Продолжить</string>
 </resources>
 

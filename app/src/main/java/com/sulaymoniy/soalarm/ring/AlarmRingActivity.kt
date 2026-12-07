@@ -209,6 +209,29 @@ class AlarmRingActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         AlarmService.onRingScreenShown(this, true)
+        resumedNow = true
+        reportHere()
+    }
+
+    override fun onPause() {
+        resumedNow = false
+        reportHere()
+        super.onPause()
+    }
+
+    /** Losing focus while resumed = something system-level is over the screen (the shade). */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        focusedNow = hasFocus
+        reportHere()
+    }
+
+    private var resumedNow = false
+    private var focusedNow = false
+
+    /** Tells the leash whether the user is on this screen (see RingLeash). */
+    private fun reportHere() {
+        if (!passed) com.sulaymoniy.soalarm.alarm.RingLeash.setHere(resumedNow && focusedNow)
     }
 
     // onStop, not onPause: a permission dialog over the screen still counts as open.
@@ -727,15 +750,19 @@ internal fun RingIntro(
 }
 
 /**
- * Prevent power-off closes the power menu, which on some phones holds "Emergency call".
- * So while it's on, the ring screen offers the emergency dialer itself: an alarm never
- * stands between anyone and an emergency call.
+ * Prevent power-off closes the power menu (which on some phones holds "Emergency call"), and
+ * Keep on screen brings this screen back over everything else. So while either is on, the ring
+ * screen offers the emergency dialer itself: an alarm never stands between anyone and an
+ * emergency call.
  */
 @Composable
 private fun EmergencyCallButton() {
-    if (!com.sulaymoniy.soalarm.Features.POWER_GUARD) return
     val context = LocalContext.current
-    val guardOn = remember { com.sulaymoniy.soalarm.settings.Protection.isPowerGuardServiceEnabled(context) }
+    // Shown whenever something keeps the user on this screen: Prevent power-off or Keep on screen.
+    val guardOn = remember {
+        (com.sulaymoniy.soalarm.Features.POWER_GUARD && com.sulaymoniy.soalarm.settings.Protection.isPowerGuardServiceEnabled(context)) ||
+            com.sulaymoniy.soalarm.alarm.RingLeash.enabled(context)
+    }
     if (!guardOn) return
     androidx.compose.material3.TextButton(
         onClick = {
@@ -743,6 +770,8 @@ private fun EmergencyCallButton() {
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
             val dial = android.content.Intent(android.content.Intent.ACTION_DIAL)
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            // The leash lets go while the dialer is up (and for the whole call after that).
+            com.sulaymoniy.soalarm.alarm.RingLeash.allowAway(com.sulaymoniy.soalarm.alarm.RingLeash.EMERGENCY_MS)
             runCatching { context.startActivity(emergency) }.onFailure { runCatching { context.startActivity(dial) } }
         },
         modifier = Modifier.padding(top = 12.dp),
