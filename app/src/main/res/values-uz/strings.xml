@@ -279,7 +279,6 @@
 
     <string name="color">Rang</string>
 
-    <string name="colors">Ranglar</string>
 
     <string name="completed">Bajarildi</string>
 
@@ -303,7 +302,6 @@
 
     <string name="current">Joriy</string>
 
-    <string name="curtain_up">Parda ochiladi</string>
 
     <string name="daily_report">Kunlik hisobot</string>
 
@@ -409,7 +407,6 @@
 
     <string name="empty">Boʻsh</string>
 
-    <string name="endless_voyage">Cheksiz sayohat</string>
 
     <string name="eucalyptus_clear_head">Evkalipt va tiniq fikr</string>
 
@@ -465,7 +462,6 @@
 
     <string name="felt_x_of_5">Holat: 5 dan %1$s</string>
 
-    <string name="fight_for_today">Bugun uchun kurash.</string>
 
     <string name="fill_a_glass_to_set_the">Vaqtni belgilash uchun stakanni toʻldiring. Oʻchiq = oddiy soat.</string>
 
@@ -497,7 +493,6 @@
 
     <string name="first_run">Birinchi yugurish</string>
 
-    <string name="fists_at_dawn">Tongdagi mushtlar</string>
 
     <string name="font_barlow_condensed_the_barlow_project">"Shrift: Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1.\n"</string>
 
@@ -563,7 +558,6 @@
 
     <string name="grey_glacier">Grey muzligi</string>
 
-    <string name="growth">Oʻsish</string>
 
     <string name="habit">Odat</string>
 
@@ -635,13 +629,11 @@
 
     <string name="jupiter">Yupiter</string>
 
-    <string name="keep_climbing">Yuqoriga intiling.</string>
 
     <string name="keep_climbing_the_height_change_isn">Koʻtarilishda davom eting: balandlik farqi hali yetarli emas.</string>
 
     <string name="keep_going">Davom eting!</string>
 
-    <string name="keep_sailing">Suzishda davom eting.</string>
 
     <string name="kilometres">Kilometr</string>
 
@@ -661,7 +653,6 @@
 
     <string name="lavender_discipline">Lavanda va intizom</string>
 
-    <string name="legends">Afsonalar</string>
 
     <string name="less_precise_on_this_phone_no">Bu telefonda aniqlik pastroq (barometr yoʻq, faqat qadamlar sanaladi).</string>
 
@@ -751,7 +742,6 @@
 
     <string name="mostly_calm_a_few_restless_moments">" Asosan tinch, bir necha bezovta lahza."</string>
 
-    <string name="nature">Tabiat</string>
 
     <string name="needed_to_show_the_alarm_screen">Budilnik chalinganda uning ekranini koʻrsatish uchun kerak.</string>
 
@@ -935,7 +925,6 @@
 
     <string name="point_the_camera_at_a_barcode">"Kamerani karavotingizdan uzoqroqdagi shtrix yoki QR kodga qarating, "</string>
 
-    <string name="portal">Portal</string>
 
     <string name="prevent_power_off">Oʻchirishni taqiqlash</string>
 
@@ -957,7 +946,6 @@
 
     <string name="rang_x_off_x_x">Chalindi %1$s · oʻchdi %2$s · %3$s</string>
 
-    <string name="reach_the_top">Choʻqqiga chiq</string>
 
     <string name="recent_activity">Soʻnggi faollik</string>
 
@@ -1005,13 +993,9 @@
 
     <string name="rings_once_then_deletes_itself">Bir marta chalinadi, keyin oʻzi oʻchadi.</string>
 
-    <string name="rise">Koʻtaril</string>
 
-    <string name="rise_2">Koʻtaril.</string>
 
-    <string name="rise_and_win">Tur va yut</string>
 
-    <string name="rise_to_the_light">Yorugʻlikka koʻtaril.</string>
 
     <string name="river">Daryo</string>
 
@@ -1207,7 +1191,6 @@
 
     <string name="step_outside_10_times">Tashqariga 10 marta chiqing</string>
 
-    <string name="step_through">Ichkariga qadam qoʻy.</string>
 
     <string name="steps">Qadamlar</string>
 
@@ -1231,9 +1214,7 @@
 
     <string name="stride_length">Qadam uzunligi</string>
 
-    <string name="success">Muvaffaqiyat</string>
 
-    <string name="summit">Choʻqqi</string>
 
     <string name="sunrise">Quyosh chiqishi</string>
 
@@ -1243,7 +1224,6 @@
 
     <string name="t_1_min">&lt; 1 daq</string>
 
-    <string name="t_1_pct_better_every_day" formatted="false">Har kuni 1% yaxshiroq</string>
 
     <string name="t_2_digit_1_digit_exact_3">2 xonali × 1 xonali, qoldiqsiz ÷, 3 xonali ±</string>
 
@@ -1287,7 +1267,6 @@
 
     <string name="the_camera_is_not_sending_pictures">Kamera tasvir yubormayapti, shuning uchun 3 ta oson misol yeching.</string>
 
-    <string name="the_climb">Choʻqqi sari</string>
 
     <string name="the_hand_tracker_could_not_start">Qoʻlni kuzatish ishga tushmadi, shuning uchun 3 ta oson misol yeching.</string>
 
@@ -1295,7 +1274,6 @@
 
     <string name="the_run_and_its_route_are">Yugurish va uning yoʻnalishi bu telefondan oʻchiriladi. Buni qaytarib boʻlmaydi.</string>
 
-    <string name="the_show_begins">Tomosha boshlanadi.</string>
 
     <string name="the_wash_check_uses_the_camera">Yuvish tekshiruvi kameradan foydalanadi. Rasmlar telefoningizdan chiqmaydi.</string>
 
@@ -1377,7 +1355,6 @@
 
     <string name="type_the_time">Vaqtni kiriting</string>
 
-    <string name="underwater_dawn">Suv ostidagi tong</string>
 
     <string name="undo">" · Bekor qilish"</string>
 
@@ -1475,7 +1452,6 @@
 
     <string name="while_this_alarm_rings_soalarm_closes">Bu budilnik chalinayotganda {app} quvvat menyusini yopadi, shunda qochish uchun telefonni oʻchira olmaysiz. Buning uchun Maxsus imkoniyatlar sozlamalarida bir marta ruxsat berishingiz kerak.</string>
 
-    <string name="win_the_morning">Tongni yut</string>
 
     <string name="without_the_physical_activity_permission_soalarm">Jismoniy faollik ruxsatisiz {app} uyqungizni sezmaydi. Qolgan hamma narsa odatdagidek ishlaydi.</string>
 
@@ -2543,5 +2519,54 @@
     <string name="ch_sec_out">To‘shakdan turing</string>
     <string name="ch_sec_body">Tanani harakatlantiring</string>
     <string name="my_photos">Mening rasmlarim</string>
+    <string name="wp_motivation">Motivatsiya</string>
+    <string name="wp_simple">Oddiy</string>
+    <string name="wp_illustration">Rasm san’ati</string>
+    <string name="wp_animal">Hayvonlar</string>
+    <string name="wp_landscape">Manzara</string>
+    <string name="wp_mot_peak">Kuk tog‘i</string>
+    <string name="wp_mot_kirkjufell">Kirkjufell</string>
+    <string name="wp_mot_summit">Qorli cho‘qqi</string>
+    <string name="wp_mot_winding">Ilonizi yo‘l</string>
+    <string name="wp_mot_road">Ochiq yo‘l</string>
+    <string name="wp_mot_snowroad">Qishki yo‘l</string>
+    <string name="wp_mot_valley">Vodiyda tong</string>
+    <string name="wp_mot_shore">Tongda sohil</string>
+    <string name="wp_line_peak">Cho‘qqi shu yerdan boshlanadi</string>
+    <string name="wp_line_kirkjufell">Bugun qaddingizni tik tuting</string>
+    <string name="wp_line_summit">Bir qadam, keyin yana bir</string>
+    <string name="wp_line_winding">Har bir burilish — oldinga qadam</string>
+    <string name="wp_line_road">Oldinga yuraver</string>
+    <string name="wp_line_snowroad">Sovuq start, kuchli marra</string>
+    <string name="wp_line_valley">Bugun — yangi nur</string>
+    <string name="wp_line_shore">To‘lqin bilan birga tur</string>
+    <string name="wp_saturn">Saturn</string>
+    <string name="wp_milky_way">Somon yo‘li</string>
+    <string name="wp_fox">Qizil tulki</string>
+    <string name="wp_snowy_owl">Oq boyqush</string>
+    <string name="wp_eagle_owl">Boyo‘g‘li</string>
+    <string name="wp_barn_owl">Qo‘ng‘ir boyqush</string>
+    <string name="wp_polar_bear">Oq ayiq</string>
+    <string name="wp_koala">Koalalar</string>
+    <string name="wp_sea_turtle">Dengiz toshbaqasi</string>
+    <string name="wp_hummingbird">Kolibri</string>
+    <string name="wp_green_lake">O‘rmon ko‘li</string>
+    <string name="wp_boathouse">Qayiqxona</string>
+    <string name="wp_glacier_lake">Muzlik ko‘li</string>
+    <string name="wp_bryce">Brays kanyoni</string>
+    <string name="wp_waterfall">Sharshara</string>
+    <string name="wp_rice_terraces">Sholi terassalari</string>
+    <string name="wp_aurora">Qutb yog‘dusi</string>
+    <string name="wp_mint">Yalpiz</string>
+    <string name="wp_charcoal">Ko‘mir</string>
+    <string name="wp_ill_redfuji">Qizil Fudzi · Hokusai</string>
+    <string name="wp_ill_whirlpools">Ava girdoblari · Xirosige</string>
+    <string name="wp_ill_shower">Kutilmagan jala · Xirosige</string>
+    <string name="wp_ill_miho">Mixo qarag‘ayzori · Xirosige</string>
+    <string name="wp_ill_fireworks">Riogokudagi mushakbozlik · Xirosige</string>
+    <string name="wp_ill_poplars">Ikki terak · Van Gog</string>
+    <string name="wp_ill_pourville">Purvilda suv qaytishi · Mone</string>
+    <string name="wp_ill_twilight">Yovvoyi tabiatda shom · Cherch</string>
+
 </resources>
 

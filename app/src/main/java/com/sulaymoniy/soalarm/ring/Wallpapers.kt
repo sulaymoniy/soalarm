@@ -48,44 +48,97 @@ import kotlin.math.max
 import kotlin.math.sin
 
 /**
- * Wallpapers behind the ringing screen, grouped in realms. Images are bundled in
- * assets/wallpapers (see CREDITS.md there); colors, quotes and "success" designs are drawn
- * in code. A gallery pick is copied to device-protected storage so it shows before the
- * first unlock. Anything that fails to load falls back to [DEFAULT].
+ * Wallpapers behind the ringing screen, grouped in realms. Photos and artworks are bundled in
+ * assets/wallpapers (full size) and assets/wallpapers/thumbs (picker tiles); sources, authors and
+ * licences are in CREDITS.md. Simple colours are drawn in code, and a Motivation photo gets its
+ * own short line drawn by the app (so it's translated). A gallery pick is copied to
+ * device-protected storage so it shows before the first unlock. Anything that fails to load
+ * falls back to [DEFAULT].
  */
 object Wallpapers {
 
-    enum class Realm(val title: String) { SPACE(str(R.string.space)), NATURE(str(R.string.nature)), COLOR(str(R.string.colors)), SUCCESS(str(R.string.success)), LEGENDS(str(R.string.legends)), GALLERY(str(R.string.gallery)) }
+    enum class Realm(val title: String) {
+        MOTIVATION(str(R.string.wp_motivation)),
+        SPACE(str(R.string.space)),
+        SIMPLE(str(R.string.wp_simple)),
+        ILLUSTRATION(str(R.string.wp_illustration)),
+        ANIMAL(str(R.string.wp_animal)),
+        LANDSCAPE(str(R.string.wp_landscape)),
+        GALLERY(str(R.string.gallery)),
+    }
 
     const val NONE = "NONE"
 
-    /** The pickable realms, in tab order (gallery has its own button). */
-    val TABS = listOf(Realm.SPACE, Realm.NATURE, Realm.COLOR, Realm.SUCCESS, Realm.LEGENDS)
+    /** The pickable realms, in chip order (My photos comes last in the picker). */
+    val TABS = listOf(Realm.MOTIVATION, Realm.SPACE, Realm.SIMPLE, Realm.ILLUSTRATION, Realm.ANIMAL, Realm.LANDSCAPE)
 
-    /** Realm and image used when a saved choice no longer exists (e.g. the removed Quotes realm). */
+    /** Where a choice lands when its realm or image no longer exists. */
     const val DEFAULT_SPACE_ID = "space_andromeda"
 
     /** Fallback when a wallpaper can't be loaded. */
     val DEFAULT: List<Color> = listOf(Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364))
 
-    // ---- Bundled images (file names in assets/wallpapers, without .webp) ----
+    /** One bundled picture: file name in assets/wallpapers (without .webp), its title. */
+    class Pic(val id: String, val title: String, val line: String? = null)
 
-    val IMAGES: Map<Realm, List<Pair<String, String>>> = mapOf(
-        Realm.SPACE to listOf(
-            "space_andromeda" to str(R.string.andromeda),
-            "space_earth" to str(R.string.blue_marble),
-            "space_jupiter" to str(R.string.jupiter),
-            "space_pillars" to str(R.string.pillars_of_creation),
+    val IMAGES: Map<Realm, List<Pic>> = mapOf(
+        Realm.MOTIVATION to listOf(
+            Pic("mot_peak", str(R.string.wp_mot_peak), str(R.string.wp_line_peak)),
+            Pic("mot_kirkjufell", str(R.string.wp_mot_kirkjufell), str(R.string.wp_line_kirkjufell)),
+            Pic("mot_summit", str(R.string.wp_mot_summit), str(R.string.wp_line_summit)),
+            Pic("mot_winding", str(R.string.wp_mot_winding), str(R.string.wp_line_winding)),
+            Pic("mot_road", str(R.string.wp_mot_road), str(R.string.wp_line_road)),
+            Pic("mot_snowroad", str(R.string.wp_mot_snowroad), str(R.string.wp_line_snowroad)),
+            Pic("mot_valley", str(R.string.wp_mot_valley), str(R.string.wp_line_valley)),
+            Pic("mot_shore", str(R.string.wp_mot_shore), str(R.string.wp_line_shore)),
         ),
-        Realm.NATURE to listOf(
-            "nature_bahamas" to str(R.string.bahamas),
-            "nature_everest" to str(R.string.himalayas),
-            "nature_glacier" to str(R.string.grey_glacier),
-            "nature_paine" to str(R.string.torres_del_paine),
+        Realm.SPACE to listOf(
+            Pic("space_andromeda", str(R.string.andromeda)),
+            Pic("space_earth", str(R.string.blue_marble)),
+            Pic("space_jupiter", str(R.string.jupiter)),
+            Pic("space_pillars", str(R.string.pillars_of_creation)),
+            Pic("space_saturn", str(R.string.wp_saturn)),
+            Pic("space_milkyway", str(R.string.wp_milky_way)),
+            Pic("nature_bahamas", str(R.string.bahamas)),
+            Pic("nature_everest", str(R.string.himalayas)),
+        ),
+        Realm.ILLUSTRATION to listOf(
+            Pic("ill_redfuji", str(R.string.wp_ill_redfuji)),
+            Pic("ill_whirlpools", str(R.string.wp_ill_whirlpools)),
+            Pic("ill_shower", str(R.string.wp_ill_shower)),
+            Pic("ill_miho", str(R.string.wp_ill_miho)),
+            Pic("ill_fireworks", str(R.string.wp_ill_fireworks)),
+            Pic("ill_poplars", str(R.string.wp_ill_poplars)),
+            Pic("ill_pourville", str(R.string.wp_ill_pourville)),
+            Pic("ill_twilight", str(R.string.wp_ill_twilight)),
+        ),
+        Realm.ANIMAL to listOf(
+            Pic("animal_fox", str(R.string.wp_fox)),
+            Pic("animal_snowyowl", str(R.string.wp_snowy_owl)),
+            Pic("animal_eagleowl", str(R.string.wp_eagle_owl)),
+            Pic("animal_barnowl", str(R.string.wp_barn_owl)),
+            Pic("animal_polarbear", str(R.string.wp_polar_bear)),
+            Pic("animal_koala", str(R.string.wp_koala)),
+            Pic("animal_turtle", str(R.string.wp_sea_turtle)),
+            Pic("animal_hummingbird", str(R.string.wp_hummingbird)),
+        ),
+        Realm.LANDSCAPE to listOf(
+            Pic("land_lake", str(R.string.wp_green_lake)),
+            Pic("land_boathouse", str(R.string.wp_boathouse)),
+            Pic("land_louise", str(R.string.wp_glacier_lake)),
+            Pic("land_bryce", str(R.string.wp_bryce)),
+            Pic("land_waterfall", str(R.string.wp_waterfall)),
+            Pic("land_terraces", str(R.string.wp_rice_terraces)),
+            Pic("land_aurora", str(R.string.wp_aurora)),
+            Pic("nature_glacier", str(R.string.grey_glacier)),
+            Pic("nature_paine", str(R.string.torres_del_paine)),
         ),
     )
 
-    // ---- Simple colors ----
+    /** Realms whose wallpapers are bundled pictures. */
+    val IMAGE_REALMS = IMAGES.keys.map { it.name }.toSet()
+
+    // ---- Simple colours ----
 
     class Gradient(val id: String, val title: String, val colors: List<Color>)
 
@@ -96,28 +149,36 @@ object Wallpapers {
         Gradient("violet", str(R.string.violet), listOf(Color(0xFF41295A), Color(0xFF2F0743))),
         Gradient("ember", str(R.string.ember), listOf(Color(0xFFCB2D3E), Color(0xFFEF473A))),
         Gradient("night", str(R.string.night), DEFAULT),
+        Gradient("mint", str(R.string.wp_mint), listOf(Color(0xFF0F3D3E), Color(0xFF7FD6C8))),
+        Gradient("charcoal", str(R.string.wp_charcoal), listOf(Color(0xFF1C1C1E), Color(0xFF3A3A3C))),
     )
 
-    // ---- Success designs (drawn in code) ----
+    /**
+     * A saved choice in today's realms: old realms (Nature, Colors) move to their new home, and a
+     * removed realm (Success, Legends, Quotes) or image switches to the default Space image.
+     */
+    fun normalize(type: String, id: String?): Pair<String, String?> {
+        fun picRealm(pid: String?) = IMAGES.entries.firstOrNull { e -> e.value.any { it.id == pid } }?.key?.name
+        return when {
+            type == NONE || type == Realm.GALLERY.name -> type to id
+            type == "COLOR" || type == Realm.SIMPLE.name ->
+                if (GRADIENTS.any { it.id == id }) Realm.SIMPLE.name to id else Realm.SIMPLE.name to GRADIENTS.first().id
+            type == "NATURE" || type in IMAGE_REALMS -> picRealm(id)?.let { it to id } ?: (Realm.SPACE.name to DEFAULT_SPACE_ID)
+            else -> Realm.SPACE.name to DEFAULT_SPACE_ID
+        }
+    }
 
-    class Design(val id: String, val title: String, val caption: String, val colors: List<Color>, val draw: DrawScope.() -> Unit)
-
-    val DESIGNS = listOf(
-        Design("summit", str(R.string.summit), str(R.string.reach_the_top), listOf(Color(0xFF0B486B), Color(0xFFF56217))) { drawSummit() },
-        Design("growth", str(R.string.growth), str(R.string.t_1_pct_better_every_day), listOf(Color(0xFF11998E), Color(0xFF38EF7D))) { drawGrowth() },
-        Design("medal", str(R.string.gold), str(R.string.win_the_morning), listOf(Color(0xFF141E30), Color(0xFF243B55))) { drawMedal() },
-        Design("rise", str(R.string.rise), str(R.string.rise_and_win), listOf(Color(0xFF2C3E50), Color(0xFFFD746C))) { drawRays() },
-    )
+    fun pic(id: String?): Pic? = IMAGES.values.firstNotNullOfOrNull { list -> list.firstOrNull { it.id == id } }
 
     /** Display name for a saved choice. */
-    fun name(type: String, id: String?): String = when (type) {
-        Realm.SPACE.name, Realm.NATURE.name ->
-            IMAGES[Realm.valueOf(type)]?.firstOrNull { it.first == id }?.second ?: "Image"
-        Realm.COLOR.name -> GRADIENTS.firstOrNull { it.id == id }?.title ?: str(R.string.color)
-        Realm.SUCCESS.name -> DESIGNS.firstOrNull { it.id == id }?.title ?: str(R.string.success)
-        Realm.LEGENDS.name -> Legends.DESIGNS.firstOrNull { it.id == id }?.title ?: str(R.string.legends)
-        Realm.GALLERY.name -> str(R.string.from_gallery)
-        else -> str(R.string.none)
+    fun name(type: String, id: String?): String {
+        val (t, i) = normalize(type, id)
+        return when (t) {
+            in IMAGE_REALMS -> pic(i)?.title ?: str(R.string.none)
+            Realm.SIMPLE.name -> GRADIENTS.firstOrNull { it.id == i }?.title ?: str(R.string.color)
+            Realm.GALLERY.name -> str(R.string.from_gallery)
+            else -> str(R.string.none)
+        }
     }
 
     // ---- Gallery ----
@@ -176,8 +237,11 @@ object Wallpapers {
     internal fun loadImage(context: Context, type: String, id: String?, uri: String?, sample: Int): ImageBitmap? = try {
         val opts = BitmapFactory.Options().apply { inSampleSize = sample }
         val bitmap = when (type) {
-            Realm.SPACE.name, Realm.NATURE.name ->
-                id?.let { context.assets.open("wallpapers/$it.webp").use { s -> BitmapFactory.decodeStream(s, null, opts) } }
+            // Thumbnails (sample > 1) have their own small files; the full image is the fallback.
+            in IMAGE_REALMS -> id?.let {
+                val thumb = if (sample > 1) runCatching { context.assets.open("wallpapers/thumbs/$it.webp").use { s -> BitmapFactory.decodeStream(s) } }.getOrNull() else null
+                thumb ?: context.assets.open("wallpapers/$it.webp").use { s -> BitmapFactory.decodeStream(s, null, opts) }
+            }
             Realm.GALLERY.name ->
                 uri?.let { File(galleryDir(context), it).takeIf(File::exists)?.let { f -> BitmapFactory.decodeFile(f.path, opts) } }
             else -> null
@@ -191,45 +255,36 @@ object Wallpapers {
     private const val TAG = "Wallpapers"
 }
 
-/**
- * Draws a wallpaper filling the available space. [thumbnail] uses a smaller image and
- * text so it works in the picker grid. Unknown or broken choices show [Wallpapers.DEFAULT].
- */
-/** The caption of a drawn design wallpaper (e.g. "Step through."), or null for images and colours. */
-fun wallpaperCaption(type: String, id: String?): String? = when (type) {
-    Wallpapers.Realm.LEGENDS.name -> Legends.DESIGNS.firstOrNull { it.id == id }?.caption
-    Wallpapers.Realm.SUCCESS.name -> Wallpapers.DESIGNS.firstOrNull { it.id == id }?.caption
-    else -> null
-}?.takeIf { it.isNotBlank() }
+/** The line drawn on a Motivation wallpaper (the ring screen shows it under the time instead), or null. */
+fun wallpaperCaption(type: String, id: String?): String? {
+    val (t, i) = Wallpapers.normalize(type, id)
+    return if (t == Wallpapers.Realm.MOTIVATION.name) Wallpapers.pic(i)?.line?.takeIf { it.isNotBlank() } else null
+}
 
-/** [caption] false: the design's caption isn't drawn (the ring screen shows it under the time instead). */
+/**
+ * Draws a wallpaper filling the available space. [thumbnail] uses the small file and text so it
+ * works in the picker grid. [caption] false: a Motivation line isn't drawn (the ring screen shows
+ * it under the time). Old or broken choices show their replacement, or [Wallpapers.DEFAULT].
+ */
 @Composable
 fun Wallpaper(type: String, id: String?, uri: String?, modifier: Modifier = Modifier, thumbnail: Boolean = false, caption: Boolean = true) {
     val context = LocalContext.current
+    val (t, i) = Wallpapers.normalize(type, id)
     Box(modifier.fillMaxSize()) {
-        when (type) {
-            Wallpapers.Realm.SPACE.name, Wallpapers.Realm.NATURE.name, Wallpapers.Realm.GALLERY.name -> {
-                val image by produceState<ImageBitmap?>(null, type, id, uri) {
+        when (t) {
+            in Wallpapers.IMAGE_REALMS, Wallpapers.Realm.GALLERY.name -> {
+                val image by produceState<ImageBitmap?>(null, t, i, uri) {
                     value = withContext(Dispatchers.IO) {
-                        Wallpapers.loadImage(context, type, id, uri, sample = if (thumbnail) 4 else 1)
+                        Wallpapers.loadImage(context, t, i, uri, sample = if (thumbnail) 4 else 1)
                     }
                 }
                 // Gradient first (also the fallback), image on top once it loads.
                 GradientFill(Wallpapers.DEFAULT)
                 image?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                if (caption) wallpaperCaption(t, i)?.let { MotivationLine(it, thumbnail) }
             }
-            Wallpapers.Realm.COLOR.name -> GradientFill(Wallpapers.GRADIENTS.firstOrNull { it.id == id }?.colors ?: Wallpapers.DEFAULT)
-            Wallpapers.Realm.LEGENDS.name -> {
-                val d = Legends.DESIGNS.firstOrNull { it.id == id }
-                if (d == null) GradientFill(Wallpapers.DEFAULT) else DesignFill(d, thumbnail, caption)
-            }
-            Wallpapers.Realm.SUCCESS.name -> {
-                val d = Wallpapers.DESIGNS.firstOrNull { it.id == id }
-                if (d == null) GradientFill(Wallpapers.DEFAULT) else DesignFill(d, thumbnail, caption)
-            }
-            Wallpapers.NONE -> GradientFill(Wallpapers.DEFAULT)
-            // A realm that no longer exists (Quotes): show the default Space image.
-            else -> Wallpaper(Wallpapers.Realm.SPACE.name, Wallpapers.DEFAULT_SPACE_ID, null, thumbnail = thumbnail)
+            Wallpapers.Realm.SIMPLE.name -> GradientFill(Wallpapers.GRADIENTS.firstOrNull { it.id == i }?.colors ?: Wallpapers.DEFAULT)
+            else -> GradientFill(Wallpapers.DEFAULT)
         }
     }
 }
@@ -239,111 +294,22 @@ private fun GradientFill(colors: List<Color>) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colors)))
 }
 
+/** A Motivation line over the photo: a soft shade at the top so white text always reads. */
 @Composable
-private fun DesignFill(d: Wallpapers.Design, thumbnail: Boolean, caption: Boolean = true) {
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(d.colors)), contentAlignment = Alignment.TopCenter) {
-        Canvas(Modifier.fillMaxSize()) { d.draw(this) }
-        if (caption) Text(
-            d.caption.uppercase(),
+private fun MotivationLine(text: String, thumbnail: Boolean) {
+    Box(
+        Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.45f), 0.35f to Color.Transparent)),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Text(
+            text.uppercase(),
             color = Color.White,
             fontSize = if (thumbnail) 9.sp else 26.sp,
+            lineHeight = if (thumbnail) 11.sp else 32.sp,
             fontWeight = FontWeight.Black,
-            letterSpacing = if (thumbnail) 1.sp else 4.sp,
-            modifier = Modifier.padding(top = if (thumbnail) 10.dp else 80.dp),
+            letterSpacing = if (thumbnail) 0.5.sp else 3.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = if (thumbnail) 10.dp else 80.dp, start = if (thumbnail) 6.dp else 24.dp, end = if (thumbnail) 6.dp else 24.dp),
         )
     }
-}
-
-// ---- Design drawings: all sizes relative to the canvas so thumbnails look the same ----
-
-private fun DrawScope.drawSummit() {
-    val w = size.width
-    val h = size.height
-    drawCircle(Color(0xFFFFD27F), radius = w * 0.16f, center = Offset(w * 0.7f, h * 0.42f))
-    val back = Path().apply {
-        moveTo(0f, h * 0.75f); lineTo(w * 0.3f, h * 0.5f); lineTo(w * 0.55f, h * 0.68f); lineTo(w, h * 0.55f)
-        lineTo(w, h); lineTo(0f, h); close()
-    }
-    drawPath(back, Color.Black.copy(alpha = 0.25f))
-    val peak = Offset(w * 0.5f, h * 0.38f)
-    val front = Path().apply {
-        moveTo(-w * 0.1f, h); lineTo(peak.x, peak.y); lineTo(w * 1.1f, h); close()
-    }
-    drawPath(front, Color(0xFF1B2735))
-    val snow = Path().apply {
-        moveTo(peak.x, peak.y); lineTo(w * 0.43f, h * 0.47f); lineTo(w * 0.5f, h * 0.45f)
-        lineTo(w * 0.57f, h * 0.47f); close()
-    }
-    drawPath(snow, Color.White)
-    // Flag on the summit.
-    drawLine(Color.White, peak, peak.copy(y = peak.y - h * 0.08f), strokeWidth = w * 0.008f)
-    val flag = Path().apply {
-        moveTo(peak.x, peak.y - h * 0.08f); lineTo(peak.x + w * 0.09f, peak.y - h * 0.065f); lineTo(peak.x, peak.y - h * 0.05f); close()
-    }
-    drawPath(flag, Color(0xFFFF5252))
-}
-
-private fun DrawScope.drawGrowth() {
-    val w = size.width
-    val h = size.height
-    val bars = 6
-    val gap = w * 0.03f
-    val barW = (w * 0.8f - gap * (bars - 1)) / bars
-    for (i in 0 until bars) {
-        val barH = h * (0.08f + 0.07f * i)
-        drawRect(
-            Color.White.copy(alpha = 0.25f + 0.1f * i),
-            topLeft = Offset(w * 0.1f + i * (barW + gap), h * 0.85f - barH),
-            size = Size(barW, barH),
-        )
-    }
-    val stroke = w * 0.02f
-    val start = Offset(w * 0.1f, h * 0.72f)
-    val end = Offset(w * 0.88f, h * 0.38f)
-    drawLine(Color.White, start, end, strokeWidth = stroke, cap = StrokeCap.Round)
-    val head = Path().apply {
-        moveTo(end.x + w * 0.04f, end.y - h * 0.015f)
-        lineTo(end.x - w * 0.06f, end.y - h * 0.015f)
-        lineTo(end.x + w * 0.0f, end.y + h * 0.04f)
-        close()
-    }
-    drawPath(head, Color.White)
-}
-
-private fun DrawScope.drawMedal() {
-    val w = size.width
-    val h = size.height
-    val c = Offset(w * 0.5f, h * 0.55f)
-    val r = w * 0.22f
-    val ribbon = Path().apply {
-        moveTo(c.x - r * 0.9f, h * 0.2f); lineTo(c.x - r * 0.2f, h * 0.2f); lineTo(c.x + r * 0.1f, c.y - r * 0.8f)
-        lineTo(c.x - r * 0.5f, c.y - r * 0.6f); close()
-        moveTo(c.x + r * 0.9f, h * 0.2f); lineTo(c.x + r * 0.2f, h * 0.2f); lineTo(c.x - r * 0.1f, c.y - r * 0.8f)
-        lineTo(c.x + r * 0.5f, c.y - r * 0.6f); close()
-    }
-    drawPath(ribbon, Color(0xFFE53935))
-    drawCircle(Color(0xFFFFC107), radius = r, center = c)
-    drawCircle(Color(0xFFFFA000), radius = r * 0.78f, center = c, style = Stroke(width = r * 0.06f))
-    val star = Path()
-    for (i in 0 until 10) {
-        val angle = Math.toRadians(-90.0 + i * 36.0)
-        val rad = if (i % 2 == 0) r * 0.55f else r * 0.23f
-        val p = Offset(c.x + (rad * cos(angle)).toFloat(), c.y + (rad * sin(angle)).toFloat())
-        if (i == 0) star.moveTo(p.x, p.y) else star.lineTo(p.x, p.y)
-    }
-    star.close()
-    drawPath(star, Color(0xFFFFF8E1))
-}
-
-private fun DrawScope.drawRays() {
-    val w = size.width
-    val h = size.height
-    val sun = Offset(w * 0.5f, h * 0.78f)
-    for (i in 0 until 18) {
-        val angle = Math.toRadians(180.0 + i * 10.0 + 5.0)
-        val end = Offset(sun.x + (h * cos(angle)).toFloat(), sun.y + (h * sin(angle)).toFloat())
-        drawLine(Color.White.copy(alpha = if (i % 2 == 0) 0.18f else 0.08f), sun, end, strokeWidth = w * 0.05f)
-    }
-    drawCircle(Color(0xFFFFE082), radius = w * 0.2f, center = sun)
-    drawRect(Color(0xFF1A1A2E), topLeft = Offset(0f, sun.y), size = Size(w, h - sun.y))
 }

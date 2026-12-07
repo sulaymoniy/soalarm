@@ -59,7 +59,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.sulaymoniy.soalarm.ring.Wallpaper
-import com.sulaymoniy.soalarm.ring.Legends
 import com.sulaymoniy.soalarm.ring.Wallpapers
 import kotlinx.coroutines.launch
 
@@ -75,8 +74,10 @@ data class WallpaperChoice(val type: String, val id: String?, val uri: String?)
 fun WallpaperPickerScreen(current: WallpaperChoice, onDone: (WallpaperChoice) -> Unit, onCancel: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var type by rememberSaveable { mutableStateOf(current.type) }
-    var id by rememberSaveable { mutableStateOf(current.id) }
+    // An old choice (removed realm or image) opens on its replacement.
+    val start = remember { Wallpapers.normalize(current.type, current.id) }
+    var type by rememberSaveable { mutableStateOf(start.first) }
+    var id by rememberSaveable { mutableStateOf(start.second) }
     var uri by rememberSaveable { mutableStateOf(current.uri) }
 
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picked ->
@@ -107,7 +108,7 @@ fun WallpaperPickerScreen(current: WallpaperChoice, onDone: (WallpaperChoice) ->
     val active by remember { androidx.compose.runtime.derivedStateOf { activeSection(grid.probeIndex(), headers) } }
     androidx.compose.runtime.LaunchedEffect(Unit) {
         // Open at the section of the wallpaper in use.
-        val i = sections.indexOfFirst { it.key == current.type }
+        val i = sections.indexOfFirst { it.key == start.first }
         if (i > 0) grid.scrollToItem(headers[i])
     }
     Scaffold(
@@ -196,9 +197,7 @@ private fun Thumb(
 
 /** A realm's wallpapers as (id, title). */
 private fun realmItems(realm: Wallpapers.Realm): List<Pair<String, String>> = when (realm) {
-    Wallpapers.Realm.SPACE, Wallpapers.Realm.NATURE -> Wallpapers.IMAGES[realm].orEmpty()
-    Wallpapers.Realm.COLOR -> Wallpapers.GRADIENTS.map { it.id to it.title }
-    Wallpapers.Realm.SUCCESS -> Wallpapers.DESIGNS.map { it.id to it.title }
-    Wallpapers.Realm.LEGENDS -> Legends.DESIGNS.map { it.id to it.title }
+    Wallpapers.Realm.SIMPLE -> Wallpapers.GRADIENTS.map { it.id to it.title }
     Wallpapers.Realm.GALLERY -> emptyList()
+    else -> Wallpapers.IMAGES[realm].orEmpty().map { it.id to it.title }
 }

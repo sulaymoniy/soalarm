@@ -279,7 +279,6 @@
 
     <string name="color">Цвет</string>
 
-    <string name="colors">Цвета</string>
 
     <string name="completed">Выполнено</string>
 
@@ -303,7 +302,6 @@
 
     <string name="current">Текущая</string>
 
-    <string name="curtain_up">Поднять занавес</string>
 
     <string name="daily_report">Отчёт по дням</string>
 
@@ -409,7 +407,6 @@
 
     <string name="empty">Пусто</string>
 
-    <string name="endless_voyage">Бесконечное плавание</string>
 
     <string name="eucalyptus_clear_head">Эвкалипт ясной головы</string>
 
@@ -465,7 +462,6 @@
 
     <string name="felt_x_of_5">Самочувствие %1$s из 5</string>
 
-    <string name="fight_for_today">Бейся за сегодня.</string>
 
     <string name="fill_a_glass_to_set_the">Наполните стакан, чтобы задать время. Выкл. = обычные часы.</string>
 
@@ -497,7 +493,6 @@
 
     <string name="first_run">Первая пробежка</string>
 
-    <string name="fists_at_dawn">Кулаки на рассвете</string>
 
     <string name="font_barlow_condensed_the_barlow_project">"Шрифт: Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1.\n"</string>
 
@@ -563,7 +558,6 @@
 
     <string name="grey_glacier">Ледник Грей</string>
 
-    <string name="growth">Рост</string>
 
     <string name="habit">Привычка</string>
 
@@ -635,13 +629,11 @@
 
     <string name="jupiter">Юпитер</string>
 
-    <string name="keep_climbing">Поднимайся дальше.</string>
 
     <string name="keep_climbing_the_height_change_isn">Поднимайтесь дальше: перепада высоты пока мало.</string>
 
     <string name="keep_going">Продолжайте!</string>
 
-    <string name="keep_sailing">Плыви дальше.</string>
 
     <string name="kilometres">Километры</string>
 
@@ -661,7 +653,6 @@
 
     <string name="lavender_discipline">Лавандовая дисциплина</string>
 
-    <string name="legends">Легенды</string>
 
     <string name="less_precise_on_this_phone_no">На этом телефоне менее точно (нет барометра, считаются только шаги).</string>
 
@@ -751,7 +742,6 @@
 
     <string name="mostly_calm_a_few_restless_moments">" В основном спокойно, несколько беспокойных моментов."</string>
 
-    <string name="nature">Природа</string>
 
     <string name="needed_to_show_the_alarm_screen">Нужно, чтобы показывать экран будильника, когда он звонит.</string>
 
@@ -935,7 +925,6 @@
 
     <string name="point_the_camera_at_a_barcode">"Наведите камеру на штрихкод или QR-код подальше от кровати, "</string>
 
-    <string name="portal">Портал</string>
 
     <string name="prevent_power_off">Запрет выключения</string>
 
@@ -957,7 +946,6 @@
 
     <string name="rang_x_off_x_x">Звонок %1$s · выключен %2$s · %3$s</string>
 
-    <string name="reach_the_top">Дойди до вершины</string>
 
     <string name="recent_activity">Недавняя активность</string>
 
@@ -1005,13 +993,9 @@
 
     <string name="rings_once_then_deletes_itself">Зазвонит один раз и удалится.</string>
 
-    <string name="rise">Подъём</string>
 
-    <string name="rise_2">Вставай.</string>
 
-    <string name="rise_and_win">Встань и победи</string>
 
-    <string name="rise_to_the_light">Поднимись к свету.</string>
 
     <string name="river">Река</string>
 
@@ -1207,7 +1191,6 @@
 
     <string name="step_outside_10_times">Выйдите на улицу 10 раз</string>
 
-    <string name="step_through">Шагни вперёд.</string>
 
     <string name="steps">Шаги</string>
 
@@ -1231,9 +1214,7 @@
 
     <string name="stride_length">Длина шага</string>
 
-    <string name="success">Успех</string>
 
-    <string name="summit">Вершина</string>
 
     <string name="sunrise">Восход</string>
 
@@ -1243,7 +1224,6 @@
 
     <string name="t_1_min">&lt; 1 мин</string>
 
-    <string name="t_1_pct_better_every_day" formatted="false">На 1% лучше каждый день</string>
 
     <string name="t_2_digit_1_digit_exact_3">2-значное × 1-значное, деление без остатка, 3-значные ±</string>
 
@@ -1287,7 +1267,6 @@
 
     <string name="the_camera_is_not_sending_pictures">Камера не передаёт изображение, поэтому решите 3 простых примера.</string>
 
-    <string name="the_climb">Восхождение</string>
 
     <string name="the_hand_tracker_could_not_start">Не удалось запустить отслеживание руки, поэтому решите 3 простых примера.</string>
 
@@ -1295,7 +1274,6 @@
 
     <string name="the_run_and_its_route_are">Пробежка и её маршрут будут удалены с этого телефона. Это нельзя отменить.</string>
 
-    <string name="the_show_begins">Шоу начинается.</string>
 
     <string name="the_wash_check_uses_the_camera">Проверка мытья использует камеру. Снимки не покидают ваш телефон.</string>
 
@@ -1377,7 +1355,6 @@
 
     <string name="type_the_time">Введите время</string>
 
-    <string name="underwater_dawn">Подводный рассвет</string>
 
     <string name="undo">" · Отменить"</string>
 
@@ -1475,7 +1452,6 @@
 
     <string name="while_this_alarm_rings_soalarm_closes">Пока звонит этот будильник, {app} закрывает меню питания, чтобы нельзя было сбежать, выключив телефон. Для этого один раз разрешите его в настройках специальных возможностей.</string>
 
-    <string name="win_the_morning">Выиграй утро</string>
 
     <string name="without_the_physical_activity_permission_soalarm">Без разрешения на физическую активность {app} не чувствует ваш сон. Всё остальное работает как обычно.</string>
 
@@ -2659,5 +2635,54 @@
     <string name="ch_sec_out">Встаньте с кровати</string>
     <string name="ch_sec_body">Разомните тело</string>
     <string name="my_photos">Мои фото</string>
+    <string name="wp_motivation">Мотивация</string>
+    <string name="wp_simple">Простые</string>
+    <string name="wp_illustration">Иллюстрации</string>
+    <string name="wp_animal">Животные</string>
+    <string name="wp_landscape">Пейзажи</string>
+    <string name="wp_mot_peak">Гора Кука</string>
+    <string name="wp_mot_kirkjufell">Киркьюфелл</string>
+    <string name="wp_mot_summit">Снежная вершина</string>
+    <string name="wp_mot_winding">Серпантин</string>
+    <string name="wp_mot_road">Открытая дорога</string>
+    <string name="wp_mot_snowroad">Зимняя дорога</string>
+    <string name="wp_mot_valley">Рассвет в долине</string>
+    <string name="wp_mot_shore">Берег на рассвете</string>
+    <string name="wp_line_peak">Вершина начинается здесь</string>
+    <string name="wp_line_kirkjufell">Сегодня держись прямо</string>
+    <string name="wp_line_summit">Шаг, потом ещё один</string>
+    <string name="wp_line_winding">Каждый поворот — это прогресс</string>
+    <string name="wp_line_road">Продолжай идти вперёд</string>
+    <string name="wp_line_snowroad">Холодный старт, сильный финиш</string>
+    <string name="wp_line_valley">Сегодня — новый свет</string>
+    <string name="wp_line_shore">Вставай вместе с приливом</string>
+    <string name="wp_saturn">Сатурн</string>
+    <string name="wp_milky_way">Млечный Путь</string>
+    <string name="wp_fox">Рыжая лиса</string>
+    <string name="wp_snowy_owl">Белая сова</string>
+    <string name="wp_eagle_owl">Филин</string>
+    <string name="wp_barn_owl">Сипуха</string>
+    <string name="wp_polar_bear">Белый медведь</string>
+    <string name="wp_koala">Коалы</string>
+    <string name="wp_sea_turtle">Морская черепаха</string>
+    <string name="wp_hummingbird">Колибри</string>
+    <string name="wp_green_lake">Лесное озеро</string>
+    <string name="wp_boathouse">Лодочный домик</string>
+    <string name="wp_glacier_lake">Ледниковое озеро</string>
+    <string name="wp_bryce">Каньон Брайс</string>
+    <string name="wp_waterfall">Водопад</string>
+    <string name="wp_rice_terraces">Рисовые террасы</string>
+    <string name="wp_aurora">Северное сияние</string>
+    <string name="wp_mint">Мята</string>
+    <string name="wp_charcoal">Графит</string>
+    <string name="wp_ill_redfuji">Красная Фудзи · Хокусай</string>
+    <string name="wp_ill_whirlpools">Водовороты Ава · Хиросигэ</string>
+    <string name="wp_ill_shower">Внезапный ливень · Хиросигэ</string>
+    <string name="wp_ill_miho">Сосны Михо · Хиросигэ</string>
+    <string name="wp_ill_fireworks">Фейерверк в Рёгоку · Хиросигэ</string>
+    <string name="wp_ill_poplars">Два тополя · Ван Гог</string>
+    <string name="wp_ill_pourville">Отлив в Пурвиле · Моне</string>
+    <string name="wp_ill_twilight">Сумерки в глуши · Чёрч</string>
+
 </resources>
 

@@ -195,7 +195,6 @@ internal object Defaults {
         m[R.string.code_found] = "Code found"
         m[R.string.code_registered_change] = "Code registered ✓ · change"
         m[R.string.color] = "Color"
-        m[R.string.colors] = "Colors"
         m[R.string.completed] = "Completed"
         m[R.string.completed_x] = "Completed %1\$s"
         m[R.string.consistency] = "Consistency"
@@ -207,7 +206,6 @@ internal object Defaults {
         m[R.string.create_a_challenge] = "Create a challenge"
         m[R.string.credits] = "Credits"
         m[R.string.current] = "Current"
-        m[R.string.curtain_up] = "Curtain up"
         m[R.string.daily_report] = "Daily report"
         m[R.string.dark_outside_wear_something_bright_and] = "Dark outside? Wear something bright and stay where people can see you."
         m[R.string.dates] = "Dates"
@@ -256,14 +254,13 @@ internal object Defaults {
         m[R.string.earned_x_2] = "Earned %1\$s"
         m[R.string.easy] = "Easy"
         m[R.string.edit_alarm] = "Edit alarm"
+        m[R.string.elevation] = "Elevation"
+        m[R.string.elevation_along_the_route] = "Elevation along the route"
     }
 
     private fun part1(m: HashMap<Int, String>) {
-        m[R.string.elevation] = "Elevation"
-        m[R.string.elevation_along_the_route] = "Elevation along the route"
         m[R.string.ember] = "Ember"
         m[R.string.empty] = "Empty"
-        m[R.string.endless_voyage] = "Endless voyage"
         m[R.string.eucalyptus_clear_head] = "Eucalyptus Clear Head"
         m[R.string.evening] = "Evening"
         m[R.string.evening_promise_reminder] = "Evening promise reminder"
@@ -291,7 +288,6 @@ internal object Defaults {
         m[R.string.fastest_mile] = "Fastest mile"
         m[R.string.featured_x_x_x] = "Featured: %1\$s. %2\$s. %3\$s. "
         m[R.string.felt_x_of_5] = "Felt %1\$s of 5"
-        m[R.string.fight_for_today] = "Fight for today."
         m[R.string.fill_a_glass_to_set_the] = "Fill a glass to set the time. Off = the usual clock."
         m[R.string.finding_gps] = "Finding GPS…"
         m[R.string.finding_your_location] = "Finding your location…"
@@ -307,7 +303,6 @@ internal object Defaults {
         m[R.string.first_light] = "First Light"
         m[R.string.first_morning] = "First Morning"
         m[R.string.first_run] = "First Run"
-        m[R.string.fists_at_dawn] = "Fists at dawn"
         m[R.string.font_barlow_condensed_the_barlow_project] = "Font: Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1.\n"
         m[R.string.for_new_alarms] = " · for new alarms"
         m[R.string.forest] = "Forest"
@@ -340,7 +335,6 @@ internal object Defaults {
         m[R.string.gps_steps] = "GPS + steps · "
         m[R.string.gps_x_m] = "GPS ±%1\$s m"
         m[R.string.grey_glacier] = "Grey Glacier"
-        m[R.string.growth] = "Growth"
         m[R.string.habit] = "Habit"
         m[R.string.half] = "Half"
         m[R.string.hard] = "Hard"
@@ -376,10 +370,8 @@ internal object Defaults {
         m[R.string.it_only_works_while_a_sleep] = " It only works while a sleep session (Good night) is on."
         m[R.string.jar_x_of_x_drops] = "Jar %1\$s of %2\$s drops"
         m[R.string.jupiter] = "Jupiter"
-        m[R.string.keep_climbing] = "Keep climbing."
         m[R.string.keep_climbing_the_height_change_isn] = "Keep climbing: the height change isn't enough yet."
         m[R.string.keep_going] = "Keep going!"
-        m[R.string.keep_sailing] = "Keep sailing."
         m[R.string.kilometres] = "Kilometres"
         m[R.string.kilometres_or_miles_for_distance_and] = "Kilometres or miles for distance and pace."
         m[R.string.kilometres_per_day_this_week] = "Kilometres per day this week"
@@ -389,7 +381,6 @@ internal object Defaults {
         m[R.string.lake] = "Lake"
         m[R.string.last_day] = "Last day"
         m[R.string.lavender_discipline] = "Lavender Discipline"
-        m[R.string.legends] = "Legends"
         m[R.string.less_precise_on_this_phone_no] = "Less precise on this phone (no barometer, so only steps are counted)."
         m[R.string.less_than_a_minute] = "less than a minute"
         m[R.string.lets_soalarm_ring_at_the_exact] = "Lets {app} ring at the exact minute you chose."
@@ -434,7 +425,6 @@ internal object Defaults {
         m[R.string.morning_star] = "Morning Star"
         m[R.string.mornings] = "Mornings"
         m[R.string.mostly_calm_a_few_restless_moments] = " Mostly calm, a few restless moments."
-        m[R.string.nature] = "Nature"
         m[R.string.needed_to_show_the_alarm_screen] = "Needed to show the alarm screen when an alarm rings."
         m[R.string.negative_split] = "Negative Split"
         m[R.string.new_text] = "New"
@@ -459,9 +449,6 @@ internal object Defaults {
         m[R.string.no_music_app_found] = "No music app found"
         m[R.string.no_rear_camera_was_found] = "No rear camera was found."
         m[R.string.no_rear_camera_was_found_so] = "No rear camera was found, so solve 3 quick problems instead."
-    }
-
-    private fun part2(m: HashMap<Int, String>) {
         m[R.string.no_runs_yet] = "No runs yet."
         m[R.string.no_runs_yet_tap_roger_that] = "No runs yet. Tap ROGER THAT on the Run page."
         m[R.string.no_settings_for_this_one] = "No settings for this one."
@@ -472,6 +459,9 @@ internal object Defaults {
         m[R.string.no_wake_ups_yet] = "No wake-ups yet."
         m[R.string.none] = "None"
         m[R.string.none_noticed] = "None noticed."
+    }
+
+    private fun part2(m: HashMap<Int, String>) {
         m[R.string.not_active_yet_allow_soalarm_in] = "Not active yet: allow {app} in Accessibility settings."
         m[R.string.not_finished] = "Not finished"
         m[R.string.not_now] = "Not now"
@@ -529,7 +519,6 @@ internal object Defaults {
         m[R.string.platinum] = "Platinum"
         m[R.string.play] = "▶ Play"
         m[R.string.point_the_camera_at_a_barcode] = "Point the camera at a barcode or QR code somewhere away from your bed, "
-        m[R.string.portal] = "Portal"
         m[R.string.prevent_power_off] = "Prevent power-off"
         m[R.string.preview] = "Preview"
         m[R.string.preview_alarm] = "Preview alarm"
@@ -540,7 +529,6 @@ internal object Defaults {
         m[R.string.push_ups_x] = "Push-ups · %1\$s"
         m[R.string.quick_alarm] = "Quick alarm"
         m[R.string.rang_x_off_x_x] = "Rang %1\$s · off %2\$s · %3\$s"
-        m[R.string.reach_the_top] = "Reach the top"
         m[R.string.recent_activity] = "Recent activity"
         m[R.string.records] = "Records"
         m[R.string.register_a_code] = "Register a code"
@@ -564,10 +552,6 @@ internal object Defaults {
         m[R.string.rings_in] = "Rings in "
         m[R.string.rings_in_less_than_a_minute] = "Rings in less than a minute"
         m[R.string.rings_once_then_deletes_itself] = "Rings once, then deletes itself."
-        m[R.string.rise] = "Rise"
-        m[R.string.rise_2] = "Rise."
-        m[R.string.rise_and_win] = "Rise and win"
-        m[R.string.rise_to_the_light] = "Rise to the light."
         m[R.string.river] = "River"
         m[R.string.roger_that] = "Roger that!"
         m[R.string.roger_that_start_the_run] = "Roger that. Start the run"
@@ -662,13 +646,9 @@ internal object Defaults {
         m[R.string.start_a_run_before_7_00] = "Start a run before 7:00"
         m[R.string.start_a_run_within_30_minutes] = "Start a run within 30 minutes of finishing an alarm"
         m[R.string.start_again_today] = "Start again today."
-    }
-
-    private fun part3(m: HashMap<Int, String>) {
         m[R.string.start_run] = "Start run"
         m[R.string.step_outside] = "Step outside"
         m[R.string.step_outside_10_times] = "Step outside 10 times"
-        m[R.string.step_through] = "Step through."
         m[R.string.steps] = "Steps"
         m[R.string.still_awake] = "Still awake?"
         m[R.string.stop] = "Stop"
@@ -680,13 +660,13 @@ internal object Defaults {
         m[R.string.streak_0_days_start_again_today] = "Streak 0 days. Start again today."
         m[R.string.stream] = "Stream"
         m[R.string.stride_length] = "Stride length"
-        m[R.string.success] = "Success"
-        m[R.string.summit] = "Summit"
         m[R.string.sunrise] = "Sunrise"
         m[R.string.t_10_runs_within_30_minutes_of] = "10 runs within 30 minutes of your alarm"
+    }
+
+    private fun part3(m: HashMap<Int, String>) {
         m[R.string.t_1_2_digit_and] = "1–2 digit + and −"
         m[R.string.t_1_min] = "< 1 min"
-        m[R.string.t_1_pct_better_every_day] = "1% better every day"
         m[R.string.t_2_digit_1_digit_exact_3] = "2-digit × 1-digit, exact ÷, 3-digit ±"
         m[R.string.t_2_digit_2_digit_3_step] = "2-digit × 2-digit, 3-step mixed"
         m[R.string.t_3_2_1_countdown] = "3-2-1 countdown"
@@ -708,11 +688,9 @@ internal object Defaults {
         m[R.string.the_camera_could_not_start] = "The camera could not start."
         m[R.string.the_camera_could_not_start_so] = "The camera could not start, so solve 3 quick problems instead."
         m[R.string.the_camera_is_not_sending_pictures] = "The camera is not sending pictures, so solve 3 quick problems instead."
-        m[R.string.the_climb] = "The climb"
         m[R.string.the_hand_tracker_could_not_start] = "The hand tracker could not start, so solve 3 quick problems instead."
         m[R.string.the_night_as_bubbles_x_half] = "The night as bubbles: %1\$s half hours, %2\$s percent calm, %3\$s with sounds"
         m[R.string.the_run_and_its_route_are] = "The run and its route are removed from this phone. This can't be undone."
-        m[R.string.the_show_begins] = "The show begins."
         m[R.string.the_wash_check_uses_the_camera] = "The wash check uses the camera. Pictures never leave your phone."
         m[R.string.then_start_good_night] = "Then start Good night"
         m[R.string.they_run_in_this_order_the] = "They run in this order. The alarm stops after the last one."
@@ -753,7 +731,6 @@ internal object Defaults {
         m[R.string.type_hours_and_minutes_e_g] = "Type hours and minutes, e.g. 045 = 0:45"
         m[R.string.type_minutes_and_seconds_e_g] = "Type minutes and seconds, e.g. 550 = 5:50 per km"
         m[R.string.type_the_time] = "Type the time"
-        m[R.string.underwater_dawn] = "Underwater dawn"
         m[R.string.undo] = " · Undo"
         m[R.string.undo_skip] = "Undo skip"
         m[R.string.units] = "Units"
@@ -802,7 +779,6 @@ internal object Defaults {
         m[R.string.weekly] = "Weekly"
         m[R.string.what_s_one_thing_you_ll] = "What's one thing you'll do tomorrow? You'll see it when your alarm rings."
         m[R.string.while_this_alarm_rings_soalarm_closes] = "While this alarm rings, {app} closes the power menu so you can't switch the phone off to escape. You need to allow it once in Accessibility settings."
-        m[R.string.win_the_morning] = "Win the morning"
         m[R.string.without_the_physical_activity_permission_soalarm] = "Without the physical activity permission {app} can't sense your sleep. Everything else works as usual."
         m[R.string.x_by_x_x] = "%1\$s by %2\$s %3\$s"
         m[R.string.x_distance] = "%1\$s distance"
@@ -865,9 +841,6 @@ internal object Defaults {
         m[R.string.language] = "Language"
         m[R.string.language_system] = "System"
         m[R.string.backup] = "Backup"
-    }
-
-    private fun part4(m: HashMap<Int, String>) {
         m[R.string.backup_export] = "Export to file"
         m[R.string.backup_export_desc] = "Save everything to one file: on the phone, Google Drive or anywhere you choose."
         m[R.string.backup_share] = "Share backup"
@@ -892,6 +865,9 @@ internal object Defaults {
         m[R.string.share_square] = "Square (1:1)"
         m[R.string.share_failed] = "Couldn't make the image"
         m[R.string.share_wake_level] = "Wake level: %1\$s"
+    }
+
+    private fun part4(m: HashMap<Int, String>) {
         m[R.string.share_achievement] = "Achievement"
         m[R.string.share_run_level] = "Run level"
         m[R.string.share_wake_level_short] = "Wake level"
@@ -1068,9 +1044,6 @@ internal object Defaults {
         m[R.string.acc_restored] = "Your data is back."
         m[R.string.acc_restore_failed] = "Couldn't restore. Check your connection and try again."
         m[R.string.acc_no_backup] = "There's no backup in your account yet."
-    }
-
-    private fun part5(m: HashMap<Int, String>) {
         m[R.string.acc_delete] = "Delete account"
         m[R.string.acc_delete_desc] = "Deletes the account and everything backed up in it."
         m[R.string.acc_delete_title] = "Delete your account?"
@@ -1095,6 +1068,9 @@ internal object Defaults {
         m[R.string.acc_just_now] = "just now"
         m[R.string.demo_math] = "Solve the sums"
         m[R.string.demo_scan] = "Scan your code away from bed"
+    }
+
+    private fun part5(m: HashMap<Int, String>) {
         m[R.string.demo_stairs] = "Walk up the stairs, then down"
         m[R.string.demo_pushups] = "Prop the phone, do push-ups"
         m[R.string.demo_water] = "Photo, drink any amount, photo"
@@ -1271,9 +1247,6 @@ internal object Defaults {
         m[R.string.tip_idle_promise] = "Turn on the light, then tap the mic and say it out loud."
         m[R.string.tip_idle_run] = "Go outside: GPS needs open sky."
         m[R.string.tip_idle_math] = "Type the answer on the keypad, then tap Check."
-    }
-
-    private fun part6(m: HashMap<Int, String>) {
         m[R.string.tip_idle_water] = "Tap the glass to take a sip."
         m[R.string.swap_challenge] = "Swap for another challenge"
         m[R.string.onb_never_stuck] = "Can't do it one morning? A math way out unlocks after a few minutes, so nobody gets stuck."
@@ -1298,6 +1271,9 @@ internal object Defaults {
         m[R.string.squats_x] = "Squats · %1\$s"
         m[R.string.x_squats] = "%1\$s squats"
         m[R.string.squat_setup] = "Stand the phone up so the BACK camera sees you from hips to feet, about 2 m away."
+    }
+
+    private fun part6(m: HashMap<Int, String>) {
         m[R.string.demo_squats] = "Prop the phone, do squats"
         m[R.string.notif_squats] = "Do %1\$d squats"
         m[R.string.tip_idle_squats] = "Step back until your hips, knees and feet are all in view."
@@ -1315,5 +1291,53 @@ internal object Defaults {
         m[R.string.ch_sec_out] = "Get out of bed"
         m[R.string.ch_sec_body] = "Move your body"
         m[R.string.my_photos] = "My photos"
+        m[R.string.wp_motivation] = "Motivation"
+        m[R.string.wp_simple] = "Simple"
+        m[R.string.wp_illustration] = "Illustration"
+        m[R.string.wp_animal] = "Animal"
+        m[R.string.wp_landscape] = "Landscape"
+        m[R.string.wp_mot_peak] = "Mount Cook"
+        m[R.string.wp_mot_kirkjufell] = "Kirkjufell"
+        m[R.string.wp_mot_summit] = "Snowy peak"
+        m[R.string.wp_mot_winding] = "Winding road"
+        m[R.string.wp_mot_road] = "Open road"
+        m[R.string.wp_mot_snowroad] = "Winter road"
+        m[R.string.wp_mot_valley] = "Valley sunrise"
+        m[R.string.wp_mot_shore] = "Shore at dawn"
+        m[R.string.wp_line_peak] = "The top starts here"
+        m[R.string.wp_line_kirkjufell] = "Stand tall today"
+        m[R.string.wp_line_summit] = "One step, then the next"
+        m[R.string.wp_line_winding] = "Every turn is progress"
+        m[R.string.wp_line_road] = "Keep moving forward"
+        m[R.string.wp_line_snowroad] = "Cold start, strong finish"
+        m[R.string.wp_line_valley] = "Today is new light"
+        m[R.string.wp_line_shore] = "Rise with the tide"
+        m[R.string.wp_saturn] = "Saturn"
+        m[R.string.wp_milky_way] = "Milky Way"
+        m[R.string.wp_fox] = "Red fox"
+        m[R.string.wp_snowy_owl] = "Snowy owl"
+        m[R.string.wp_eagle_owl] = "Eagle-owl"
+        m[R.string.wp_barn_owl] = "Barn owl"
+        m[R.string.wp_polar_bear] = "Polar bear"
+        m[R.string.wp_koala] = "Koalas"
+        m[R.string.wp_sea_turtle] = "Sea turtle"
+        m[R.string.wp_hummingbird] = "Hummingbird"
+        m[R.string.wp_green_lake] = "Forest lake"
+        m[R.string.wp_boathouse] = "Boathouse"
+        m[R.string.wp_glacier_lake] = "Glacier lake"
+        m[R.string.wp_bryce] = "Bryce Canyon"
+        m[R.string.wp_waterfall] = "Waterfall"
+        m[R.string.wp_rice_terraces] = "Rice terraces"
+        m[R.string.wp_aurora] = "Northern lights"
+        m[R.string.wp_mint] = "Mint"
+        m[R.string.wp_charcoal] = "Charcoal"
+        m[R.string.wp_ill_redfuji] = "Red Fuji · Hokusai"
+        m[R.string.wp_ill_whirlpools] = "Whirlpools of Awa · Hiroshige"
+        m[R.string.wp_ill_shower] = "Sudden Shower · Hiroshige"
+        m[R.string.wp_ill_miho] = "Pine Groves of Miho · Hiroshige"
+        m[R.string.wp_ill_fireworks] = "Fireworks at Ryōgoku · Hiroshige"
+        m[R.string.wp_ill_poplars] = "Two Poplars · Van Gogh"
+        m[R.string.wp_ill_pourville] = "Low Tide at Pourville · Monet"
+        m[R.string.wp_ill_twilight] = "Twilight in the Wilderness · Church"
     }
 }

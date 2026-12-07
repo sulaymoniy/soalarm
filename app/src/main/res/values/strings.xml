@@ -313,7 +313,6 @@
 
     <string name="color">Color</string>
 
-    <string name="colors">Colors</string>
 
     <string name="completed">Completed</string>
 
@@ -337,7 +336,6 @@
 
     <string name="current">Current</string>
 
-    <string name="curtain_up">Curtain up</string>
 
     <string name="daily_report">Daily report</string>
 
@@ -443,7 +441,6 @@
 
     <string name="empty">Empty</string>
 
-    <string name="endless_voyage">Endless voyage</string>
 
     <string name="eucalyptus_clear_head">Eucalyptus Clear Head</string>
 
@@ -499,7 +496,6 @@
 
     <string name="felt_x_of_5">Felt %1$s of 5</string>
 
-    <string name="fight_for_today">Fight for today.</string>
 
     <string name="fill_a_glass_to_set_the">Fill a glass to set the time. Off = the usual clock.</string>
 
@@ -531,7 +527,6 @@
 
     <string name="first_run">First Run</string>
 
-    <string name="fists_at_dawn">Fists at dawn</string>
 
     <string name="font_barlow_condensed_the_barlow_project">"Font: Barlow Condensed © The Barlow Project Authors, SIL Open Font License 1.1.\n"</string>
 
@@ -597,7 +592,6 @@
 
     <string name="grey_glacier">Grey Glacier</string>
 
-    <string name="growth">Growth</string>
 
     <string name="habit">Habit</string>
 
@@ -669,13 +663,11 @@
 
     <string name="jupiter">Jupiter</string>
 
-    <string name="keep_climbing">Keep climbing.</string>
 
     <string name="keep_climbing_the_height_change_isn">Keep climbing: the height change isn\'t enough yet.</string>
 
     <string name="keep_going">Keep going!</string>
 
-    <string name="keep_sailing">Keep sailing.</string>
 
     <string name="kilometres">Kilometres</string>
 
@@ -695,7 +687,6 @@
 
     <string name="lavender_discipline">Lavender Discipline</string>
 
-    <string name="legends">Legends</string>
 
     <string name="less_precise_on_this_phone_no">Less precise on this phone (no barometer, so only steps are counted).</string>
 
@@ -785,7 +776,6 @@
 
     <string name="mostly_calm_a_few_restless_moments">" Mostly calm, a few restless moments."</string>
 
-    <string name="nature">Nature</string>
 
     <string name="needed_to_show_the_alarm_screen">Needed to show the alarm screen when an alarm rings.</string>
 
@@ -969,7 +959,6 @@
 
     <string name="point_the_camera_at_a_barcode">"Point the camera at a barcode or QR code somewhere away from your bed, "</string>
 
-    <string name="portal">Portal</string>
 
     <string name="prevent_power_off">Prevent power-off</string>
 
@@ -991,7 +980,6 @@
 
     <string name="rang_x_off_x_x">Rang %1$s · off %2$s · %3$s</string>
 
-    <string name="reach_the_top">Reach the top</string>
 
     <string name="recent_activity">Recent activity</string>
 
@@ -1039,13 +1027,9 @@
 
     <string name="rings_once_then_deletes_itself">Rings once, then deletes itself.</string>
 
-    <string name="rise">Rise</string>
 
-    <string name="rise_2">Rise.</string>
 
-    <string name="rise_and_win">Rise and win</string>
 
-    <string name="rise_to_the_light">Rise to the light.</string>
 
     <string name="river">River</string>
 
@@ -1241,7 +1225,6 @@
 
     <string name="step_outside_10_times">Step outside 10 times</string>
 
-    <string name="step_through">Step through.</string>
 
     <string name="steps">Steps</string>
 
@@ -1265,9 +1248,7 @@
 
     <string name="stride_length">Stride length</string>
 
-    <string name="success">Success</string>
 
-    <string name="summit">Summit</string>
 
     <string name="sunrise">Sunrise</string>
 
@@ -1277,7 +1258,6 @@
 
     <string name="t_1_min">&lt; 1 min</string>
 
-    <string name="t_1_pct_better_every_day" formatted="false">1% better every day</string>
 
     <string name="t_2_digit_1_digit_exact_3">2-digit × 1-digit, exact ÷, 3-digit ±</string>
 
@@ -1321,7 +1301,6 @@
 
     <string name="the_camera_is_not_sending_pictures">The camera is not sending pictures, so solve 3 quick problems instead.</string>
 
-    <string name="the_climb">The climb</string>
 
     <string name="the_hand_tracker_could_not_start">The hand tracker could not start, so solve 3 quick problems instead.</string>
 
@@ -1329,7 +1308,6 @@
 
     <string name="the_run_and_its_route_are">The run and its route are removed from this phone. This can\'t be undone.</string>
 
-    <string name="the_show_begins">The show begins.</string>
 
     <string name="the_wash_check_uses_the_camera">The wash check uses the camera. Pictures never leave your phone.</string>
 
@@ -1411,7 +1389,6 @@
 
     <string name="type_the_time">Type the time</string>
 
-    <string name="underwater_dawn">Underwater dawn</string>
 
     <string name="undo">" · Undo"</string>
 
@@ -1509,7 +1486,6 @@
 
     <string name="while_this_alarm_rings_soalarm_closes">While this alarm rings, {app} closes the power menu so you can\'t switch the phone off to escape. You need to allow it once in Accessibility settings.</string>
 
-    <string name="win_the_morning">Win the morning</string>
 
     <string name="without_the_physical_activity_permission_soalarm">Without the physical activity permission {app} can\'t sense your sleep. Everything else works as usual.</string>
 
@@ -2577,5 +2553,54 @@
     <string name="ch_sec_out">Get out of bed</string>
     <string name="ch_sec_body">Move your body</string>
     <string name="my_photos">My photos</string>
+    <string name="wp_motivation">Motivation</string>
+    <string name="wp_simple">Simple</string>
+    <string name="wp_illustration">Illustration</string>
+    <string name="wp_animal">Animal</string>
+    <string name="wp_landscape">Landscape</string>
+    <string name="wp_mot_peak">Mount Cook</string>
+    <string name="wp_mot_kirkjufell">Kirkjufell</string>
+    <string name="wp_mot_summit">Snowy peak</string>
+    <string name="wp_mot_winding">Winding road</string>
+    <string name="wp_mot_road">Open road</string>
+    <string name="wp_mot_snowroad">Winter road</string>
+    <string name="wp_mot_valley">Valley sunrise</string>
+    <string name="wp_mot_shore">Shore at dawn</string>
+    <string name="wp_line_peak">The top starts here</string>
+    <string name="wp_line_kirkjufell">Stand tall today</string>
+    <string name="wp_line_summit">One step, then the next</string>
+    <string name="wp_line_winding">Every turn is progress</string>
+    <string name="wp_line_road">Keep moving forward</string>
+    <string name="wp_line_snowroad">Cold start, strong finish</string>
+    <string name="wp_line_valley">Today is new light</string>
+    <string name="wp_line_shore">Rise with the tide</string>
+    <string name="wp_saturn">Saturn</string>
+    <string name="wp_milky_way">Milky Way</string>
+    <string name="wp_fox">Red fox</string>
+    <string name="wp_snowy_owl">Snowy owl</string>
+    <string name="wp_eagle_owl">Eagle-owl</string>
+    <string name="wp_barn_owl">Barn owl</string>
+    <string name="wp_polar_bear">Polar bear</string>
+    <string name="wp_koala">Koalas</string>
+    <string name="wp_sea_turtle">Sea turtle</string>
+    <string name="wp_hummingbird">Hummingbird</string>
+    <string name="wp_green_lake">Forest lake</string>
+    <string name="wp_boathouse">Boathouse</string>
+    <string name="wp_glacier_lake">Glacier lake</string>
+    <string name="wp_bryce">Bryce Canyon</string>
+    <string name="wp_waterfall">Waterfall</string>
+    <string name="wp_rice_terraces">Rice terraces</string>
+    <string name="wp_aurora">Northern lights</string>
+    <string name="wp_mint">Mint</string>
+    <string name="wp_charcoal">Charcoal</string>
+    <string name="wp_ill_redfuji">Red Fuji · Hokusai</string>
+    <string name="wp_ill_whirlpools">Whirlpools of Awa · Hiroshige</string>
+    <string name="wp_ill_shower">Sudden Shower · Hiroshige</string>
+    <string name="wp_ill_miho">Pine Groves of Miho · Hiroshige</string>
+    <string name="wp_ill_fireworks">Fireworks at Ryōgoku · Hiroshige</string>
+    <string name="wp_ill_poplars">Two Poplars · Van Gogh</string>
+    <string name="wp_ill_pourville">Low Tide at Pourville · Monet</string>
+    <string name="wp_ill_twilight">Twilight in the Wilderness · Church</string>
+
 </resources>
 

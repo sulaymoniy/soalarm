@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Alarm::class, WakeLog::class, Promise::class, Run::class, SleepSession::class, SoundEvent::class, Shoe::class, CustomChallenge::class],
-    version = 10,
+    version = 11,
     exportSchema = false,
 )
 abstract class AlarmDatabase : RoomDatabase() {
@@ -200,6 +200,23 @@ abstract class AlarmDatabase : RoomDatabase() {
         }
 
         /** v9 -> v10: adaptive difficulty and "Surprise me", both off for every alarm (nothing is lost). */
+        /**
+         * v10 -> v11: new wallpaper realms. Nature images move to Space/Landscape, Colors become
+         * Simple, and alarms on the removed Success and Legends realms switch to the default
+         * Space image. Only UPDATE: no rows are lost.
+         */
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("UPDATE alarms SET wallpaperType = 'SPACE' WHERE wallpaperType = 'NATURE' AND wallpaperId IN ('nature_bahamas', 'nature_everest')")
+                db.execSQL("UPDATE alarms SET wallpaperType = 'LANDSCAPE' WHERE wallpaperType = 'NATURE' AND wallpaperId IN ('nature_glacier', 'nature_paine')")
+                db.execSQL("UPDATE alarms SET wallpaperType = 'SIMPLE' WHERE wallpaperType = 'COLOR'")
+                db.execSQL(
+                    "UPDATE alarms SET wallpaperType = 'SPACE', wallpaperId = 'space_andromeda', wallpaperUri = NULL " +
+                        "WHERE wallpaperType IN ('SUCCESS', 'LEGENDS', 'NATURE', 'QUOTE')",
+                )
+            }
+        }
+
         private val MIGRATION_9_10 = object : Migration(9, 10) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE alarms ADD COLUMN adaptiveLevel INTEGER NOT NULL DEFAULT 0")
@@ -216,7 +233,7 @@ abstract class AlarmDatabase : RoomDatabase() {
                     context.applicationContext,
                     AlarmDatabase::class.java,
                     "soalarm.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11).build().also { instance = it }
             }
     }
 }
