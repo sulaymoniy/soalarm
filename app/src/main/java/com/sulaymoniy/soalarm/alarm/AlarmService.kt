@@ -57,6 +57,8 @@ class AlarmService : Service() {
     /** Extra loud (Pro): a gain boost on the playing sound's audio session. */
     private var booster: android.media.audiofx.LoudnessEnhancer? = null
     private var boostedSession = 0
+    /** Says the time / alarm name while ringing (Pro). */
+    private var voice: RingVoice? = null
     private var toneJob: Job? = null
     /** Where a user sound starts (its start point); loops come back here too. */
     private var loopStartMs = 0
@@ -133,6 +135,8 @@ class AlarmService : Service() {
         synth = null
         runCatching { booster?.release() }
         booster = null
+        voice?.release()
+        voice = null
         vibrator?.cancel()
         com.sulaymoniy.soalarm.stats.Attempts.abandonOpen(this)
         RingGuard.onRingEnd(this)
@@ -225,6 +229,12 @@ class AlarmService : Service() {
         // Extra loud (Pro): full level plus a boost; it can only make the alarm louder.
         val extraLoud = RingOptions.extraLoudOn(this)
         val level = RingOptions.level(extras.volume, extraLoud)
+        // Say the time / the alarm's name (Pro), only while it really rings (not during a challenge).
+        val pro = com.sulaymoniy.soalarm.pro.ProStatus.isPro(this)
+        val sayTime = pro && RingOptions.sayTime(this)
+        val sayLabel = pro && RingOptions.sayLabel(this) && extras.label.isNotBlank()
+        if (sayTime || sayLabel) voice = RingVoice(this, com.sulaymoniy.soalarm.i18n.L.locale)
+        var nextSpeech = SystemClock.elapsedRealtime() + 3_000
         val fadeMs = extras.gentleWakeSeconds.coerceAtLeast(0) * 1000L
         fadeJob = scope.launch {
             // Counted from when this ring began, so a ring that comes back after a crash or a
@@ -254,6 +264,13 @@ class AlarmService : Service() {
                 player?.setVolume(volume, volume)
                 synth?.setVolume(volume)
                 if (extraLoud) boost()
+                val nowMs = SystemClock.elapsedRealtime()
+                if (voice != null && grace.phase == RingPhase.RINGING && nowMs >= nextSpeech) {
+                    nextSpeech = nowMs + RingOptions.SPEAK_EVERY_MS
+                    val t = java.time.LocalTime.now()
+                    RingOptions.spokenText(AlarmTime.formatTime(this@AlarmService, t.hour, t.minute), extras.label, sayTime, sayLabel)
+                        ?.let { voice?.say(it) }
+                }
                 delay(200)
             }
         }

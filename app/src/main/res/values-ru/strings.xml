@@ -2658,6 +2658,10 @@
     <string name="extra_loud">Очень громко</string>
     <string name="extra_loud_desc">Каждый будильник на полной громкости и с дополнительным усилением. Делает только громче.</string>
     <string name="pro_f_challenges">Задания «Отжимания», «Приседания» и «Лестница»</string>
-    <string name="pro_f_sounds">Наборы звуков «Весёлые» и «Громкие», режим «Очень громко»</string>
+    <string name="speak_time">Называть время</string>
+    <string name="speak_label">Называть имя будильника</string>
+    <string name="speak_desc">Пока звонит будильник, голос повторяет это каждые 30 секунд.</string>
+    <string name="spoken_time">Сейчас %1$s.</string>
+    <string name="pro_f_sounds">Звуки «Весёлые» и «Громкие», режим «Очень громко» и голос, называющий время</string>
 </resources>
 

@@ -25,3 +25,18 @@ class RingOptionsTest {
         assertTrue(RingOptions.EXTRA_LOUD_GAIN_MB > 0)
     }
 }
+
+class SpokenTextTest {
+    @Test
+    fun timeAndLabel() {
+        assertEquals("It's 7:00. Gym", RingOptions.spokenText("7:00", " Gym ", sayTime = true, sayLabel = true))
+        assertEquals("It's 7:00.", RingOptions.spokenText("7:00", "Gym", sayTime = true, sayLabel = false))
+        assertEquals("Gym", RingOptions.spokenText("7:00", "Gym", sayTime = false, sayLabel = true))
+    }
+
+    @Test
+    fun nothingToSay() {
+        org.junit.Assert.assertNull(RingOptions.spokenText("7:00", "", sayTime = false, sayLabel = true))
+        org.junit.Assert.assertNull(RingOptions.spokenText("7:00", "Gym", sayTime = false, sayLabel = false))
+    }
+}

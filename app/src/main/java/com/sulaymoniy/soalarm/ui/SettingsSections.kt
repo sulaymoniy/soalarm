@@ -76,6 +76,28 @@ fun AlarmsSection(prefs: Prefs, onPickSound: () -> Unit) {
             leading = if (pro) null else ({ com.sulaymoniy.soalarm.pro.ProBadge() }),
         )
         CardDivider()
+        var sayTime by remember { mutableStateOf(com.sulaymoniy.soalarm.alarm.RingOptions.sayTime(context)) }
+        SwitchRow(
+            str(R.string.speak_time), sayTime && pro,
+            { want ->
+                if (want && !pro) com.sulaymoniy.soalarm.pro.Paywall.open()
+                else { sayTime = want; com.sulaymoniy.soalarm.alarm.RingOptions.setSayTime(context, want) }
+            },
+            str(R.string.speak_desc),
+            leading = if (pro) null else ({ com.sulaymoniy.soalarm.pro.ProBadge() }),
+        )
+        CardDivider()
+        var sayLabel by remember { mutableStateOf(com.sulaymoniy.soalarm.alarm.RingOptions.sayLabel(context)) }
+        SwitchRow(
+            str(R.string.speak_label), sayLabel && pro,
+            { want ->
+                if (want && !pro) com.sulaymoniy.soalarm.pro.Paywall.open()
+                else { sayLabel = want; com.sulaymoniy.soalarm.alarm.RingOptions.setSayLabel(context, want) }
+            },
+            str(R.string.speak_desc),
+            leading = if (pro) null else ({ com.sulaymoniy.soalarm.pro.ProBadge() }),
+        )
+        CardDivider()
         SwitchRow(str(R.string.simple_list), simpleList, { simpleList = it; prefs.simpleList = it }, str(R.string.a_plain_list_instead_of_floating))
         CardDivider()
         SwitchRow(str(R.string.water_clock_time_picker), waterClock, { waterClock = it; prefs.waterClock = it }, str(R.string.fill_a_glass_to_set_the))

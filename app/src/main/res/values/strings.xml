@@ -2576,6 +2576,10 @@
     <string name="extra_loud">Extra loud</string>
     <string name="extra_loud_desc">Every alarm at full volume, with an extra boost on top. It only makes alarms louder.</string>
     <string name="pro_f_challenges">Push-ups, Squats and Stairs challenges</string>
-    <string name="pro_f_sounds">Fun and Loud sound packs, and Extra loud</string>
+    <string name="speak_time">Say the time</string>
+    <string name="speak_label">Say the alarm name</string>
+    <string name="speak_desc">While the alarm rings, a voice says it every 30 seconds.</string>
+    <string name="spoken_time">It\'s %1$s.</string>
+    <string name="pro_f_sounds">Fun and Loud sounds, Extra loud and a voice that says the time</string>
 </resources>
 

@@ -2542,6 +2542,10 @@
     <string name="extra_loud">Juda baland</string>
     <string name="extra_loud_desc">Har bir budilnik toʻliq ovozda, ustiga qoʻshimcha kuchaytirish bilan. Faqat balandroq qiladi.</string>
     <string name="pro_f_challenges">Otjimaniya, Oʻtirib-turish va Zinapoya vazifalari</string>
-    <string name="pro_f_sounds">Quvnoq va Baland ovoz toʻplamlari, Juda baland rejimi</string>
+    <string name="speak_time">Vaqtni aytish</string>
+    <string name="speak_label">Budilnik nomini aytish</string>
+    <string name="speak_desc">Budilnik jiringlayotganda ovoz buni har 30 soniyada aytadi.</string>
+    <string name="spoken_time">Soat %1$s.</string>
+    <string name="pro_f_sounds">Quvnoq va Baland ovozlar, Juda baland rejimi va vaqtni aytuvchi ovoz</string>
 </resources>
 

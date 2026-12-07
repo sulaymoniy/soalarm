@@ -1313,6 +1313,10 @@ internal object Defaults {
         m[R.string.extra_loud] = "Extra loud"
         m[R.string.extra_loud_desc] = "Every alarm at full volume, with an extra boost on top. It only makes alarms louder."
         m[R.string.pro_f_challenges] = "Push-ups, Squats and Stairs challenges"
-        m[R.string.pro_f_sounds] = "Fun and Loud sound packs, and Extra loud"
+        m[R.string.speak_time] = "Say the time"
+        m[R.string.speak_label] = "Say the alarm name"
+        m[R.string.speak_desc] = "While the alarm rings, a voice says it every 30 seconds."
+        m[R.string.spoken_time] = "It's %1\$s."
+        m[R.string.pro_f_sounds] = "Fun and Loud sounds, Extra loud and a voice that says the time"
     }
 }
